@@ -3,11 +3,17 @@ type BrandLogoProps = { compact?: boolean; className?: string; markSize?: number
 export function BrandLogo({ compact = false, className = "", markSize = 38 }: BrandLogoProps) {
   return (
     <span className={`inline-flex min-w-0 items-center gap-2.5 ${className}`}>
-      <svg aria-hidden="true" width={markSize} height={markSize} viewBox="0 0 48 48" fill="none" className="shrink-0">
-        <defs><linearGradient id="core-mark-gradient" x1="7" y1="8" x2="42" y2="41" gradientUnits="userSpaceOnUse"><stop stopColor="#4968E8"/><stop offset="1" stopColor="#36AFA0"/></linearGradient></defs>
-        <path d="M34.5 10H22C14.82 10 9 15.82 9 23v2c0 7.18 5.82 13 13 13h12.5" stroke="url(#core-mark-gradient)" strokeWidth="8" strokeLinecap="round"/>
-        <path d="M34 10h3.5" stroke="#4968E8" strokeWidth="8" strokeLinecap="round"/>
-        <circle cx="25" cy="24" r="4.25" fill="#1B2A41"/>
+      <svg aria-hidden="true" width={markSize} height={markSize} viewBox="0 0 100 100" fill="none" className="shrink-0">
+        <defs>
+          <linearGradient id="core-mark-gradient" x1="13" y1="16" x2="88" y2="86" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#12BDB5"/>
+            <stop offset=".52" stopColor="#087FEA"/>
+            <stop offset="1" stopColor="#1745D8"/>
+          </linearGradient>
+        </defs>
+        <path d="M49 12 79 29Q91 36 84 49L76 54" stroke="url(#core-mark-gradient)" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M49 12 20 29Q9 36 15 49V65Q15 76 26 82L49 94 76 79Q87 73 81 61" stroke="url(#core-mark-gradient)" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round"/>
+        <circle cx="50" cy="53" r="12.5" fill="#1556E9"/>
       </svg>
       {!compact && <span className="text-[13px] font-extrabold tracking-[.09em] text-[#1B2A41]">CORE</span>}
     </span>
