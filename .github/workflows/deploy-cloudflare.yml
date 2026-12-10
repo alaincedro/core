@@ -2,6 +2,11 @@ name: Deploy Core to Cloudflare
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/deploy-cloudflare.yml"
 
 permissions:
   contents: read
@@ -85,6 +90,30 @@ jobs:
           pattern = "core.crt.rw"
           custom_domain = true
           EOF
+
+      - name: Guard against destructive migrations
+        working-directory: app
+        run: |
+          set -euo pipefail
+          # Migrations run against live customer data. Block statements that drop or wipe data
+          # unless the file opts in with an explicit "-- allow-destructive" line after review.
+          bad=0
+          for f in migrations/*.sql; do
+            if grep -qiE '\b(DROP[[:space:]]+(TABLE|COLUMN)|DELETE[[:space:]]+FROM|TRUNCATE)\b' "$f" && ! grep -q -- '-- allow-destructive' "$f"; then
+              echo "::error file=app/$f::Destructive SQL found. Review it and add '-- allow-destructive' to proceed."
+              bad=1
+            fi
+          done
+          exit $bad
+
+      - name: Record D1 restore point
+        working-directory: app
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        # Time Travel bookmark from just before migrations; restore with
+        # `wrangler d1 time-travel restore core-db --bookmark=<id>` if a migration goes wrong.
+        run: bunx --bun wrangler@4 d1 time-travel info core-db --config wrangler.production.toml
 
       - name: Apply D1 schema migrations
         working-directory: app
