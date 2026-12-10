@@ -1,6 +1,7 @@
 name: Import Freelancer OS source
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
