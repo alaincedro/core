@@ -47,9 +47,15 @@ jobs:
         working-directory: app
         run: bun run test:core
 
-      - name: Run workspace package tests
+      # Quanta is a vendored UI snapshot. Its component tests import private
+      # @higgsfield-ai/icons paths; the app replaces those at build time with
+      # its public Material Symbols shim. Test the independent public SDK
+      # packages here, and validate Quanta through the production app build.
+      - name: Run SDK package tests
         working-directory: app
-        run: bun run test:packages
+        run: |
+          cd packages/fnf && bun run test
+          cd ../fnf-react && bun run test
 
       - name: Build production application
         working-directory: app
