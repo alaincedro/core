@@ -1,4 +1,4 @@
-# Freelancer OS — Product Team & Market Research Operating System
+# Core — Product Team & Market Research Operating System
 
 **Version:** 2.1
 **Baseline date:** 10 December 2026
@@ -121,7 +121,7 @@ A feature proposal must name its target user, job-to-be-done, evidence, success 
 
 ### Competitive landscape
 
-The category is established and competitive. Freelancer OS should not assume that bundling basic CRM, projects, proposals and invoices is unique.
+The category is established and competitive. Core should not assume that bundling basic CRM, projects, proposals and invoices is unique.
 
 | Competitor | Published positioning / price signal | Strength to respect | Strategic implication |
 |---|---|---|---|
@@ -130,7 +130,7 @@ The category is established and competitive. Freelancer OS should not assume tha
 | Dubsado | $35/$55 monthly or $335/$525 annually. | Configurable client workflows, invoicing, forms, portals and advanced automations. | Simplicity and quick setup are potential differentiators; avoid building a complicated workflow builder. |
 | Moxie | Independent pricing comparison reports annual-billed plans at $10/$20/$32 monthly equivalents. | Freelancer-oriented proposals, contracts, projects, time and invoicing in a relatively accessible package. | Price alone is not defensible; identify a specific outcome it does not deliver well. |
 | Wave | Free invoicing entry point; paid Pro reported at $19/month. | Strong low-cost invoicing/accounting alternative in supported markets. | Manual invoices and expense tracking alone cannot justify a subscription. |
-| Spreadsheet + Notion + email + payment provider | Often free or already paid for. | Familiar, flexible, easy to start, no new subscription. | Freelancer OS must reduce repeated entry and prevent costly mistakes enough to beat the DIY stack. |
+| Spreadsheet + Notion + email + payment provider | Often free or already paid for. | Familiar, flexible, easy to start, no new subscription. | Core must reduce repeated entry and prevent costly mistakes enough to beat the DIY stack. |
 
 Prices are a dated snapshot, not a promise of current pricing in every country. Re-check official vendor pages before publishing comparisons or setting our price.
 
@@ -138,7 +138,7 @@ Prices are a dated snapshot, not a promise of current pricing in every country. 
 
 - A self-selected 2026 software-buyer report covering 7,296 professionals says 80.2% of surveyed project-management buyers prioritised quick setup and ease of use; only 3.1% selected advanced PMO-style capability. This is directional, not a representative survey of freelancers.
 - Public freelancer discussions repeatedly mention fragmented tools, duplicate data entry, missed follow-ups, tracking invoices and project work in separate places, and a desire to keep the stack lean. Reddit posts are anecdotal and cannot establish market size or willingness to pay.
-- One recurring signal is that all-in-one suites can be too complicated, while basic spreadsheets are easy but do not connect time, invoices, project status and profitability. This is a promising problem hypothesis—not yet validated demand for Freelancer OS.
+- One recurring signal is that all-in-one suites can be too complicated, while basic spreadsheets are easy but do not connect time, invoices, project status and profitability. This is a promising problem hypothesis—not yet validated demand for Core.
 
 ### Current viability verdict
 
@@ -221,10 +221,10 @@ The technical Paddle path is prepared but deliberately disabled until a merchant
 - `PADDLE_CLIENT_SIDE_TOKEN` (public Paddle.js token; never substitute an API key)
 - `PADDLE_WEBHOOK_SECRET` (secret for the specific notification destination)
 - `PADDLE_PRICE_PRO_MONTHLY` and, when ready, `PADDLE_PRICE_PRO_YEARLY`
-- `PADDLE_DEFAULT_PAYMENT_LINK` set to `https://freelancer-os-toolkit.higgsfield.app/pay`
+- `PADDLE_DEFAULT_PAYMENT_LINK` set to `https://core.crt.rw/pay`
 - `PADDLE_ENV=live` only after sandbox testing and live domain approval
 - Paddle dashboard default payment link configured for sandbox and live, with the production domain approved
-- Webhook destination `https://freelancer-os-toolkit.higgsfield.app/api/billing/webhook` subscribed to the required subscription lifecycle events
+- Webhook destination `https://core.crt.rw/api/billing/webhook` subscribed to the required subscription lifecycle events
 
 Email sign-in for existing accounts also needs `RESEND_API_KEY` and `MAIL_FROM`. Open account registration remains disabled; do not silently re-enable it. The account-creation/authentication approach must be resolved before accepting public subscriptions.
 
@@ -288,7 +288,7 @@ Test monthly and annual willingness-to-pay with target customers. Do not charge 
 | CMO | Define a low-cost acquisition test and truthful positioning; build distribution assets only after target segment selection | Qualified reach, landing-page conversion, source attribution and cost per qualified lead; no fabricated metrics |
 | Sales & Customer Success | Conduct customer conversations, qualify pilots, onboard users and capture activation/retention signals | Real conversation log, pilot acceptance, first-value completion, repeat use and churn reasons |
 | Finance, Commercial Strategy & BI | Build base/upside/downside scenarios; track actual cash, fees, settlement, refunds and unit economics | Assumptions register, cash forecast, price/margin model and verified country/payment findings |
-| CBO | Create original brand strategy, logo system, visual identity, voice and application guidance; audit the Freelancer OS name/positioning before locking | Brand brief, logo masters/variants, color/type tokens, voice guide, usage rules and product/marketing applications |
+| CBO | Create original brand strategy, logo system, visual identity, voice and application guidance; audit the Core name/positioning before locking | Brand brief, logo masters/variants, color/type tokens, voice guide, usage rules and product/marketing applications |
 | COO | Own master roadmap, queue, dependencies, due dates, decision log and operating reviews; escalate only reserved actions | Every major task has one owner, deliverable, priority, deadline, dependency, acceptance test and status |
 
 This register defines AI-assisted responsibilities. It does not imply the work has been completed, that customer research has happened, or that separate human employees have been hired. Completion must be supported by the evidence listed in each row.
@@ -334,4 +334,4 @@ This register defines AI-assisted responsibilities. It does not imply the work h
 
 ---
 
-**Operating rule:** Freelancer OS earns the right to become bigger by proving one repeated, valuable workflow at a time. The team is free to change the niche when evidence warrants it, and obligated to challenge its own decisions continuously. A feature that does not improve a customer outcome, remove friction or create defensible differentiation does not ship.
+**Operating rule:** Core earns the right to become bigger by proving one repeated, valuable workflow at a time. The team is free to change the niche when evidence warrants it, and obligated to challenge its own decisions continuously. A feature that does not improve a customer outcome, remove friction or create defensible differentiation does not ship.

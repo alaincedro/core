@@ -1,4 +1,4 @@
-/* Freelancer OS light-first design system. */
+/* Core light-first design system. */
 @layer reset, theme, base, components, utilities;
 
 @import "tailwindcss" source(none);

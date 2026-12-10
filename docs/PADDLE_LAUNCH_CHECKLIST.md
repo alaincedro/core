@@ -1,4 +1,4 @@
-# Freelancer OS — Paddle Launch Checklist
+# Core — Paddle Launch Checklist
 
 **Status:** Integration prepared; merchant onboarding and live configuration not started.
 **Owner:** Authorized adult business owner for the operating company.
@@ -9,17 +9,17 @@ This checklist is for the authorized adult owner and the product team. All busin
 
 - Confirm Paddle accepts the actual legal business entity and country of operation. Seller eligibility is determined by Paddle's current merchant review; buyer-country availability is not proof of seller eligibility.
 - Complete the merchant application and any requested identity, ownership, business, tax and payout verification as the authorized owner.
-- Describe Freelancer OS accurately as a software product for independent professionals; show the working product and the real features available at launch.
+- Describe Core accurately as a software product for independent professionals; show the working product and the real features available at launch.
 - Provide a real support contact and the final legal business details.
 - Have the owner review and approve the Terms, Privacy Policy, refund/cancellation policy and any required data-processing terms before publishing them.
 
 ## 2. Paddle catalog and website approval
 
-- Create the Freelancer OS product in the correct Paddle environment.
+- Create the Core product in the correct Paddle environment.
 - Create the monthly Pro price. Create an annual price only after the annual offer and discount are decided.
 - Keep sandbox and live product/price IDs separate.
-- Submit `freelancer-os-toolkit.higgsfield.app` for website approval in the live Paddle account.
-- Set the default payment link in the Paddle dashboard to `https://freelancer-os-toolkit.higgsfield.app/pay` for both sandbox and live environments. The live domain must be approved.
+- Submit `core.crt.rw` for website approval in the live Paddle account.
+- Set the default payment link in the Paddle dashboard to `https://core.crt.rw/pay` for both sandbox and live environments. The live domain must be approved.
 - Confirm card payments are enabled and review which additional payment methods Paddle makes available for the merchant and buyer locations.
 
 ## 3. Credentials and webhook configuration
@@ -36,7 +36,7 @@ Store these values in the hosting provider's secret manager only. Never paste AP
 
 Create a notification destination pointing to:
 
-`https://freelancer-os-toolkit.higgsfield.app/api/billing/webhook`
+`https://core.crt.rw/api/billing/webhook`
 
 Subscribe to the subscription lifecycle events used by the integration, including created, updated, paused/resumed where available, and canceled. Verify the notification destination's secret matches `PADDLE_WEBHOOK_SECRET`.
 
@@ -66,7 +66,7 @@ Do not use a live card until the sandbox tests pass.
 
 ## Important separation
 
-This integration collects payment for Freelancer OS subscriptions. It does not connect freelancers to card payments from their own clients. That is a separate product integration and should be prioritized only after customer-country and payment-provider research.
+This integration collects payment for Core subscriptions. It does not connect freelancers to card payments from their own clients. That is a separate product integration and should be prioritized only after customer-country and payment-provider research.
 
 ## Official Paddle references
 

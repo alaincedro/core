@@ -1,4 +1,4 @@
-# Freelancer OS — Usability and Accessibility Quality Gate
+# Core — Usability and Accessibility Quality Gate
 
 **Review date:** 10 December 2026  
 **Review type:** Source-level workflow and interface audit, plus targeted fixes.  

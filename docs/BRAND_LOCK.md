@@ -10,7 +10,7 @@ Core is the product name for the independent business workspace previously calle
 - **Wordmark:** uppercase CORE, bold geometric sans-serif.
 - **Logo:** rounded open-C mark with a central core dot and blue-to-teal gradient in `app/src/components/brand-logo.tsx`.
 - **Favicon:** `app/public/favicon.svg`.
-- **Social artwork:** `app/public/freelancer-os-cover.svg` (legacy filename; artwork carries the Core identity).
+- **Social artwork:** `app/public/core-cover.svg`.
 - **Design tokens:** `app/src/styles.css`.
 
 ## Palette

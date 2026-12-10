@@ -1,4 +1,4 @@
-# Freelancer OS — Experience Blueprint (Working Hypothesis)
+# Core — Experience Blueprint (Working Hypothesis)
 
 **Status:** Superseded as the primary product direction on 10 December 2026. Retained as a reference for the project-economics workflow; do not treat its profit-first promise or proposed home hierarchy as current strategy. The active direction is `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIVERY_OS.md`.
 **Design owner:** Design Director / Principal Product Designer
@@ -97,4 +97,4 @@ Record task completion, time, errors, hesitation, assistance required and user c
 
 ## Stop conditions
 
-Do not implement this blueprint if customer discovery shows that project profitability is not urgent, customers will not change tools for it, or a different product direction scores materially better. The blueprint is a test instrument, not a commitment to preserve Freelancer OS.
+Do not implement this blueprint if customer discovery shows that project profitability is not urgent, customers will not change tools for it, or a different product direction scores materially better. The blueprint is a test instrument, not a commitment to preserve Core.

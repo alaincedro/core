@@ -1,4 +1,4 @@
-# Freelancer OS — Account Launch Checklist
+# Core — Account Launch Checklist
 
 ## Implemented account model
 

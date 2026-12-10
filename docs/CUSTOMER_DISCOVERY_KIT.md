@@ -1,4 +1,4 @@
-# Freelancer OS — Customer Discovery Kit
+# Core — Customer Discovery Kit
 
 **Owner:** Customer Discovery & Research Lead
 **Coordinator:** COO

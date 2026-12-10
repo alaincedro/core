@@ -1,4 +1,4 @@
-# Freelancer OS — Product Strategy: Client Revenue & Delivery OS
+# Core — Product Strategy: Client Revenue & Delivery OS
 
 **Decision date:** 10 December 2026  
 **Status:** Approved strategic direction for the next validation and product iteration; market fit is not validated.  
@@ -7,13 +7,13 @@
 
 ## The product's job
 
-Freelancer OS helps an independent service business keep client work moving from first contact to final collection. It should make the next important business action obvious, then keep the related client, project, delivery and money records connected.
+Core helps an independent service business keep client work moving from first contact to final collection. It should make the next important business action obvious, then keep the related client, project, delivery and money records connected.
 
 **Positioning:** The daily operating system for getting client work done and getting paid.
 
 **Promise:** Never lose track of a client, a commitment, a deadline or money you've earned.
 
-**Core line:** Open Freelancer OS. Know what matters today. Move your business forward.
+**Core line:** Open Core. Know what matters today. Move your business forward.
 
 This is a product hypothesis, not a claim that the product currently automates every part of this promise.
 
@@ -74,7 +74,7 @@ The differentiator is not the existence of six feature areas. It is the continui
 - User control: users can edit, snooze or dismiss recommendations where appropriate and export their data.
 - Trust over lock-in: make the product useful enough to return to; never obstruct export or cancellation.
 - Honest automation: AI may draft, summarize or recommend, but consequential client communication and financial actions require user review and approval.
-- Calm focus: keep the locked Freelancer OS identity and reduce clutter rather than adding more visual noise.
+- Calm focus: keep the locked Core identity and reduce clutter rather than adding more visual noise.
 - Local-first honesty: label local storage, cloud sync and notification capabilities accurately.
 
 ## Build sequence

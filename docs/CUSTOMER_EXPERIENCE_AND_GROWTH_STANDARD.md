@@ -133,7 +133,7 @@ Do not run tests that hide prices, make cancellation harder, manufacture scarcit
 
 These are AI-assisted role personas informed by public materials, not employees, agents or representatives of the named companies.
 
-## 8. Current Freelancer OS application
+## 8. Current Core application
 
 Until product discovery selects a direction:
 

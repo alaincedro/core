@@ -1,4 +1,4 @@
-# Freelancer OS — Product & Design Failure Audit
+# Core — Product & Design Failure Audit
 
 **Audit date:** 10 December 2026
 **Audit owner:** Design Director / Principal Product Designer

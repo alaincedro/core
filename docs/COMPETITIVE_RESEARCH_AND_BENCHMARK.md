@@ -1,4 +1,4 @@
-# Freelancer OS — Competitive Research and Benchmark
+# Core — Competitive Research and Benchmark
 
 **Research date:** 10 December 2026  
 **Status:** Public-source desk research; hands-on product trials and customer interviews remain open.
@@ -11,7 +11,7 @@ This first pass uses public product and feature pages. It does not claim to have
 
 ## 2. Competitor patterns to study
 
-| Product | Publicly described strengths | What Freelancer OS should learn |
+| Product | Publicly described strengths | What Core should learn |
 | --- | --- | --- |
 | HoneyBook | Lead capture, project pipeline, client management, proposals, contracts, invoices, payments, calendar, client portal and automations. | Make the lead-to-payment journey feel like one continuous process. Use clear stages and next actions rather than disconnected tools. |
 | Dubsado | Custom forms, questionnaires, proposals, contracts, reusable templates, workflow automation, payment reminders, tasks and business metrics. | Let users build repeatable processes once and reuse them. Collect information at the point it is needed, not all at once. |

@@ -1,4 +1,4 @@
-# Freelancer OS — Master Execution Roadmap
+# Core — Master Execution Roadmap
 
 **Version:** 1.1
 **Baseline:** 10 December 2026
@@ -85,7 +85,7 @@ The COO updates this roadmap and `AGENT_WORK_QUEUE.md` after each material decis
 
 ## Customer experience and sustainable growth gates — 10 December 2026
 
-The mandatory operating standard is `CUSTOMER_EXPERIENCE_AND_GROWTH_STANDARD.md`. Apply it to every candidate product, not just the current Freelancer OS concept.
+The mandatory operating standard is `CUSTOMER_EXPERIENCE_AND_GROWTH_STANDARD.md`. Apply it to every candidate product, not just the current Core concept.
 
 1. **Discover:** define a narrow target customer and observe the real workflow. Do not infer product demand from design preference or competitor feature lists.
 2. **Design:** Apple-inspired purpose, agency, responsibility, familiarity, flexibility, simplicity and craft; Google-inspired research, accessible design systems and adaptive layouts. Prototype only the validated core task.

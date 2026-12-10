@@ -1,4 +1,4 @@
-# Freelancer OS — Product Direction Challenge
+# Core — Product Direction Challenge
 
 **Decision owner:** Product Strategy & General Management
 **Design partner:** Product Design Council
@@ -8,7 +8,7 @@
 
 What is the most valuable product this team can build for a clearly reachable global customer segment, with a hard initial capital ceiling of RWF 10,000? The answer may be the current product, a narrower product, a new category or no product at all.
 
-Do not assume the existing Freelancer OS idea deserves to survive. Do not assume a visually attractive concept is commercially viable. Do not build a broad suite to make the product look larger.
+Do not assume the existing Core idea deserves to survive. Do not assume a visually attractive concept is commercially viable. Do not build a broad suite to make the product look larger.
 
 ## Candidate product hypotheses
 
@@ -66,7 +66,7 @@ Do not assign high confidence to desk research, hypothetical interest or AI-gene
 
 ## Required research
 
-1. Compare at least five candidate directions, including one genuinely new direction not derived from the existing Freelancer OS feature set.
+1. Compare at least five candidate directions, including one genuinely new direction not derived from the existing Core feature set.
 2. Identify specific customer roles and buying contexts; avoid segments as broad as “freelancers” or “small businesses”.
 3. Review current competitors and substitute workflows. Test actual products where lawful and feasible; vendor feature lists are not product-quality evidence.
 4. Conduct 15–20 interviews across the strongest candidate segments, with consent and neutral questions.

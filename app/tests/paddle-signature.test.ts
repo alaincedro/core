@@ -38,10 +38,10 @@ test("rejects stale webhook signatures outside the five-second tolerance", async
 
 test("checkout redirect validation only accepts the approved HTTPS payment page", async () => {
   const { isAllowedPaddleCheckoutUrl } = await import("../src/lib/paddle-checkout.ts");
-  const paymentLink = "https://freelancer-os-toolkit.higgsfield.app/pay";
+  const paymentLink = "https://core.crt.rw/pay";
   assert.equal(
     isAllowedPaddleCheckoutUrl(
-      "https://freelancer-os-toolkit.higgsfield.app/pay?_ptxn=txn_123",
+      "https://core.crt.rw/pay?_ptxn=txn_123",
       paymentLink,
     ),
     true,
@@ -52,13 +52,13 @@ test("checkout redirect validation only accepts the approved HTTPS payment page"
   );
   assert.equal(
     isAllowedPaddleCheckoutUrl(
-      "http://freelancer-os-toolkit.higgsfield.app/pay?_ptxn=txn_123",
+      "http://core.crt.rw/pay?_ptxn=txn_123",
       paymentLink,
     ),
     false,
   );
   assert.equal(
-    isAllowedPaddleCheckoutUrl("https://freelancer-os-toolkit.higgsfield.app/pay", paymentLink),
+    isAllowedPaddleCheckoutUrl("https://core.crt.rw/pay", paymentLink),
     false,
   );
 });
@@ -76,23 +76,23 @@ test("default payment link must be HTTPS, use /pay and match the deployed origin
   const { isValidPaddleDefaultPaymentLink } = await import("../src/lib/paddle-checkout.ts");
   assert.equal(
     isValidPaddleDefaultPaymentLink(
-      "https://freelancer-os-toolkit.higgsfield.app/pay",
-      "https://freelancer-os-toolkit.higgsfield.app",
+      "https://core.crt.rw/pay",
+      "https://core.crt.rw",
     ),
     true,
   );
   assert.equal(
-    isValidPaddleDefaultPaymentLink("http://freelancer-os-toolkit.higgsfield.app/pay"),
+    isValidPaddleDefaultPaymentLink("http://core.crt.rw/pay"),
     false,
   );
   assert.equal(
-    isValidPaddleDefaultPaymentLink("https://freelancer-os-toolkit.higgsfield.app/"),
+    isValidPaddleDefaultPaymentLink("https://core.crt.rw/"),
     false,
   );
   assert.equal(
     isValidPaddleDefaultPaymentLink(
       "https://other.example/pay",
-      "https://freelancer-os-toolkit.higgsfield.app",
+      "https://core.crt.rw",
     ),
     false,
   );

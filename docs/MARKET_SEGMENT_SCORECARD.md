@@ -1,4 +1,4 @@
-# Freelancer OS — Market Segment Scorecard
+# Core — Market Segment Scorecard
 
 **Prepared:** 10 December 2026
 **Owner:** Product Strategy & General Management

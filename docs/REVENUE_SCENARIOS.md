@@ -1,4 +1,4 @@
-# Freelancer OS — Revenue Target Stress Test
+# Core — Revenue Target Stress Test
 
 **Owner:** Finance, Commercial Strategy & Business Intelligence
 **Baseline:** 10 December 2026

@@ -1,4 +1,4 @@
-# Freelancer OS — Free Platform Stack
+# Core — Free Platform Stack
 
 **Reviewed:** 10 December 2026  
 **Principle:** extend the existing Cloudflare architecture before introducing another database, authentication system or hosting provider. Free tiers are for validation and early usage, not a promise of zero operating cost at scale.

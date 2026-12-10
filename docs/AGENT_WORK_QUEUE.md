@@ -1,4 +1,4 @@
-# Freelancer OS — Internal Agent Work Queue
+# Core — Internal Agent Work Queue
 
 **Purpose:** Single operational queue for the 14-position AI-assisted leadership model. These are delegated role responsibilities, not claims of separate human employees.
 
@@ -87,7 +87,7 @@ The AI-assisted team cannot complete a merchant identity check, submit personal 
 
 ## Strategic direction and first implementation — 10 December 2026
 
-The active direction is now documented in `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIVERY_OS.md`: Freelancer OS is being developed as a Client Revenue & Delivery OS for independent creative service professionals. My Day is the daily command center. The brand remains locked. This is a product hypothesis; primary customer discovery and willingness-to-pay validation remain open.
+The active direction is now documented in `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIVERY_OS.md`: Core is being developed as a Client Revenue & Delivery OS for independent creative service professionals. My Day is the daily command center. The brand remains locked. This is a product hypothesis; primary customer discovery and willingness-to-pay validation remain open.
 
 | Priority | Accountable role | Next action | Acceptance evidence | Status |
 |---|---|---|---|---|

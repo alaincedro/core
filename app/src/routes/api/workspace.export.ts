@@ -30,7 +30,7 @@ export const Route = createFileRoute("/api/workspace/export")({
           return new Response(payload, {
             headers: {
               "Content-Type": "application/json; charset=utf-8",
-              "Content-Disposition": 'attachment; filename="freelancer-os-data-export.json"',
+              "Content-Disposition": 'attachment; filename="core-data-export.json"',
               "Cache-Control": "no-store",
             },
           });

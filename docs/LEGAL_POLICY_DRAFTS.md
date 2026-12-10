@@ -1,4 +1,4 @@
-# Freelancer OS — Legal Publication Pack (Draft Only)
+# Core — Legal Publication Pack (Draft Only)
 
 **Status:** Not approved for publication. This is an operational drafting aid, not legal advice.
 **Approver:** Authorized adult business owner, with qualified legal review for the markets served.
@@ -27,7 +27,7 @@ Account registration is currently closed. If email sign-in is enabled for existi
 
 ### Subscription payments
 
-The planned subscription checkout is Paddle. When activated, Paddle will collect payment-card and billing details directly through Paddle Checkout. Freelancer OS should store only the provider identifiers and subscription state needed to manage access; it must not collect or store full card numbers or security codes. Paddle webhook payloads are queued temporarily for verification and processing, then deleted after successful processing; the compact event ID/type log and subscription status are retained for idempotency and account management. Confirm Paddle's role, data locations, retention and privacy terms with the provider before publication.
+The planned subscription checkout is Paddle. When activated, Paddle will collect payment-card and billing details directly through Paddle Checkout. Core should store only the provider identifiers and subscription state needed to manage access; it must not collect or store full card numbers or security codes. Paddle webhook payloads are queued temporarily for verification and processing, then deleted after successful processing; the compact event ID/type log and subscription status are retained for idempotency and account management. Confirm Paddle's role, data locations, retention and privacy terms with the provider before publication.
 
 ### Hosting and security providers
 

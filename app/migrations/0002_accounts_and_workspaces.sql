@@ -1,4 +1,4 @@
--- Additive production schema for Freelancer OS customer accounts and private workspaces.
+-- Additive production schema for Core customer accounts and private workspaces.
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   email TEXT NOT NULL UNIQUE,

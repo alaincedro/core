@@ -1,4 +1,4 @@
-# Freelancer OS — Product Design Council
+# Core — Product Design Council
 
 **Effective:** 10 December 2026
 **Chair:** Design Director / Principal Product Designer
@@ -115,7 +115,7 @@ Owns the end-to-end experience, design system, information architecture, product
 
 ## First mandate
 
-Audit the live product and decide whether the product should remain Freelancer OS, narrow into a project-profitability product, or pivot to a different customer/job entirely. The current idea has no grandfathered protection. Preserve useful domain logic only where it supports the validated new direction.
+Audit the live product and decide whether the product should remain Core, narrow into a project-profitability product, or pivot to a different customer/job entirely. The current idea has no grandfathered protection. Preserve useful domain logic only where it supports the validated new direction.
 
 ## Mandatory customer experience and growth standard
 

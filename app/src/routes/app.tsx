@@ -186,7 +186,7 @@ function Workspace() {
   useEffect(() => {
     if (!accessChecked) return;
     try {
-      const workspaceKey = `freelancer-os-workspace-v2:${account?.id || ""}`;
+      const workspaceKey = `core-workspace-v2:${account?.id || ""}`;
       const raw = localStorage.getItem(workspaceKey);
       if (raw) {
         const data = JSON.parse(raw);
@@ -223,7 +223,7 @@ function Workspace() {
     if (!ready || !cloudResolved || !localDataValid) return;
     try {
       localStorage.setItem(
-        `freelancer-os-workspace-v2:${account?.id || ""}`,
+        `core-workspace-v2:${account?.id || ""}`,
         JSON.stringify({
           clients,
           projects,
@@ -304,9 +304,9 @@ function Workspace() {
           if (data.rateInputs) setRateInputs(data.rateInputs);
           if (data.proposal) setProposal(data.proposal);
         } else {
-          let rawLocal = localStorage.getItem(`freelancer-os-workspace-v2:${payload.user.id}`);
+          let rawLocal = localStorage.getItem(`core-workspace-v2:${payload.user.id}`);
           if (!rawLocal) {
-            const legacyLocal = localStorage.getItem("freelancer-os-workspace-v2");
+            const legacyLocal = localStorage.getItem("core-workspace-v2");
             if (legacyLocal && confirm("A workspace from before account sign-in was found on this device. Does this data belong to you? Choose OK to import it into your private account, or Cancel to keep it separate.")) {
               rawLocal = legacyLocal;
             }
@@ -703,7 +703,7 @@ function Workspace() {
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = `freelancer-os-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `core-backup-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(url);
     setNotice("Workspace backup downloaded. Keep it somewhere private and secure.");
@@ -2145,7 +2145,7 @@ function Workspace() {
                   </div>
                   <div className="mt-6 border-b border-[#DCE4EF] pb-5">
                     <div className="text-xs font-bold tracking-[.2em] text-[#4968E8]">
-                      FREELANCER OS / PROPOSAL
+                      CORE / PROPOSAL
                     </div>
                     <h3 className="mt-6 text-2xl font-semibold">
                       {proposal.project || "Project title"}
@@ -2311,8 +2311,8 @@ function Workspace() {
                       if (
                         confirm("Clear all records in this account workspace? This cannot be undone. Export a backup first if you may need these records.")
                       ) {
-                        localStorage.removeItem(`freelancer-os-workspace-v2:${account?.id || ""}`);
-                        localStorage.removeItem("freelancer-os-demo-v1");
+                        localStorage.removeItem(`core-workspace-v2:${account?.id || ""}`);
+                        localStorage.removeItem("core-demo-v1");
                         setLocalDataValid(true);
                         setClients([]);
                         setProjects([]);
