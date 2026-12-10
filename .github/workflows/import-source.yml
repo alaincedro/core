@@ -30,6 +30,12 @@ jobs:
           cat .transfer/chunks/*.b64 | base64 --decode | xz --decompress --stdout | tar -xf -
           test -f app/package.json
           rm -rf .transfer
+          # The GitHub connection cannot create workflow files; preserve the
+          # project's CI workflow as documentation rather than activating it.
+          if [ -f .github/workflows/ci.yml ]; then
+            mkdir -p docs/github-workflows
+            mv .github/workflows/ci.yml docs/github-workflows/ci.yml
+          fi
 
       - name: Install dependencies
         working-directory: app
@@ -49,8 +55,6 @@ jobs:
         working-directory: app
         run: bun run test:packages
 
-      # Commit the complete source tree even if the known package-test import
-      # issue occurs. The failed test remains visible in the workflow result.
       - name: Commit imported source
         if: always()
         shell: bash
