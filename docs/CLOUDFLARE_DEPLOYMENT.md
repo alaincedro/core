@@ -29,7 +29,7 @@ Never commit these values or place them in client-side code.
 
 After the D1 database and the three Cloudflare environment secrets are configured, open Actions → Deploy Core to Cloudflare → Run workflow. The current workflow is manually triggered (`workflow_dispatch`); changes under `app/` do not automatically deploy unless the workflow is run.
 
-The current workflow applies the checked-in additive D1 migrations before deploying the Worker. Email delivery is intentionally deferred; Resend credentials are not required for this deployment.
+The current workflow applies the checked-in additive D1 migrations before deploying the Worker. Account email goes through Resend from `Core <no-reply@crt.rw>` (`MAIL_FROM`, set by the workflow). `RESEND_API_KEY` is a Worker secret on `core-crt`, added in the Cloudflare dashboard and kept across deploys; sign-up, magic links and password reset stay off until it is set.
 
 ## Data migration and cutover
 
