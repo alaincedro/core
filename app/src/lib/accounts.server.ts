@@ -77,7 +77,8 @@ export async function sha256(value: string) {
   return Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-const PASSWORD_ITERATIONS = 150_000;
+// Cloudflare Workers' WebCrypto rejects PBKDF2 above 100,000 iterations, so this is the maximum.
+const PASSWORD_ITERATIONS = 100_000;
 
 function toBase64UrlString(bytes: Uint8Array) {
   return toBase64Url(bytes);
@@ -99,7 +100,7 @@ export async function hashPassword(password: string) {
 export async function verifyPassword(password: string, stored: string) {
   const [algorithm, iterationsText, saltText, expectedText] = stored.split("$");
   const iterations = Number(iterationsText);
-  if (algorithm !== "pbkdf2-sha256" || !Number.isInteger(iterations) || iterations < 100_000 || iterations > 200_000 || !saltText || !expectedText) return false;
+  if (algorithm !== "pbkdf2-sha256" || !Number.isInteger(iterations) || iterations < 100_000 || iterations > PASSWORD_ITERATIONS || !saltText || !expectedText) return false;
   try {
     const salt = fromBase64Url(saltText);
     const expected = fromBase64Url(expectedText);
