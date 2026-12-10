@@ -17,21 +17,19 @@ The Worker custom-domain route in the workflow creates/configures only `core.crt
 
 ## GitHub Actions secrets
 
-Add these repository Actions secrets in GitHub Settings → Secrets and variables → Actions:
+Add these secrets to the GitHub Actions environment named `production` in GitHub Settings → Environments → production → Environment secrets:
 
 - `CLOUDFLARE_API_TOKEN` — scoped Cloudflare API token.
 - `CLOUDFLARE_ACCOUNT_ID` — Cloudflare account ID.
 - `CLOUDFLARE_D1_DATABASE_ID` — ID of `core-db`.
-- `RESEND_API_KEY` — Resend API key.
-- `MAIL_FROM` — verified sender, e.g. `Core <accounts@crt.rw>` (only use an address/domain verified in Resend).
 
 Never commit these values or place them in client-side code.
 
 ## Deploy
 
-After the D1 database and all five secrets are configured, open Actions → Deploy Core to Cloudflare → Run workflow. Subsequent changes under `app/` deploy automatically to production after typecheck and build succeed.
+After the D1 database and the three Cloudflare environment secrets are configured, open Actions → Deploy Core to Cloudflare → Run workflow. The current workflow is manually triggered (`workflow_dispatch`); changes under `app/` do not automatically deploy unless the workflow is run.
 
-The workflow applies the checked-in additive D1 migrations before deploying the Worker. It configures Resend credentials as Worker secrets, not plain-text variables.
+The current workflow applies the checked-in additive D1 migrations before deploying the Worker. Email delivery is intentionally deferred; Resend credentials are not required for this deployment.
 
 ## Data migration and cutover
 
