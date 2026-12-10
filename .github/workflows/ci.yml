@@ -1,0 +1,62 @@
+name: Core CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/**"
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate application
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        working-directory: app
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck application
+        working-directory: app
+        run: bun run typecheck
+
+      - name: Run application tests
+        working-directory: app
+        run: bun run test:core
+
+      # Quanta is a vendored UI snapshot. Its component tests import private
+      # @higgsfield-ai/icons paths; the app replaces those at build time with
+      # its public Material Symbols shim. Test the independent public SDK
+      # packages here, and validate Quanta through the production app build.
+      - name: Run SDK package tests
+        working-directory: app
+        run: |
+          cd packages/fnf && bun run test
+          cd ../fnf-react && bun run test
+
+      - name: Build production application
+        working-directory: app
+        run: bun run build
