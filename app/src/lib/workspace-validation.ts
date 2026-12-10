@@ -1,0 +1,221 @@
+import { CURRENCIES } from "./currencies.ts";
+
+type WorkspaceProject = {
+  id: number;
+  value: number;
+  paid: number;
+};
+
+type ScopeChange = {
+  projectId: number;
+  fee: number;
+  status: string;
+};
+
+const currencies = new Set<string>(CURRENCIES);
+const projectStatuses = new Set(["Discovery", "Proposal sent", "In progress", "Completed"]);
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  Boolean(value) && typeof value === "object" && !Array.isArray(value);
+const isStoredAmount = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0;
+const isNumericInput = (value: unknown) =>
+  value !== null &&
+  value !== undefined &&
+  value !== "" &&
+  Number.isFinite(Number(value)) &&
+  Number(value) >= 0;
+const isShortText = (value: unknown, max: number): value is string =>
+  typeof value === "string" && value.length <= max;
+const isUniqueIds = (items: unknown[]) => {
+  const ids = items.map((item) => (item as Record<string, unknown>)?.id);
+  return (
+    ids.every((id) => typeof id === "number" && Number.isFinite(id)) &&
+    new Set(ids).size === ids.length
+  );
+};
+
+export function validWorkspaceData(data: Record<string, unknown>) {
+  if (
+    !Array.isArray(data.clients) ||
+    !Array.isArray(data.projects) ||
+    !Array.isArray(data.expenses)
+  ) {
+    return false;
+  }
+  const clients = data.clients;
+  const projects = data.projects;
+  const expenses = data.expenses;
+  const tasks = data.tasks === undefined ? [] : data.tasks;
+  const timeEntries = data.timeEntries === undefined ? [] : data.timeEntries;
+  const scopeChanges = data.scopeChanges === undefined ? [] : data.scopeChanges;
+  const paymentRecords = data.paymentRecords === undefined ? [] : data.paymentRecords;
+  if (
+    clients.length > 500 ||
+    projects.length > 500 ||
+    expenses.length > 500 ||
+    !Array.isArray(tasks) ||
+    tasks.length > 2_000 ||
+    !Array.isArray(timeEntries) ||
+    timeEntries.length > 10_000 ||
+    !Array.isArray(scopeChanges) ||
+    scopeChanges.length > 2_000 ||
+    !Array.isArray(paymentRecords) ||
+    paymentRecords.length > 10_000
+  )
+    return false;
+  if (
+    !isUniqueIds(clients) ||
+    !isUniqueIds(projects) ||
+    !isUniqueIds(expenses) ||
+    !isUniqueIds(tasks) ||
+    !isUniqueIds(timeEntries) ||
+    !isUniqueIds(scopeChanges) ||
+    !isUniqueIds(paymentRecords)
+  )
+    return false;
+
+  if (
+    !clients.every(
+      (item) =>
+        isRecord(item) &&
+        isShortText(item.name, 200) &&
+        isShortText(item.email, 254) &&
+        isShortText(item.company, 200),
+    )
+  )
+    return false;
+
+  if (
+    !projects.every(
+      (item) =>
+        isRecord(item) &&
+        isShortText(item.name, 200) &&
+        isShortText(item.client, 200) &&
+        projectStatuses.has(String(item.status)) &&
+        isStoredAmount(item.value) &&
+        isStoredAmount(item.paid) &&
+        isShortText(item.due, 10) &&
+        (item.paymentDue === undefined || (isShortText(item.paymentDue, 10) && (!item.paymentDue || Number.isFinite(Date.parse(item.paymentDue))))) &&
+        (item.estimatedHours === undefined || isStoredAmount(item.estimatedHours)) &&
+        (item.scopeSummary === undefined || isShortText(item.scopeSummary, 10_000)) &&
+        (item.includedRevisions === undefined ||
+          (Number.isInteger(item.includedRevisions) && Number(item.includedRevisions) >= 0)) &&
+        (item.usedRevisions === undefined ||
+          (Number.isInteger(item.usedRevisions) && Number(item.usedRevisions) >= 0)),
+    )
+  )
+    return false;
+
+  const projectIds = new Set(projects.map((item) => (item as WorkspaceProject).id));
+  if (
+    !expenses.every(
+      (item) =>
+        isRecord(item) &&
+        isShortText(item.label, 200) &&
+        isStoredAmount(item.amount) &&
+        (item.projectId === undefined ||
+          item.projectId === null ||
+          (typeof item.projectId === "number" && projectIds.has(item.projectId))),
+    )
+  )
+    return false;
+
+  if (
+    !tasks.every(
+      (item) =>
+        isRecord(item) &&
+        isShortText(item.title, 500) &&
+        typeof item.done === "boolean" &&
+        isShortText(item.due, 10) &&
+        (item.projectId === null ||
+          (typeof item.projectId === "number" && projectIds.has(item.projectId))),
+    )
+  )
+    return false;
+
+  if (timeEntries.filter((item) => isRecord(item) && item.endedAt === null).length > 1)
+    return false;
+  if (
+    !timeEntries.every(
+      (item) =>
+        isRecord(item) &&
+        typeof item.projectId === "number" &&
+        projectIds.has(item.projectId) &&
+        isShortText(item.description, 300) &&
+        typeof item.startedAt === "string" &&
+        Number.isFinite(Date.parse(item.startedAt)) &&
+        (item.hourlyCostRate === undefined || isStoredAmount(item.hourlyCostRate)) &&
+        (item.endedAt === null ||
+          (typeof item.endedAt === "string" &&
+            Number.isFinite(Date.parse(item.endedAt)) &&
+            Date.parse(item.endedAt) >= Date.parse(item.startedAt))),
+    )
+  )
+    return false;
+
+  if (
+    !scopeChanges.every(
+      (item) =>
+        isRecord(item) &&
+        typeof item.projectId === "number" &&
+        projectIds.has(item.projectId) &&
+        isShortText(item.title, 200) &&
+        isShortText(item.description, 4_000) &&
+        isStoredAmount(item.fee) &&
+        isStoredAmount(item.hours) &&
+        ["Proposed", "Approved", "Declined"].includes(String(item.status)) &&
+        isShortText(item.clientApprovalReference, 300) &&
+        typeof item.createdAt === "string" &&
+        Number.isFinite(Date.parse(item.createdAt)) &&
+        (item.status !== "Approved" ||
+          (String(item.clientApprovalReference).trim().length > 0 &&
+            typeof item.approvedAt === "string" &&
+            Number.isFinite(Date.parse(item.approvedAt)))),
+    )
+  )
+    return false;
+
+  if (
+    !paymentRecords.every(
+      (item) =>
+        isRecord(item) &&
+        typeof item.projectId === "number" && projectIds.has(item.projectId) &&
+        isStoredAmount(item.amount) && item.amount > 0 &&
+        typeof item.date === "string" && Number.isFinite(Date.parse(item.date)) &&
+        isShortText(item.method, 80) && isShortText(item.note, 300),
+    )
+  ) return false;
+
+  for (const project of projects as WorkspaceProject[]) {
+    const approvedFees = (scopeChanges as ScopeChange[])
+      .filter((change) => change.projectId === project.id && change.status === "Approved")
+      .reduce((total, change) => total + change.fee, 0);
+    if (project.paid > project.value + approvedFees) return false;
+  }
+
+  if (data.currency !== undefined && !currencies.has(String(data.currency))) return false;
+  if (data.rateInputs !== undefined) {
+    const rateInputs = data.rateInputs;
+    if (
+      !isRecord(rateInputs) ||
+      !["monthlyPay", "expenses", "hours", "projectHours", "contingency"].every((key) =>
+        isNumericInput(rateInputs[key]),
+      ) ||
+      Number(rateInputs.hours) <= 0 ||
+      (rateInputs.targetMargin !== undefined &&
+        (!isNumericInput(rateInputs.targetMargin) || Number(rateInputs.targetMargin) > 90))
+    )
+      return false;
+  }
+  if (data.proposal !== undefined) {
+    const proposal = data.proposal;
+    if (
+      !isRecord(proposal) ||
+      !["client", "project", "deliverables", "timeline", "amount", "terms"].every((key) =>
+        isShortText(proposal[key], 20_000),
+      )
+    )
+      return false;
+  }
+  return true;
+}

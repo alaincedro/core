@@ -1,0 +1,97 @@
+# Freelancer OS — Master Execution Roadmap
+
+**Version:** 1.1
+**Baseline:** 10 December 2026
+**Accountable coordinator:** COO (AI-assisted operating role)
+**Final authority:** Founder / Product Owner
+
+This roadmap carries forward the existing product, code and decisions. It is not a restart. All AI leadership positions are operating responsibilities, not claims of 14 human employees.
+
+## Current state
+
+- Strategic direction updated 10 December 2026: Client Revenue & Delivery OS for independent creative service professionals, with My Day as the daily command center. This is approved for validation and iterative development, not validated product-market fit. See `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIVERY_OS.md`.
+- The first My Day iteration now derives an action queue from existing task, proposed scope-change, project deadline and outstanding-balance records. It is evaluated when the local workspace is open; no background reminder capability is implied.
+
+- A deployed local-first freelancer workspace exists with pricing, clients, projects, proposals, tasks, expenses, invoices, persistent time tracking, project time budgets, scope-change tracking and estimated project contribution.
+- The design audit found that the current experience is a feature collection rather than a guided product journey. The Product Design Council and product-direction challenge now have authority to recommend a complete pivot.
+- Local backup/restore and workspace validation are implemented.
+- Subscription checkout infrastructure is prepared for Paddle, but no merchant credentials or live checkout test exist. Billing remains disabled.
+- New account registration remains closed by prior product decision. Public paid onboarding cannot be considered complete until secure account creation and recovery are decided and tested.
+- Legal/privacy/terms/refund materials are drafts only and must not be published as final legal policies.
+- No primary customer interviews, paid pilots, validated conversion, or retention evidence has been recorded. Market research so far is desk research.
+- The RWF 10,000 starting-capital ceiling applies. Default incremental spend is RWF 0.
+
+## Execution sequence and gates
+
+| Phase | Priority | Accountable owner | Supporting roles | Deliverable | Exit / success criterion | Dependency / stop condition |
+|---|---|---|---|---|---|---|
+| 0. Leadership integration | P0 | COO | All leads | 14-role charter, ownership map, decisions register and one task queue | Every active workstream has one owner, hand-off and acceptance test | This phase is documented; keep it active as governance |
+| 1. Segment validation | P0 | Product Strategy | Market Research, Customer Discovery, Sales, Finance | Validate the Client Revenue & Delivery OS hypothesis against adjacent niches; use `MARKET_SEGMENT_SCORECARD.md` and `CUSTOMER_DISCOVERY_KIT.md` | 15–20 consent-based interviews; 5 observed workflows; repeated urgent problem, current workaround/spend and credible pilot intent | The selected creative segment remains provisional; change niche if observed evidence is weak |
+| 2. Offer and paid-intent test | P0 | Product Management | Customer Discovery, Sales, Finance, CMO | One clear promise, demo, offer and transparent pilot terms | 5–10 qualified pilot users; seek real paid commitments only when legal/payment conditions allow; record objections | No paid claim or charge before adult/legal/payment gates; compliments do not pass this gate |
+| 3. Product wedge decision | P0 | Product Strategy | Product, Design, Engineering, Research, Finance | Compare the current product with at least four alternatives, including one unrelated category; select continue/narrow/pivot/stop only on evidence | Decision tied to observed workflow and purchase behaviour, with kill criteria | If another niche has stronger evidence, re-scope before new feature work |
+| 4. Experience iteration | P0 | Design Director | Design Council, Product Strategy, Customer Discovery, Engineering, QA/Security | Evolve My Day and connected client-to-collection workflows within the locked brand; prototype only where user evidence calls for it | Five representative users identify and complete the next action without coaching; accessibility and responsive checks pass | No wholesale rewrite or brand changes; reverse features that fail validation |
+| 5. Minimum product hardening | P1 | CTO | Engineering, Design, QA/Security | Resolve only workflow blockers found in pilots; preserve useful domain logic and data recovery | Critical tasks completed without coaching; no critical data-loss/security defects; rollback and backup verified | No speculative features, AI chatbot, accounting suite or team collaboration expansion |
+| 6. Brand system | P1 | CBO | Design Council, CMO, Product Strategy | Brand audit, positioning, original logo family, color/type system, voice and implementation kit | Brand works at favicon, app icon, web, product UI and marketing sizes; name/positioning supported by market fit | Do not rename for novelty; wait for product-direction decision |
+| 7. Distribution test | P1 | CMO | Sales, Customer Discovery, Finance, CBO | One organic distribution experiment aimed at the selected niche | Qualified leads, source attribution, landing conversion and activation measured | No paid ads under the capital cap; stop channels that generate attention without qualified demand |
+| 8. Account and recovery design | P0 before paid onboarding | CTO | Product Strategy, QA/Security, Product Design | Secure account creation/recovery decision that respects the no-open-email-signup rule | Threat model, usability review, recovery test, no silent account creation | Do not reopen email signup or ship a weak workaround without an explicit product decision |
+| 9. Legal and merchant readiness | P0 before billing | Authorized adult business owner | Finance, QA/Security, COO; provider support as needed | Confirm operator, seller eligibility, legal policies, payout route, provider approval and support details | Adult owner completes all provider identity/business/tax/payout checks; policies match actual product and counsel review | AI team cannot submit identity, accept legal terms, or verify payouts on behalf of the owner |
+| 10. Payment acceptance | P0 after Phase 8 | CTO | Engineering, QA/Security, Finance | Sandbox and controlled live payment lifecycle | Checkout, signed webhook, entitlement, cancellation, refund and payout reconciliation pass | Keep billing disabled until credentials are configured and all tests pass |
+| 11. Controlled launch | P1 | COO | All leads | Limited release to validated pilot cohort | Activation, repeat use, support load, refunds, retention and contribution economics meet thresholds | Do not scale acquisition before product and support quality are stable |
+| 12. Scale decision | P2 | Product Strategy | CMO, Sales, Finance, CTO, COO | Evidence-based scale/pivot/stop recommendation | Repeatable acquisition, positive contribution margin, retention and reliable settlement | Scale only what works; do not use the $1m target as a reason to ignore unit economics |
+
+## Immediate queue
+
+| ID | Priority | Owner | Deliverable | Timebox | Acceptance criterion | Status |
+|---|---|---|---|---|---|---|
+| Q-009 | P0 | Product + Engineering | Replace the generic daily mission with a record-derived My Day action queue | Initial iteration | Priorities are grounded in saved records, explain why they appear, link to source workflows, support safe task completion and show honest empty states | Implemented in source; tests/deploy pending |
+| Q-010 | P0 | Customer Discovery + Product Strategy | Validate whether My Day solves a recurring daily job for direct-client creative professionals | Before expanding scope | Five observed workflows and five unassisted task tests; track repeated use and pilot intent | Human-led research required |
+| Q-011 | P1 | Product Management + Engineering | Define lightweight opportunity and follow-up data model | After first discovery cycle | Prospect-to-client-to-proposal transition without duplicate entry; migration/export/import tests pass | Planned; not started |
+
+| ID | Priority | Owner | Deliverable | Timebox | Acceptance criterion | Status |
+|---|---|---|---|---|---|---|
+| Q-001 | P0 | COO | Integrate leadership charter, owners and operating cadence into central docs | Now | Team doc, decision log, queue and roadmap agree | Complete — documentation updated |
+| Q-002 | P0 | Product Strategy | Create comparable niche scorecard for 3–4 segments | Next research cycle | Criteria and evidence grades are explicit; no unsupported TAM claims | Complete — primary validation still open |
+| Q-003 | P0 | Customer Discovery | Build ethical interview and workflow observation plan | Before outreach | Consent, neutral questions, note template and recruitment criteria ready | Complete — human-led outreach required |
+| Q-004 | P0 | Finance | Stress-test the USD 1m target and build evidence-based base/upside/downside scenarios | Before revenue forecast | Gross sales, collected cash, gross profit and net profit are distinct | Partial — transaction math complete; funnel assumptions need evidence |
+| Q-005 | P1 | CBO | Audit name, positioning and create original visual identity | After product-direction decision | Original logo family and usable identity assets; name decision evidence-based | Sequenced after customer validation to avoid premature rebranding |
+| Q-006 | P0 | CTO + QA/Security | Decide secure account creation/recovery approach | Before paid onboarding | Threat model and tested recovery path; preserve current closed registration until approved | Open |
+| Q-007 | P0 | Finance + authorized adult owner | Confirm Paddle seller eligibility and payout route using actual legal business details | Owner-controlled | Written provider decision and verified receiving-bank feasibility | Owner action required |
+| Q-008 | P0 | Authorized adult owner + legal reviewer | Finalize actual operator details and review policies | Before paid onboarding | No placeholders; published wording matches deployed behaviour and law | Owner/legal action required |
+
+## Revenue target stress test
+
+USD 1,000,000 of gross sales in 30 days would require approximately:
+
+- 52,632 purchases at USD 19 each;
+- 10,102 purchases at USD 99 each; or
+- 2,005 purchases at USD 499 each.
+
+These are simple gross-sales divisions, not forecasts. They exclude refunds, chargebacks, taxes where applicable, processor fees, discounts, failed payments and operating costs. The product currently has no validated paying customer base. Finance must build base, upside and downside scenarios; the base case must use evidence, not the aspirational target.
+
+## Guardrails
+
+- Starting capital: maximum RWF 10,000. Default to no new spend.
+- No paid acquisition unless a funded and approved budget exists.
+- No claims of interviews, testimonials, customer numbers, conversion, revenue or retention unless supported by records.
+- No paid subscriptions until account creation/recovery, legal policy, merchant approval and payment lifecycle are ready.
+- Do not count contracted revenue as collected revenue.
+- Do not store payment-card data; use provider-hosted checkout.
+- Do not use a false country, borrowed identity, proxy account or misleading business details to pass payment-provider checks.
+- QA/Security can block release; Finance can block unsound economics; Founder retains reserved decisions.
+
+## Reporting standard
+
+The COO updates this roadmap and `AGENT_WORK_QUEUE.md` after each material decision or task completion. The Founder receives only escalations requiring a reserved decision, authorized human action, legal/financial approval, identity verification, external credentials or acceptance of provider terms. Routine priority changes remain internal.
+
+## Customer experience and sustainable growth gates — 10 December 2026
+
+The mandatory operating standard is `CUSTOMER_EXPERIENCE_AND_GROWTH_STANDARD.md`. Apply it to every candidate product, not just the current Freelancer OS concept.
+
+1. **Discover:** define a narrow target customer and observe the real workflow. Do not infer product demand from design preference or competitor feature lists.
+2. **Design:** Apple-inspired purpose, agency, responsibility, familiarity, flexibility, simplicity and craft; Google-inspired research, accessible design systems and adaptive layouts. Prototype only the validated core task.
+3. **Verify:** at least five target users complete the critical task without coaching; accessibility, responsive, data-safety, state-completeness, trust and recovery gates pass.
+4. **Instrument:** define acquisition, activation, repeat use, referral, conversion and retention events before launch. Set a primary metric and guardrails for each experiment.
+5. **Scale carefully:** use small experiments, cohorts and rollback. Scale acquisition only when retention, customer outcomes, reliability and unit economics support it. Do not optimize clicks or signups as substitutes for value.
+6. **Protect trust:** no dark patterns, fake testimonials, false urgency, hidden fees, forced sharing or misleading payment/cloud status. Cancellation and data export must remain understandable.
+
+The named Apple, Google and Meta roles are internal AI-assisted perspectives based on public materials, not official representatives or endorsements.

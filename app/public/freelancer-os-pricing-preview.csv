@@ -1,0 +1,18 @@
+Freelancer OS — Free Pricing Preview
+This is a small sample, not the complete paid toolkit. Replace the example values with your own figures.
+
+Input,Example value,Notes
+Monthly owner pay target,3000,Use your currency consistently
+Monthly business overhead,500,Regular operating costs
+Billable hours per month,80,Exclude admin and sales time
+Project hours,12,Include meetings and delivery
+Direct project expenses,150,Travel rentals subcontractors etc
+Contingency percentage,10%,Planning buffer
+
+Output,Example formula,Meaning
+Base hourly floor,=(B5+B6)/B7,Owner pay plus overhead divided by billable hours
+Labor estimate,=B13*B8,Hourly floor multiplied by project hours
+Quote before contingency,=B14+B9,Labour plus direct expenses
+Quote with contingency,=B15*(1+B10),Adds the contingency buffer
+
+Disclaimer,Planning example only,Not accounting tax or financial advice; review formulas and assumptions before quoting.

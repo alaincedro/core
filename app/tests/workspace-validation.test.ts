@@ -1,0 +1,168 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { validWorkspaceData } from "../src/lib/workspace-validation.ts";
+import { CURRENCIES } from "../src/lib/currencies.ts";
+
+const validWorkspace = () => ({
+  clients: [{ id: 1, name: "Client", email: "client@example.com", company: "Studio" }],
+  projects: [
+    {
+      id: 2,
+      name: "Brand film",
+      client: "Client",
+      status: "In progress",
+      value: 1_000,
+      paid: 200,
+      due: "2026-12-31",
+      estimatedHours: 20,
+      scopeSummary: "One film",
+      includedRevisions: 2,
+      usedRevisions: 1,
+    },
+  ],
+  expenses: [{ id: 3, label: "Travel", amount: 50, projectId: 2 }],
+  tasks: [{ id: 4, title: "Edit film", projectId: 2, due: "2026-12-20", done: false }],
+  timeEntries: [
+    {
+      id: 5,
+      projectId: 2,
+      description: "Editing",
+      startedAt: "2026-12-10T08:00:00.000Z",
+      endedAt: "2026-12-10T10:00:00.000Z",
+      hourlyCostRate: 35,
+    },
+  ],
+  scopeChanges: [
+    {
+      id: 6,
+      projectId: 2,
+      title: "Extra cut",
+      description: "One additional cut",
+      fee: 100,
+      hours: 3,
+      status: "Approved",
+      clientApprovalReference: "Approval email · 10 Dec 2026",
+      createdAt: "2026-12-10T08:00:00.000Z",
+      approvedAt: "2026-12-10T09:00:00.000Z",
+    },
+  ],
+  currency: "USD",
+  rateInputs: {
+    monthlyPay: "4200",
+    expenses: "650",
+    hours: "90",
+    projectHours: "24",
+    contingency: "15",
+    targetMargin: "20",
+  },
+  proposal: {
+    client: "Client",
+    project: "Film",
+    deliverables: "One film",
+    timeline: "2 weeks",
+    amount: "1000",
+    terms: "50% deposit",
+  },
+});
+
+test("accepts a valid workspace with project, time and approved scope records", () => {
+  assert.equal(validWorkspaceData(validWorkspace()), true);
+});
+
+test("accepts a legacy workspace without newer optional collections or fields", () => {
+  const legacy = {
+    clients: [{ id: 1, name: "Client", email: "", company: "" }],
+    projects: [
+      {
+        id: 2,
+        name: "Project",
+        client: "Client",
+        status: "Discovery",
+        value: 500,
+        paid: 0,
+        due: "",
+      },
+    ],
+    expenses: [],
+    rateInputs: {
+      monthlyPay: "1000",
+      expenses: "100",
+      hours: "80",
+      projectHours: "10",
+      contingency: "10",
+    },
+  };
+  assert.equal(validWorkspaceData(legacy), true);
+});
+
+test("rejects duplicate record identifiers", () => {
+  const data = validWorkspace();
+  data.clients.push({ ...data.clients[0] });
+  assert.equal(validWorkspaceData(data), false);
+});
+
+test("rejects dangling project references", () => {
+  const data = validWorkspace();
+  data.expenses[0].projectId = 999;
+  assert.equal(validWorkspaceData(data), false);
+});
+
+test("rejects more than one active timer", () => {
+  const data = validWorkspace();
+  data.timeEntries.push({
+    id: 7,
+    projectId: 2,
+    description: "Second timer",
+    startedAt: "2026-12-10T11:00:00.000Z",
+    endedAt: null,
+    hourlyCostRate: 35,
+  });
+  data.timeEntries[0].endedAt = null;
+  assert.equal(validWorkspaceData(data), false);
+});
+
+test("rejects an approved change without documented client approval", () => {
+  const data = validWorkspace();
+  data.scopeChanges[0].clientApprovalReference = "";
+  assert.equal(validWorkspaceData(data), false);
+});
+
+test("accepts payment history linked to an existing project", () => {
+  const data = validWorkspace();
+  data.paymentRecords = [{ id: 8, projectId: 2, amount: 100, date: "2026-12-10", method: "Bank transfer", note: "TX-123" }];
+  data.projects[0].paymentDue = "2026-12-15";
+  assert.equal(validWorkspaceData(data), true);
+});
+
+test("rejects payment history with invalid amounts or missing projects", () => {
+  const invalidAmount = validWorkspace();
+  invalidAmount.paymentRecords = [{ id: 8, projectId: 2, amount: 0, date: "2026-12-10", method: "Cash", note: "" }];
+  assert.equal(validWorkspaceData(invalidAmount), false);
+  const missingProject = validWorkspace();
+  missingProject.paymentRecords = [{ id: 8, projectId: 999, amount: 100, date: "2026-12-10", method: "Cash", note: "" }];
+  assert.equal(validWorkspaceData(missingProject), false);
+});
+
+test("rejects payments that exceed the base project value plus approved changes", () => {
+  const data = validWorkspace();
+  data.projects[0].paid = 1_101;
+  assert.equal(validWorkspaceData(data), false);
+});
+
+test("rejects unsupported currencies and malformed time sessions", () => {
+  const unsupported = validWorkspace();
+  unsupported.currency = "ABC";
+  assert.equal(validWorkspaceData(unsupported), false);
+  const malformed = validWorkspace();
+  malformed.timeEntries[0].endedAt = "not-a-date";
+  assert.equal(validWorkspaceData(malformed), false);
+});
+
+test("all advertised currency codes are supported by the runtime formatter", () => {
+  assert.equal(CURRENCIES.length, 34);
+  for (const currency of CURRENCIES) {
+    assert.doesNotThrow(() =>
+      new Intl.NumberFormat("en-US", { style: "currency", currency }).format(1234.56),
+    );
+  }
+});

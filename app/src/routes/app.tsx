@@ -1,0 +1,2372 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { CURRENCIES, type Currency } from "@/lib/currencies";
+import {
+  calculatePricing,
+  calculateProjectContribution,
+  formatDuration,
+} from "@/lib/project-economics";
+import { validWorkspaceData } from "@/lib/workspace-validation";
+import { BrandLogo } from "@/components/brand-logo";
+
+export const Route = createFileRoute("/app")({
+  head: () => ({
+    meta: [
+      { title: "Freelancer OS — Workspace" },
+      {
+        name: "description",
+        content: "A focused workspace for pricing projects, organizing clients and delivery, and understanding project performance.",
+      },
+    ],
+  }),
+  component: Workspace,
+});
+
+
+type WorkspaceIconName = "home" | "clients" | "projects" | "tasks" | "money" | "documents" | "more";
+
+function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
+  const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" {...common}>
+      {name === "home" && <><path d="m3.5 10 8.5-7 8.5 7"/><path d="M5.5 9v11h13V9M9.5 20v-6h5v6"/></>}
+      {name === "clients" && <><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.4-3 2.3-4.5 5.5-4.5s5.1 1.5 5.5 4.5M16 5.5a3 3 0 0 1 0 5.8M17 14.5c2.1.4 3.3 1.9 3.5 4.5"/></>}
+      {name === "projects" && <><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></>}
+      {name === "tasks" && <><path d="m4 7 2 2 3-3M12 7h8M4 16l2 2 3-3M12 16h8"/></>}
+      {name === "money" && <><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.7-.8-1.8-1.2-3.3-1.2-1.8 0-3 .8-3 2s1 1.8 3 2.2 3 1 3 2.3-1.2 2.2-3.2 2.2c-1.4 0-2.7-.5-3.5-1.4M12 5.5v13"/></>}
+      {name === "documents" && <><path d="M7 3.5h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V5a1.5 1.5 0 0 1 1-1.5Z"/><path d="M14 3.5V8h4M9 12h6M9 16h6"/></>}
+      {name === "more" && <><circle cx="5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1" fill="currentColor" stroke="none"/></>}
+    </svg>
+  );
+}
+
+type Client = { id: number; name: string; email: string; company: string };
+type Project = {
+  id: number;
+  name: string;
+  client: string;
+  status: string;
+  value: number;
+  due: string;
+  paymentDue?: string;
+  paid: number;
+  estimatedHours?: number;
+  scopeSummary?: string;
+  includedRevisions?: number;
+  usedRevisions?: number;
+};
+type ScopeChange = {
+  id: number;
+  projectId: number;
+  title: string;
+  description: string;
+  fee: number;
+  hours: number;
+  status: "Proposed" | "Approved" | "Declined";
+  clientApprovalReference: string;
+  createdAt: string;
+  approvedAt: string | null;
+};
+type Expense = { id: number; label: string; amount: number; projectId?: number | null };
+type PaymentRecord = { id: number; projectId: number; amount: number; date: string; method: string; note: string };
+type TimeEntry = {
+  id: number;
+  projectId: number;
+  description: string;
+  startedAt: string;
+  endedAt: string | null;
+  hourlyCostRate?: number;
+};
+type Task = { id: number; title: string; projectId: number | null; due: string; done: boolean };
+type SignedInAccount = { id: string; email: string; plan: string };
+const money = (n: number, currency: Currency = "USD") =>
+  new Intl.NumberFormat(undefined, {
+    style: "currency",
+    currency,
+    maximumFractionDigits: currency === "RWF" || currency === "UGX" || currency === "TZS" ? 0 : 2,
+  }).format(Number.isFinite(n) ? n : 0);
+const inputClass = "fos-field";
+const panelClass = "fos-card p-5 sm:p-6";
+const localDateKey = () => {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+};
+
+function Workspace() {
+  const [section, setSection] = useState("Today");
+  const [clients, setClients] = useState<Client[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [timeEntries, setTimeEntries] = useState<TimeEntry[]>([]);
+  const [scopeChanges, setScopeChanges] = useState<ScopeChange[]>([]);
+  const [paymentRecords, setPaymentRecords] = useState<PaymentRecord[]>([]);
+  const [paymentInputs, setPaymentInputs] = useState<Record<number, { amount: string; date: string; method: string; note: string }>>({});
+  const [clockNow, setClockNow] = useState(Date.now());
+  const [taskInput, setTaskInput] = useState({ title: "", projectId: "", due: "" });
+  const [timeInput, setTimeInput] = useState({ projectId: "", description: "" });
+  const [scopeChangeInput, setScopeChangeInput] = useState({
+    projectId: "",
+    title: "",
+    description: "",
+    fee: "",
+    hours: "",
+  });
+  const [approvalEvidence, setApprovalEvidence] = useState<Record<number, string>>({});
+  const [currency, setCurrency] = useState<Currency>("USD");
+  const [ready, setReady] = useState(false);
+  const [accessChecked, setAccessChecked] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const [localDataValid, setLocalDataValid] = useState(true);
+  const [account, setAccount] = useState<SignedInAccount | null>(null);
+  const [accountServices, setAccountServices] = useState(false);
+  const [cloudReady, setCloudReady] = useState(false);
+  const [cloudResolved, setCloudResolved] = useState(false);
+  const [cloudStatus, setCloudStatus] = useState("Checking account and cloud storage…");
+  const [rateInputs, setRateInputs] = useState({
+    monthlyPay: "4200",
+    expenses: "650",
+    hours: "90",
+    projectHours: "24",
+    contingency: "15",
+    targetMargin: "20",
+  });
+  const [newClient, setNewClient] = useState({ name: "", email: "", company: "" });
+  const [newProject, setNewProject] = useState({
+    name: "",
+    client: "",
+    value: "",
+    due: "",
+    paymentDue: "",
+    estimatedHours: "",
+    scopeSummary: "",
+    includedRevisions: "2",
+  });
+  const [expenseInput, setExpenseInput] = useState({ label: "", amount: "", projectId: "" });
+  const [proposal, setProposal] = useState({
+    client: "",
+    project: "",
+    deliverables: "",
+    timeline: "",
+    amount: "",
+    terms: "",
+  });
+  const [notice, setNotice] = useState("Loading your workspace…");
+
+  useEffect(() => {
+    let active = true;
+    async function checkAccess() {
+      try {
+        const response = await fetch("/api/auth/me", { cache: "no-store" });
+        if (response.status === 401) {
+          window.location.replace("/account?next=/app");
+          return;
+        }
+        if (!response.ok) throw new Error("Account access could not be verified.");
+        const payload = await response.json();
+        if (!payload.user || payload.user.plan === "demo") {
+          window.location.replace("/account?next=/app");
+          return;
+        }
+        if (active) {
+          setAccount(payload.user);
+          setAccessChecked(true);
+        }
+      } catch {
+        if (active) {
+          setAuthError("We could not verify your account. Refresh the page or sign in again.");
+          setAccessChecked(true);
+        }
+      }
+    }
+    void checkAccess();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!accessChecked) return;
+    try {
+      const workspaceKey = `freelancer-os-workspace-v2:${account?.id || ""}`;
+      const raw = localStorage.getItem(workspaceKey);
+      if (raw) {
+        const data = JSON.parse(raw);
+        if (!validWorkspaceData(data)) {
+          setLocalDataValid(false);
+          setNotice(
+            "Saved workspace data could not be validated. It has not been overwritten. Import a valid backup or reset this workspace.",
+          );
+          return;
+        }
+        setClients(data.clients);
+        setProjects(data.projects);
+        setExpenses(data.expenses);
+        setTasks(Array.isArray(data.tasks) ? data.tasks : []);
+        setTimeEntries(Array.isArray(data.timeEntries) ? data.timeEntries : []);
+        setScopeChanges(Array.isArray(data.scopeChanges) ? data.scopeChanges : []);
+        setPaymentRecords(Array.isArray(data.paymentRecords) ? data.paymentRecords : []);
+        if (data.currency) setCurrency(data.currency);
+        if (data.rateInputs) setRateInputs(data.rateInputs);
+        if (data.proposal) setProposal(data.proposal);
+      }
+      setNotice("Saved in this browser. Export a backup to move your workspace to another device.");
+    } catch {
+      setLocalDataValid(false);
+      setNotice(
+        "Your saved workspace could not be read. It has not been overwritten. Restore a valid backup or reset the workspace.",
+      );
+    } finally {
+      setReady(true);
+    }
+  }, [accessChecked, account?.id]);
+
+  useEffect(() => {
+    if (!ready || !cloudResolved || !localDataValid) return;
+    try {
+      localStorage.setItem(
+        `freelancer-os-workspace-v2:${account?.id || ""}`,
+        JSON.stringify({
+          clients,
+          projects,
+          expenses,
+          tasks,
+          timeEntries,
+          scopeChanges,
+          paymentRecords,
+          currency,
+          rateInputs,
+          proposal,
+        }),
+      );
+    } catch {
+      setNotice(
+        "This browser could not save your latest changes. Check available storage or export your records before leaving.",
+      );
+    }
+  }, [
+    clients,
+    projects,
+    expenses,
+    tasks,
+    timeEntries,
+    scopeChanges,
+    paymentRecords,
+    currency,
+    rateInputs,
+    proposal,
+    ready,
+    localDataValid,
+    cloudResolved,
+    account?.id,
+  ]);
+
+  useEffect(() => {
+    if (!ready || !accessChecked) return;
+    let active = true;
+    let canSync = false;
+    async function connectCloud() {
+      try {
+        const systemResponse = await fetch("/api/system/status", { cache: "no-store" });
+        const system = systemResponse.ok ? await systemResponse.json() : {};
+        if (active) setAccountServices(Boolean(system.passwordLoginEnabled));
+        if (!system.cloudWorkspaceEnabled) {
+          if (active) setCloudStatus("Your records are saved on this device.");
+          return;
+        }
+        const response = await fetch("/api/auth/me", { cache: "no-store" });
+        if (!response.ok) {
+          if (active) setCloudStatus("Your records are saved on this device.");
+          return;
+        }
+        const payload = await response.json();
+        if (!payload.user || !active) return;
+        setAccount(payload.user);
+        const cloudResponse = await fetch("/api/workspace", { cache: "no-store" });
+        if (!cloudResponse.ok)
+          throw new Error("Your account is signed in, but cloud storage is unavailable.");
+        const cloud = await cloudResponse.json();
+        if (cloud.updatedAt && cloud.data && typeof cloud.data === "object") {
+          if (!validWorkspaceData(cloud.data)) {
+            setCloudStatus(
+              "Cloud data failed validation. Your browser copy was preserved and no overwrite was attempted.",
+            );
+            return;
+          }
+          const data = cloud.data;
+          setLocalDataValid(true);
+          setClients(data.clients);
+          setProjects(data.projects);
+          setExpenses(data.expenses);
+          setTasks(Array.isArray(data.tasks) ? data.tasks : []);
+          setTimeEntries(Array.isArray(data.timeEntries) ? data.timeEntries : []);
+          setScopeChanges(Array.isArray(data.scopeChanges) ? data.scopeChanges : []);
+        setPaymentRecords(Array.isArray(data.paymentRecords) ? data.paymentRecords : []);
+          if (data.currency) setCurrency(data.currency);
+          if (data.rateInputs) setRateInputs(data.rateInputs);
+          if (data.proposal) setProposal(data.proposal);
+        } else {
+          let rawLocal = localStorage.getItem(`freelancer-os-workspace-v2:${payload.user.id}`);
+          if (!rawLocal) {
+            const legacyLocal = localStorage.getItem("freelancer-os-workspace-v2");
+            if (legacyLocal && confirm("A workspace from before account sign-in was found on this device. Does this data belong to you? Choose OK to import it into your private account, or Cancel to keep it separate.")) {
+              rawLocal = legacyLocal;
+            }
+          }
+          const local = rawLocal
+            ? JSON.parse(rawLocal)
+            : {
+                clients: [],
+                projects: [],
+                expenses: [],
+                tasks: [],
+                timeEntries: [],
+                scopeChanges: [],
+                paymentRecords: [],
+                currency: "USD",
+                rateInputs: {
+                  monthlyPay: "4200",
+                  expenses: "650",
+                  hours: "90",
+                  projectHours: "24",
+                  contingency: "15",
+                  targetMargin: "20",
+                },
+                proposal: {
+                  client: "",
+                  project: "",
+                  deliverables: "",
+                  timeline: "",
+                  amount: "",
+                  terms: "",
+                },
+              };
+          if (!validWorkspaceData(local)) {
+            setCloudStatus("The local workspace failed validation and was not uploaded.");
+            return;
+          }
+          const upload = await fetch("/api/workspace", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ data: local }),
+          });
+          if (!upload.ok)
+            throw new Error("Could not move this browser's workspace to your cloud account.");
+        }
+        canSync = true;
+        if (active) setCloudStatus("Cloud workspace connected · Changes sync automatically.");
+      } catch (error) {
+        if (active)
+          setCloudStatus(
+            error instanceof Error ? error.message : "Cloud sync is temporarily unavailable.",
+          );
+      } finally {
+        if (active) {
+          setCloudReady(canSync);
+          setCloudResolved(true);
+        }
+      }
+    }
+    void connectCloud();
+    return () => {
+      active = false;
+    };
+  }, [ready, accessChecked]);
+
+  useEffect(() => {
+    if (!ready || !cloudReady || !account) return;
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch("/api/workspace", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            data: {
+              clients,
+              projects,
+              expenses,
+              tasks,
+              timeEntries,
+              scopeChanges,
+              paymentRecords,
+              currency,
+              rateInputs,
+              proposal,
+            },
+          }),
+        });
+        if (!response.ok)
+          throw new Error(
+            response.status === 413
+              ? "Cloud workspace limit reached. Export a backup before removing older records."
+              : "Cloud sync failed. Your browser copy is still saved.",
+          );
+        setCloudStatus("Cloud workspace connected · All changes saved.");
+      } catch (error) {
+        setCloudStatus(
+          error instanceof Error
+            ? error.message
+            : "Cloud sync failed. Your browser copy is still saved.",
+        );
+      }
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [
+    clients,
+    projects,
+    expenses,
+    tasks,
+    timeEntries,
+    scopeChanges,
+    paymentRecords,
+    currency,
+    rateInputs,
+    proposal,
+    ready,
+    cloudReady,
+    account,
+  ]);
+
+  const pricing = calculatePricing({
+    monthlyIncomeTarget: rateInputs.monthlyPay,
+    monthlyOverhead: rateInputs.expenses,
+    billableHours: rateInputs.hours,
+    projectHours: rateInputs.projectHours,
+    contingencyPercent: rateInputs.contingency,
+    targetMarginPercent: rateInputs.targetMargin ?? "20",
+  });
+  const hourlyFloor = pricing.loadedHourlyCost;
+  const projectCostWithBuffer = pricing.projectCostWithBuffer;
+  const quote = pricing.suggestedQuote;
+  const getProjectValue = (project: Project) =>
+    project.value +
+    scopeChanges
+      .filter((change) => change.projectId === project.id && change.status === "Approved")
+      .reduce((total, change) => total + change.fee, 0);
+  const getProjectHourBudget = (project: Project) =>
+    (project.estimatedHours || 0) +
+    scopeChanges
+      .filter((change) => change.projectId === project.id && change.status === "Approved")
+      .reduce((total, change) => total + change.hours, 0);
+  const totalValue = projects.reduce((s, p) => s + getProjectValue(p), 0);
+  const collected = projects.reduce((s, p) => s + p.paid, 0);
+  const outstanding = totalValue - collected;
+  const costTotal = expenses.reduce((s, e) => s + e.amount, 0);
+  const activeProjects = projects.filter((p) => p.status !== "Completed").length;
+  const activeTimer = timeEntries.find((entry) => !entry.endedAt) ?? null;
+  const nav = [
+    { label: "Overview", target: "Today", icon: "home" },
+    { label: "Clients", target: "Clients", icon: "clients" },
+    { label: "Projects", target: "Projects", icon: "projects" },
+    { label: "Tasks", target: "Tasks", icon: "tasks" },
+    { label: "Money", target: "Time & Profit", icon: "money" },
+    { label: "Documents", target: "Proposals", icon: "documents" },
+    { label: "More tools", target: "More", icon: "more" },
+  ] as const;
+  const activeNavTarget = section === "Today" ? "Today"
+    : section === "Clients" ? "Clients"
+    : section === "Projects" ? "Projects"
+    : section === "Tasks" ? "Tasks"
+    : section === "Time & Profit" || section === "Pricing" ? "Time & Profit"
+    : section === "Proposals" ? "Proposals"
+    : "More";
+  const mobileNavTarget = ["Today", "Clients", "Projects", "Tasks"].includes(section) ? section : "More";
+  const entrySeconds = (entry: TimeEntry) => {
+    const start = Date.parse(entry.startedAt);
+    const end = entry.endedAt ? Date.parse(entry.endedAt) : clockNow;
+    if (!Number.isFinite(start) || !Number.isFinite(end)) return 0;
+    return Math.max(0, Math.floor((end - start) / 1000));
+  };
+  const projectMetrics = (project: Project) => {
+    const entries = timeEntries.filter((entry) => entry.projectId === project.id);
+    const seconds = entries.reduce((total, entry) => total + entrySeconds(entry), 0);
+    const hours = seconds / 3600;
+    const directCosts = expenses
+      .filter((expense) => expense.projectId === project.id)
+      .reduce((total, expense) => total + expense.amount, 0);
+    const economics = calculateProjectContribution({
+      projectValue: getProjectValue(project),
+      directCosts,
+      fallbackHourlyCostRate: hourlyFloor,
+      timeEntries: entries.map((entry) => ({
+        seconds: entrySeconds(entry),
+        hourlyCostRate: entry.hourlyCostRate,
+      })),
+    });
+    return {
+      seconds,
+      hours,
+      directCosts,
+      labourCost: economics.labourCost,
+      totalCost: economics.totalCost,
+      contribution: economics.contribution,
+      margin: economics.contributionMargin,
+      remainingHours: Math.max(0, getProjectHourBudget(project) - hours),
+    };
+  };
+  const totalTrackedSeconds = timeEntries.reduce((total, entry) => total + entrySeconds(entry), 0);
+
+  useEffect(() => {
+    if (!activeTimer) return;
+    const interval = window.setInterval(() => setClockNow(Date.now()), 1000);
+    return () => window.clearInterval(interval);
+  }, [activeTimer]);
+
+  function addClient() {
+    if (!newClient.name.trim()) return;
+    setClients((v) => [...v, { ...newClient, id: Date.now() }]);
+    setNewClient({ name: "", email: "", company: "" });
+    setNotice("Client added to this browser workspace.");
+  }
+  function addProject() {
+    if (!newProject.name.trim() || !newProject.value || Number(newProject.value) <= 0) {
+      setNotice("Enter a project name and a value greater than zero.");
+      return;
+    }
+    setProjects((v) => [
+      ...v,
+      {
+        id: Date.now(),
+        name: newProject.name,
+        client: newProject.client || "Unassigned",
+        status: "Discovery",
+        value: Number(newProject.value),
+        due: newProject.due,
+        paymentDue: newProject.paymentDue,
+        paid: 0,
+        estimatedHours: Math.max(0, Number(newProject.estimatedHours) || 0),
+        scopeSummary: newProject.scopeSummary.trim(),
+        includedRevisions: Math.max(0, Math.floor(Number(newProject.includedRevisions) || 0)),
+        usedRevisions: 0,
+      },
+    ]);
+    setNewProject({
+      name: "",
+      client: "",
+      value: "",
+      due: "",
+      paymentDue: "",
+      estimatedHours: "",
+      scopeSummary: "",
+      includedRevisions: "2",
+    });
+    setNotice("Project added to this browser workspace.");
+  }
+  function addTask() {
+    if (!taskInput.title.trim()) {
+      setNotice("Give the task a name before adding it.");
+      return;
+    }
+    setTasks((v) => [
+      ...v,
+      {
+        id: Date.now(),
+        title: taskInput.title.trim(),
+        projectId: taskInput.projectId ? Number(taskInput.projectId) : null,
+        due: taskInput.due,
+        done: false,
+      },
+    ]);
+    setTaskInput({ title: "", projectId: "", due: "" });
+    setNotice("Task added to your work list.");
+  }
+  function addExpense() {
+    if (!expenseInput.label.trim() || !expenseInput.amount || Number(expenseInput.amount) <= 0) {
+      setNotice("Enter an expense name and an amount greater than zero.");
+      return;
+    }
+    setExpenses((v) => [
+      ...v,
+      {
+        id: Date.now(),
+        label: expenseInput.label,
+        amount: Number(expenseInput.amount),
+        projectId: expenseInput.projectId ? Number(expenseInput.projectId) : null,
+      },
+    ]);
+    setExpenseInput({ label: "", amount: "", projectId: "" });
+    setNotice("Expense recorded. Project-linked costs will appear in profitability reports.");
+  }
+  function startTimer() {
+    if (!timeInput.projectId) {
+      setNotice("Choose a project before starting a timer.");
+      return;
+    }
+    if (activeTimer) {
+      setNotice("Stop the running timer before starting another session.");
+      return;
+    }
+    setTimeEntries((entries) => [
+      ...entries,
+      {
+        id: Date.now(),
+        projectId: Number(timeInput.projectId),
+        description: timeInput.description.trim() || "Work session",
+        startedAt: new Date().toISOString(),
+        endedAt: null,
+        hourlyCostRate: hourlyFloor,
+      },
+    ]);
+    setNotice("Timer started. Your running session is saved with this workspace.");
+  }
+  function stopTimer() {
+    if (!activeTimer) return;
+    setTimeEntries((entries) =>
+      entries.map((entry) =>
+        entry.id === activeTimer.id ? { ...entry, endedAt: new Date().toISOString() } : entry,
+      ),
+    );
+    setNotice("Time session saved to its project.");
+  }
+  function addScopeChange() {
+    if (!scopeChangeInput.projectId || !scopeChangeInput.title.trim()) {
+      setNotice("Choose a project and name the requested change.");
+      return;
+    }
+    if (Number(scopeChangeInput.fee) < 0 || Number(scopeChangeInput.hours) < 0) {
+      setNotice("Additional fees and hours cannot be negative.");
+      return;
+    }
+    if (
+      !scopeChangeInput.description.trim() ||
+      (Number(scopeChangeInput.fee) <= 0 && Number(scopeChangeInput.hours) <= 0)
+    ) {
+      setNotice("Describe the extra work and enter an additional fee or time estimate.");
+      return;
+    }
+    setScopeChanges((changes) => [
+      ...changes,
+      {
+        id: Date.now(),
+        projectId: Number(scopeChangeInput.projectId),
+        title: scopeChangeInput.title.trim(),
+        description: scopeChangeInput.description.trim(),
+        fee: Number(scopeChangeInput.fee) || 0,
+        hours: Number(scopeChangeInput.hours) || 0,
+        status: "Proposed",
+        clientApprovalReference: "",
+        createdAt: new Date().toISOString(),
+        approvedAt: null,
+      },
+    ]);
+    setScopeChangeInput({ projectId: "", title: "", description: "", fee: "", hours: "" });
+    setNotice(
+      "Change request recorded as proposed. Do not start the extra work until the client approves it.",
+    );
+  }
+  function updateScopeChange(change: ScopeChange, status: "Approved" | "Declined", evidence = "") {
+    if (status === "Approved" && !evidence.trim()) {
+      setNotice("Record where the client's approval is documented before approving this change.");
+      return;
+    }
+    setScopeChanges((changes) =>
+      changes.map((item) =>
+        item.id === change.id
+          ? {
+              ...item,
+              status,
+              clientApprovalReference: status === "Approved" ? evidence.trim().slice(0, 300) : "",
+              approvedAt: status === "Approved" ? new Date().toISOString() : null,
+            }
+          : item,
+      ),
+    );
+    setApprovalEvidence((items) => {
+      const next = { ...items };
+      delete next[change.id];
+      return next;
+    });
+    setNotice(
+      status === "Approved"
+        ? "Client approval reference saved. The approved change is now included in project value and time budget."
+        : "Change request marked as declined. It is excluded from project value and time budget.",
+    );
+  }
+  function exportWorkspace() {
+    const backup = {
+      product: "Freelancer OS",
+      formatVersion: 4,
+      exportedAt: new Date().toISOString(),
+      data: {
+        clients,
+        projects,
+        expenses,
+        tasks,
+        timeEntries,
+        scopeChanges,
+        paymentRecords,
+        currency,
+        rateInputs,
+        proposal,
+      },
+    };
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `freelancer-os-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    setNotice("Workspace backup downloaded. Keep it somewhere private and secure.");
+  }
+
+  async function importWorkspace(file?: File) {
+    if (!file) return;
+    try {
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error("Backup files must be 5 MB or smaller.");
+      }
+      const parsed = JSON.parse(await file.text());
+      const data = parsed?.data ?? parsed;
+      if (
+        !data ||
+        typeof data !== "object" ||
+        Array.isArray(data) ||
+        !validWorkspaceData(data as Record<string, unknown>)
+      ) {
+        throw new Error("This backup contains invalid or unsupported workspace records.");
+      }
+      if (
+        !confirm(
+          "Import this backup and replace your account workspace? Your connected cloud workspace will also be updated from this restored backup. Download a backup first if you want to keep the current records.",
+        )
+      )
+        return;
+      setLocalDataValid(true);
+      if (account) setCloudReady(true);
+      setClients(data.clients);
+      setProjects(data.projects);
+      setExpenses(data.expenses);
+      setTasks(Array.isArray(data.tasks) ? data.tasks : []);
+      setTimeEntries(Array.isArray(data.timeEntries) ? data.timeEntries : []);
+      setScopeChanges(Array.isArray(data.scopeChanges) ? data.scopeChanges : []);
+      setPaymentRecords(Array.isArray(data.paymentRecords) ? data.paymentRecords : []);
+      if (data.currency) setCurrency(data.currency);
+      if (data.rateInputs && typeof data.rateInputs === "object") setRateInputs(data.rateInputs);
+      if (data.proposal && typeof data.proposal === "object") setProposal(data.proposal);
+      setNotice("Backup imported. Your restored workspace is being saved in this browser.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not import this backup.");
+    }
+  }
+
+  function recordPayment(project: Project) {
+    const input = paymentInputs[project.id] || { amount: "", date: localDateKey(), method: "Bank transfer", note: "" };
+    const amount = Number(input.amount);
+    const balance = Math.max(0, getProjectValue(project) - project.paid);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > balance) {
+      setNotice(`Enter a payment greater than zero and no more than the remaining ${money(balance, currency)}.`);
+      return;
+    }
+    const record: PaymentRecord = { id: Date.now(), projectId: project.id, amount, date: input.date || localDateKey(), method: input.method || "Other", note: input.note.trim() };
+    setPaymentRecords((items) => [...items, record]);
+    setProjects((items) => items.map((item) => item.id === project.id ? { ...item, paid: Math.min(getProjectValue(item), item.paid + amount) } : item));
+    setPaymentInputs((items) => ({ ...items, [project.id]: { amount: "", date: localDateKey(), method: "Bank transfer", note: "" } }));
+    setNotice(`${money(amount, currency)} payment recorded for ${project.name}.`);
+  }
+
+  async function copyPaymentFollowUp(project: Project) {
+    const balance = Math.max(0, getProjectValue(project) - project.paid);
+    const due = project.paymentDue ? ` The agreed payment date was ${project.paymentDue}.` : "";
+    const greeting = project.client === "Unassigned" ? "Hello," : `Hello ${project.client},`;
+    const message = `${greeting}\n\nI hope you are well. I am following up on the outstanding balance of ${money(balance, currency)} for ${project.name}.${due} Please let me know when I can expect the payment, or if you need me to resend the invoice.\n\nThank you.`;
+    try {
+      await navigator.clipboard.writeText(message);
+      setNotice("Payment follow-up copied. Review it and send it through your usual channel.");
+    } catch {
+      setNotice("Clipboard access is unavailable in this browser. Use the invoice details to follow up.");
+    }
+  }
+
+  function downloadProposal() {
+    if (
+      !proposal.client.trim() ||
+      !proposal.project.trim() ||
+      !proposal.deliverables.trim() ||
+      !proposal.amount ||
+      Number(proposal.amount) <= 0
+    ) {
+      setNotice(
+        "Add the client, project, deliverables and a valid investment before downloading the proposal.",
+      );
+      setSection("Proposals");
+      return;
+    }
+    const escapeHtml = (value: string) =>
+      value.replace(
+        /[&<>"']/g,
+        (character) =>
+          ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character] ||
+          character,
+      );
+    const content = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(proposal.project)} — Project proposal</title><style>*{box-sizing:border-box}body{margin:0;padding:48px;background:#f4f4f0;color:#171a18;font:15px/1.65 Arial,sans-serif}.sheet{max-width:780px;margin:0 auto;padding:64px;background:white}header{border-bottom:2px solid #171a18;padding-bottom:28px}.eyebrow{font-size:11px;letter-spacing:.2em;font-weight:700;color:#65733d}h1{font-size:38px;line-height:1.12;letter-spacing:-.04em;margin:22px 0 8px}.muted{color:#70756f}section{margin-top:34px}h2{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#70756f}p{white-space:pre-wrap}.investment{font-size:32px;font-weight:700}.footer{margin-top:56px;padding-top:18px;border-top:1px solid #ddd;color:#777;font-size:11px}@media print{body{padding:0;background:white}.sheet{max-width:none;padding:0;box-shadow:none}@page{margin:18mm}}</style></head><body><main class="sheet"><header><div class="eyebrow">PROJECT PROPOSAL</div><h1>${escapeHtml(proposal.project)}</h1><div class="muted">Prepared for ${escapeHtml(proposal.client)}</div></header><section><h2>Scope & deliverables</h2><p>${escapeHtml(proposal.deliverables)}</p></section><section><h2>Timeline</h2><p>${escapeHtml(proposal.timeline || "To be agreed")}</p></section><section><h2>Project investment</h2><p class="investment">${escapeHtml(money(Number(proposal.amount), currency))}</p></section><section><h2>Terms</h2><p>${escapeHtml(proposal.terms || "To be agreed in writing before work begins.")}</p></section><div class="footer">Prepared with Freelancer OS · ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div></main></body></html>`;
+    const url = URL.createObjectURL(new Blob([content], { type: "text/html;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "project-proposal.html";
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setNotice(
+      "Print-ready proposal downloaded. Open it in a browser and choose Print → Save as PDF to create a PDF copy.",
+    );
+  }
+
+  function downloadInvoice(project: Project) {
+    const escapeHtml = (value: string) =>
+      value.replace(
+        /[&<>"']/g,
+        (character) =>
+          ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character] ||
+          character,
+      );
+    const invoiceNo = `FO-${String(project.id).slice(-7)}`;
+    const invoiceValue = getProjectValue(project);
+    const approvedChanges = scopeChanges.filter(
+      (change) => change.projectId === project.id && change.status === "Approved",
+    );
+    const changeRows = approvedChanges
+      .map(
+        (change) =>
+          `<tr><td>Approved change: ${escapeHtml(change.title)}</td><td class="right">${escapeHtml(money(change.fee, currency))}</td></tr>`,
+      )
+      .join("");
+    const balance = Math.max(0, invoiceValue - project.paid);
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice ${invoiceNo}</title><style>*{box-sizing:border-box}body{margin:0;padding:40px;background:#f3f4f0;color:#171a18;font:14px/1.6 Arial,sans-serif}.sheet{max-width:760px;margin:auto;background:white;padding:58px}header{display:flex;justify-content:space-between;gap:24px;border-bottom:2px solid #171a18;padding-bottom:28px}.eyebrow{font-size:11px;letter-spacing:.18em;font-weight:700;color:#68733f}h1{font-size:38px;letter-spacing:-.04em;margin:12px 0}.muted{color:#72776f}.meta{text-align:right}.details{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:34px 0}.label{font-size:10px;letter-spacing:.14em;color:#777;text-transform:uppercase}table{width:100%;border-collapse:collapse;margin-top:28px}td{padding:15px 0;border-bottom:1px solid #ddd}.right{text-align:right}.total{margin:28px 0 0 auto;max-width:280px}.total div{display:flex;justify-content:space-between;padding:8px 0}.balance{font-size:24px;font-weight:700;border-top:2px solid #171a18;margin-top:8px;padding-top:14px!important}.note{margin-top:44px;padding-top:20px;border-top:1px solid #ddd;color:#777;font-size:12px}@media print{body{padding:0;background:white}.sheet{padding:0;max-width:none}@page{margin:18mm}}</style></head><body><main class="sheet"><header><div><div class="eyebrow">INVOICE</div><h1>${escapeHtml(project.name)}</h1><div class="muted">Invoice ${invoiceNo}</div></div><div class="meta"><div class="label">Issue date</div><strong>${new Date().toLocaleDateString()}</strong><div class="label" style="margin-top:12px">Payment status</div><strong>${balance <= 0 ? "Paid" : project.paid > 0 ? "Partially paid" : "Payment due"}</strong></div></header><div class="details"><div><div class="label">Bill to</div><strong>${escapeHtml(project.client)}</strong></div><div><div class="label">Project due date</div><strong>${escapeHtml(project.due || "As agreed")}</strong></div></div><table><tr><td><strong>Description</strong></td><td class="right"><strong>Amount</strong></td></tr><tr><td>Original scope: ${escapeHtml(project.name)}</td><td class="right">${escapeHtml(money(project.value, currency))}</td></tr>${changeRows}</table><div class="total"><div><span>Invoice total</span><strong>${escapeHtml(money(invoiceValue, currency))}</strong></div><div><span>Payment recorded</span><strong>${escapeHtml(money(project.paid, currency))}</strong></div><div class="balance"><span>Balance due</span><strong>${escapeHtml(money(balance, currency))}</strong></div></div><div class="note">Payment instructions and applicable tax details should be added and verified before sending. This document is a billing template; it does not issue a tax invoice or collect payment. Prepared with Freelancer OS.</div></main></body></html>`;
+    const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `invoice-${invoiceNo}.html`;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setNotice(
+      `Invoice ${invoiceNo} downloaded. Review tax details and payment instructions before sending.`,
+    );
+  }
+
+  if (!accessChecked || !ready || !cloudResolved || authError) {
+    return (
+      <main className="grid min-h-dvh place-items-center bg-[#F4F7FB] px-5 text-[#1B2A41]">
+        <section className="fos-card w-full max-w-md rounded-3xl p-7 text-center">
+          <BrandLogo markSize={38} />
+          <h1 className="mt-6 text-xl font-semibold">{authError ? "Account verification unavailable" : !accessChecked ? "Checking your account…" : "Loading your private workspace…"}</h1>
+          <p className="mt-3 text-sm leading-6 text-[#62738B]">{authError || (!accessChecked ? "Your private workspace will open after we confirm your sign-in." : "We are securely loading your account records.")}</p>
+          {authError && <a href="/account?next=/app" className="fos-primary-button mt-5 inline-flex rounded-full px-5 py-3 text-sm font-bold">Go to sign in</a>}
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-dvh bg-[#F4F7FB] text-[#1B2A41]">
+      <a href="#workspace-content" className="sr-only z-50 rounded-lg bg-white px-4 py-3 text-sm font-semibold text-[#1B2A41] focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to workspace content</a>
+      <div className="flex min-h-dvh">
+        <aside className="workspace-sidebar sticky top-0 hidden h-dvh w-[252px] shrink-0 border-r border-[#DCE4EF] bg-white px-4 py-6 lg:flex lg:flex-col">
+          <a href="/" className="mb-10 px-3 transition-opacity hover:opacity-80" aria-label="Freelancer OS home">
+            <BrandLogo markSize={38} />
+          </a>
+          <div className="mb-3 px-3 text-xs font-bold uppercase tracking-[.16em] text-[#65758B]">WORKSPACE</div>
+          <nav className="space-y-1" aria-label="Workspace navigation">
+            {nav.map((item) => (
+              <button key={item.label} onClick={() => setSection(item.target)} aria-current={activeNavTarget === item.target ? "page" : undefined}
+                className={`group flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm transition-colors ${activeNavTarget === item.target ? "bg-[#EEF1FF] font-semibold text-[#3F5EDB]" : "text-[#62738B] hover:bg-[#F4F7FB] hover:text-[#1B2A41]"}`}>
+                <span className={`grid h-8 w-8 place-items-center rounded-lg ${activeNavTarget === item.target ? "bg-white text-[#4968E8] shadow-sm" : "bg-[#F4F7FB] text-[#62738B] group-hover:bg-white"}`}><WorkspaceIcon name={item.icon} /></span>
+                {item.label}
+                {activeNavTarget === item.target && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#4968E8]" />}
+              </button>
+            ))}
+          </nav>
+          <div className="mt-auto rounded-2xl border border-[#DCE4EF] bg-[#F7F9FC] p-4">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#1B2A41]">
+              <span className={`h-2 w-2 rounded-full ${account && cloudReady ? "bg-[#36AFA0]" : "bg-[#D39A3B]"}`} />{account ? cloudReady ? "Cloud workspace" : "Account workspace" : "Saved on this device"}
+            </div>
+            <p className="mt-2 text-xs leading-5 text-[#62738B]">{account ? account.email : "Your records stay in this browser. Export a backup regularly."}</p>
+            {accountServices && <a href="/account" className="mt-3 inline-block text-xs font-semibold text-[#4968E8] hover:underline">Account settings ↗</a>}
+          </div>
+        </aside>
+        <section className="min-w-0 flex-1">
+          <header className="sticky top-0 z-20 flex min-h-[76px] items-center justify-between border-b border-[#DCE4EF] bg-white/90 px-5 backdrop-blur-xl sm:px-8 lg:px-10">
+            <div className="min-w-0">
+              <a href="/" className="mb-1 inline-flex lg:hidden" aria-label="Freelancer OS home"><BrandLogo markSize={27} /></a>
+              <h1 className="fos-type-section">{nav.find((item) => item.target === section)?.label ?? section}</h1>
+              <p className="mt-0.5 hidden text-xs text-[#65758B] sm:block">A clearer view of the business behind your work.</p>
+            </div>
+            <div className="flex items-center gap-2 sm:gap-3">
+              <span className="hidden items-center gap-2 rounded-full border border-[#DCE4EF] bg-[#F7F9FC] px-3 py-2 text-xs font-semibold text-[#62738B] sm:inline-flex">
+                <span className={`h-1.5 w-1.5 rounded-full ${account && cloudReady ? "bg-[#36AFA0]" : "bg-[#D39A3B]"}`} />{account ? cloudReady ? "CLOUD SYNC" : "SYNC CHECK" : "SAVED LOCALLY"}
+              </span>
+              <button onClick={() => setSection("Projects")} className="fos-primary-button min-h-10 rounded-xl px-4 text-xs">
+                <span aria-hidden="true" className="text-base leading-none">+</span><span className="hidden sm:inline">New project</span><span className="sm:hidden">New</span>
+              </button>
+              {accountServices && <a href="/account" aria-label="Account settings" className="grid h-10 w-10 place-items-center rounded-xl border border-[#DCE4EF] bg-white text-xs font-semibold text-[#62738B] hover:bg-[#F4F7FB]">{account ? account.email.slice(0,1).toUpperCase() : "A"}</a>}
+            </div>
+          </header>
+          <div className="border-b border-[#DCE4EF] bg-[#F8FAFD] px-5 py-2.5 text-xs text-[#62738B] sm:px-8 lg:px-10">
+            <span className="font-semibold text-[#4968E8]">{account ? "Cloud workspace." : "Local workspace."}</span>{" "}{cloudStatus} <span className="text-[#65758B]">Keep a backup of important records.</span>
+          </div>
+          <div id="workspace-content" className="mx-auto max-w-[1320px] px-5 py-7 pb-28 sm:px-8 lg:px-10 lg:py-9 lg:pb-12">
+            <div role="status" aria-live="polite" className="mb-6 flex items-start gap-3 rounded-xl border border-[#DCE4EF] bg-white px-4 py-3 text-xs leading-5 text-[#62738B] shadow-[0_2px_8px_rgba(28,48,82,.025)]">
+              <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#EEF1FF] text-xs font-bold text-[#4968E8]">i</span>
+              <span>{notice}</span>
+            </div>
+            {section === "Today" && (() => {
+              const today = localDateKey();
+              const addDays = (key: string, days: number) => {
+                const date = new Date(`${key}T12:00:00`);
+                date.setDate(date.getDate() + days);
+                return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+              };
+              const weekEnd = addDays(today, 7);
+              const openTasks = tasks.filter((task) => !task.done);
+              const overdueTasks = openTasks.filter((task) => task.due && task.due < today);
+              const todayTasks = openTasks.filter((task) => task.due === today);
+              const proposedChanges = scopeChanges.filter((change) => change.status === "Proposed");
+              const unpaidProjects = projects.filter((project) => getProjectValue(project) > project.paid);
+              const paymentOverdue = unpaidProjects.filter((project) => project.paymentDue && project.paymentDue < today);
+              const upcomingProjects = projects.filter((project) => project.status !== "Completed" && project.due && project.due >= today && project.due <= weekEnd);
+              const actions = [
+                ...proposedChanges.map((change) => ({ key: `scope-${change.id}`, eyebrow: "CLIENT APPROVAL", title: `Resolve “${change.title}”`, detail: "A proposed scope change is waiting. Confirm the fee, time and approval evidence before doing the extra work.", target: "Scope Control", label: "Review change", tone: "attention" as const })),
+                ...overdueTasks.map((task) => ({ key: `task-${task.id}`, eyebrow: "OVERDUE TASK", title: task.title, detail: `${projects.find((project) => project.id === task.projectId)?.name || "Unlinked task"} · Due ${task.due}`, target: "Tasks", label: "Open task", tone: "attention" as const, taskId: task.id })),
+                ...todayTasks.map((task) => ({ key: `today-${task.id}`, eyebrow: "DUE TODAY", title: task.title, detail: projects.find((project) => project.id === task.projectId)?.name || "Unlinked task", target: "Tasks", label: "Open task", tone: "today" as const, taskId: task.id })),
+                ...paymentOverdue.map((project) => ({ key: `payment-${project.id}`, eyebrow: "PAYMENT FOLLOW-UP", title: `${money(getProjectValue(project) - project.paid, currency)} outstanding`, detail: `${project.client} · ${project.name} · Payment due ${project.paymentDue}`, target: "Projects", label: "Review balance", tone: "attention" as const })),
+                ...upcomingProjects.map((project) => ({ key: `deadline-${project.id}`, eyebrow: "UPCOMING DEADLINE", title: project.name, detail: `${project.client} · Due ${project.due}`, target: "Projects", label: "Review project", tone: "today" as const })),
+                ...unpaidProjects.filter((project) => !paymentOverdue.some((item) => item.id === project.id)).map((project) => ({ key: `balance-${project.id}`, eyebrow: "OPEN BALANCE", title: `${money(getProjectValue(project) - project.paid, currency)} to collect`, detail: `${project.client} · ${project.name}${project.paymentDue ? ` · Due ${project.paymentDue}` : " · No payment due date recorded"}`, target: "Projects", label: "Review balance", tone: "normal" as const })),
+                ...openTasks.filter((task) => !task.due || task.due > today).filter((task) => !todayTasks.some((item) => item.id === task.id)).map((task) => ({ key: `later-${task.id}`, eyebrow: "NEXT TASK", title: task.title, detail: `${projects.find((project) => project.id === task.projectId)?.name || "Unlinked task"}${task.due ? ` · Due ${task.due}` : " · No due date"}`, target: "Tasks", label: "Open task", tone: "normal" as const, taskId: task.id })),
+              ].slice(0, 8);
+              const active = projects.filter((project) => project.status !== "Completed");
+              const totalOutstanding = unpaidProjects.reduce((sum, project) => sum + getProjectValue(project) - project.paid, 0);
+              const hasRecords = clients.length > 0 || projects.length > 0 || tasks.length > 0 || scopeChanges.length > 0 || expenses.length > 0 || timeEntries.length > 0 || paymentRecords.length > 0;
+              return (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#4968E8]">YOUR BUSINESS COMMAND CENTER</p>
+                      <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Good work starts with clarity.</h2>
+                      <p className="mt-2 max-w-2xl text-sm leading-6 text-[#62738B]">Your priorities, commitments and money that needs attention—built from the records in this workspace.</p>
+                    </div>
+                    <div className="rounded-full border border-[#DCE4EF] bg-white px-4 py-2 text-xs text-[#62738B]">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</div>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    {[
+                      { label: "Active projects", value: String(active.length), target: "Projects" },
+                      { label: "Open tasks", value: String(openTasks.length), target: "Tasks" },
+                      { label: "Needs attention", value: String(proposedChanges.length + overdueTasks.length + paymentOverdue.length), target: proposedChanges.length ? "Scope Control" : overdueTasks.length ? "Tasks" : "Projects" },
+                      { label: "Outstanding", value: money(totalOutstanding, currency), target: "Projects" },
+                    ].map((item) => (
+                      <button key={item.label} onClick={() => setSection(item.target)} className="fos-card p-5 text-left transition hover:border-[#4968E8]/40">
+                        <span className="block text-xs text-[#62738B]">{item.label}</span>
+                        <span className="mt-2 block text-2xl font-semibold tracking-tight text-[#1B2A41]">{item.value}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="grid items-start gap-5 xl:grid-cols-[1.45fr_.75fr]">
+                    <section className="fos-card p-5 sm:p-6">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#4968E8]">ACTION QUEUE</p>
+                          <h3 className="mt-2 text-xl font-semibold">What needs your attention</h3>
+                        </div>
+                        <span className="rounded-full bg-[#EAF0F8] px-3 py-1.5 text-xs font-semibold text-[#62738B]">{actions.length} priorities</span>
+                      </div>
+                      {actions.length ? (
+                        <div className="mt-5 divide-y divide-[#DCE4EF]">
+                          {actions.map((item) => (
+                            <div key={item.key} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center">
+                              <div className="min-w-0 flex-1">
+                                <div className={`text-xs font-bold tracking-[.14em] ${item.tone === "attention" ? "text-[#B45309]" : item.tone === "today" ? "text-[#4968E8]" : "text-[#62738B]"}`}>{item.eyebrow}</div>
+                                <div className="mt-1 font-semibold text-[#1B2A41]">{item.title}</div>
+                                <p className="mt-1 text-xs leading-5 text-[#62738B]">{item.detail}</p>
+                              </div>
+                              <div className="flex shrink-0 flex-wrap gap-2">
+                                {"taskId" in item && item.taskId ? <button onClick={() => setTasks((current) => current.map((task) => task.id === item.taskId ? { ...task, done: true } : task))} className="fos-secondary-button rounded-full px-3 py-2 text-xs font-semibold">Complete</button> : null}
+                                <button onClick={() => setSection(item.target)} className="fos-primary-button rounded-full px-4 py-2 text-xs font-semibold">{item.label} ↗</button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="mt-5 rounded-2xl bg-[#F4F7FB] p-6">
+                          <div className="text-lg font-semibold">{hasRecords ? "You're clear for now." : "Start with one real client project."}</div>
+                          <p className="mt-2 max-w-lg text-sm leading-6 text-[#62738B]">{hasRecords ? "There are no overdue tasks, proposed scope changes, near-term deadlines or outstanding balances in your current records. Add the next commitment as it comes in." : "Add a project with its agreed fee and delivery date. Then keep its tasks, time, scope and payments together here."}</p>
+                          <button onClick={() => setSection(hasRecords ? "Tasks" : "Projects")} className="fos-primary-button mt-4 rounded-full px-5 py-3 text-sm font-semibold">{hasRecords ? "Plan the next task" : "Create a project"} ↗</button>
+                        </div>
+                      )}
+                      {actions.length > 0 && <button onClick={() => setSection("Tasks")} className="mt-5 text-xs font-semibold text-[#4968E8]">Open full work queue ↗</button>}
+                    </section>
+                    <div className="space-y-5">
+                      <section className="fos-card p-5 sm:p-6">
+                        <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#4968E8]">KEEP WORK MOVING</p>
+                        <h3 className="mt-2 text-lg font-semibold">Your active projects</h3>
+                        <div className="mt-4 space-y-3">
+                          {active.slice(0, 4).map((project) => (
+                            <button key={project.id} onClick={() => setSection("Projects")} className="flex w-full items-start justify-between gap-3 rounded-xl bg-[#F4F7FB] p-3 text-left transition hover:bg-[#EAF0F8]">
+                              <span className="min-w-0"><span className="block truncate text-sm font-semibold">{project.name}</span><span className="mt-1 block truncate text-xs text-[#62738B]">{project.client}</span></span>
+                              <span className="shrink-0 text-xs font-semibold text-[#4968E8]">{project.due || "No deadline"}</span>
+                            </button>
+                          ))}
+                          {!active.length && <p className="text-sm text-[#62738B]">No active projects yet.</p>}
+                        </div>
+                        <button onClick={() => setSection("Projects")} className="mt-4 text-xs font-semibold text-[#4968E8]">View all projects ↗</button>
+                      </section>
+                      <section className="fos-card p-5 sm:p-6">
+                        <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#4968E8]">A HEALTHY DAILY LOOP</p>
+                        <div className="mt-4 space-y-3 text-sm">
+                          {[{ label: "Move a client forward", target: "Clients" }, { label: "Deliver the agreed work", target: "Tasks" }, { label: "Protect project value", target: "Time & Profit" }, { label: "Collect what you've earned", target: "Projects" }].map((step, index) => <button key={step.label} onClick={() => setSection(step.target)} className="flex w-full items-center gap-3 text-left text-[#62738B] hover:text-[#1B2A41]"><span className="grid h-6 w-6 place-items-center rounded-full bg-[#EAF0F8] text-xs font-bold text-[#4968E8]">{index + 1}</span>{step.label}<span className="ml-auto text-[#4968E8]">↗</span></button>)}
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+            {section === "More" && (
+              <div>
+                <div className="mb-7 max-w-2xl">
+                  <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#4968E8]">TOOLS WHEN YOU NEED THEM</p>
+                  <h2 className="mt-2 text-3xl font-semibold tracking-tight">Everything else, out of your way.</h2>
+                  <p className="mt-3 text-sm leading-6 text-[#62738B]">The main workflow stays focused on projects. Open these supporting tools when a specific job calls for them.</p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  {[{title:"Proposals & documents",body:"Prepare client proposals and print-ready project documents.",target:"Proposals"},{title:"Time & project performance",body:"Track work sessions, labour cost and estimated project contribution.",target:"Time & Profit"},{title:"Pricing setup",body:"Set your hourly floor, project estimate and margin assumptions.",target:"Pricing"},{title:"Scope control",body:"Record extra requests and track approval evidence.",target:"Scope Control"},{title:"Business expenses",body:"Record direct project costs and overheads.",target:"Expenses"}].map((item) => <button key={item.target} onClick={() => setSection(item.target)} className="rounded-2xl border border-[#DCE4EF] bg-white p-6 text-left transition hover:border-[#4968E8]/30"><span className="text-base font-semibold">{item.title}</span><span className="mt-2 block text-sm leading-6 text-[#62738B]">{item.body}</span><span className="mt-5 block text-xs font-semibold text-[#4968E8]">Open tool ↗</span></button>)}
+                </div>
+              </div>
+            )}
+            {section === "Pricing" && (
+              <div className="grid gap-5 xl:grid-cols-[1fr_.85fr]">
+                <div className={panelClass}>
+                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#4968E8]">
+                    Rate calculator
+                  </div>
+                  <h2 className="mt-3 text-2xl font-semibold">Know your minimum.</h2>
+                  <p className="mt-2 text-sm leading-6 text-[#62738B]">
+                    Set your monthly income target, business costs and realistic billable hours.
+                  </p>
+                  <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                    <label className="block">
+                      <span className="mb-2 block text-xs text-[#62738B]">Currency</span>
+                      <select
+                        className={inputClass}
+                        value={currency}
+                        onChange={(e) => {
+                          const next = e.target.value as Currency;
+                          const hasRecords =
+                            projects.length > 0 ||
+                            expenses.length > 0 ||
+                            Boolean(proposal.amount) ||
+                            rateInputs.monthlyPay !== "4200" ||
+                            rateInputs.expenses !== "650";
+                          if (
+                            next !== currency &&
+                            hasRecords &&
+                            !confirm(
+                              "Changing currency only changes the displayed currency label. It does not convert existing amounts. Continue?",
+                            )
+                          )
+                            return;
+                          setCurrency(next);
+                        }}
+                      >
+                        {CURRENCIES.map((code) => (
+                          <option key={code} value={code}>
+                            {code}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <p className="sm:col-span-2 -mt-1 text-xs leading-5 text-[#62738B]">
+                      Choose one currency for this workspace. Currency selection formats amounts; it
+                      does not convert exchange rates. Set it before entering records.
+                    </p>
+                    {[
+                      ["Monthly income target", "monthlyPay"],
+                      ["Monthly overhead (excluding project costs)", "expenses"],
+                      ["Billable hours per month", "hours"],
+                      ["Estimated project hours", "projectHours"],
+                      ["Contingency (%)", "contingency"],
+                      ["Target gross margin (%)", "targetMargin"],
+                    ].map(([label, key]) => (
+                      <label key={key} className="block">
+                        <span className="mb-2 block text-xs text-[#62738B]">{label}</span>
+                        <input
+                          className={inputClass}
+                          type="number"
+                          min="0"
+                          max={key === "targetMargin" ? "90" : undefined}
+                          value={
+                            rateInputs[key as keyof typeof rateInputs] ??
+                            (key === "targetMargin" ? "20" : "")
+                          }
+                          onChange={(e) => setRateInputs((v) => ({ ...v, [key]: e.target.value }))}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </div>
+                <div className="rounded-2xl bg-[#4968E8] p-6 text-[#FFFFFF]">
+                  <div className="text-xs font-bold uppercase tracking-[.16em] text-white">
+                    Your estimate
+                  </div>
+                  <div className="mt-8 text-sm font-medium text-white">Minimum hourly rate</div>
+                  <div className="mt-1 text-5xl font-semibold tracking-tight">
+                    {money(hourlyFloor, currency)}
+                    <span className="text-base"> / hr</span>
+                  </div>
+                  <div className="mt-8 border-t border-white/25 pt-5">
+                    <div className="text-sm font-medium text-white">Suggested project quote</div>
+                    <div className="mt-1 text-4xl font-semibold">{money(quote, currency)}</div>
+                    <div className="mt-3 flex items-center justify-between border-t border-white/25 pt-3 text-xs text-white">
+                      <span>Cost + contingency</span>
+                      <span>{money(projectCostWithBuffer, currency)}</span>
+                    </div>
+                    <p className="mt-3 text-xs leading-5 text-white">
+                      The quote is calculated to leave your selected gross margin after the
+                      estimated labour cost and contingency. It is a planning floor, not a guarantee
+                      that the market will accept the price. Add project-specific costs separately
+                      when preparing the proposal.
+                    </p>
+                    <button
+                      onClick={() => {
+                        setProposal((v) => ({ ...v, amount: quote.toFixed(2) }));
+                        setSection("Proposals");
+                        setNotice(
+                          "Your pricing estimate has been added to a new proposal. Complete the client and scope details before downloading.",
+                        );
+                      }}
+                      className="mt-6 w-full rounded-full bg-[#1B2A41] px-5 py-3 text-sm font-bold text-[#FFFFFF] transition hover:bg-[#30415D]"
+                    >
+                      Use this quote in a proposal →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+            {section === "Clients" && (
+              <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
+                <div className={panelClass}>
+                  <h2 className="text-xl font-semibold">Add a client</h2>
+                  <p className="mt-2 text-xs text-[#62738B]">Keep your contact list organized.</p>
+                  <div className="mt-5 space-y-3">
+                    <label className="block fos-type-label text-[#62738B]">Client name
+                      <input
+                        className={`${inputClass} mt-2`}
+                        placeholder="e.g. Alex Morgan"
+                        maxLength={200}
+                        autoComplete="name"
+                        value={newClient.name}
+                        onChange={(e) => setNewClient((v) => ({ ...v, name: e.target.value }))}
+                      />
+                    </label>
+                    <label className="block fos-type-label text-[#62738B]">Company · optional
+                      <input
+                        className={`${inputClass} mt-2`}
+                        placeholder="Company or organization"
+                        maxLength={200}
+                        autoComplete="organization"
+                        value={newClient.company}
+                        onChange={(e) => setNewClient((v) => ({ ...v, company: e.target.value }))}
+                      />
+                    </label>
+                    <label className="block fos-type-label text-[#62738B]">Email · optional
+                      <input
+                        className={`${inputClass} mt-2`}
+                        placeholder="name@example.com"
+                        maxLength={254}
+                        type="email"
+                        autoComplete="email"
+                        value={newClient.email}
+                        onChange={(e) => setNewClient((v) => ({ ...v, email: e.target.value }))}
+                      />
+                    </label>
+                    <button
+                      onClick={addClient}
+                      className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold"
+                    >
+                      Save client
+                    </button>
+                  </div>
+                </div>
+                <div className={panelClass}>
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xl font-semibold">Client directory</h2>
+                    <span className="text-xs text-[#62738B]">{clients.length} contacts</span>
+                  </div>
+                  <div className="mt-5 space-y-3">
+                    {clients.length ? (
+                      clients.map((c) => (
+                        <div
+                          key={c.id}
+                          className="flex items-center justify-between gap-3 rounded-xl bg-[#F4F7FB] p-4"
+                        >
+                          <div>
+                            <div className="text-sm font-medium">{c.name}</div>
+                            <div className="mt-1 text-xs text-[#62738B]">
+                              {c.company || "No company"} · {c.email || "No email"}
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => setClients((v) => v.filter((x) => x.id !== c.id))}
+                            aria-label={`Remove client ${c.name}`}
+                            className="text-xs text-[#62738B] hover:text-red-700"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="rounded-xl bg-[#F4F7FB] p-4 text-sm text-[#62738B]">
+                        Your client list is empty. Add a client to keep their details ready for
+                        projects and proposals.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+            {section === "Projects" && (
+              <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
+                <div className={panelClass}>
+                  <p className="text-xs font-bold uppercase tracking-[.18em] text-[#4968E8]">
+                    {projects.length === 0 ? "START HERE · ABOUT 1 MINUTE" : "NEW WORK"}
+                  </p>
+                  <h2 className="mt-2 text-xl font-semibold">{projects.length === 0 ? "Add your first project." : "Create a project."}</h2>
+                  <p className="mt-2 text-sm leading-6 text-[#62738B]">
+                    Start with the project name and agreed fee. You can add the rest later.
+                  </p>
+                  <div className="mt-5 space-y-3">
+                    <label className="block">
+                      <span className="mb-2 block text-xs text-[#62738B]">What are you working on?</span>
+                      <input
+                        className={inputClass}
+                        placeholder="e.g. Brand photoshoot"
+                        maxLength={200}
+                        value={newProject.name}
+                        onChange={(e) => setNewProject((v) => ({ ...v, name: e.target.value }))}
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="mb-2 block text-xs text-[#62738B]">Agreed project fee ({currency})</span>
+                      <input
+                        className={inputClass}
+                        type="number"
+                        min="0"
+                        step="any"
+                        placeholder="e.g. 1200"
+                        value={newProject.value}
+                        onChange={(e) => setNewProject((v) => ({ ...v, value: e.target.value }))}
+                      />
+                    </label>
+                    {clients.length > 0 && (
+                      <label className="block">
+                        <span className="mb-2 block text-xs text-[#62738B]">Client · optional</span>
+                        <select
+                          className={inputClass}
+                          value={newProject.client}
+                          onChange={(e) => setNewProject((v) => ({ ...v, client: e.target.value }))}
+                        >
+                          <option value="">Add client later</option>
+                          {clients.map((c) => (
+                            <option key={c.id} value={c.company || c.name}>
+                              {c.company || c.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    {newProject.value && Number(newProject.value) > 0 && newProject.estimatedHours && Number(newProject.estimatedHours) > 0 && (
+                      <div className="rounded-xl border border-[#4968E8]/20 bg-[#4968E8]/[.06] p-4" aria-live="polite">
+                        <p className="text-xs font-bold uppercase tracking-[.14em] text-[#4968E8]">Quick project check</p>
+                        <p className="mt-2 text-sm font-semibold">{money(Number(newProject.value) - Number(newProject.estimatedHours) * hourlyFloor, currency)}</p>
+                        <p className="mt-1 text-xs leading-5 text-[#62738B]">Estimated contribution after your labour-cost allowance. Based on {newProject.estimatedHours} hours and your current pricing settings; not a guaranteed profit figure.</p>
+                      </div>
+                    )}
+                    <details className="rounded-xl border border-[#DCE4EF] px-4 py-3">
+                      <summary className="cursor-pointer text-sm font-medium text-[#62738B]">Add details (optional)</summary>
+                      <div className="mt-4 space-y-3">
+                        <label className="block">
+                          <span className="mb-2 block text-xs text-[#62738B]">Estimated hours</span>
+                          <input className={inputClass} type="number" min="0" step="0.5" placeholder="e.g. 12" value={newProject.estimatedHours} onChange={(e) => setNewProject((v) => ({ ...v, estimatedHours: e.target.value }))} />
+                        </label>
+                        <label className="block">
+                          <span className="mb-2 block text-xs text-[#62738B]">Agreed scope and deliverables</span>
+                          <textarea className={`${inputClass} min-h-20`} placeholder="What will you deliver?" maxLength={10000} value={newProject.scopeSummary} onChange={(e) => setNewProject((v) => ({ ...v, scopeSummary: e.target.value }))} />
+                        </label>
+                        <label className="block">
+                          <span className="mb-2 block text-xs text-[#62738B]">Delivery date</span>
+                          <input className={inputClass} type="date" value={newProject.due} onChange={(e) => setNewProject((v) => ({ ...v, due: e.target.value }))} />
+                        </label>
+                        <label className="block">
+                          <span className="mb-2 block text-xs text-[#62738B]">Agreed payment date · optional</span>
+                          <input className={inputClass} type="date" value={newProject.paymentDue} onChange={(e) => setNewProject((v) => ({ ...v, paymentDue: e.target.value }))} />
+                        </label>
+                        <label className="block">
+                          <span className="mb-2 block text-xs text-[#62738B]">Included revision rounds</span>
+                          <input className={inputClass} type="number" min="0" step="1" value={newProject.includedRevisions} onChange={(e) => setNewProject((v) => ({ ...v, includedRevisions: e.target.value }))} />
+                        </label>
+                      </div>
+                    </details>
+                    <button onClick={addProject} className="fos-primary-button w-full rounded-xl px-4 py-3.5 text-sm font-bold">
+                      {projects.length === 0 ? "Create my first project" : "Create project"}
+                    </button>
+                    <p className="text-center text-xs text-[#62738B]">You can edit these details at any time.</p>
+                  </div>
+                </div>
+                <div className={panelClass}>
+                  <h2 className="text-xl font-semibold">Project tracker</h2>
+                  <p className="mt-2 text-xs leading-5 text-[#62738B]">
+                    Update delivery status and record payments you receive. This tracker does not
+                    process payments.
+                  </p>
+                  <div className="mt-5 space-y-3">
+                    {projects.length ? (
+                      projects.map((p) => (
+                        <div key={p.id} className="rounded-xl border border-[#DCE4EF] p-4">
+                          <div className="flex flex-wrap justify-between gap-3">
+                            <div>
+                              <div className="text-sm font-semibold">{p.name}</div>
+                              <div className="mt-1 text-xs text-[#62738B]">
+                                {p.client} · Delivery: {p.due || "No deadline"}
+                                {p.paymentDue ? ` · Payment due: ${p.paymentDue}${p.paymentDue < localDateKey() && p.paid < getProjectValue(p) ? " · OVERDUE" : ""}` : ""}
+                              </div>
+                              {p.scopeSummary && (
+                                <div className="mt-2 max-w-xl text-xs leading-5 text-[#62738B]">
+                                  {p.scopeSummary}
+                                </div>
+                              )}
+                              <div className="mt-1 text-xs text-[#62738B]">
+                                {p.usedRevisions ?? 0} / {p.includedRevisions ?? 2} included
+                                revisions used
+                              </div>
+                            </div>
+                            <div className="text-sm font-semibold">
+                              {money(getProjectValue(p), currency)}
+                            </div>
+                          </div>
+                          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                            <label className="sr-only" htmlFor={`project-status-${p.id}`}>Project status for {p.name}</label>
+                            <select
+                              id={`project-status-${p.id}`}
+                              className="rounded-lg border border-[#DCE4EF] bg-[#EAF0F8] px-3 py-2 text-xs"
+                              value={p.status}
+                              onChange={(e) =>
+                                setProjects((v) =>
+                                  v.map((x) =>
+                                    x.id === p.id ? { ...x, status: e.target.value } : x,
+                                  ),
+                                )
+                              }
+                            >
+                              <option>Discovery</option>
+                              <option>Proposal sent</option>
+                              <option>In progress</option>
+                              <option>Completed</option>
+                            </select>
+                            <div className="text-xs text-[#62738B]">Received {money(p.paid, currency)} · Outstanding {money(Math.max(0, getProjectValue(p) - p.paid), currency)}</div>
+                            <button
+                              onClick={() => downloadInvoice(p)}
+                              className="text-xs font-semibold text-[#4968E8]"
+                            >
+                              Invoice ↓
+                            </button>
+                            <button
+                              onClick={() => {
+                                if (
+                                  !confirm(
+                                    `Delete ${p.name}? Its time sessions will be removed; linked expenses will become business overhead and tasks will become unassigned.`,
+                                  )
+                                )
+                                  return;
+                                setProjects((v) => v.filter((x) => x.id !== p.id));
+                                setTimeEntries((v) =>
+                                  v.filter((entry) => entry.projectId !== p.id),
+                                );
+                                setScopeChanges((v) =>
+                                  v.filter((change) => change.projectId !== p.id),
+                                );
+                                setPaymentRecords((v) => v.filter((record) => record.projectId !== p.id));
+                                setTasks((v) =>
+                                  v.map((task) =>
+                                    task.projectId === p.id ? { ...task, projectId: null } : task,
+                                  ),
+                                );
+                                setExpenses((v) =>
+                                  v.map((expense) =>
+                                    expense.projectId === p.id
+                                      ? { ...expense, projectId: null }
+                                      : expense,
+                                  ),
+                                );
+                              }}
+                              aria-label={`Delete project ${p.name}`}
+                              className="text-xs text-[#62738B] hover:text-red-700"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                          <details className="mt-4 rounded-xl border border-[#DCE4EF] px-3 py-3">
+                            <summary className="cursor-pointer text-xs font-semibold text-[#62738B]">Payments · {paymentRecords.filter((record) => record.projectId === p.id).length} recorded</summary>
+                            <label className="mt-3 block text-xs text-[#62738B]">Agreed payment date
+                              <input className={`${inputClass} mt-1`} type="date" value={p.paymentDue || ""} onChange={(e) => setProjects((items) => items.map((item) => item.id === p.id ? { ...item, paymentDue: e.target.value } : item))} />
+                            </label>
+                            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                              <label className="text-xs text-[#62738B]">Amount received<input className={`${inputClass} mt-1`} type="number" min="0.01" step="any" placeholder={`Up to ${Math.max(0, getProjectValue(p) - p.paid)}`} value={paymentInputs[p.id]?.amount ?? ""} onChange={(e) => setPaymentInputs((items) => ({ ...items, [p.id]: { amount: e.target.value, date: items[p.id]?.date || localDateKey(), method: items[p.id]?.method || "Bank transfer", note: items[p.id]?.note || "" } }))} /></label>
+                              <label className="text-xs text-[#62738B]">Date received<input className={`${inputClass} mt-1`} type="date" value={paymentInputs[p.id]?.date ?? localDateKey()} onChange={(e) => setPaymentInputs((items) => ({ ...items, [p.id]: { amount: items[p.id]?.amount || "", date: e.target.value, method: items[p.id]?.method || "Bank transfer", note: items[p.id]?.note || "" } }))} /></label>
+                              <label className="text-xs text-[#62738B]">Payment method<select className={`${inputClass} mt-1`} value={paymentInputs[p.id]?.method ?? "Bank transfer"} onChange={(e) => setPaymentInputs((items) => ({ ...items, [p.id]: { amount: items[p.id]?.amount || "", date: items[p.id]?.date || localDateKey(), method: e.target.value, note: items[p.id]?.note || "" } }))}><option>Bank transfer</option><option>Cash</option><option>Card</option><option>Mobile money</option><option>Other</option></select></label>
+                              <label className="text-xs text-[#62738B]">Reference / note · optional<input className={`${inputClass} mt-1`} maxLength={300} placeholder="Transaction reference" value={paymentInputs[p.id]?.note ?? ""} onChange={(e) => setPaymentInputs((items) => ({ ...items, [p.id]: { amount: items[p.id]?.amount || "", date: items[p.id]?.date || localDateKey(), method: items[p.id]?.method || "Bank transfer", note: e.target.value } }))} /></label>
+                            </div>
+                            <button onClick={() => recordPayment(p)} className="fos-primary-button mt-3 min-h-9 rounded-lg px-3 py-2 text-xs">Add payment record</button>
+                            {paymentRecords.filter((record) => record.projectId === p.id).length > 0 && <div className="mt-4 space-y-2 border-t border-[#DCE4EF] pt-3">{paymentRecords.filter((record) => record.projectId === p.id).sort((a,b) => b.date.localeCompare(a.date)).map((record) => <div key={record.id} className="flex flex-wrap justify-between gap-2 text-xs"><span className="text-[#62738B]">{record.date} · {record.method}{record.note ? ` · ${record.note}` : ""}</span><strong>{money(record.amount, currency)}</strong></div>)}</div>}
+                            {getProjectValue(p) > p.paid && <button onClick={() => void copyPaymentFollowUp(p)} className="mt-4 text-xs font-semibold text-[#4968E8]">Copy payment follow-up message ↗</button>}
+                            <p className="mt-2 text-xs leading-4 text-[#62738B]">Records payments you have already received. It does not collect money or verify bank transactions.</p>
+                          </details>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="rounded-xl bg-[#F4F7FB] p-4 text-sm text-[#62738B]">
+                        No projects yet. Create a project to track its status, deadline, value and
+                        payments.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+            {section === "Tasks" && (
+              <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
+                <div className={panelClass}>
+                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#4968E8]">
+                    Work queue
+                  </div>
+                  <h2 className="mt-3 text-2xl font-semibold">Make the next step visible.</h2>
+                  <p className="mt-2 text-sm leading-6 text-[#62738B]">
+                    Keep delivery actions and deadlines beside your client work. Tasks are saved
+                    with this workspace.
+                  </p>
+                  <div className="mt-5 space-y-3">
+                    <label className="block fos-type-label text-[#62738B]">Task
+                      <input
+                        className={`${inputClass} mt-2`}
+                        placeholder="e.g. Send the first draft"
+                        maxLength={500}
+                        value={taskInput.title}
+                        onChange={(e) => setTaskInput((v) => ({ ...v, title: e.target.value }))}
+                      />
+                    </label>
+                    <label className="block fos-type-label text-[#62738B]">Project · optional
+                    <select
+                      className={`${inputClass} mt-2`}
+                      value={taskInput.projectId}
+                      onChange={(e) => setTaskInput((v) => ({ ...v, projectId: e.target.value }))}
+                    >
+                      <option value="">No project link</option>
+                      {projects.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                    </label>
+                    <label className="block text-xs text-[#62738B]">
+                      Due date
+                      <input
+                        className={`${inputClass} mt-2`}
+                        type="date"
+                        value={taskInput.due}
+                        onChange={(e) => setTaskInput((v) => ({ ...v, due: e.target.value }))}
+                      />
+                    </label>
+                    <button
+                      onClick={addTask}
+                      className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold"
+                    >
+                      Add task
+                    </button>
+                  </div>
+                </div>
+                <div className={panelClass}>
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xl font-semibold">Your work queue</h2>
+                    <span className="text-xs text-[#62738B]">
+                      {tasks.filter((t) => !t.done).length} open
+                    </span>
+                  </div>
+                  <div className="mt-5 space-y-2">
+                    {tasks.length ? (
+                      [...tasks]
+                        .sort(
+                          (a, b) =>
+                            Number(a.done) - Number(b.done) ||
+                            (a.due || "9999").localeCompare(b.due || "9999"),
+                        )
+                        .map((t) => {
+                          const project = projects.find((p) => p.id === t.projectId);
+                          const overdue = Boolean(
+                            t.due && !t.done && t.due < new Date().toISOString().slice(0, 10),
+                          );
+                          return (
+                            <div
+                              key={t.id}
+                              className="flex items-start gap-3 rounded-xl bg-[#F4F7FB] p-4"
+                            >
+                              <input
+                                aria-label={`Mark ${t.title} complete`}
+                                type="checkbox"
+                                checked={t.done}
+                                onChange={(e) =>
+                                  setTasks((v) =>
+                                    v.map((x) =>
+                                      x.id === t.id ? { ...x, done: e.target.checked } : x,
+                                    ),
+                                  )
+                                }
+                                className="mt-1 h-4 w-4 accent-[#4968E8]"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <div
+                                  className={`text-sm font-medium ${t.done ? "text-[#62738B] line-through" : "text-[#1B2A41]"}`}
+                                >
+                                  {t.title}
+                                </div>
+                                <div className="mt-1 text-xs text-[#62738B]">
+                                  {project?.name || "General task"}
+                                  {t.due ? ` · Due ${t.due}` : " · No due date"}
+                                </div>
+                                {overdue && (
+                                  <div className="mt-1 text-xs font-semibold text-rose-700">
+                                    OVERDUE
+                                  </div>
+                                )}
+                              </div>
+                              <button
+                                onClick={() => setTasks((v) => v.filter((x) => x.id !== t.id))}
+                                className="text-xs text-[#62738B] hover:text-rose-700"
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          );
+                        })
+                    ) : (
+                      <p className="rounded-xl bg-[#F4F7FB] p-4 text-sm leading-6 text-[#62738B]">
+                        Your work queue is clear. Add the next action for a project, such as sending
+                        a draft, confirming a brief or preparing delivery files.
+                      </p>
+                    )}
+                  </div>
+                  <div className="mt-5 flex justify-between border-t border-[#DCE4EF] pt-4 text-xs text-[#62738B]">
+                    <span>{tasks.filter((t) => t.done).length} completed</span>
+                    <button
+                      onClick={() => setTasks((v) => v.filter((t) => !t.done))}
+                      className="hover:text-[#1B2A41]"
+                    >
+                      Clear completed
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+            {section === "Time & Profit" && (
+              <div className="space-y-5">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {[
+                    ["Tracked time", formatDuration(totalTrackedSeconds)],
+                    [
+                      "Projects with time",
+                      String(new Set(timeEntries.map((entry) => entry.projectId)).size),
+                    ],
+                    ["Loaded hourly cost", money(hourlyFloor, currency)],
+                  ].map(([label, value]) => (
+                    <div key={label} className={panelClass}>
+                      <div className="text-xs text-[#62738B]">{label}</div>
+                      <div className="mt-3 text-2xl font-semibold">{value}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
+                  <div className={panelClass}>
+                    <div className="text-xs font-bold uppercase tracking-[.16em] text-[#4968E8]">
+                      Time tracker
+                    </div>
+                    <h2 className="mt-3 text-2xl font-semibold">
+                      Track the work, not just the quote.
+                    </h2>
+                    <p className="mt-2 text-sm leading-6 text-[#62738B]">
+                      Start a session against a project. The timer keeps running if you refresh or
+                      close this tab; stop it when the work session ends.
+                    </p>
+                    {activeTimer ? (
+                      <div className="mt-6 rounded-xl border border-[#4968E8]/25 bg-[#4968E8]/[.06] p-4">
+                        <div className="text-xs text-[#4968E8]">TIMER RUNNING</div>
+                        <div className="mt-2 text-3xl font-semibold tabular-nums">
+                          {formatDuration(entrySeconds(activeTimer))}
+                        </div>
+                        <div className="mt-2 text-xs text-[#62738B]">
+                          {projects.find((project) => project.id === activeTimer.projectId)?.name ||
+                            "Project removed"}
+                          {` · ${activeTimer.description}`}
+                        </div>
+                        <button
+                          onClick={stopTimer}
+                          className="fos-primary-button mt-4 w-full rounded-xl px-4 py-3 text-sm"
+                        >
+                          Stop and save session
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="mt-6 space-y-3">
+                        <label className="block text-xs text-[#62738B]">
+                          Project
+                          <select
+                            className={`${inputClass} mt-2`}
+                            value={timeInput.projectId}
+                            onChange={(e) =>
+                              setTimeInput((value) => ({ ...value, projectId: e.target.value }))
+                            }
+                          >
+                            <option value="">Choose a project</option>
+                            {projects.map((project) => (
+                              <option key={project.id} value={project.id}>
+                                {project.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="block text-xs text-[#62738B]">
+                          What are you working on?
+                          <input
+                            className={`${inputClass} mt-2`}
+                            placeholder="e.g. Editing first video cut"
+                            maxLength={300}
+                            value={timeInput.description}
+                            onChange={(e) =>
+                              setTimeInput((value) => ({ ...value, description: e.target.value }))
+                            }
+                          />
+                        </label>
+                        <button
+                          onClick={startTimer}
+                          disabled={!projects.length}
+                          className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          Start timer
+                        </button>
+                        {!projects.length && (
+                          <p className="text-xs text-[#62738B]">
+                            Create a project before tracking time.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <div className={panelClass}>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h2 className="text-xl font-semibold">Project profitability</h2>
+                        <p className="mt-1 text-xs text-[#62738B]">
+                          Estimated contribution = project value minus tracked labour cost and
+                          linked direct expenses.
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => setSection("Pricing")}
+                        className="text-xs text-[#4968E8]"
+                      >
+                        Adjust cost rate ↗
+                      </button>
+                    </div>
+                    <div className="mt-5 space-y-3">
+                      {projects.length ? (
+                        projects.map((project) => {
+                          const metrics = projectMetrics(project);
+                          const hourBudget = getProjectHourBudget(project);
+                          const progress = hourBudget
+                            ? Math.min(100, (metrics.hours / hourBudget) * 100)
+                            : 0;
+                          return (
+                            <div
+                              key={project.id}
+                              className="rounded-xl border border-[#DCE4EF] p-4"
+                            >
+                              <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                  <div className="text-sm font-semibold">{project.name}</div>
+                                  <div className="mt-1 text-xs text-[#62738B]">{project.client}</div>
+                                </div>
+                                <div className="text-right">
+                                  <div
+                                    className={`text-sm font-semibold ${metrics.contribution >= 0 ? "text-[#4968E8]" : "text-rose-700"}`}
+                                  >
+                                    {money(metrics.contribution, currency)}
+                                  </div>
+                                  <div className="mt-1 text-xs text-[#62738B]">
+                                    Estimated contribution
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+                                <div>
+                                  <div className="text-[#62738B]">Tracked</div>
+                                  <div className="mt-1 font-semibold">
+                                    {formatDuration(metrics.seconds)}
+                                  </div>
+                                </div>
+                                <div>
+                                  <div className="text-[#62738B]">Labour cost</div>
+                                  <div className="mt-1 font-semibold">
+                                    {money(metrics.labourCost, currency)}
+                                  </div>
+                                </div>
+                                <div>
+                                  <div className="text-[#62738B]">Direct costs</div>
+                                  <div className="mt-1 font-semibold">
+                                    {money(metrics.directCosts, currency)}
+                                  </div>
+                                </div>
+                                <div>
+                                  <div className="text-[#62738B]">Contribution margin</div>
+                                  <div className="mt-1 font-semibold">
+                                    {metrics.margin.toFixed(1)}%
+                                  </div>
+                                </div>
+                              </div>
+                              {project.estimatedHours ? (
+                                <div className="mt-4">
+                                  <div className="flex justify-between text-xs text-[#62738B]">
+                                    <span>
+                                      Time budget · {metrics.hours.toFixed(1)} / {hourBudget} hours
+                                    </span>
+                                    <span>
+                                      {Math.max(0, metrics.hours - hourBudget).toFixed(1)}h over
+                                    </span>
+                                  </div>
+                                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#EAF0F8]">
+                                    <div
+                                      className={`h-full rounded-full ${progress >= 100 ? "bg-rose-400" : "bg-[#4968E8]"}`}
+                                      style={{ width: `${progress}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              ) : (
+                                <p className="mt-3 text-xs text-[#62738B]">
+                                  No time budget set. Add an estimated number of hours when creating
+                                  the project.
+                                </p>
+                              )}
+                            </div>
+                          );
+                        })
+                      ) : (
+                        <p className="rounded-xl bg-[#F4F7FB] p-4 text-sm text-[#62738B]">
+                          Create a project to start tracking time and measuring project
+                          contribution.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div className={panelClass}>
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="text-lg font-semibold">Recent time entries</h2>
+                    <span className="text-xs text-[#62738B]">{timeEntries.length} sessions</span>
+                  </div>
+                  <div className="mt-4 space-y-2">
+                    {timeEntries.length ? (
+                      [...timeEntries]
+                        .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))
+                        .slice(0, 12)
+                        .map((entry) => (
+                          <div
+                            key={entry.id}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#F4F7FB] px-4 py-3"
+                          >
+                            <div>
+                              <div className="text-sm">{entry.description}</div>
+                              <div className="mt-1 text-xs text-[#62738B]">
+                                {projects.find((project) => project.id === entry.projectId)?.name ||
+                                  "Project removed"}{" "}
+                                · {new Date(entry.startedAt).toLocaleString()}
+                                {` · ${money(entry.hourlyCostRate ?? hourlyFloor, currency)}/hr cost rate`}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <span className="text-xs font-semibold">
+                                {entry.endedAt ? formatDuration(entrySeconds(entry)) : "Running"}
+                              </span>
+                              {entry.endedAt && (
+                                <button
+                                  onClick={() =>
+                                    setTimeEntries((entries) =>
+                                      entries.filter((item) => item.id !== entry.id),
+                                    )
+                                  }
+                                  className="text-xs text-[#62738B] hover:text-rose-700"
+                                >
+                                  Remove
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))
+                    ) : (
+                      <p className="text-sm text-[#62738B]">No time recorded yet.</p>
+                    )}
+                  </div>
+                  <p className="mt-4 text-xs leading-5 text-[#62738B]">
+                    New sessions save the loaded hourly cost rate from your pricing profile when the
+                    timer starts, so later rate changes do not rewrite their cost. Older sessions
+                    without a saved rate use the current profile. This is a management estimate, not
+                    accounting profit or tax reporting.
+                  </p>
+                </div>
+              </div>
+            )}
+            {section === "Scope Control" && (
+              <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
+                <div className={panelClass}>
+                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#4968E8]">
+                    Change request
+                  </div>
+                  <h2 className="mt-3 text-2xl font-semibold">Protect the original agreement.</h2>
+                  <p className="mt-2 text-sm leading-6 text-[#62738B]">
+                    Record work requested outside the agreed scope. Keep extra work proposed until
+                    the client's approval is documented.
+                  </p>
+                  <div className="mt-5 space-y-3">
+                    <label className="block fos-type-label text-[#62738B]">Project
+                      <select
+                        className={`${inputClass} mt-2`}
+                        value={scopeChangeInput.projectId}
+                        onChange={(e) =>
+                          setScopeChangeInput((v) => ({ ...v, projectId: e.target.value }))
+                        }
+                      >
+                        <option value="">Choose project</option>
+                        {projects.map((project) => (
+                          <option key={project.id} value={project.id}>
+                            {project.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="block fos-type-label text-[#62738B]">Change title
+                      <input
+                        className={`${inputClass} mt-2`}
+                        placeholder="e.g. Additional video edit"
+                        maxLength={200}
+                        value={scopeChangeInput.title}
+                        onChange={(e) =>
+                          setScopeChangeInput((v) => ({ ...v, title: e.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="block fos-type-label text-[#62738B]">Describe what is changing and why
+                      <textarea
+                        className={`${inputClass} mt-2 min-h-24`}
+                        placeholder="Explain the additional request and its impact."
+                        maxLength={4000}
+                        value={scopeChangeInput.description}
+                        onChange={(e) =>
+                          setScopeChangeInput((v) => ({ ...v, description: e.target.value }))
+                        }
+                      />
+                    </label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <label className="text-xs text-[#62738B]">
+                        Additional fee ({currency})
+                        <input
+                          className={`${inputClass} mt-2`}
+                          type="number"
+                          min="0"
+                          value={scopeChangeInput.fee}
+                          onChange={(e) =>
+                            setScopeChangeInput((v) => ({ ...v, fee: e.target.value }))
+                          }
+                        />
+                      </label>
+                      <label className="text-xs text-[#62738B]">
+                        Additional hours
+                        <input
+                          className={`${inputClass} mt-2`}
+                          type="number"
+                          min="0"
+                          step="0.5"
+                          value={scopeChangeInput.hours}
+                          onChange={(e) =>
+                            setScopeChangeInput((v) => ({ ...v, hours: e.target.value }))
+                          }
+                        />
+                      </label>
+                    </div>
+                    <button
+                      onClick={addScopeChange}
+                      disabled={!projects.length}
+                      className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold disabled:opacity-40"
+                    >
+                      Record proposed change
+                    </button>
+                  </div>
+                </div>
+                <div className={panelClass}>
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="text-xl font-semibold">Scope change register</h2>
+                    <span className="text-xs text-[#62738B]">{scopeChanges.length} requests</span>
+                  </div>
+                  <div className="mt-5 space-y-2">
+                    <div className="text-xs font-semibold text-[#62738B]">Revision allowance</div>
+                    {projects.map((project) => {
+                      const used = project.usedRevisions ?? 0;
+                      const included = project.includedRevisions ?? 2;
+                      const overLimit = used > included;
+                      return (
+                        <div
+                          key={project.id}
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#F4F7FB] px-3 py-3"
+                        >
+                          <div>
+                            <div className="text-sm">{project.name}</div>
+                            <div
+                              className={`mt-1 text-xs ${overLimit ? "text-rose-700" : "text-[#62738B]"}`}
+                            >
+                              {used} of {included} included rounds used
+                              {overLimit ? " · Additional work" : ""}
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => {
+                              const nextUsed = used + 1;
+                              setProjects((items) =>
+                                items.map((item) =>
+                                  item.id === project.id
+                                    ? { ...item, usedRevisions: nextUsed }
+                                    : item,
+                                ),
+                              );
+                              setNotice(
+                                nextUsed > included
+                                  ? "Included revisions exceeded. Record a scope change and agree any additional fee before continuing."
+                                  : "Revision round recorded against the project's allowance.",
+                              );
+                            }}
+                            className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs text-[#62738B] hover:bg-[#F4F7FB]"
+                          >
+                            Log revision used
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-6 border-t border-[#DCE4EF] pt-5">
+                    <div className="text-xs font-semibold text-[#62738B]">
+                      Requests and approvals
+                    </div>
+                  </div>
+                  <div className="mt-5 space-y-3">
+                    {scopeChanges.length ? (
+                      [...scopeChanges]
+                        .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+                        .map((change) => {
+                          const project = projects.find((item) => item.id === change.projectId);
+                          return (
+                            <div
+                              key={change.id}
+                              className="rounded-xl border border-[#DCE4EF] p-4"
+                            >
+                              <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                  <div className="text-sm font-semibold">{change.title}</div>
+                                  <div className="mt-1 text-xs text-[#62738B]">
+                                    {project?.name || "Project removed"} ·{" "}
+                                    {new Date(change.createdAt).toLocaleDateString()}
+                                  </div>
+                                </div>
+                                <span
+                                  className={`rounded-full px-3 py-1 text-xs font-semibold ${change.status === "Approved" ? "bg-[#4968E8]/10 text-[#4968E8]" : change.status === "Declined" ? "bg-rose-400/10 text-rose-700" : "bg-[#EAF0F8] text-[#62738B]"}`}
+                                >
+                                  {change.status}
+                                </span>
+                              </div>
+                              {change.description && (
+                                <p className="mt-3 whitespace-pre-line text-xs leading-5 text-[#62738B]">
+                                  {change.description}
+                                </p>
+                              )}
+                              <div className="mt-3 flex flex-wrap gap-4 text-xs text-[#62738B]">
+                                <span>Fee: {money(change.fee, currency)}</span>
+                                <span>Extra time: {change.hours}h</span>
+                              </div>
+                              {change.status === "Approved" && (
+                                <p className="mt-3 text-xs text-[#4968E8]/80">
+                                  Approved{" "}
+                                  {change.approvedAt
+                                    ? new Date(change.approvedAt).toLocaleDateString()
+                                    : ""}{" "}
+                                  · {change.clientApprovalReference}
+                                </p>
+                              )}
+                              {change.status === "Proposed" && (
+                                <div className="mt-4 space-y-2">
+                                  <label className="block text-xs text-[#62738B]">
+                                    Client approval evidence reference
+                                    <input
+                                      className={`${inputClass} mt-2`}
+                                      placeholder="e.g. Approval email · 10 Dec 2026"
+                                      maxLength={300}
+                                      value={approvalEvidence[change.id] || ""}
+                                      onChange={(e) =>
+                                        setApprovalEvidence((items) => ({
+                                          ...items,
+                                          [change.id]: e.target.value,
+                                        }))
+                                      }
+                                    />
+                                  </label>
+                                  <div className="flex flex-wrap gap-2">
+                                    <button
+                                      onClick={() =>
+                                        updateScopeChange(
+                                          change,
+                                          "Approved",
+                                          approvalEvidence[change.id] || "",
+                                        )
+                                      }
+                                      className="fos-primary-button min-h-9 rounded-lg px-3 py-2 text-xs"
+                                    >
+                                      Record client approval
+                                    </button>
+                                    <button
+                                      onClick={() => updateScopeChange(change, "Declined")}
+                                      className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs text-[#62738B]"
+                                    >
+                                      Mark declined
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
+                              {change.status === "Declined" && (
+                                <button
+                                  onClick={() =>
+                                    setScopeChanges((items) =>
+                                      items.filter((item) => item.id !== change.id),
+                                    )
+                                  }
+                                  className="mt-3 text-xs text-[#62738B] hover:text-rose-700"
+                                >
+                                  Remove record
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })
+                    ) : (
+                      <p className="rounded-xl bg-[#F4F7FB] p-4 text-sm leading-6 text-[#62738B]">
+                        No scope changes recorded. Add a request when a client asks for work outside
+                        the original agreement.
+                      </p>
+                    )}
+                  </div>
+                  <p className="mt-5 border-t border-[#DCE4EF] pt-4 text-xs leading-5 text-[#62738B]">
+                    This is an internal change register, not a client signature or e-signature
+                    service. Store a reference to the real approval (such as an email or signed
+                    document) and keep that evidence separately. Approved fees and hours are
+                    included in project value and time budgets.
+                  </p>
+                </div>
+              </div>
+            )}
+            {section === "Proposals" && (
+              <div className="grid gap-5 xl:grid-cols-2">
+                <div className={panelClass}>
+                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#4968E8]">
+                    Proposal builder
+                  </div>
+                  <h2 className="mt-3 text-2xl font-semibold">Make the next step clear.</h2>
+                  <div className="mt-5 space-y-3">
+                    <label className="block text-xs text-[#62738B]">
+                      Client
+                      <input
+                        className={`${inputClass} mt-2`}
+                        value={proposal.client}
+                        onChange={(e) => setProposal((v) => ({ ...v, client: e.target.value }))}
+                      />
+                    </label>
+                    <label className="block text-xs text-[#62738B]">
+                      Project title
+                      <input
+                        className={`${inputClass} mt-2`}
+                        value={proposal.project}
+                        onChange={(e) => setProposal((v) => ({ ...v, project: e.target.value }))}
+                      />
+                    </label>
+                    <label className="block text-xs text-[#62738B]">
+                      Deliverables
+                      <textarea
+                        className={`${inputClass} mt-2 min-h-28`}
+                        value={proposal.deliverables}
+                        onChange={(e) =>
+                          setProposal((v) => ({ ...v, deliverables: e.target.value }))
+                        }
+                      />
+                    </label>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <label className="text-xs text-[#62738B]">
+                        Timeline
+                        <input
+                          className={`${inputClass} mt-2`}
+                          value={proposal.timeline}
+                          onChange={(e) => setProposal((v) => ({ ...v, timeline: e.target.value }))}
+                        />
+                      </label>
+                      <label className="text-xs text-[#62738B]">
+                        Investment ({currency})
+                        <input
+                          className={`${inputClass} mt-2`}
+                          type="number"
+                          value={proposal.amount}
+                          onChange={(e) => setProposal((v) => ({ ...v, amount: e.target.value }))}
+                        />
+                      </label>
+                    </div>
+                    <label className="block text-xs text-[#62738B]">
+                      Terms
+                      <textarea
+                        className={`${inputClass} mt-2 min-h-20`}
+                        value={proposal.terms}
+                        onChange={(e) => setProposal((v) => ({ ...v, terms: e.target.value }))}
+                      />
+                    </label>
+                    <button
+                      onClick={downloadProposal}
+                      className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold"
+                    >
+                      Download print-ready proposal (.html) ↓
+                    </button>
+                  </div>
+                </div>
+                <div className={`${panelClass} self-start`}>
+                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#62738B]">
+                    Live preview
+                  </div>
+                  <div className="mt-6 border-b border-[#DCE4EF] pb-5">
+                    <div className="text-xs font-bold tracking-[.2em] text-[#4968E8]">
+                      FREELANCER OS / PROPOSAL
+                    </div>
+                    <h3 className="mt-6 text-2xl font-semibold">
+                      {proposal.project || "Project title"}
+                    </h3>
+                    <p className="mt-2 text-sm text-[#62738B]">
+                      Prepared for {proposal.client || "Client"}
+                    </p>
+                  </div>
+                  <div className="py-5">
+                    <div className="text-xs font-semibold text-[#62738B]">DELIVERABLES</div>
+                    <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#62738B]">
+                      {proposal.deliverables}
+                    </p>
+                    <div className="mt-6 text-xs font-semibold text-[#62738B]">TIMELINE</div>
+                    <p className="mt-2 text-sm">{proposal.timeline}</p>
+                    <div className="mt-6 text-xs font-semibold text-[#62738B]">INVESTMENT</div>
+                    <p className="mt-2 text-3xl font-semibold text-[#4968E8]">
+                      {money(Number(proposal.amount), currency)}
+                    </p>
+                    <div className="mt-6 text-xs font-semibold text-[#62738B]">TERMS</div>
+                    <p className="mt-2 text-sm leading-6 text-[#62738B]">{proposal.terms}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+            {section === "Expenses" && (
+              <>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {[
+                    ["Project value", money(totalValue, currency)],
+                    ["Collected", money(collected, currency)],
+                    ["Outstanding", money(outstanding, currency)],
+                  ].map(([l, v]) => (
+                    <div key={l} className={panelClass}>
+                      <div className="text-xs text-[#62738B]">{l}</div>
+                      <div className="mt-3 text-3xl font-semibold">{v}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-5 grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
+                  <div className={panelClass}>
+                    <h2 className="text-xl font-semibold">Record a cost</h2>
+                    <p className="mt-2 text-xs text-[#62738B]">
+                      Track recurring and one-off business expenses.
+                    </p>
+                    <div className="mt-5 space-y-3">
+                      <label className="block fos-type-label text-[#62738B]">Expense name
+                        <input
+                          className={`${inputClass} mt-2`}
+                          placeholder="e.g. Software subscription"
+                          maxLength={200}
+                          value={expenseInput.label}
+                          onChange={(e) => setExpenseInput((v) => ({ ...v, label: e.target.value }))}
+                        />
+                      </label>
+                      <label className="block fos-type-label text-[#62738B]">Assign to project · optional
+                      <select
+                        className={`${inputClass} mt-2`}
+                        value={expenseInput.projectId}
+                        onChange={(e) =>
+                          setExpenseInput((v) => ({ ...v, projectId: e.target.value }))
+                        }
+                      >
+                        <option value="">Business overhead / unassigned</option>
+                        {projects.map((project) => (
+                          <option key={project.id} value={project.id}>
+                            {project.name}
+                          </option>
+                        ))}
+                      </select>
+                      </label>
+                      <label className="block fos-type-label text-[#62738B]">Amount ({currency})
+                        <input
+                          className={`${inputClass} mt-2`}
+                          type="number"
+                          min="0"
+                          placeholder="0.00"
+                          value={expenseInput.amount}
+                          onChange={(e) => setExpenseInput((v) => ({ ...v, amount: e.target.value }))}
+                        />
+                      </label>
+                      <button
+                        onClick={addExpense}
+                        className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold"
+                      >
+                        Add expense
+                      </button>
+                    </div>
+                    <div className="mt-6 border-t border-[#DCE4EF] pt-5">
+                      <div className="text-xs text-[#62738B]">Recorded expenses</div>
+                      <div className="mt-2 text-3xl font-semibold">
+                        {money(costTotal, currency)}
+                      </div>
+                    </div>
+                  </div>
+                  <div className={panelClass}>
+                    <h2 className="text-xl font-semibold">Expense list</h2>
+                    <div className="mt-5 space-y-3">
+                      {expenses.length ? (
+                        expenses.map((e) => (
+                          <div
+                            key={e.id}
+                            className="flex items-center justify-between rounded-xl bg-[#F4F7FB] p-4"
+                          >
+                            <div>
+                              <div className="text-sm">{e.label}</div>
+                              <div className="mt-1 text-xs text-[#62738B]">
+                                {projects.find((project) => project.id === e.projectId)?.name ||
+                                  "Business overhead"}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-4">
+                              <span className="text-sm font-semibold">
+                                {money(e.amount, currency)}
+                              </span>
+                              <button
+                                onClick={() => setExpenses((v) => v.filter((x) => x.id !== e.id))}
+                                aria-label={`Remove expense ${e.label}`}
+                                className="text-xs text-[#62738B] hover:text-red-700"
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="rounded-xl bg-[#F4F7FB] p-4 text-sm text-[#62738B]">
+                          No expenses recorded. Add a cost to start monitoring business spending.
+                        </p>
+                      )}
+                    </div>
+                    <p className="mt-6 text-xs leading-5 text-[#62738B]">
+                      This is a simple cash overview, not accounting or tax software. Verify figures
+                      against your actual records.
+                    </p>
+                  </div>
+                </div>
+              </>
+            )}
+            <div className="mt-8 flex flex-col gap-4 border-t border-[#DCE4EF] pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#62738B]">
+                <span>
+                  Freelancer OS · {account ? "Private account workspace" : "Local workspace"}
+                </span>
+                <div className="flex flex-wrap gap-3">
+                  <button onClick={exportWorkspace} className="text-[#4968E8] hover:text-[#1B2A41]">
+                    Export backup ↓
+                  </button>
+                  <label className="cursor-pointer hover:text-[#1B2A41]">
+                    Restore backup ↑
+                    <input
+                      type="file"
+                      accept="application/json,.json"
+                      className="hidden"
+                      onChange={(e) => {
+                        void importWorkspace(e.target.files?.[0]);
+                        e.currentTarget.value = "";
+                      }}
+                    />
+                  </label>
+                  <button
+                    onClick={() => {
+                      if (
+                        confirm("Clear all records in this account workspace? This cannot be undone. Export a backup first if you may need these records.")
+                      ) {
+                        localStorage.removeItem(`freelancer-os-workspace-v2:${account?.id || ""}`);
+                        localStorage.removeItem("freelancer-os-demo-v1");
+                        setLocalDataValid(true);
+                        setClients([]);
+                        setProjects([]);
+                        setExpenses([]);
+                        setTasks([]);
+                        setTimeEntries([]);
+                        setScopeChanges([]);
+                        setPaymentRecords([]);
+                        setRateInputs({
+                          monthlyPay: "4200",
+                          expenses: "650",
+                          hours: "90",
+                          projectHours: "24",
+                          contingency: "15",
+                          targetMargin: "20",
+                        });
+                        setCurrency("USD");
+                        setProposal({
+                          client: "",
+                          project: "",
+                          deliverables: "",
+                          timeline: "",
+                          amount: "",
+                          terms: "",
+                        });
+                        setNotice("Your account workspace has been cleared.");
+                      }
+                    }}
+                    className="hover:text-[#62738B]"
+                  >
+                    Clear workspace
+                  </button>
+                </div>
+              </div>
+              <p className="text-xs leading-5 text-[#62738B]">
+                {account && cloudReady
+                  ? "Your records are associated with your private account and are synced to your cloud workspace. Export a backup whenever you need a portable copy. Sign out on shared devices."
+                  : account
+                    ? "You are signed in, but cloud sync is not currently confirmed. Keep a backup of important records and check the sync status above."
+                    : "This workspace is stored in this browser only. Export a backup before changing devices or clearing browser data."}
+              </p>
+            </div>
+          </div>
+          <nav className="mobile-workspace-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[#DCE4EF] bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden" aria-label="Workspace navigation">
+            {nav.filter((item) => ["Today", "Clients", "Projects", "Tasks", "More"].includes(item.target)).map((item) => (
+              <button key={item.label} onClick={() => setSection(item.target)} aria-current={mobileNavTarget === item.target ? "page" : undefined}
+                className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium transition ${mobileNavTarget === item.target ? "text-[#4968E8]" : "text-[#65758B]"}`}>
+                <span className={`grid h-6 w-8 place-items-center rounded-lg ${mobileNavTarget === item.target ? "bg-[#EEF1FF]" : ""}`}><WorkspaceIcon name={item.icon} /></span>
+                {item.target === "Today" ? "Home" : item.target === "More" ? "More" : item.label}
+              </button>
+            ))}
+          </nav>
+        </section>
+      </div>
+    </main>
+  );
+}
