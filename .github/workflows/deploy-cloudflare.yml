@@ -2,11 +2,6 @@ name: Deploy Freelancer OS to Cloudflare
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "app/**"
-      - ".github/workflows/deploy-cloudflare.yml"
 
 permissions:
   contents: read
