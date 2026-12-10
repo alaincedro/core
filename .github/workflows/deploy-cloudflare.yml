@@ -1,4 +1,4 @@
-name: Deploy Freelancer OS to Cloudflare
+name: Deploy Core to Cloudflare
 
 on:
   workflow_dispatch:
@@ -58,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           cat > wrangler.production.toml <<EOF
-          name = "freelancer-os"
+          name = "core-crt"
           account_id = "${CF_ACCOUNT_ID}"
           main = "dist/server/server.js"
           compatibility_date = "2026-12-10"
@@ -79,7 +79,7 @@ jobs:
 
           [[d1_databases]]
           binding = "DB"
-          database_name = "freelancer-os-db"
+          database_name = "core-db"
           database_id = "${CF_D1_DATABASE_ID}"
           migrations_dir = "migrations"
 
@@ -93,7 +93,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: bunx --bun wrangler@4 d1 migrations apply freelancer-os-db --remote --config wrangler.production.toml
+        run: bunx --bun wrangler@4 d1 migrations apply core-db --remote --config wrangler.production.toml
 
       - name: Configure server-side email secrets
         working-directory: app

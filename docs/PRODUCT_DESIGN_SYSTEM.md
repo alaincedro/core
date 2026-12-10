@@ -1,4 +1,4 @@
-# Freelancer OS — Product Design System
+# Core — Product Design System
 
 **Brand status: LOCKED.** The approved identity, logo and palette are governed by [`BRAND_LOCK.md`](./BRAND_LOCK.md). Product and feature work must use this system; brand-level changes require explicit founder approval.
 

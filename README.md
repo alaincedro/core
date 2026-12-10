@@ -1,6 +1,6 @@
-# Freelancer OS
+# Core
 
-Freelancer OS is a workspace for independent freelancers to organize their work and business operations.
+Core is a workspace for independent freelancers to organize their work and business operations.
 
 ## Project structure
 
