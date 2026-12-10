@@ -20,11 +20,16 @@ bun run dev
 
 ## Validation
 
+Run the same checks used by continuous integration before proposing a change:
+
 ```bash
 cd app
 bun run typecheck
-HF_DESIGN_INSPECTOR=1 bun run build
+bun run test:core
 bun run test:packages
+bun run build
 ```
+
+Pull requests that change application code or workflows run these checks automatically. Production deployment remains a separate workflow and only runs for changes merged or pushed to `main`.
 
 Secrets and production environment variables must be configured in the hosting provider's protected settings. Do not commit API keys, credentials, or local environment files.
