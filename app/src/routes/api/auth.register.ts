@@ -15,7 +15,7 @@ export const Route = createFileRoute("/api/auth/register")({ server: { handlers:
       if (!existing.email_verified && existing.plan !== "demo") {
         const pendingToken = await issueEmailToken(existing.id, "verify");
         const pendingLink = `${new URL(request.url).origin}/account?verify=${encodeURIComponent(pendingToken)}`;
-        await sendAccountEmail(email, "Verify your Freelancer OS account", `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#1B2A41"><h1>Verify your email</h1><p>Confirm this email address to activate your Freelancer OS account.</p><p><a href="${pendingLink}" style="display:inline-block;background:#4968E8;color:#fff;padding:14px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Verify email and open workspace</a></p><p>This link expires in 30 minutes.</p></div>`);
+        await sendAccountEmail(email, "Verify your Core account", `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#1B2A41"><h1>Verify your email</h1><p>Confirm this email address to activate your Core account.</p><p><a href="${pendingLink}" style="display:inline-block;background:#4968E8;color:#fff;padding:14px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Verify email and open workspace</a></p><p>This link expires in 30 minutes.</p></div>`);
       }
       return json({ ok: true, message: "If this address can be registered, a verification email will arrive shortly. If you already have an account, sign in instead." });
     }
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/api/auth/register")({ server: { handlers:
     await db().prepare("INSERT INTO users (id,email,password_hash,email_verified,plan) VALUES (?,?,?,0,'free')").bind(id, email, passwordHash).run();
     const token = await issueEmailToken(id, "verify");
     const link = `${new URL(request.url).origin}/account?verify=${encodeURIComponent(token)}`;
-    const sent = await sendAccountEmail(email, "Verify your Freelancer OS account", `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#1B2A41"><h1>Verify your email</h1><p>Confirm this email address to activate your Freelancer OS account.</p><p><a href="${link}" style="display:inline-block;background:#4968E8;color:#fff;padding:14px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Verify email and open workspace</a></p><p>This link expires in 30 minutes. If you did not create this account, ignore this message.</p></div>`);
+    const sent = await sendAccountEmail(email, "Verify your Core account", `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#1B2A41"><h1>Verify your email</h1><p>Confirm this email address to activate your Core account.</p><p><a href="${link}" style="display:inline-block;background:#4968E8;color:#fff;padding:14px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Verify email and open workspace</a></p><p>This link expires in 30 minutes. If you did not create this account, ignore this message.</p></div>`);
     if (!sent) {
       await db().prepare("DELETE FROM users WHERE id=?").bind(id).run();
       return json({ error: "Email verification is not configured. Please try again later." }, 503);

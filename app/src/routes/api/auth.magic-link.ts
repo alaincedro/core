@@ -31,8 +31,8 @@ export const Route = createFileRoute("/api/auth/magic-link")({
         const link = `${new URL(request.url).origin}/account?magic=${encodeURIComponent(token)}`;
         const sent = await sendAccountEmail(
           email,
-          "Your Freelancer OS sign-in link",
-          `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#171a16"><h1>Sign in to Freelancer OS</h1><p>Use the secure link below to access your private workspace.</p><p><a href="${link}" style="display:inline-block;background:#4968E8;color:#FFFFFF;padding:14px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Continue to Freelancer OS</a></p><p>This one-time link expires in 15 minutes. If you did not request it, ignore this email.</p></div>`,
+          "Your Core sign-in link",
+          `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#171a16"><h1>Sign in to Core</h1><p>Use the secure link below to access your private workspace.</p><p><a href="${link}" style="display:inline-block;background:#4968E8;color:#FFFFFF;padding:14px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Continue to Core</a></p><p>This one-time link expires in 15 minutes. If you did not request it, ignore this email.</p></div>`,
         );
         if (!sent) {
           await db().prepare("DELETE FROM magic_links WHERE user_id=?").bind(user.id).run();
