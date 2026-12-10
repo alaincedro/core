@@ -17,10 +17,10 @@ type SubscriptionInfo = { status: string; current_period_end: string | null; upd
 export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
-      { title: "Account & cloud workspace — Freelancer OS" },
+      { title: "Account & cloud workspace — Core" },
       {
         name: "description",
-        content: "Securely access your Freelancer OS account and cloud workspace.",
+        content: "Securely access your Core account and cloud workspace.",
       },
     ],
   }),
@@ -207,7 +207,7 @@ function AccountPage() {
   return (
     <main className="min-h-dvh bg-[#F4F7FB] px-5 py-10 text-[#1B2A41]">
       <div className="mx-auto max-w-2xl">
-        <a href="/" className="inline-flex items-center rounded-xl" aria-label="Freelancer OS home">
+        <a href="/" className="inline-flex items-center rounded-xl" aria-label="Core home">
           <BrandLogo markSize={38} />
         </a>
         <section className="fos-card mt-12 rounded-3xl p-7 shadow-[0_20px_60px_rgba(35,55,95,.07)] sm:p-10">

@@ -6,9 +6,9 @@ import { BrandLogo } from "@/components/brand-logo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    links: [{ rel: "canonical", href: "https://freelancer-os-toolkit.higgsfield.app/" }],
+    links: [{ rel: "canonical", href: "https://core.crt.rw/" }],
     meta: [
-      { title: "Freelancer OS — Your client work, under control" },
+      { title: "Core — Your client work, under control" },
       {
         name: "description",
         content:
@@ -83,7 +83,7 @@ function Index() {
   return (
     <main className="min-h-dvh overflow-hidden bg-[#F4F7FB] text-[#1B2A41]">
       <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
-        <a href="/" className="rounded-xl transition-opacity hover:opacity-80" aria-label="Freelancer OS home">
+        <a href="/" className="rounded-xl transition-opacity hover:opacity-80" aria-label="Core home">
           <BrandLogo markSize={40} />
         </a>
         <nav
@@ -316,7 +316,7 @@ function Index() {
           href="/account"
           className="mt-8 inline-flex fos-primary-button rounded-full px-7 py-4 text-sm font-bold"
         >
-          Try Freelancer OS free{" "}
+          Try Core free{" "}
           <span className="ml-2" aria-hidden="true">
             ↗
           </span>
@@ -325,7 +325,7 @@ function Index() {
 
       <footer className="border-t border-[#DCE4EF] px-6 py-8">
         <div className="mx-auto flex max-w-7xl flex-col gap-5 text-xs text-[#62738B] sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3"><BrandLogo markSize={30} /><span>© {new Date().getFullYear()} Freelancer OS</span></div>
+          <div className="flex items-center gap-3"><BrandLogo markSize={30} /><span>© {new Date().getFullYear()} Core</span></div>
           <div className="flex gap-5">
             <a href="/resources" className="transition hover:text-[#1B2A41]">
               Guides

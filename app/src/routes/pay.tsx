@@ -26,7 +26,7 @@ let paddleInitialized = false;
 export const Route = createFileRoute("/pay")({
   head: () => ({
     meta: [
-      { title: "Secure checkout | Freelancer OS" },
+      { title: "Secure checkout | Core" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -135,7 +135,7 @@ function PaymentLinkPage() {
   return (
     <main className="min-h-dvh bg-[#F4F7FB] px-5 py-16 text-[#1B2A41]">
       <div className="mx-auto flex min-h-[70vh] max-w-xl flex-col items-center justify-center text-center">
-        <a href="/" aria-label="Freelancer OS home"><BrandLogo markSize={40} /></a>
+        <a href="/" aria-label="Core home"><BrandLogo markSize={40} /></a>
         <div className="mt-10 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#DCE4EF] bg-white text-[#4968E8]">
           <span aria-hidden="true">↗</span>
         </div>
@@ -152,7 +152,7 @@ function PaymentLinkPage() {
           href="/app"
           className="fos-secondary-button mt-8 rounded-xl px-5 py-3 text-sm"
         >
-          Return to Freelancer OS
+          Return to Core
         </a>
         <p className="mt-10 max-w-sm text-xs leading-5 text-[#62738B]">
           Payments are processed by Paddle. Subscription access is updated only after a verified

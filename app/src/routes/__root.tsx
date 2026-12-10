@@ -78,7 +78,7 @@ function buildHead(meta: AppMeta) {
       { name: "theme-color", content: "#F4F7FB" },
       { title },
       { name: "description", content: description },
-      { name: "author", content: "Freelancer OS" },
+      { name: "author", content: "Core" },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
@@ -163,7 +163,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-theme="default-light" style={{ colorScheme: "light" }}>
-      {/* Freelancer OS uses a deliberate light-first visual system. */}
+      {/* Core uses a deliberate light-first visual system. */}
       <head>
         <HeadContent />
       </head>
@@ -182,7 +182,7 @@ function RootComponent() {
     if ("serviceWorker" in navigator && window.isSecureContext) {
       navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch((error) => {
         reportHiggsfieldError(error instanceof Error ? error : new Error("Service worker registration failed"), {
-          boundary: "freelancer_os_service_worker",
+          boundary: "core_service_worker",
         });
       });
     }
