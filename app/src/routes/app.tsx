@@ -637,6 +637,7 @@ function Workspace() {
             expectedVersion: cloudVersionRef.current,
             data: {
               clients,
+              leads,
               projects,
               expenses,
               tasks,
