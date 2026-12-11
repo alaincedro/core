@@ -9,6 +9,7 @@ import {
 import { validWorkspaceData } from "@/lib/workspace-validation";
 import { BrandLogo } from "@/components/brand-logo";
 import { buildMyDayActions } from "@/lib/my-day";
+import { toCsv } from "@/lib/csv-export";
 
 export const Route = createFileRoute("/app")({
   head: () => ({
@@ -88,6 +89,16 @@ type SignedInAccount = { id: string; email: string; plan: string };
 type Organization = { id: string; name: string; type: string; industry: string | null; role: "owner" | "admin" | "member"; isPersonal: boolean; createdAt: string };
 type OrganizationInvitation = { id: string; email: string; role: "admin" | "member"; expires_at: number; created_at: string };
 type OrganizationMember = { userId: string; email: string; role: "owner" | "admin" | "member"; joinedAt: string };
+function downloadCsv(filename: string, headers: string[], rows: (string | number | boolean | null | undefined)[][]) {
+  const csv = "\uFEFF" + toCsv(headers, rows);
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 const money = (n: number, currency: Currency = "USD") =>
   new Intl.NumberFormat(undefined, {
     style: "currency",
@@ -1859,6 +1870,19 @@ function Workspace() {
                     </div>
                     <button onClick={() => setSection("Today")} className="fos-secondary-button rounded-full px-4 py-2.5 text-xs font-semibold">Back to My Day</button>
                   </div>
+                  <details className="rounded-2xl border border-[#DCE4EF] bg-white px-4 py-3">
+                    <summary className="cursor-pointer text-sm font-semibold text-[#40516A]">Export workspace reports · CSV</summary>
+                    <p className="mt-2 text-xs leading-5 text-[#62738B]">Download individual reports for use in spreadsheets. Exports include only records in the selected workspace and the current currency context.</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button type="button" onClick={() => downloadCsv("core-leads.csv", ["ID", "Name", "Email", "Company", "Source", "Value", "Currency", "Stage", "Next follow-up", "Owner"], leads.map((item) => [item.id, item.name, item.email, item.company, item.source, item.value, currency, item.status, item.nextFollowUp, item.assigneeEmail || ""]))} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Leads · {leads.length}</button>
+                      <button type="button" onClick={() => downloadCsv("core-clients.csv", ["ID", "Name", "Company", "Email", "Phone", "Notes"], clients.map((item) => [item.id, item.name, item.company, item.email, item.phone || "", item.notes || ""]))} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Clients · {clients.length}</button>
+                      <button type="button" onClick={() => downloadCsv("core-projects.csv", ["ID", "Project", "Client", "Status", "Value", "Currency", "Paid", "Outstanding", "Delivery date", "Payment due", "Estimated hours"], projects.map((item) => [item.id, item.name, item.client, item.status, getProjectValue(item), currency, item.paid, Math.max(0, getProjectValue(item) - item.paid), item.due, item.paymentDue || "", item.estimatedHours ?? ""]))} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Projects · {projects.length}</button>
+                      <button type="button" onClick={() => downloadCsv("core-tasks.csv", ["ID", "Task", "Project", "Status", "Due date", "Assignee", "Priority", "Blocked by", "Recurrence"], tasks.map((item) => [item.id, item.title, projects.find((project) => project.id === item.projectId)?.name || "", item.done ? "Completed" : "Open", item.due, item.assigneeEmail || "", item.priority || "Normal", tasks.find((task) => task.id === item.dependsOnTaskId)?.title || "", item.recurrence || ""]))} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Tasks · {tasks.length}</button>
+                      <button type="button" onClick={() => downloadCsv("core-proposals.csv", ["ID", "Project", "Client", "Contact email", "Amount", "Currency", "Status", "Created", "Sent", "Accepted"], savedProposals.map((item) => [item.id, item.project, item.client, item.clientEmail, item.amount, item.currency, item.status, item.createdAt, item.sentAt || "", item.acceptedAt || ""]))} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Proposals · {savedProposals.length}</button>
+                      <button type="button" onClick={() => downloadCsv("core-payments.csv", ["ID", "Project", "Amount", "Currency", "Date", "Method", "Reference"], paymentRecords.map((item) => [item.id, projects.find((project) => project.id === item.projectId)?.name || "", item.amount, currency, item.date, item.method, item.note]))} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Payments · {paymentRecords.length}</button>
+                      <button type="button" onClick={() => downloadCsv("core-expenses.csv", ["ID", "Expense", "Project", "Amount", "Currency"], expenses.map((item) => [item.id, item.label, projects.find((project) => project.id === item.projectId)?.name || "Business overhead", item.amount, currency]))} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Expenses · {expenses.length}</button>
+                    </div>
+                  </details>
                   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                     {[
                       { label: "Active opportunities", value: String(activeLeads.length), detail: money(pipelineValue, currency), target: "Leads" },
