@@ -212,7 +212,7 @@ function Index() {
               </article>
             ))}
             <a
-              href="/account"
+              href="/account?mode=register"
               className="flex min-h-44 flex-col justify-between rounded-none bg-[#4968E8] p-6 text-[#FFFFFF] transition hover:bg-[#3F5EDB] sm:p-7"
             >
               <span className="text-xs font-bold uppercase tracking-[.16em] text-white">
@@ -310,10 +310,10 @@ function Index() {
           Put your next project in order.
         </h2>
         <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#62738B]">
-          Create an account to open your private workspace. Your client, project and business records stay connected to your sign-in.
+          Create your free account, verify your email and open your private workspace. Your client, project and business records stay connected to your sign-in.
         </p>
         <a
-          href="/account"
+          href="/account?mode=register"
           className="mt-8 inline-flex fos-primary-button rounded-full px-7 py-4 text-sm font-bold"
         >
           Try Core free{" "}
