@@ -21,9 +21,16 @@ export const Route = createFileRoute("/api/workspace")({
               .first<{ role: string }>();
             if (!membership) return json({ error: "You do not have access to this organization." }, 403);
             row = await db()
-              .prepare("SELECT data_json, updated_at, version FROM organization_workspaces WHERE organization_id=?")
-              .bind(organizationId)
+              .prepare("SELECT data_json, updated_at, version FROM organization_workspaces WHERE organization_id=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=?)")
+              .bind(organizationId, organizationId, user.id)
               .first<{ data_json: string; updated_at: string; version: number }>();
+            if (!row) {
+              const stillMember = await db()
+                .prepare("SELECT 1 AS allowed FROM organization_memberships WHERE organization_id=? AND user_id=?")
+                .bind(organizationId, user.id)
+                .first<{ allowed: number }>();
+              if (!stillMember) return json({ error: "You do not have access to this organization." }, 403);
+            }
           } else {
             row = await db()
               .prepare("SELECT data_json, updated_at, version FROM workspaces WHERE user_id=?")
