@@ -79,7 +79,7 @@ type ScopeChange = {
 };
 type Expense = { id: number; label: string; amount: number; projectId?: number | null };
 type PaymentRecord = { id: number; projectId: number; amount: number; date: string; method: string; note: string };
-type DigitalProduct = { id: number; name: string; description: string; category: string; kind: "Download" | "Template" | "Course" | "Audio & video" | "Software" | "Other"; price: number; currency: Currency; status: "Draft" | "Ready"; createdAt: string; file?: { name: string; contentType: string; sizeBytes: number } };
+type DigitalProduct = { id: number; name: string; description: string; category: string; kind: "Download" | "Template" | "Course" | "Audio & video" | "Software" | "Other"; price: number; currency: Currency; status: "Draft" | "Ready" | "Published"; createdAt: string; file?: { name: string; contentType: string; sizeBytes: number } };
 type TimeEntry = {
   id: number;
   projectId: number;
@@ -2393,7 +2393,15 @@ function Workspace() {
                           <div className="mt-4 flex flex-wrap gap-2">
                             <label className="cursor-pointer rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">{productFileBusyId === product.id ? "Uploading…" : product.file ? "Replace file" : "Upload file"}<input type="file" className="sr-only" disabled={productFileBusyId === product.id} accept=".pdf,.zip,.jpg,.jpeg,.png,.webp,.mp3,.mp4" onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadDigitalProductFile(product, file); event.currentTarget.value = ""; }} /></label>
                             {product.file && <button onClick={() => void downloadDigitalProductFile(product)} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Download file</button>}
-                            <button onClick={() => setDigitalProducts((items) => items.map((item) => item.id === product.id ? { ...item, status: item.status === "Ready" ? "Draft" : "Ready" } : item))} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">{product.status === "Ready" ? "Move to draft" : "Mark ready"}</button>
+                            <button onClick={() => setDigitalProducts((items) => items.map((item) => item.id === product.id ? { ...item, status: item.status === "Ready" ? "Draft" : "Ready" } : item))} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">{product.status === "Ready" ? "Move to draft" : product.status === "Draft" ? "Mark ready" : "Mark ready"}</button>
+                             {product.status !== "Published" ? <button onClick={() => {
+                               const needsFile = ["Download", "Template", "Audio & video", "Software"].includes(product.kind);
+                               if (!activeOrganizationId) { setNotice("Select an organization workspace before publishing."); return; }
+                               if (product.status !== "Ready") { setNotice("Mark this product ready before publishing."); return; }
+                               if (needsFile && !product.file) { setNotice("Upload the product file before publishing it."); return; }
+                               setDigitalProducts((items) => items.map((item) => item.id === product.id ? { ...item, status: "Published" } : item));
+                               setNotice("Product published to your public storefront.");
+                             }} className="rounded-lg border border-[#4968E8] px-3 py-2 text-xs font-semibold text-[#4968E8]">Publish</button> : <button onClick={() => setDigitalProducts((items) => items.map((item) => item.id === product.id ? { ...item, status: "Ready" } : item))} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Unpublish</button>}
                             <button onClick={() => { setProductInput({ name: product.name, description: product.description, category: product.category, kind: product.kind, price: String(product.price) }); setEditingProductId(product.id); }} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Edit</button>
                             <button onClick={() => { if (confirm("Delete this product from the catalog?")) setDigitalProducts((items) => items.filter((item) => item.id !== product.id)); }} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Delete</button>
                           </div>
@@ -2405,7 +2413,7 @@ function Workspace() {
                 <div className="rounded-2xl border border-[#DCE4EF] bg-white p-5 sm:p-6">
                   <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#4968E8]">What comes next</p>
                   <h3 className="mt-2 text-lg font-semibold">From catalog to digital storefront</h3>
-                  <p className="mt-2 max-w-3xl text-sm leading-6 text-[#62738B]">This first build stores product records inside Core. Public storefront pages, secure file hosting, checkout, verified payment webhooks and automatic customer delivery are not enabled yet. Products remain private until those parts are ready.</p>
+                  <p className="mt-2 max-w-3xl text-sm leading-6 text-[#62738B]">Your public catalog is available at <a className="font-semibold text-[#4968E8] underline" href={"/store?organizationId=" + encodeURIComponent(activeOrganizationId)} target="_blank" rel="noreferrer">Open storefront ↗</a>. Only published products appear there. Checkout, verified payment notifications and automatic customer delivery are not enabled yet.</p>
                 </div>
               </div>
             )}
