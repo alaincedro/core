@@ -1102,7 +1102,11 @@ function Workspace() {
     if (done && task && !task.done && task.recurrence && task.due) {
       const nextDue = new Date(task.due + "T12:00:00");
       if (task.recurrence === "Weekly") nextDue.setDate(nextDue.getDate() + 7);
-      if (task.recurrence === "Monthly") nextDue.setMonth(nextDue.getMonth() + 1);
+      if (task.recurrence === "Monthly") {
+        const originalDay = nextDue.getDate();
+        nextDue.setMonth(nextDue.getMonth() + 1);
+        if (nextDue.getDate() !== originalDay) nextDue.setDate(0);
+      }
       nextOccurrence = {
         ...task,
         id: Math.max(Date.now(), ...tasks.map((item) => item.id + 1)),
