@@ -10,13 +10,12 @@ type OrganizationRow = {
   id: string; name: string; type: string; createdAt: string; ownerEmail: string;
   members: number; workspaceUpdatedAt: string | null;
 };
-type InvitationRow = { id: string; email: string; expires_at: number; created_at: string };
 type Overview = {
   generatedAt: string;
   metrics: {
     totalAccounts: number; verifiedAccounts: number; unverifiedAccounts: number;
     privateWorkspaces: number; activeSessions: number; newAccountsLast7Days: number;
-    totalOrganizations: number; pendingInvitations: number | null;
+    totalOrganizations: number;
   };
   plans: { plan: string; count: number }[];
   accounts: AccountRow[];
@@ -27,7 +26,7 @@ type SystemStatus = {
   passwordResetEnabled?: boolean; emailLinksEnabled?: boolean;
   cloudWorkspaceEnabled?: boolean; billingEnabled?: boolean; invitationOnlyAccountCreationEnabled?: boolean;
 };
-type View = "overview" | "accounts" | "organizations" | "invitations" | "product" | "guide" | "operations";
+type View = "overview" | "accounts" | "organizations" | "product" | "guide" | "operations";
 
 const productGroups = [
   { name: "Customer relationships", description: "The customer and sales record system.", features: [
@@ -63,9 +62,9 @@ const productGroups = [
   ]},
   { name: "Workspace and platform", description: "Identity, collaboration and platform operations.", features: [
     { name: "Personal and organization workspaces", detail: "Separate workspaces with organization membership and roles.", state: "Live", area: "Workspace settings" },
-    { name: "Organization and account invitations", detail: "Invite members and manage secure account onboarding.", state: "Live", area: "Workspace settings" },
+    { name: "Organization invitations", detail: "Organization owners invite team members into their workspace with role-based access.", state: "Live", area: "Workspace settings" },
     { name: "My Day, notifications and global search", detail: "Find the next action and navigate workspace records.", state: "Limited", area: "My Day" },
-    { name: "Black owner control room", detail: "Manage account and organization metadata, invitations, product inventory and platform guide.", state: "Live", area: "Black" },
+    { name: "Black owner control room", detail: "Manage platform account and organization metadata, product inventory, operational readiness and platform documentation.", state: "Live", area: "Black" },
     { name: "Subscription billing", detail: "Provider integration is not considered operational until merchant and payment acceptance gates pass.", state: "Planned", area: "Account" },
     { name: "Account registration and email verification", detail: "Public account creation provisions a personal workspace and requires verified email; delivery depends on configured email infrastructure.", state: "Limited", area: "Account" },
     { name: "Workspace backup and recovery", detail: "Recovery and restore procedures protect workspace data; production restore operations must follow the documented recovery process.", state: "Live", area: "Platform operations" },
@@ -82,20 +81,13 @@ export const Route = createFileRoute("/black")({
 function BlackDashboard() {
   const [data, setData] = useState<Overview | null>(null);
   const [system, setSystem] = useState<SystemStatus | null>(null);
-  const [invitations, setInvitations] = useState<InvitationRow[]>([]);
-  const [invitationLoadError, setInvitationLoadError] = useState("");
   const [query, setQuery] = useState("");
   const [view, setView] = useState<View>("overview");
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteBusy, setInviteBusy] = useState(false);
-  const [inviteError, setInviteError] = useState("");
-  const [inviteNotice, setInviteNotice] = useState("");
-  const [inviteUrl, setInviteUrl] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
   async function load() {
-    setLoading(true); setError(""); setInvitationLoadError("");
+    setLoading(true); setError("");
     try {
       const [overviewResponse, statusResponse] = await Promise.all([
         fetch("/api/black/overview", { cache: "no-store", credentials: "same-origin" }),
@@ -111,21 +103,7 @@ function BlackDashboard() {
       setData(overview);
       if (statusResponse.ok) setSystem(await statusResponse.json().catch(() => null));
 
-      // Invitation management is an optional panel. Its failure must not take
-      // down the entire owner control room or hide the product inventory/guide.
-      try {
-        const invitationResponse = await fetch("/api/black/invitations", { cache: "no-store", credentials: "same-origin" });
-        const invitationPayload = await invitationResponse.json().catch(() => ({}));
-        if (!invitationResponse.ok) {
-          if ([401, 403, 404].includes(invitationResponse.status)) {
-            throw new Error("Invitation management did not authorize this owner session.");
-          }
-          throw new Error(invitationPayload.error || `Invitations could not be loaded (HTTP ${invitationResponse.status}).`);
-        }
-        setInvitations(Array.isArray(invitationPayload.invitations) ? invitationPayload.invitations : []);
-      } catch (reason) {
-        setInvitationLoadError(reason instanceof Error ? reason.message : "Invitations could not be loaded.");
-      }
+
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Black could not be loaded. Try refreshing.");
     } finally { setLoading(false); }
@@ -139,46 +117,6 @@ function BlackDashboard() {
   const filteredOrganizations = useMemo(() => (data?.organizations || []).filter((item) =>
     !needle || item.name.toLowerCase().includes(needle) || item.ownerEmail.toLowerCase().includes(needle) || item.type.toLowerCase().includes(needle)), [data, needle]);
 
-  async function createInvitation(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setInviteBusy(true); setInviteError(""); setInviteNotice(""); setInviteUrl("");
-    try {
-      const response = await fetch("/api/black/invitations", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: inviteEmail.trim().toLowerCase() }),
-      });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Invitation could not be created.");
-      setInviteEmail("");
-      setInviteUrl(payload.inviteUrl || "");
-      setInviteNotice(payload.emailSent ? "Invitation email sent. The link expires in seven days." : "Invitation created, but email delivery is not configured. Copy the secure link and share it privately.");
-      await load();
-    } catch (reason) {
-      setInviteError(reason instanceof Error ? reason.message : "Invitation could not be created.");
-    } finally { setInviteBusy(false); }
-  }
-
-  async function revokeInvitation(id: string) {
-    if (!confirm("Revoke this invitation? Its link will stop working immediately.")) return;
-    setInviteError(""); setInviteNotice("");
-    try {
-      const response = await fetch("/api/black/invitations", {
-        method: "DELETE", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ invitationId: id }),
-      });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Invitation could not be revoked.");
-      setInviteNotice("Invitation revoked."); await load();
-    } catch (reason) {
-      setInviteError(reason instanceof Error ? reason.message : "Invitation could not be revoked.");
-    }
-  }
-
-  async function copyInvite() {
-    if (!inviteUrl) return;
-    try { await navigator.clipboard.writeText(inviteUrl); setInviteNotice("Invitation link copied."); }
-    catch { setInviteNotice("Copy was blocked by the browser. Select and copy the link manually."); }
-  }
-
   async function signOut() {
     await fetch("/api/auth/logout", { method: "POST" });
     window.location.replace("/account");
@@ -190,7 +128,6 @@ function BlackDashboard() {
     ["Organizations", data.metrics.totalOrganizations, "Personal and team workspaces"],
     ["Cloud workspaces", data.metrics.privateWorkspaces, "Organization data stores"],
     ["Active sessions", data.metrics.activeSessions, "Unexpired sessions"],
-    ["Pending invitations", data.metrics.pendingInvitations, "Awaiting account activation"],
     ["New · 7 days", data.metrics.newAccountsLast7Days, "Recent registrations"],
     ["Unverified", data.metrics.unverifiedAccounts, "Requires attention"],
   ] as const : [];
@@ -199,7 +136,6 @@ function BlackDashboard() {
     { id: "overview", label: "Overview" },
     { id: "accounts", label: "Accounts", count: data?.metrics.totalAccounts },
     { id: "organizations", label: "Organizations", count: data?.metrics.totalOrganizations },
-    { id: "invitations", label: "Invitations", count: data?.metrics.pendingInvitations ?? undefined },
     { id: "product", label: "Product inventory" },
     { id: "guide", label: "Platform guide" },
     { id: "operations", label: "Operations & releases" },
@@ -213,7 +149,7 @@ function BlackDashboard() {
         <nav className="mt-3 space-y-1" aria-label="Admin navigation">
           {nav.map((item) => <button key={item.id} onClick={() => setView(item.id)} aria-current={view === item.id ? "page" : undefined}
             className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold ${view === item.id ? "bg-[#EEF3FF] text-[#315FEA]" : "text-[#657187] hover:bg-[#F5F7FA]"}`}>
-            <span>{item.id === "overview" ? "◫" : item.id === "accounts" ? "◎" : item.id === "organizations" ? "▦" : item.id === "invitations" ? "✉" : item.id === "product" ? "◈" : "▤"}</span>
+            <span>{item.id === "overview" ? "◫" : item.id === "accounts" ? "◎" : item.id === "organizations" ? "▦" : item.id === "product" ? "◈" : "▤"}</span>
             {item.label}{item.count !== undefined && <span className="ml-auto rounded-full bg-[#EEF1F6] px-2 py-0.5 text-[10px]">{item.count}</span>}
           </button>)}
         </nav>
@@ -255,7 +191,6 @@ function BlackDashboard() {
           </section> : !data ? <p className="mt-8 text-sm text-[#748096]">Loading platform data…</p> : (
             <>
               {view === "overview" && <>
-                {data.metrics.pendingInvitations === null && <p role="status" className="mt-6 rounded-xl border border-[#F0D9B8] bg-[#FFF9F0] p-4 text-xs leading-5 text-[#8A5A1F]">Invitation totals are temporarily unavailable. Account, organization, product and guide data are still available; open Invitations to inspect its own service status.</p>}
                 <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                   {metrics.map(([label, value, note]) => <article key={label} className="rounded-2xl border border-[#E6EAF0] bg-white p-5 shadow-[0_2px_10px_rgba(20,35,60,.025)]">
                     <p className="text-xs font-medium text-[#7A8699]">{label}</p><p className="mt-3 text-[32px] font-semibold tracking-tight tabular-nums">{typeof value === "number" ? value.toLocaleString() : "Unavailable"}</p><p className="mt-1 text-[11px] text-[#9AA4B3]">{note}</p>
@@ -361,27 +296,7 @@ function BlackDashboard() {
                 </article>
                 <article className="rounded-2xl border border-[#DCE5F3] bg-white p-6"><h3 className="font-semibold">Known production boundaries</h3><ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-[#657187]"><li>Recorded payments are not card or mobile-money processing.</li><li>Private Commerce file uploads and delivery remain unavailable until R2 is provisioned and verified.</li><li>The WordPress adapter requires real installation and submission testing.</li><li>Automated checkout requires merchant approval, signed webhook verification, refunds, reconciliation and end-to-end acceptance.</li><li>Proposal acceptance is a recorded decision, not a legally binding electronic signature.</li></ul></article>
               </section>}
-              {view === "invitations" && <section className="mt-8 grid gap-5 xl:grid-cols-[.85fr_1.15fr]">
-                <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6">
-                  <h2 className="text-lg font-semibold">Invite a new account</h2>
-                  <p className="mt-2 text-sm leading-6 text-[#748096]">Send a private, single-use invitation. The recipient creates their own password and personal workspace. No public registration is opened.</p>
-                  <form onSubmit={createInvitation} className="mt-5 space-y-3">
-                    <label className="block text-xs font-semibold text-[#657187]">Email address
-                      <input required type="email" maxLength={254} value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)} placeholder="person@company.com" className="mt-2 w-full rounded-xl border border-[#DCE3EC] bg-[#FAFBFD] px-4 py-3 text-sm outline-none focus:border-[#4267E8]" />
-                    </label>
-                    <button disabled={inviteBusy || !inviteEmail.trim()} className="w-full rounded-xl bg-[#315FEA] px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{inviteBusy ? "Sending invitation…" : "Send account invitation"}</button>
-                  </form>
-                  {inviteError && <p role="alert" className="mt-4 rounded-xl bg-[#FFF1F1] p-3 text-xs text-[#9F3131]">{inviteError}</p>}
-                  {inviteNotice && <p role="status" className="mt-4 rounded-xl bg-[#F0F6FF] p-3 text-xs leading-5 text-[#315FEA]">{inviteNotice}</p>}
-                  {inviteUrl && <div className="mt-4 rounded-xl border border-[#DCE3EC] p-3"><label className="block text-[11px] font-semibold text-[#657187]">Private invitation link</label><input readOnly value={inviteUrl} className="mt-2 w-full min-w-0 rounded-lg bg-[#F5F7FA] px-3 py-2 text-xs" /><button onClick={() => void copyInvite()} className="mt-2 rounded-lg border border-[#DCE3EC] px-3 py-2 text-xs font-semibold">Copy link</button></div>}
-                  <p className="mt-5 text-[11px] leading-5 text-[#9AA4B3]">Invitations expire after seven days. They are bound to the invited email, single-use and revocable. Never forward an invitation link to another person.</p>
-                </article>
-                <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6">
-                  <div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Pending invitations</h2><p className="mt-1 text-xs text-[#8A95A8]">Unaccepted account invitations.</p></div><span className="rounded-full bg-[#F1F3F6] px-3 py-1 text-xs font-semibold">{invitations.length}</span></div>
-                  {invitationLoadError && <p role="alert" className="mt-4 rounded-xl border border-[#F0D9B8] bg-[#FFF9F0] p-3 text-xs leading-5 text-[#8A5A1F]">{invitationLoadError} The rest of Black remains available.</p>}
-                  {invitations.length ? <div className="mt-5 divide-y divide-[#EDF0F4]">{invitations.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="text-sm font-semibold text-[#40516B]">{item.email}</p><p className="mt-1 text-[11px] text-[#8A95A8]">Expires {new Date(item.expires_at * 1000).toLocaleString()}</p></div><button onClick={() => void revokeInvitation(item.id)} className="rounded-lg border border-[#E6D7D7] px-3 py-2 text-xs font-semibold text-[#A34B4B]">Revoke</button></div>)}</div> : <p className="mt-8 rounded-xl bg-[#F5F7FA] p-5 text-sm text-[#8A95A8]">No pending invitations.</p>}
-                </article>
-              </section>}
+
             </>
           )}
         </div>
