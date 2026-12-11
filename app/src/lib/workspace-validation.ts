@@ -97,7 +97,9 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         isRecord(item) &&
         isShortText(item.name, 200) &&
         isShortText(item.email, 254) &&
-        isShortText(item.company, 200),
+        isShortText(item.company, 200) &&
+        (item.phone === undefined || isShortText(item.phone, 40)) &&
+        (item.notes === undefined || isShortText(item.notes, 10_000)),
     )
   )
     return false;
