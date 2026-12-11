@@ -40,8 +40,10 @@ export const Route = createFileRoute("/api/system/status")({
         const yearlyPlanEnabled = Boolean(paddleConfigured && env.PADDLE_PRICE_PRO_YEARLY);
         return Response.json(
           {
-            accountRegistrationEnabled: false,
-            invitationOnlyAccountCreationEnabled: databaseConfigured,
+            accountRegistrationEnabled: databaseConfigured && emailLinksEnabled,
+            publicAccountCreationEnabled: databaseConfigured && emailLinksEnabled,
+            invitationOnlyAccountCreationEnabled: false,
+            emailVerificationRequired: true,
             passwordLoginEnabled: databaseConfigured,
             passwordResetEnabled: emailLinksEnabled,
             emailLinksEnabled,
