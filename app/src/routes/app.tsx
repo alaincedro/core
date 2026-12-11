@@ -44,7 +44,8 @@ function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
 
 type Client = { id: number; name: string; email: string; company: string; phone?: string; notes?: string };
 type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; assigneeEmail?: string; status: "New" | "Qualified" | "Proposal" | "Won" | "Lost" };
-type SavedProposal = { id: number; leadId: number | null; client: string; clientEmail: string; clientCompany: string; contactName: string; project: string; deliverables: string; timeline: string; amount: number; terms: string; currency: Currency; status: "Draft" | "Sent" | "Accepted" | "Declined"; createdAt: string; sentAt?: string; acceptedAt?: string; projectId?: number };
+type QuoteLineItem = { id: number; description: string; quantity: string; unitPrice: string };
+type SavedProposal = { id: number; leadId: number | null; client: string; clientEmail: string; clientCompany: string; contactName: string; project: string; deliverables: string; timeline: string; amount: number; terms: string; currency: Currency; status: "Draft" | "Sent" | "Accepted" | "Declined"; createdAt: string; sentAt?: string; acceptedAt?: string; projectId?: number; documentType?: "proposal" | "quotation"; quoteNumber?: string; lineItems?: { description: string; quantity: number; unitPrice: number; total: number }[]; subtotal?: number; discountAmount?: number; taxAmount?: number; validUntil?: string };
 type ProjectMilestone = { id: number; title: string; due: string; done: boolean };
 type TaskPriority = "Low" | "Normal" | "High" | "Urgent";
 type Project = {
@@ -202,6 +203,7 @@ function Workspace() {
   });
   const [expenseInput, setExpenseInput] = useState({ label: "", amount: "", projectId: "" });
   const [proposal, setProposal] = useState({
+    documentType: "proposal" as "proposal" | "quotation",
     client: "",
     project: "",
     deliverables: "",
@@ -209,9 +211,23 @@ function Workspace() {
     amount: "",
     terms: "",
     leadId: "",
+    lineItems: [{ id: 1, description: "", quantity: "1", unitPrice: "" }] as QuoteLineItem[],
+    discountPercent: "0",
+    taxPercent: "0",
+    validUntil: "",
   });
   const [notice, setNotice] = useState("Loading your workspace…");
   const activeOrganization = organizations.find((organization) => organization.id === activeOrganizationId) ?? null;
+  const quotationSubtotal = proposal.lineItems.reduce((sum, item) => {
+    const quantity = Number(item.quantity);
+    const unitPrice = Number(item.unitPrice);
+    return sum + (Number.isFinite(quantity) && quantity > 0 && Number.isFinite(unitPrice) && unitPrice >= 0 ? quantity * unitPrice : 0);
+  }, 0);
+  const quotationDiscountPercent = Math.min(100, Math.max(0, Number(proposal.discountPercent) || 0));
+  const quotationTaxPercent = Math.min(100, Math.max(0, Number(proposal.taxPercent) || 0));
+  const quotationDiscount = quotationSubtotal * quotationDiscountPercent / 100;
+  const quotationTax = (quotationSubtotal - quotationDiscount) * quotationTaxPercent / 100;
+  const quotationTotal = Math.round((quotationSubtotal - quotationDiscount + quotationTax + Number.EPSILON) * 100) / 100;
   const workspaceStorageKey = (organizationId = activeOrganizationId) =>
     `core-workspace-v2:${account?.id || ""}:${organizationId}`;
 
@@ -434,7 +450,7 @@ function Workspace() {
       setMutedNotificationCategories([]);
       setCurrency("USD");
       setRateInputs({ monthlyPay: "4200", expenses: "650", hours: "90", projectHours: "24", contingency: "15", targetMargin: "20" });
-      setProposal({ client: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "" });
+      setProposal({ documentType: "proposal", client: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", lineItems: [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: "0", taxPercent: "0", validUntil: "" });
       const workspaceKey = workspaceStorageKey();
       const legacyPersonalKey = `core-workspace-v2:${account?.id || ""}`;
       const raw = localStorage.getItem(workspaceKey)
@@ -2275,7 +2291,7 @@ function Workspace() {
                           </div>
                           <div className="mt-4 flex flex-wrap gap-3">
                             <button onClick={() => {
-                              setProposal({ client: lead.company || lead.name, project: "", deliverables: "", timeline: "", amount: lead.value > 0 ? String(lead.value) : "", terms: "", leadId: String(lead.id) });
+                              setProposal((current) => ({ ...current, documentType: "proposal", client: lead.company || lead.name, project: "", deliverables: "", timeline: "", amount: lead.value > 0 ? String(lead.value) : "", terms: "", leadId: String(lead.id) }));
                               setSection("Proposals");
                               setNotice("Lead details added to a new proposal draft. Complete the scope and investment, then save it.");
                             }} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Prepare proposal</button>
@@ -3638,15 +3654,7 @@ function Workspace() {
                           targetMargin: "20",
                         });
                         setCurrency("USD");
-                        setProposal({
-                          client: "",
-                          project: "",
-                          deliverables: "",
-                          timeline: "",
-                          amount: "",
-                          terms: "",
-                          leadId: "",
-                        });
+                        setProposal({ documentType: "proposal", client: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", lineItems: [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: "0", taxPercent: "0", validUntil: "" });
                         setNotice("Your account workspace has been cleared.");
                       }
                     }}
