@@ -1,12 +1,35 @@
 # Core
 
-Core is a workspace for independent freelancers to organize their work and business operations.
+Core is a business operations workspace for people and organizations that manage clients, projects, delivery, teams and money. It is designed to support independent operators, project-based businesses and growing teams without locking the product to one industry.
+
+## What Core helps manage
+
+- **Clients and relationships:** client records, prospect pipeline, customer profiles and unified activity history.
+- **Sales and proposals:** proposal preparation, secure client review links, and recorded client decisions.
+- **Projects and delivery:** project budgets, tasks, milestones, dependencies, priorities, time tracking and scope changes.
+- **Business visibility:** expenses, recorded payments, project economics, management overview and CSV exports.
+- **Daily execution:** My Day, follow-up visibility, notifications and assigned ownership.
+- **Organizations:** personal and shared workspaces, invitations, membership roles and organization-scoped data.
+- **Platform operations:** a private owner control room for account invitations, account metadata, organizations and readiness monitoring.
+
+The current product is strongest as a client-to-project delivery workspace. The broader B2B operating-system direction is intentional, but new segments and workflows must be validated with real users before expanding the product.
+
+## Important capability boundaries
+
+- Proposal delivery depends on configured email service. A manual “mark as sent” action is not email delivery.
+- Recording proposal acceptance is not a legally binding electronic signature.
+- Payment records are tracking, not payment processing or a card gateway.
+- Follow-ups and notifications are visible in the application; there is no scheduled push/email reminder service.
+- Assignments identify responsibility but do not independently enforce record-level view/edit permissions.
+- Paid checkout remains disabled until merchant approval, legal readiness, provider configuration and end-to-end payment acceptance are complete.
+- Durable file attachments require R2, which is not currently enabled.
+- Public registration is closed. New accounts are currently provisioned through owner-issued invitations.
 
 ## Project structure
 
-- `app/` — application source, routes, UI, and workspace packages.
-- `docs/` — product strategy, experience standards, research, and execution documentation.
-- `.github/workflows/` — source validation and repository automation.
+- `app/` — application source, routes, UI, migrations and workspace packages.
+- `docs/` — product strategy, experience standards, research and execution.
+- `.github/workflows/` — source validation and Cloudflare deployment automation.
 
 ## Local development
 
@@ -24,7 +47,12 @@ bun run dev
 cd app
 bun run typecheck
 HF_DESIGN_INSPECTOR=1 bun run build
+bun run test:core
 bun run test:packages
 ```
 
-Secrets and production environment variables must be configured in the hosting provider's protected settings. Do not commit API keys, credentials, or local environment files.
+Secrets and production environment variables must be configured in the hosting provider's protected settings. Do not commit API keys, credentials or local environment files.
+
+## Launch status
+
+A successful build or deployment is not the same as launch acceptance. Review `docs/ACCOUNT_LAUNCH_CHECKLIST.md` for the production account policy, infrastructure dependencies and human acceptance tests. Review `docs/MASTER_EXECUTION_ROADMAP.md` for sequencing and product validation gates.
