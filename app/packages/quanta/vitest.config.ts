@@ -8,7 +8,7 @@ export default defineConfig({
     // tests exercise the shipped components without requiring private Nexus access.
     alias: [
       {
-        find: /^@higgsfield-ai\\/icons\\/.+$/,
+        find: /^@higgsfield-ai\/icons\/.+$/,
         replacement: fileURLToPath(new URL('../../src/lib/quanta-material-icons.ts', import.meta.url)),
       },
     ],
@@ -43,7 +43,7 @@ export default defineConfig({
           },
           server: {
             deps: {
-              inline: [/use-sync-external-store/, /@base-ui\\/react/],
+              inline: [/use-sync-external-store/, /@base-ui\/react/],
             },
           },
         },
