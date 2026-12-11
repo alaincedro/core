@@ -8,6 +8,7 @@ type PublicProduct = {
 type OrganizationRow = { name: string; data_json: string };
 const fileRequiredKinds = new Set(["Download", "Template", "Audio & video", "Software"]);
 
+// @ts-expect-error New file route is registered in routeTree.gen.ts during the build.
 export const Route = createFileRoute("/api/storefront")({
   server: {
     handlers: {
