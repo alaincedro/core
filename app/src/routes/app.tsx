@@ -44,6 +44,8 @@ function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
 type Client = { id: number; name: string; email: string; company: string; phone?: string; notes?: string };
 type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; assigneeEmail?: string; status: "New" | "Qualified" | "Proposal" | "Won" | "Lost" };
 type SavedProposal = { id: number; leadId: number | null; client: string; clientEmail: string; clientCompany: string; contactName: string; project: string; deliverables: string; timeline: string; amount: number; terms: string; currency: Currency; status: "Draft" | "Sent" | "Accepted" | "Declined"; createdAt: string; sentAt?: string; acceptedAt?: string; projectId?: number };
+type ProjectMilestone = { id: number; title: string; due: string; done: boolean };
+type TaskPriority = "Low" | "Normal" | "High" | "Urgent";
 type Project = {
   id: number;
   name: string;
@@ -57,6 +59,7 @@ type Project = {
   scopeSummary?: string;
   includedRevisions?: number;
   usedRevisions?: number;
+  milestones?: ProjectMilestone[];
 };
 type ScopeChange = {
   id: number;
@@ -80,7 +83,7 @@ type TimeEntry = {
   endedAt: string | null;
   hourlyCostRate?: number;
 };
-type Task = { id: number; title: string; projectId: number | null; due: string; done: boolean; assigneeEmail?: string };
+type Task = { id: number; title: string; projectId: number | null; due: string; done: boolean; assigneeEmail?: string; priority?: TaskPriority; dependsOnTaskId?: number | null };
 type SignedInAccount = { id: string; email: string; plan: string };
 type Organization = { id: string; name: string; type: string; industry: string | null; role: "owner" | "admin" | "member"; isPersonal: boolean; createdAt: string };
 type OrganizationInvitation = { id: string; email: string; role: "admin" | "member"; expires_at: number; created_at: string };
@@ -122,7 +125,8 @@ function Workspace() {
   const [proposalShareStatuses, setProposalShareStatuses] = useState<Record<number, { expiresAt: number; viewCount: number; responseStatus: "accepted" | "declined" | null; revoked: boolean; expired: boolean }>>({});
   const [paymentInputs, setPaymentInputs] = useState<Record<number, { amount: string; date: string; method: string; note: string }>>({});
   const [clockNow, setClockNow] = useState(Date.now());
-  const [taskInput, setTaskInput] = useState({ title: "", projectId: "", due: "", assigneeEmail: "" });
+  const [taskInput, setTaskInput] = useState({ title: "", projectId: "", due: "", assigneeEmail: "", priority: "Normal" as TaskPriority, dependsOnTaskId: "" });
+  const [milestoneInputs, setMilestoneInputs] = useState<Record<number, { title: string; due: string }>>({});
   const [timeInput, setTimeInput] = useState({ projectId: "", description: "" });
   const [scopeChangeInput, setScopeChangeInput] = useState({
     projectId: "",
@@ -1007,6 +1011,7 @@ function Workspace() {
         scopeSummary: newProject.scopeSummary.trim(),
         includedRevisions: Math.max(0, Math.floor(Number(newProject.includedRevisions) || 0)),
         usedRevisions: 0,
+        milestones: [],
       },
     ]);
     setNewProject({
@@ -1026,20 +1031,62 @@ function Workspace() {
       setNotice("Give the task a name before adding it.");
       return;
     }
-    setTasks((v) => [
-      ...v,
+    const projectId = taskInput.projectId ? Number(taskInput.projectId) : null;
+    const dependencyId = taskInput.dependsOnTaskId ? Number(taskInput.dependsOnTaskId) : null;
+    if (dependencyId && !tasks.some((task) => task.id === dependencyId && task.projectId === projectId)) {
+      setNotice("Choose a dependency from the same project.");
+      return;
+    }
+    setTasks((items) => [
+      ...items,
       {
-        id: Date.now(),
+        id: Math.max(Date.now(), ...items.map((task) => task.id + 1)),
         title: taskInput.title.trim(),
-        projectId: taskInput.projectId ? Number(taskInput.projectId) : null,
+        projectId,
         due: taskInput.due,
         done: false,
+        priority: taskInput.priority,
+        dependsOnTaskId: dependencyId,
         ...(taskInput.assigneeEmail ? { assigneeEmail: taskInput.assigneeEmail } : {}),
       },
     ]);
-    setTaskInput({ title: "", projectId: "", due: "", assigneeEmail: "" });
+    setTaskInput({ title: "", projectId: "", due: "", assigneeEmail: "", priority: "Normal", dependsOnTaskId: "" });
     setNotice("Task added to your work list.");
   }
+
+  function addProjectMilestone(projectId: number) {
+    const input = milestoneInputs[projectId] || { title: "", due: "" };
+    if (!input.title.trim()) {
+      setNotice("Give the milestone a name first.");
+      return;
+    }
+    setProjects((items) => items.map((project) => project.id === projectId ? {
+      ...project,
+      milestones: [...(project.milestones || []), { id: Math.max(Date.now(), ...(project.milestones || []).map((item) => item.id + 1)), title: input.title.trim(), due: input.due, done: false }],
+    } : project));
+    setMilestoneInputs((items) => ({ ...items, [projectId]: { title: "", due: "" } }));
+    setNotice("Project milestone added.");
+  }
+
+  function toggleProjectMilestone(projectId: number, milestoneId: number, done: boolean) {
+    setProjects((items) => items.map((project) => project.id === projectId ? {
+      ...project,
+      milestones: (project.milestones || []).map((milestone) => milestone.id === milestoneId ? { ...milestone, done } : milestone),
+    } : project));
+  }
+
+  function toggleTaskCompletion(taskId: number, done: boolean) {
+    const task = tasks.find((item) => item.id === taskId);
+    if (done && task?.dependsOnTaskId) {
+      const dependency = tasks.find((item) => item.id === task.dependsOnTaskId);
+      if (dependency && !dependency.done) {
+        setNotice("Complete the blocking task first: " + dependency.title);
+        return;
+      }
+    }
+    setTasks((items) => items.map((item) => item.id === taskId ? { ...item, done } : item));
+  }
+
   function addExpense() {
     if (!expenseInput.label.trim() || !expenseInput.amount || Number(expenseInput.amount) <= 0) {
       setNotice("Enter an expense name and an amount greater than zero.");
