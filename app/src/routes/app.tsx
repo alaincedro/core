@@ -1703,7 +1703,12 @@ function Workspace() {
                             </select>
                           </div>
                           <div className="mt-4 flex flex-wrap gap-3">
-                            {lead.status !== "Lost" && <button onClick={() => {
+                            <button onClick={() => {
+                              setProposal({ client: lead.company || lead.name, project: "", deliverables: "", timeline: "", amount: lead.value > 0 ? String(lead.value) : "", terms: "", leadId: String(lead.id) });
+                              setSection("Proposals");
+                              setNotice("Lead details added to a new proposal draft. Complete the scope and investment, then save it.");
+                            }} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Prepare proposal</button>
+                            {lead.status !== "Lost" && <button onClick={() => {}
                               setClients((items) => {
                                 const existing = items.find((client) => (lead.email && client.email.toLowerCase() === lead.email.toLowerCase()) || (client.name.toLowerCase() === lead.name.toLowerCase() && client.company.toLowerCase() === lead.company.toLowerCase()));
                                 if (existing) return items;
@@ -2715,6 +2720,12 @@ function Workspace() {
                       />
                     </label>
                     <button
+                      onClick={saveProposalRecord}
+                      className="w-full rounded-xl border border-[#DCE4EF] px-4 py-3 text-sm font-bold text-[#1B2A41] hover:bg-[#F4F7FB]"
+                    >
+                      Save proposal to pipeline
+                    </button>
+                    <button
                       onClick={downloadProposal}
                       className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold"
                     >
@@ -2751,6 +2762,41 @@ function Workspace() {
                     <div className="mt-6 text-xs font-semibold text-[#62738B]">TERMS</div>
                     <p className="mt-2 text-sm leading-6 text-[#62738B]">{proposal.terms}</p>
                   </div>
+                </div>
+              </div>
+            )}
+            {section === "Proposals" && (
+              <div className={panelClass}>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-xl font-semibold">Proposal pipeline</h2>
+                    <p className="mt-1 text-xs text-[#62738B]">Track drafts and decisions. Accepting a proposal creates its project and kickoff task.</p>
+                  </div>
+                  <span className="text-xs text-[#62738B]">{savedProposals.length} saved proposals</span>
+                </div>
+                <div className="mt-5 space-y-3">
+                  {savedProposals.length ? savedProposals.map((record) => (
+                    <article key={record.id} className="rounded-xl border border-[#DCE4EF] p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-semibold">{record.project}</h3>
+                          <p className="mt-1 text-xs text-[#62738B]">For {record.client} · {new Date(record.createdAt).toLocaleDateString()}</p>
+                          <p className="mt-2 text-sm font-semibold">{money(record.amount, record.currency)}</p>
+                          {record.projectId ? <p className="mt-1 text-xs text-[#62738B]">Linked project #{record.projectId}</p> : null}
+                        </div>
+                        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${record.status === "Accepted" ? "bg-emerald-50 text-emerald-700" : record.status === "Declined" ? "bg-red-50 text-red-700" : record.status === "Sent" ? "bg-blue-50 text-blue-700" : "bg-[#F4F7FB] text-[#62738B]"}`}>{record.status}</span>
+                      </div>
+                      <p className="mt-3 whitespace-pre-line text-xs leading-5 text-[#62738B]">{record.deliverables}</p>
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <button onClick={() => { setProposal({ client: record.client, project: record.project, deliverables: record.deliverables, timeline: record.timeline, amount: String(record.amount), terms: record.terms, leadId: record.leadId ? String(record.leadId) : "" }); setNotice("Proposal loaded into the builder."); }} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Load into builder</button>
+                        {record.status === "Draft" && <button onClick={() => updateSavedProposalStatus(record.id, "Sent")} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Mark as sent</button>}
+                        {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => acceptSavedProposal(record)} className="rounded-lg bg-[#173B2C] px-3 py-2 text-xs font-semibold text-white">Accept & create project</button>}
+                        {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => updateSavedProposalStatus(record.id, "Declined")} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Mark declined</button>}
+                        {record.status === "Declined" && <button onClick={() => updateSavedProposalStatus(record.id, "Draft")} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Reopen as draft</button>}
+                        {record.projectId && <button onClick={() => setSection("Projects")} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Open projects</button>}
+                      </div>
+                    </article>
+                  )) : <p className="rounded-xl bg-[#F4F7FB] p-4 text-sm text-[#62738B]">No saved proposals yet. Build a proposal above and save it to start tracking decisions.</p>}
                 </div>
               </div>
             )}
