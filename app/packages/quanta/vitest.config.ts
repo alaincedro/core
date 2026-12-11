@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config'
 import { fileURLToPath } from 'node:url'
 
-const publicIconBridge = fileURLToPath(new URL('../../src/lib/quanta-material-icons.ts', import.meta.url))
+const testIconShims = fileURLToPath(new URL('./src/test-icons.tsx', import.meta.url))
 
 export default defineConfig({
   test: {
@@ -25,7 +25,7 @@ export default defineConfig({
           alias: [
             {
               find: new RegExp('^@higgsfield-ai/icons/.+$'),
-              replacement: publicIconBridge,
+              replacement: testIconShims,
             },
           ],
         },
