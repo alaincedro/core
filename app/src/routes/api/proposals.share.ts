@@ -20,6 +20,7 @@ type SharedProposalRow = {
   response_status: "accepted" | "declined" | null;
   responded_at: string | null;
   revoked_at: string | null;
+  created_at: string;
 };
 
 function escapeHtml(value: string) {
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/api/proposals/share")({
           ).bind(organizationId, user.id).first<{ role: string }>();
           if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
           const result = await database.prepare(
-            "SELECT proposal_id,expires_at,viewed_at,view_count,response_status,responded_at,revoked_at FROM shared_proposals WHERE organization_id=? ORDER BY created_at DESC LIMIT 100",
+            "SELECT proposal_id,expires_at,viewed_at,view_count,response_status,responded_at,revoked_at,created_at FROM shared_proposals WHERE organization_id=? ORDER BY created_at DESC LIMIT 100",
           ).bind(organizationId).all<SharedProposalRow>();
           return json({
             shares: (result.results || []).map((share) => ({
@@ -55,6 +56,7 @@ export const Route = createFileRoute("/api/proposals/share")({
               responseStatus: share.response_status,
               respondedAt: share.responded_at,
               revoked: Boolean(share.revoked_at),
+              createdAt: share.created_at,
               expired: share.expires_at <= Math.floor(Date.now() / 1000),
             })),
           });
@@ -184,6 +186,28 @@ export const Route = createFileRoute("/api/proposals/share")({
           }, 201);
         } catch {
           return json({ error: "A secure proposal link could not be created." }, 503);
+        }
+      },
+      DELETE: async ({ request }) => {
+        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
+        try {
+          const user = await currentUser(request);
+          if (!user) return json({ error: "Sign in required." }, 401);
+          const body = await readJson(request, 4_000);
+          const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
+          const proposalId = Number(body?.proposalId);
+          if (!organizationId || !Number.isSafeInteger(proposalId) || proposalId <= 0) return json({ error: "Choose a valid proposal and workspace." }, 400);
+          const database = db();
+          const membership = await database.prepare(
+            "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
+          ).bind(organizationId, user.id).first<{ role: string }>();
+          if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
+          await database.prepare(
+            "UPDATE shared_proposals SET revoked_at=datetime('now') WHERE organization_id=? AND proposal_id=? AND response_status IS NULL AND revoked_at IS NULL",
+          ).bind(organizationId, proposalId).run();
+          return json({ ok: true });
+        } catch {
+          return json({ error: "The proposal link could not be revoked." }, 503);
         }
       },
     },
