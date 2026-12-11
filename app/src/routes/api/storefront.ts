@@ -1,0 +1,59 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { db, json } from "@/lib/accounts.server";
+
+type PublicProduct = {
+  id: number; name: string; description: string; category: string;
+  kind: string; price: number; currency: string; createdAt: string;
+};
+type OrganizationRow = { name: string; data_json: string };
+const fileRequiredKinds = new Set(["Download", "Template", "Audio & video", "Software"]);
+
+// @ts-expect-error New file route is registered in routeTree.gen.ts during the build.
+export const Route = createFileRoute("/api/storefront")({
+  server: {
+    handlers: {
+      GET: async ({ request }) => {
+        try {
+          const organizationId = new URL(request.url).searchParams.get("organizationId") || "";
+          if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId)) return json({ error: "A valid storefront is required." }, 400);
+          const row = await db().prepare(
+            "SELECT o.name,w.data_json FROM organizations o JOIN organization_workspaces w ON w.organization_id=o.id WHERE o.id=?",
+          ).bind(organizationId).first<OrganizationRow>();
+          if (!row) return json({ error: "This storefront is not available." }, 404);
+          const data = JSON.parse(row.data_json) as { digitalProducts?: unknown };
+          const products = Array.isArray(data.digitalProducts) ? data.digitalProducts : [];
+          const published = products.filter((item): item is Record<string, unknown> =>
+            Boolean(item) && typeof item === "object" && !Array.isArray(item) &&
+            item.status === "Published" && Number.isSafeInteger(item.id) &&
+            typeof item.name === "string" && item.name.trim().length > 0 &&
+            typeof item.kind === "string" && typeof item.currency === "string" &&
+            typeof item.price === "number" && Number.isFinite(item.price) && item.price >= 0
+          );
+          const readyProducts: PublicProduct[] = [];
+          for (const item of published) {
+            const id = Number(item.id);
+            if (fileRequiredKinds.has(String(item.kind))) {
+              const file = await db().prepare(
+                "SELECT 1 AS present FROM commerce_product_files WHERE organization_id=? AND product_id=?",
+              ).bind(organizationId, id).first<{ present: number }>();
+              if (!file) continue;
+            }
+            readyProducts.push({
+              id, name: String(item.name).slice(0, 200),
+              description: typeof item.description === "string" ? item.description.slice(0, 3000) : "",
+              category: typeof item.category === "string" ? item.category.slice(0, 80) : "",
+              kind: String(item.kind).slice(0, 40), price: Number(item.price),
+              currency: String(item.currency).slice(0, 3),
+              createdAt: typeof item.createdAt === "string" ? item.createdAt : "",
+            });
+          }
+          return json({ store: { name: row.name }, products: readyProducts }, 200, {
+            "Cache-Control": "public, max-age=60, s-maxage=60",
+          });
+        } catch {
+          return json({ error: "This storefront could not be loaded." }, 503);
+        }
+      },
+    },
+  },
+});

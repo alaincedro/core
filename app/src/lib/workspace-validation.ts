@@ -306,7 +306,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
       ["Download", "Template", "Course", "Audio & video", "Software", "Other"].includes(String(item.kind)) &&
       isStoredAmount(item.price) &&
       currencies.has(String(item.currency)) &&
-      ["Draft", "Ready"].includes(String(item.status)) &&
+      ["Draft", "Ready", "Published"].includes(String(item.status)) &&
       typeof item.createdAt === "string" && Number.isFinite(Date.parse(item.createdAt)) &&
       (item.file === undefined || (
         isRecord(item.file) &&
