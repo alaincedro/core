@@ -44,6 +44,7 @@ function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
 type Client = { id: number; name: string; email: string; company: string; phone?: string; notes?: string };
 type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; assigneeEmail?: string; status: "New" | "Qualified" | "Proposal" | "Won" | "Lost" };
 type SavedProposal = { id: number; leadId: number | null; client: string; clientEmail: string; clientCompany: string; contactName: string; project: string; deliverables: string; timeline: string; amount: number; terms: string; currency: Currency; status: "Draft" | "Sent" | "Accepted" | "Declined"; createdAt: string; sentAt?: string; acceptedAt?: string; projectId?: number };
+type ProjectMilestone = { id: number; title: string; due: string; done: boolean };
 type Project = {
   id: number;
   name: string;
@@ -57,6 +58,7 @@ type Project = {
   scopeSummary?: string;
   includedRevisions?: number;
   usedRevisions?: number;
+  milestones?: ProjectMilestone[];
 };
 type ScopeChange = {
   id: number;
@@ -174,6 +176,7 @@ function Workspace() {
     targetMargin: "20",
   });
   const [newClient, setNewClient] = useState({ name: "", email: "", company: "", phone: "" });
+  const [milestoneDrafts, setMilestoneDrafts] = useState<Record<number, { title: string; due: string }>>({});
   const [newProject, setNewProject] = useState({
     name: "",
     client: "",
@@ -1020,6 +1023,22 @@ function Workspace() {
       includedRevisions: "2",
     });
     setNotice("Project created.");
+  }
+  function addProjectMilestone(projectId: number) {
+    const draft = milestoneDrafts[projectId] || { title: "", due: "" };
+    const title = draft.title.trim();
+    if (!title) {
+      setNotice("Give the milestone a name before adding it.");
+      return;
+    }
+    setProjects((items) => items.map((project) => {
+      if (project.id !== projectId) return project;
+      const milestones = project.milestones || [];
+      const id = Math.max(Date.now(), ...milestones.map((milestone) => milestone.id)) + 1;
+      return { ...project, milestones: [...milestones, { id, title, due: draft.due, done: false }] };
+    }));
+    setMilestoneDrafts((items) => ({ ...items, [projectId]: { title: "", due: "" } }));
+    setNotice("Milestone added to the project.");
   }
   function addTask() {
     if (!taskInput.title.trim()) {
@@ -2448,6 +2467,30 @@ function Workspace() {
                               Delete
                             </button>
                           </div>
+                          <details className="mt-4 rounded-xl border border-[#DCE4EF] px-3 py-3">
+                            <summary className="cursor-pointer text-xs font-semibold text-[#62738B]">Delivery milestones · {(p.milestones || []).filter((milestone) => milestone.done).length}/{(p.milestones || []).length} complete</summary>
+                            <div className="mt-3 space-y-2">
+                              {(p.milestones || []).length > 0 ? (p.milestones || []).map((milestone) => (
+                                <div key={milestone.id} className="flex items-start gap-2 rounded-lg bg-[#F4F7FB] p-3">
+                                  <input type="checkbox" checked={milestone.done} aria-label={`Mark milestone ${milestone.title} complete`} onChange={(event) => setProjects((items) => items.map((project) => project.id === p.id ? { ...project, milestones: (project.milestones || []).map((item) => item.id === milestone.id ? { ...item, done: event.target.checked } : item) } : project))} className="mt-0.5 h-4 w-4 accent-[#4968E8]" />
+                                  <div className="min-w-0 flex-1">
+                                    <p className={`text-xs font-medium ${milestone.done ? "text-[#8793A4] line-through" : "text-[#1B2A41]"}`}>{milestone.title}</p>
+                                    <p className="mt-1 text-[11px] text-[#62738B]">{milestone.due ? `Due ${milestone.due}` : "No milestone date"}</p>
+                                  </div>
+                                  <button type="button" onClick={() => setProjects((items) => items.map((project) => project.id === p.id ? { ...project, milestones: (project.milestones || []).filter((item) => item.id !== milestone.id) } : project))} className="text-[11px] text-[#62738B] hover:text-rose-700" aria-label={`Remove milestone ${milestone.title}`}>Remove</button>
+                                </div>
+                              )) : <p className="text-xs text-[#8793A4]">Break this project into a few clear delivery checkpoints.</p>}
+                            </div>
+                            <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto]">
+                              <label className="text-xs text-[#62738B]">Milestone name
+                                <input className={`${inputClass} mt-1`} maxLength={200} placeholder="e.g. First draft approved" value={milestoneDrafts[p.id]?.title || ""} onChange={(event) => setMilestoneDrafts((items) => ({ ...items, [p.id]: { title: event.target.value, due: items[p.id]?.due || "" } }))} />
+                              </label>
+                              <label className="text-xs text-[#62738B]">Due date
+                                <input className={`${inputClass} mt-1`} type="date" value={milestoneDrafts[p.id]?.due || ""} onChange={(event) => setMilestoneDrafts((items) => ({ ...items, [p.id]: { title: items[p.id]?.title || "", due: event.target.value } }))} />
+                              </label>
+                            </div>
+                            <button type="button" onClick={() => addProjectMilestone(p.id)} className="fos-primary-button mt-3 min-h-9 rounded-lg px-3 py-2 text-xs">Add milestone</button>
+                          </details>
                           <details className="mt-4 rounded-xl border border-[#DCE4EF] px-3 py-3">
                             <summary className="cursor-pointer text-xs font-semibold text-[#62738B]">Payments · {paymentRecords.filter((record) => record.projectId === p.id).length} recorded</summary>
                             <label className="mt-3 block text-xs text-[#62738B]">Agreed payment date
