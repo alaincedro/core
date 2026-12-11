@@ -200,7 +200,7 @@ function BlackDashboard() {
                   <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6">
                     <div className="flex items-center justify-between gap-4"><h2 className="text-sm font-semibold">Account distribution</h2><span className="text-[10px] font-semibold uppercase tracking-wider text-[#9AA4B3]">By plan</span></div>
                     {data.plans.length ? <div className="mt-5 space-y-4">{data.plans.map((plan) => {
-                      const percent = Math.round((plan.count / Math.max(data.metrics.totalAccounts, 1)) * 100);
+                      const percent = Math.round((plan.count / Math.max(data.metrics.totalAccounts ?? 0, 1)) * 100);
                       return <div key={plan.plan}><div className="flex items-center justify-between text-xs"><span className="font-medium capitalize text-[#4D5B70]">{plan.plan}</span><span className="tabular-nums text-[#7A8699]">{plan.count.toLocaleString()} · {percent}%</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-[#EEF1F6]"><div className="h-full rounded-full bg-[#4267E8]" style={{ width: `${percent}%` }} /></div></div>;
                     })}</div> : <p className="mt-5 text-sm text-[#8A95A8]">No account records yet.</p>}
                   </article>
