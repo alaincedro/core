@@ -2602,6 +2602,7 @@ function Workspace() {
                         .sort(
                           (a, b) =>
                             Number(a.done) - Number(b.done) ||
+                            ["Urgent", "High", "Normal", "Low"].indexOf(a.priority || "Normal") - ["Urgent", "High", "Normal", "Low"].indexOf(b.priority || "Normal") ||
                             (a.due || "9999").localeCompare(b.due || "9999"),
                         )
                         .map((t) => {
@@ -2627,6 +2628,7 @@ function Workspace() {
                                 >
                                   {t.title}
                                 </div>
+                                {t.priority && t.priority !== "Normal" && <span className={"mt-1 inline-flex rounded-full px-2 py-1 text-[10px] font-semibold " + (t.priority === "Urgent" ? "bg-[#FCE8E8] text-[#A53B3B]" : t.priority === "High" ? "bg-[#FFF2DD] text-[#93611B]" : "bg-[#EAF0F8] text-[#62738B]")}>{t.priority} priority</span>}
                                 <div className="mt-1 text-xs text-[#62738B]">
                                   {project?.name || "General task"}
                                   {t.due ? ` · Due ${t.due}` : " · No due date"}{t.assigneeEmail ? ` · Assigned to ${t.assigneeEmail}` : " · Unassigned"}{t.priority && t.priority !== "Normal" ? ` · ${t.priority} priority` : ""}{t.dependsOnTaskId ? ` · Blocked by ${tasks.find((dependency) => dependency.id === t.dependsOnTaskId)?.title || "another task"}` : ""}
