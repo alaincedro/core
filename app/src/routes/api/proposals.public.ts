@@ -14,6 +14,12 @@ type SharedProposalRow = {
 
 type WorkspaceRow = { data_json: string; version: number };
 
+function quotationExpired(snapshot: Record<string, unknown>) {
+  const validUntil = typeof snapshot.validUntil === "string" ? snapshot.validUntil : "";
+  return snapshot.documentType === "quotation" && Boolean(validUntil) &&
+    validUntil < new Date().toISOString().slice(0, 10);
+}
+
 // @ts-expect-error New file route is registered in routeTree.gen.ts during the build.
 export const Route = createFileRoute("/api/proposals/public")({
   server: {
@@ -41,6 +47,7 @@ export const Route = createFileRoute("/api/proposals/public")({
           await database.prepare(
             "UPDATE shared_proposals SET viewed_at=COALESCE(viewed_at,datetime('now')),view_count=view_count+1 WHERE token_hash=? AND revoked_at IS NULL AND expires_at>?",
           ).bind(tokenHash, Math.floor(Date.now() / 1000)).run();
+          if (quotationExpired(proposal)) return json({ error: "This quotation has expired. Contact the sender for an updated quotation." }, 410);
           const publicProposal = { ...proposal };
           delete publicProposal.clientEmail;
           return json({ proposal: publicProposal, status: share.response_status || "pending", expiresAt: share.expires_at });
@@ -73,6 +80,7 @@ export const Route = createFileRoute("/api/proposals/public")({
           } catch {
             return json({ error: "The proposal could not be read." }, 500);
           }
+          if (quotationExpired(snapshot)) return json({ error: "This quotation has expired. Contact the sender for an updated quotation." }, 410);
           const workspace = await database.prepare(
             "SELECT data_json,version FROM organization_workspaces WHERE organization_id=?",
           ).bind(share.organization_id).first<WorkspaceRow>();
