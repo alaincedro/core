@@ -1563,14 +1563,20 @@ function Workspace() {
       return;
     }
     const linkedLead = proposal.leadId ? leads.find((lead) => lead.id === Number(proposal.leadId)) : undefined;
+    const normalizedClientEmail = String(proposal.clientEmail || "").trim().toLowerCase();
+    const matchingClient = clients.find((client) =>
+      (normalizedClientEmail && client.email.trim().toLowerCase() === normalizedClientEmail) ||
+      client.name.trim().toLowerCase() === proposal.client.trim().toLowerCase() ||
+      (client.company.trim() && client.company.trim().toLowerCase() === proposal.client.trim().toLowerCase()),
+    );
     const id = Math.max(Date.now(), ...savedProposals.map((item) => item.id + 1));
     const record: SavedProposal = {
       id,
       leadId: linkedLead?.id ?? null,
       client: proposal.client.trim(),
-      clientEmail: String(proposal.clientEmail || "").trim() || (linkedLead?.email ?? ""),
-      clientCompany: linkedLead?.company ?? "",
-      contactName: linkedLead?.name ?? proposal.client.trim(),
+      clientEmail: String(proposal.clientEmail || "").trim() || linkedLead?.email || matchingClient?.email || "",
+      clientCompany: matchingClient?.company || linkedLead?.company || "",
+      contactName: matchingClient?.name || linkedLead?.name || proposal.client.trim(),
       project: proposal.project.trim(),
       deliverables: isQuotation
         ? lineItems.map((item) => `${item.description} — ${item.quantity} × ${money(item.unitPrice, currency)}`).join("\n")
@@ -3485,6 +3491,32 @@ function Workspace() {
                     </select>
                   </label>}
                   <div className="mt-5 space-y-3">
+                    {clients.length > 0 && (
+                      <label className="block text-xs text-[#62738B]">Use an existing client
+                        <select
+                          className={inputClass + " mt-2"}
+                          value=""
+                          onChange={(event) => {
+                            const selected = clients.find((client) => String(client.id) === event.target.value);
+                            if (!selected) return;
+                            setProposal((current) => ({
+                              ...current,
+                              client: selected.company.trim() || selected.name,
+                              clientEmail: selected.email,
+                            }));
+                          }}
+                        >
+                          <option value="">Choose a saved client to fill in their details…</option>
+                          {clients.map((client) => (
+                            <option key={client.id} value={String(client.id)}>
+                              {client.company ? client.company + " — " + client.name : client.name}
+                              {client.email ? " · " + client.email : ""}
+                            </option>
+                          ))}
+                        </select>
+                        <span className="mt-1 block text-[11px] leading-5 text-[#8A97A9]">Selecting a client fills the name and email below. You can still edit them for this document.</span>
+                      </label>
+                    )}
                     <label className="block text-xs text-[#62738B]">Client
                       <input className={inputClass + " mt-2"} maxLength={200} value={proposal.client} onChange={(e) => setProposal((v) => ({ ...v, client: e.target.value }))} placeholder="Client or organization name" />
                     </label>
