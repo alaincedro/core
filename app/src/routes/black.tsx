@@ -16,7 +16,7 @@ type Overview = {
   metrics: {
     totalAccounts: number; verifiedAccounts: number; unverifiedAccounts: number;
     privateWorkspaces: number; activeSessions: number; newAccountsLast7Days: number;
-    totalOrganizations: number; pendingInvitations: number;
+    totalOrganizations: number; pendingInvitations: number | null;
   };
   plans: { plan: string; count: number }[];
   accounts: AccountRow[];
@@ -251,6 +251,7 @@ function BlackDashboard() {
           </section> : !data ? <p className="mt-8 text-sm text-[#748096]">Loading platform data…</p> : (
             <>
               {view === "overview" && <>
+                {data.metrics.pendingInvitations === null && <p role="status" className="mt-6 rounded-xl border border-[#F0D9B8] bg-[#FFF9F0] p-4 text-xs leading-5 text-[#8A5A1F]">Invitation totals are temporarily unavailable. Account, organization, product and guide data are still available; open Invitations to inspect its own service status.</p>}
                 <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                   {metrics.map(([label, value, note]) => <article key={label} className="rounded-2xl border border-[#E6EAF0] bg-white p-5 shadow-[0_2px_10px_rgba(20,35,60,.025)]">
                     <p className="text-xs font-medium text-[#7A8699]">{label}</p><p className="mt-3 text-[32px] font-semibold tracking-tight tabular-nums">{typeof value === "number" ? value.toLocaleString() : "Unavailable"}</p><p className="mt-1 text-[11px] text-[#9AA4B3]">{note}</p>
