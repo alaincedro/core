@@ -387,6 +387,8 @@ function Workspace() {
       setTimeEntries([]);
       setScopeChanges([]);
       setPaymentRecords([]);
+      setNotificationReadIds([]);
+      setMutedNotificationCategories([]);
       setCurrency("USD");
       setRateInputs({ monthlyPay: "4200", expenses: "650", hours: "90", projectHours: "24", contingency: "15", targetMargin: "20" });
       setProposal({ client: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "" });
