@@ -81,6 +81,7 @@ type TimeEntry = {
 type Task = { id: number; title: string; projectId: number | null; due: string; done: boolean };
 type SignedInAccount = { id: string; email: string; plan: string };
 type Organization = { id: string; name: string; type: string; industry: string | null; role: "owner" | "admin" | "member"; isPersonal: boolean; createdAt: string };
+type OrganizationInvitation = { id: string; email: string; role: "admin" | "member"; expires_at: number; created_at: string };
 const money = (n: number, currency: Currency = "USD") =>
   new Intl.NumberFormat(undefined, {
     style: "currency",
@@ -128,6 +129,13 @@ function Workspace() {
   const [organizationSaving, setOrganizationSaving] = useState(false);
   const [organizationError, setOrganizationError] = useState("");
   const [newOrganization, setNewOrganization] = useState({ name: "", type: "business", industry: "" });
+  const [invitations, setInvitations] = useState<OrganizationInvitation[]>([]);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<"admin" | "member">("member");
+  const [inviteSaving, setInviteSaving] = useState(false);
+  const [inviteError, setInviteError] = useState("");
+  const [inviteLink, setInviteLink] = useState("");
+  const [inviteEmailSent, setInviteEmailSent] = useState(false);
   const [cloudReady, setCloudReady] = useState(false);
   const [cloudResolved, setCloudResolved] = useState(false);
   const [cloudConflict, setCloudConflict] = useState(false);
@@ -222,6 +230,54 @@ function Workspace() {
     }).catch((error) => { if (active) setOrganizationError(error instanceof Error ? error.message : "Organizations could not be loaded."); });
     return () => { active = false; };
   }, [accessChecked, account?.id]);
+
+  useEffect(() => {
+    if (!organizationModalOpen || !activeOrganizationId || !activeOrganization || !["owner", "admin"].includes(activeOrganization.role)) return;
+    let active = true;
+    fetch(`/api/organizations/invitations?organizationId=${encodeURIComponent(activeOrganizationId)}`, { cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Invitations could not be loaded.");
+        if (active) setInvitations(Array.isArray(payload.invitations) ? payload.invitations : []);
+      })
+      .catch((error) => { if (active) setInviteError(error instanceof Error ? error.message : "Invitations could not be loaded."); });
+    return () => { active = false; };
+  }, [organizationModalOpen, activeOrganizationId, activeOrganization?.role]);
+
+  async function inviteMember() {
+    if (!activeOrganizationId || inviteSaving) return;
+    setInviteSaving(true); setInviteError(""); setInviteLink(""); setInviteEmailSent(false);
+    try {
+      const response = await fetch("/api/organizations/invitations", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organizationId: activeOrganizationId, email: inviteEmail, role: inviteRole }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Invitation could not be sent.");
+      setInvitations((current) => [payload.invitation, ...current.filter((item) => item.id !== payload.invitation.id)]);
+      setInviteLink(payload.inviteUrl || ""); setInviteEmailSent(Boolean(payload.emailSent)); setInviteEmail("");
+    } catch (error) { setInviteError(error instanceof Error ? error.message : "Invitation could not be sent."); }
+    finally { setInviteSaving(false); }
+  }
+
+  async function revokeInvitation(invitationId: string) {
+    setInviteError("");
+    try {
+      const response = await fetch("/api/organizations/invitations", {
+        method: "DELETE", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ invitationId }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Invitation could not be revoked.");
+      setInvitations((current) => current.filter((item) => item.id !== invitationId));
+    } catch (error) { setInviteError(error instanceof Error ? error.message : "Invitation could not be revoked."); }
+  }
+
+  async function inviteMemberCopyLink() {
+    if (!inviteLink) return;
+    try { await navigator.clipboard.writeText(inviteLink); setNotice("Invitation link copied."); }
+    catch { setInviteError("Copy was blocked by the browser. Select and copy the invitation link manually."); }
+  }
 
   async function createOrganization() {
     if (organizationSaving || newOrganization.name.trim().length < 2) return;
