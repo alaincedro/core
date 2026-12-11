@@ -16,7 +16,7 @@ export const Route = createFileRoute("/api/auth/me")({
           return json({
             user: {
               ...user,
-              isAdmin: Boolean(ownerEmail && user.email.toLowerCase() === ownerEmail),
+              isAdmin: Boolean(ownerEmail && user.email_verified === 1 && user.email.toLowerCase() === ownerEmail),
             },
           });
         } catch {
