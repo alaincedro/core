@@ -573,22 +573,14 @@ function Workspace() {
             return;
           }
           cloudVersionRef.current = Number.isSafeInteger(cloud.version) ? cloud.version : 1;
-          const localRaw = localStorage.getItem(workspaceStorageKey(activeOrganizationId))
-            ?? (activeOrganization?.isPersonal ? localStorage.getItem(`core-workspace-v2:${payload.user.id}`) : null);
-          if (localRaw) {
-            let localCopy: unknown;
-            try { localCopy = JSON.parse(localRaw); } catch { localCopy = null; }
-            const localIsValid = Boolean(
-              localCopy && typeof localCopy === "object" && !Array.isArray(localCopy) &&
-              validWorkspaceData(localCopy as Record<string, unknown>)
-            );
-            if (!localIsValid || JSON.stringify(localCopy) !== JSON.stringify(cloud.data)) {
-              setBackupExported(false);
-              setCloudConflict(true);
-              setCloudStatus("This device and cloud have different saved versions. Both copies are preserved; choose which one to keep.");
-              return;
-            }
+          // Cloud is the single source of truth for a signed-in organization.
+          // Browser storage is a cache, not a second competing workspace.
+          localStorage.removeItem(workspaceStorageKey(activeOrganizationId));
+          if (activeOrganization?.isPersonal) {
+            localStorage.removeItem(`core-workspace-v2:${payload.user.id}`);
           }
+          localStorage.removeItem("core-workspace-v2");
+          const data = cloud.data;
           const data = cloud.data;
           setLocalDataValid(true);
           setClients(data.clients);
@@ -727,7 +719,7 @@ function Workspace() {
           setCloudReady(false);
           setBackupExported(false);
           setCloudConflict(true);
-          setCloudStatus("A newer workspace was saved on another device. This device's copy is safe locally; choose which version to keep.");
+          setCloudStatus("A newer workspace was saved on another device. Your pending changes remain on this device until you choose how to resolve the conflict.");
           return;
         }
         if (!response.ok)
@@ -1345,6 +1337,8 @@ function Workspace() {
   function useCloudWorkspace() {
     if (!cloudConflict || !backupExported || !account) return;
     localStorage.removeItem(workspaceStorageKey());
+    if (activeOrganization?.isPersonal && account) localStorage.removeItem(`core-workspace-v2:${account.id}`);
+    localStorage.removeItem("core-workspace-v2");
     window.location.reload();
   }
 
@@ -1800,12 +1794,12 @@ function Workspace() {
           <div id="workspace-content" className="mx-auto max-w-[1320px] px-5 py-7 pb-28 sm:px-8 lg:px-10 lg:py-9 lg:pb-12">
             {cloudConflict && (
               <section role="alert" className="mb-6 rounded-2xl border border-[#D8A34A]/50 bg-[#FFF9ED] p-4 sm:p-5">
-                <h2 className="text-sm font-semibold text-[#68450C]">Two versions of this workspace were found</h2>
-                <p className="mt-1 max-w-3xl text-xs leading-5 text-[#765B2D]">{localDataValid ? "Core has kept the copy on this device and the cloud copy separate. Download a backup before choosing. You can then keep this device's version or load the latest cloud version." : "The copy on this device could not be validated, so Core will not upload it. Download a raw recovery copy before loading the latest cloud version."}</p>
+                <h2 className="text-sm font-semibold text-[#68450C]">Another device saved newer changes</h2>
+                <p className="mt-1 max-w-3xl text-xs leading-5 text-[#765B2D]">{localDataValid ? "Your changes on this device have not been uploaded because a newer cloud version exists. Download a backup before choosing which copy to keep." : "The local copy could not be validated. Download a recovery copy before restoring the latest cloud version."}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <button onClick={exportWorkspace} className="min-h-10 rounded-xl border border-[#D8A34A]/60 bg-white px-4 text-xs font-semibold text-[#68450C]">Download device backup</button>
-                  <button onClick={() => void keepDeviceWorkspace()} disabled={!localDataValid} className="min-h-10 rounded-xl bg-[#68450C] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45">Keep this device's version</button>
-                  <button onClick={useCloudWorkspace} disabled={!backupExported} className="min-h-10 rounded-xl border border-[#D8A34A]/60 bg-white px-4 text-xs font-semibold text-[#68450C] disabled:cursor-not-allowed disabled:opacity-45">Use cloud version</button>
+                  <button onClick={() => void keepDeviceWorkspace()} disabled={!localDataValid} className="min-h-10 rounded-xl bg-[#68450C] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45">Keep this device's changes</button>
+                  <button onClick={useCloudWorkspace} disabled={!backupExported} className="min-h-10 rounded-xl border border-[#D8A34A]/60 bg-white px-4 text-xs font-semibold text-[#68450C] disabled:cursor-not-allowed disabled:opacity-45">Restore latest cloud version</button>
                 </div>
                 {!backupExported && <p className="mt-2 text-[11px] text-[#765B2D]">Download the device backup before loading the cloud version.</p>}
               </section>
