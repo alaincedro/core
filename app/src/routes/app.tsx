@@ -1710,7 +1710,7 @@ function Workspace() {
     const record: SavedProposal = {
       id,
       leadId: linkedLead?.id ?? null,
-      clientId: proposal.clientId ? Number(proposal.clientId) : matchingClient?.id,
+      clientId: proposal.clientId ? Number(proposal.clientId) : linkedLead?.clientId ?? matchingClient?.id,
       client: proposal.client.trim(),
       clientEmail: String(proposal.clientEmail || "").trim() || linkedLead?.email || matchingClient?.email || "",
       clientCompany: matchingClient?.company || linkedLead?.company || "",
@@ -1817,7 +1817,7 @@ function Workspace() {
     }]);
     setTasks((items) => [...items, { id: taskId, title: "Confirm project kickoff and delivery plan", projectId, due: "", done: false }]);
     setSavedProposals((items) => items.map((item) => item.id === record.id ? { ...item, clientId: resolvedClient.id, status: "Accepted", acceptedAt: new Date().toISOString(), projectId } : item));
-    if (linkedLead) setLeads((items) => items.map((lead) => lead.id === linkedLead.id ? { ...lead, status: "Won" } : lead));
+    if (linkedLead) setLeads((items) => items.map((lead) => lead.id === linkedLead.id ? { ...lead, clientId: resolvedClient.id, status: "Won" } : lead));
     setSection("Projects");
     setNotice("Accepted proposal converted into a project. The client record is linked and a kickoff task has been created.");
   }
@@ -2767,13 +2767,14 @@ function Workspace() {
                               setNotice("Lead details added to a new proposal draft. Complete the scope and investment, then save it.");
                             }} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Prepare proposal</button>
                             {lead.status !== "Lost" && <button onClick={() => {
-                              setClients((items) => {
-                                const existing = items.find((client) => (lead.email && client.email.toLowerCase() === lead.email.toLowerCase()) || (client.name.toLowerCase() === lead.name.toLowerCase() && client.company.toLowerCase() === lead.company.toLowerCase()));
-                                if (existing) return items;
-                                return [...items, { id: Date.now(), name: lead.name, email: lead.email, company: lead.company }];
-                              });
-                              setLeads((items) => items.map((item) => item.id === lead.id ? { ...item, status: "Won" } : item));
-                              setNotice("Lead marked as won and linked to your client directory. Existing matching clients are not duplicated.");
+                              const existing = clients.find((client) =>
+                                (lead.email && client.email.trim().toLowerCase() === lead.email.trim().toLowerCase()) ||
+                                (client.name.trim().toLowerCase() === lead.name.trim().toLowerCase() && client.company.trim().toLowerCase() === lead.company.trim().toLowerCase()),
+                              );
+                              const resolved = existing || { id: Math.max(Date.now(), ...clients.map((client) => client.id + 1)), name: lead.name, email: lead.email, company: lead.company };
+                              if (!existing) setClients((items) => [...items, resolved]);
+                              setLeads((items) => items.map((item) => item.id === lead.id ? { ...item, clientId: resolved.id, status: "Won" } : item));
+                              setNotice("Lead marked as won and linked to its client record. Existing matching clients are not duplicated.");
                             }} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Convert to client</button>}
                             <button onClick={() => { setLeads((items) => items.filter((item) => item.id !== lead.id)); setSavedProposals((items) => items.map((record) => record.leadId === lead.id ? { ...record, leadId: null } : record)); }} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Remove</button>
                           </div>
