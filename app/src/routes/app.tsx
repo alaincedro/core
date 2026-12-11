@@ -3037,6 +3037,25 @@ function Workspace() {
                     Proposal builder
                   </div>
                   <h2 className="mt-3 text-2xl font-semibold">Make the next step clear.</h2>
+                  <label className="mt-4 block text-xs text-[#62738B]">Start from a proposal template
+                    <select className={inputClass + " mt-2"} defaultValue="" onChange={(event) => {
+                      const templates = {
+                        creative: { project: "Creative production project", deliverables: "Project objective:\n\nDeliverables:\n\nProduction and review process:\n\nFinal handover:", timeline: "To be agreed after scope confirmation", terms: "Payment schedule:\n\nIncluded revisions:\n\nClient responsibilities:\n\nOut-of-scope work requires written approval." },
+                        retainer: { project: "Monthly service partnership", deliverables: "Monthly objectives:\n\nIncluded services and deliverables:\n\nPublishing or delivery cadence:\n\nReporting and review:", timeline: "Monthly service period · Start date to be agreed", terms: "Monthly fee and payment date:\n\nIncluded monthly capacity:\n\nAdditional work requires written approval. Either party may discuss renewal or changes before the next service period." },
+                        event: { project: "Event media coverage", deliverables: "Event name and date:\n\nCoverage requirements:\n\nPhotography and video deliverables:\n\nEditing and delivery format:\n\nDelivery deadline:", timeline: "Event date and final delivery date to be confirmed", terms: "Booking deposit:\n\nBalance payment date:\n\nCoverage hours and locations:\n\nAdditional hours or deliverables require written approval." },
+                        consulting: { project: "Consulting and advisory engagement", deliverables: "Business objective:\n\nAssessment and discovery:\n\nRecommendations and deliverables:\n\nReview meetings:\n\nHandover:", timeline: "Milestones and review dates to be agreed", terms: "Payment milestones:\n\nClient access and information required:\n\nConfidentiality and permitted use:\n\nChanges to scope require written approval." },
+                      };
+                      const selected = templates[event.target.value as keyof typeof templates];
+                      if (selected) setProposal((current) => ({ ...current, ...selected }));
+                      event.currentTarget.value = "";
+                    }}>
+                      <option value="">Choose a starting point…</option>
+                      <option value="creative">Creative production project</option>
+                      <option value="retainer">Monthly service partnership</option>
+                      <option value="event">Event media coverage</option>
+                      <option value="consulting">Consulting and advisory</option>
+                    </select>
+                  </label>
                   <div className="mt-5 space-y-3">
                     <label className="block text-xs text-[#62738B]">
                       Client
