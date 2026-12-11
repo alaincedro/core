@@ -67,6 +67,10 @@ const productGroups = [
     { name: "My Day, notifications and global search", detail: "Find the next action and navigate workspace records.", state: "Limited", area: "My Day" },
     { name: "Black owner control room", detail: "Manage account and organization metadata, invitations, product inventory and platform guide.", state: "Live", area: "Black" },
     { name: "Subscription billing", detail: "Provider integration is not considered operational until merchant and payment acceptance gates pass.", state: "Planned", area: "Account" },
+    { name: "Account registration and email verification", detail: "Public account creation provisions a personal workspace and requires verified email; delivery depends on configured email infrastructure.", state: "Limited", area: "Account" },
+    { name: "Workspace backup and recovery", detail: "Recovery and restore procedures protect workspace data; production restore operations must follow the documented recovery process.", state: "Live", area: "Platform operations" },
+    { name: "Conflict-safe workspace saves", detail: "Version-checked writes prevent stale edits from silently overwriting newer workspace changes.", state: "Live", area: "Workspace data" },
+    { name: "Workspace data export", detail: "Supported workspace records can be exported to CSV for reporting and portability.", state: "Live", area: "More tools" },
   ]},
 ] as const;
 
