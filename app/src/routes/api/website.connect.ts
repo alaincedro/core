@@ -100,6 +100,32 @@ export const Route = createFileRoute("/api/website/connect")({
               .bind(formId, organizationId).run();
             return json({ verified: true });
           }
+          if (action === "linkClient") {
+            const submissionId = typeof body?.submissionId === "string" ? body.submissionId : "";
+            const submission = await db().prepare(
+              "SELECT id,email,client_id FROM website_submissions WHERE id=? AND organization_id=?",
+            ).bind(submissionId, organizationId).first<{ id: string; email: string; client_id: number | null }>();
+            if (!submission) return json({ error: "Website enquiry not found." }, 404);
+            if (submission.client_id !== null) return json({ linked: true, clientId: submission.client_id });
+            if (!submission.email) return json({ error: "This enquiry has no email address to match against existing clients." }, 422);
+            const workspace = await db().prepare(
+              "SELECT data_json FROM organization_workspaces WHERE organization_id=?",
+            ).bind(organizationId).first<{ data_json: string }>();
+            if (!workspace) return json({ error: "Workspace data could not be found." }, 404);
+            let clients: { id: number; email?: string }[] = [];
+            try {
+              const data = JSON.parse(workspace.data_json) as { clients?: unknown };
+              clients = Array.isArray(data.clients) ? data.clients as { id: number; email?: string }[] : [];
+            } catch { return json({ error: "Workspace data could not be read." }, 500); }
+            const normalized = submission.email.trim().toLowerCase();
+            const client = clients.find((item) => item && Number.isSafeInteger(item.id) && typeof item.email === "string" && item.email.trim().toLowerCase() === normalized);
+            if (!client) return json({ error: "No existing client has this email. Add or convert the customer in Clients first." }, 404);
+            const linked = await db().prepare(
+              "UPDATE website_submissions SET client_id=?,status='linked' WHERE id=? AND organization_id=? AND client_id IS NULL",
+            ).bind(client.id, submissionId, organizationId).run();
+            if (!linked.meta.changes) return json({ error: "This enquiry was updated elsewhere. Refresh and try again." }, 409);
+            return json({ linked: true, clientId: client.id });
+          }
           if (action === "toggle") {
             const active = body?.active === true ? 1 : 0;
             await db().prepare("UPDATE website_forms SET is_active=?,updated_at=datetime('now') WHERE id=? AND organization_id=?")
