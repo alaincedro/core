@@ -112,6 +112,34 @@ test("rejects malformed lead records and duplicate lead identifiers", () => {
   assert.equal(validWorkspaceData(duplicate), false);
 });
 
+test("accepts a saved proposal linked to an existing lead and project", () => {
+  const data = {
+    ...validWorkspace(),
+    leads: [{ id: 9, name: "Prospect", email: "prospect@example.com", company: "Studio", source: "Referral", value: 1_500, nextFollowUp: "", status: "Won" }],
+    savedProposals: [{
+      id: 10, leadId: 9, client: "Studio", clientEmail: "prospect@example.com", clientCompany: "Studio", contactName: "Prospect",
+      project: "Brand campaign", deliverables: "Campaign assets", timeline: "3 weeks", amount: 1_500, terms: "50% upfront", currency: "USD",
+      status: "Accepted", createdAt: "2026-12-10T08:00:00.000Z", acceptedAt: "2026-12-10T09:00:00.000Z", projectId: 2,
+    }],
+  };
+  assert.equal(validWorkspaceData(data), true);
+});
+
+test("rejects accepted proposals without a linked project", () => {
+  const data = {
+    ...validWorkspace(),
+    savedProposals: [{
+      id: 10, leadId: null, client: "Client", clientEmail: "", clientCompany: "", contactName: "Client",
+      project: "Brand campaign", deliverables: "Campaign assets", timeline: "", amount: 1_500, terms: "", currency: "USD",
+      status: "Accepted", createdAt: "2026-12-10T08:00:00.000Z", acceptedAt: "2026-12-10T09:00:00.000Z", projectId: 999,
+    }],
+  };
+  assert.equal(validWorkspaceData(data), false);
+});
+
+test("accepts legacy workspaces without saved proposal records", () => {
+  assert.equal(validWorkspaceData(validWorkspace()), true);
+});
 test("accepts a valid workspace with project, time and approved scope records", () => {
   assert.equal(validWorkspaceData(validWorkspace()), true);
 });
