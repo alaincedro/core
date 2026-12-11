@@ -45,8 +45,8 @@ export const Route = createFileRoute("/api/website/connect")({
             return json({ error: "Choose a workspace you belong to." }, 403);
           }
           const [forms, submissions] = await Promise.all([
-            db().prepare("SELECT id,public_id,organization_id,name,website_domain,verified_at,is_active,created_at FROM website_forms WHERE organization_id=? ORDER BY created_at DESC")
-              .bind(organizationId).all<Omit<FormRow, "verification_token">>(),
+            db().prepare("SELECT id,public_id,organization_id,name,website_domain,verification_token,verified_at,is_active,created_at FROM website_forms WHERE organization_id=? ORDER BY created_at DESC")
+              .bind(organizationId).all<FormRow>(),
             db().prepare("SELECT s.id,s.form_id,s.contact_name,s.email,s.company,s.phone,s.message,s.source_url,s.consent_given,s.status,s.client_id,s.created_at,f.name AS form_name FROM website_submissions s JOIN website_forms f ON f.id=s.form_id WHERE s.organization_id=? ORDER BY s.created_at DESC LIMIT 200")
               .bind(organizationId).all<SubmissionRow>(),
           ]);
