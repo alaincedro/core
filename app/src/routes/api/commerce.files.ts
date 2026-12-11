@@ -76,7 +76,8 @@ export const Route = createFileRoute("/api/commerce/files")({
           if (!user) return json({ error: "Sign in required." }, 401);
           const organizationId = request.headers.get("x-core-organization") || "";
           const productId = Number(request.headers.get("x-core-product"));
-          const fileName = (request.headers.get("x-core-file-name") || "").trim();
+          let fileName = request.headers.get("x-core-file-name") || "";
+          try { fileName = decodeURIComponent(fileName).trim(); } catch { return json({ error: "Use a valid file name." }, 400); }
           const contentType = (request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
           const contentLength = Number(request.headers.get("content-length"));
           if (!organizationId || organizationId.length > 128 || !Number.isSafeInteger(productId) || productId <= 0) {
