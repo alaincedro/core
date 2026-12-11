@@ -19,6 +19,13 @@ The COO coordinates this queue, roadmap, deadlines and dependencies. Specialist 
 | International currency display | Finance + Engineering | 34 supported display currencies; one currency per workspace; no unsupported FX aggregation | Runtime currency test passed in prior release |
 | Subscription checkout foundation | CTO + Engineering + QA/Security | Paddle transaction endpoint, `/pay`, token/environment checks, redirect allowlist, bounded HMAC webhook, queued event processing and portal/status routes | Build/signature/redirect tests passed; no provider checkout tested; billing disabled |
 | Legal publication preparation | COO coordination + authorized owner | Privacy, terms and refund-policy drafting pack with data-flow map and owner placeholders | Draft only; not approved or published |
+| Management dashboard | Product + Engineering | Organization overview with sales pipeline, delivery health, team workload and recorded financial snapshot | PR #19 merged; production CI and deployment succeeded |
+| In-app notification centre | Product + Engineering | Actionable notifications, unread state, category preferences and record navigation | PR #20 merged; production CI and deployment succeeded |
+| Client proposal workflow | Product + Engineering | Secure expiring/revocable links, client responses, project conversion and optional email delivery | PR #21 merged; production CI and deployment succeeded |
+| Customer profiles | Product + Engineering | Client contact details, notes, related records, activity history and safe duplicate merge | PR #22 merged; production CI and deployment succeeded |
+| Project delivery controls | Product + Engineering | Milestones, priorities, task dependencies, recurring tasks, progress and project templates | PR #23 merged; CI and production deployment succeeded |
+| Global workspace search | Product + Engineering | Search across clients, leads, projects, tasks, proposals and financial records | PR #25 merged; CI and production deployment succeeded |
+| CSV report exports | Product + Engineering | Export leads, clients, projects, tasks, proposals, payments and expenses with formula-injection protection | PR #26 merged; CI and production deployment succeeded |
 | Leadership integration | COO | 14-position role charter, decision rights, hand-offs and operating cadence | `PRODUCT_TEAM_AND_MARKET_RESEARCH.md` v2.0 and `MASTER_EXECUTION_ROADMAP.md` |
 
 ## Design review findings
@@ -107,3 +114,10 @@ The active direction is now documented in `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIV
 | P0 | NN/g-inspired Usability Auditor + QA/Security | Complete workflow-level usability and WCAG 2.2 AA review | Playwright + axe-core + Lighthouse + keyboard/screen-reader/zoom tests; no critical blockers | Source-level audit documented; rendered and human testing open |
 | P1 | Engineering + Product Analytics | Add privacy-safe product analytics and session replay after consent/data minimization review | Funnels for activation and core workflows; sensitive fields masked; spend/usage limits set | Recommended; not yet integrated |
 | P1 | Engineering | Keep platform architecture lean and extend existing Cloudflare services | D1/Workers remain primary; Resend email configured; R2/Queues added only when validated | Stack plan documented |
+
+| P0 | Product + QA/Security | Reconcile the account-registration API with Decision D-010 | Explicit product decision, correct UI/status flags, and tests for verified/unverified accounts | Open — implementation currently permits unverified account access |
+| P1 | Engineering + Cloudflare owner | Provision and bind R2 before implementing durable file attachments | Bucket exists, least-privilege token access, production binding, upload/download authorization and retention tests | Blocked — R2 is disabled and not provisioned |
+| P0 | QA/Security | Complete real two-account organization acceptance | Invitation, role enforcement, workspace isolation, concurrent edits, member removal and recovery verified in browser | Open — not yet performed |
+| P1 | QA/Security + Product Design | Complete rendered accessibility and responsive testing | Keyboard, focus, screen reader, zoom, mobile layouts and WCAG 2.2 AA checks documented | Open — source/CI checks are not rendered acceptance |
+| P1 | Product + Engineering | Add durable scheduled reminders only after delivery architecture is approved | Idempotent scheduling, timezone handling, consent/preferences, retries and email delivery evidence | Open — current notifications are in-app and evaluated while workspace is open |
+| P0 | Authorized adult business owner + Finance | Complete merchant and legal readiness for paid subscriptions | Provider approval, accurate legal policies, payout verification, live credentials and controlled transaction/refund test | Blocked — external approval and owner actions required |
