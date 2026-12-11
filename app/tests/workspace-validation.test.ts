@@ -258,3 +258,20 @@ test("rejects malformed notification state and unsupported categories", () => {
   const unsupportedCategory = { ...validWorkspace(), mutedNotificationCategories: ["Security"] };
   assert.equal(validWorkspaceData(unsupportedCategory), false);
 });
+
+
+test("accepts customer profile notes and phone details", () => {
+  const data = validWorkspace();
+  data.clients[0].phone = "+250 700 000 000";
+  data.clients[0].notes = "Prefers email contact. Review quarterly.";
+  assert.equal(validWorkspaceData(data), true);
+});
+
+test("rejects customer profile fields beyond supported limits", () => {
+  const tooLongPhone = validWorkspace();
+  tooLongPhone.clients[0].phone = "1".repeat(41);
+  assert.equal(validWorkspaceData(tooLongPhone), false);
+  const tooLongNotes = validWorkspace();
+  tooLongNotes.clients[0].notes = "x".repeat(10_001);
+  assert.equal(validWorkspaceData(tooLongNotes), false);
+});
