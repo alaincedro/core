@@ -42,7 +42,7 @@ function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
 }
 
 type Client = { id: number; name: string; email: string; company: string };
-type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; status: "New" | "Qualified" | "Proposal" | "Won" | "Lost" };
+type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; assigneeEmail?: string; status: "New" | "Qualified" | "Proposal" | "Won" | "Lost" };
 type SavedProposal = { id: number; leadId: number | null; client: string; clientEmail: string; clientCompany: string; contactName: string; project: string; deliverables: string; timeline: string; amount: number; terms: string; currency: Currency; status: "Draft" | "Sent" | "Accepted" | "Declined"; createdAt: string; sentAt?: string; acceptedAt?: string; projectId?: number };
 type Project = {
   id: number;
@@ -80,7 +80,7 @@ type TimeEntry = {
   endedAt: string | null;
   hourlyCostRate?: number;
 };
-type Task = { id: number; title: string; projectId: number | null; due: string; done: boolean };
+type Task = { id: number; title: string; projectId: number | null; due: string; done: boolean; assigneeEmail?: string };
 type SignedInAccount = { id: string; email: string; plan: string };
 type Organization = { id: string; name: string; type: string; industry: string | null; role: "owner" | "admin" | "member"; isPersonal: boolean; createdAt: string };
 type OrganizationInvitation = { id: string; email: string; role: "admin" | "member"; expires_at: number; created_at: string };
@@ -113,7 +113,7 @@ function Workspace() {
   const [paymentRecords, setPaymentRecords] = useState<PaymentRecord[]>([]);
   const [paymentInputs, setPaymentInputs] = useState<Record<number, { amount: string; date: string; method: string; note: string }>>({});
   const [clockNow, setClockNow] = useState(Date.now());
-  const [taskInput, setTaskInput] = useState({ title: "", projectId: "", due: "" });
+  const [taskInput, setTaskInput] = useState({ title: "", projectId: "", due: "", assigneeEmail: "" });
   const [timeInput, setTimeInput] = useState({ projectId: "", description: "" });
   const [scopeChangeInput, setScopeChangeInput] = useState({
     projectId: "",
@@ -247,7 +247,7 @@ function Workspace() {
   }, [activeOrganizationId, activeOrganization?.role]);
 
   useEffect(() => {
-    if (!organizationModalOpen || !activeOrganizationId || !activeOrganization || activeOrganization.isPersonal) return;
+    if (!activeOrganizationId || !activeOrganization || activeOrganization.isPersonal) { setMembers([]); return; }
     let active = true;
     fetch(`/api/organizations/members?organizationId=${encodeURIComponent(activeOrganizationId)}`, { cache: "no-store" })
       .then(async (response) => {
@@ -852,9 +852,10 @@ function Workspace() {
         projectId: taskInput.projectId ? Number(taskInput.projectId) : null,
         due: taskInput.due,
         done: false,
+        ...(taskInput.assigneeEmail ? { assigneeEmail: taskInput.assigneeEmail } : {}),
       },
     ]);
-    setTaskInput({ title: "", projectId: "", due: "" });
+    setTaskInput({ title: "", projectId: "", due: "", assigneeEmail: "" });
     setNotice("Task added to your work list.");
   }
   function addExpense() {
@@ -1496,7 +1497,7 @@ function Workspace() {
                               <div className="min-w-0 flex-1">
                                 <div className={`text-xs font-bold tracking-[.14em] ${item.tone === "attention" ? "text-[#B45309]" : item.tone === "today" ? "text-[#4968E8]" : "text-[#62738B]"}`}>{item.eyebrow}</div>
                                 <div className="mt-1 font-semibold text-[#1B2A41]">{item.title}</div>
-                                <p className="mt-1 text-xs leading-5 text-[#62738B]">{item.detail}</p>
+                                <p className="mt-1 text-xs leading-5 text-[#62738B]">{item.detail}{item.kind === "Lead" ? ` · Owner: ${leads.find((lead) => `lead-${lead.id}` === item.id)?.assigneeEmail || "Unassigned"}` : item.kind === "Task" ? ` · Assigned to: ${tasks.find((task) => `task-${task.id}` === item.id)?.assigneeEmail || "Unassigned"}` : ""}</p>
                               </div>
                               <div className="flex shrink-0 flex-wrap gap-2">
                                 {"taskId" in item && item.taskId ? <button onClick={() => setTasks((current) => current.map((task) => task.id === item.taskId ? { ...task, done: true } : task))} className="fos-secondary-button rounded-full px-3 py-2 text-xs font-semibold">Complete</button> : null}
@@ -1742,8 +1743,9 @@ function Workspace() {
                             <div className="min-w-0">
                               <h3 className="text-sm font-semibold">{lead.name}</h3>
                               <p className="mt-1 text-xs text-[#62738B]">{lead.company || "No company"}{lead.email ? ` · ${lead.email}` : ""} · {lead.source}</p>
-                              <p className="mt-2 text-xs text-[#62738B]">{lead.value > 0 ? `Potential ${money(lead.value, currency)}` : "Value not estimated"}{lead.nextFollowUp ? ` · Follow up ${lead.nextFollowUp}` : ""}</p>
+                              <p className="mt-2 text-xs text-[#62738B]">{lead.value > 0 ? `Potential ${money(lead.value, currency)}` : "Value not estimated"}{lead.nextFollowUp ? ` · Follow up ${lead.nextFollowUp}` : ""}{lead.assigneeEmail ? ` · Owner: ${lead.assigneeEmail}` : " · Unassigned"}</p>
                             </div>
+                            <select aria-label={`Owner for ${lead.name}`} className="fos-field max-w-48 text-xs" value={lead.assigneeEmail || ""} onChange={(e) => setLeads((items) => items.map((item) => item.id === lead.id ? { ...item, assigneeEmail: e.target.value || undefined } : item))}><option value="">Unassigned</option>{(members.some((member) => member.email === account?.email) ? members : [...members, ...(account ? [{ userId: account.id, email: account.email, role: activeOrganization?.role || "member", joinedAt: "" } as OrganizationMember] : [])]).map((member) => <option key={member.userId} value={member.email}>{member.email}</option>)}</select>
                             <select aria-label={`Stage for ${lead.name}`} className="fos-field max-w-36 text-xs" value={lead.status} onChange={(e) => setLeads((items) => items.map((item) => item.id === lead.id ? { ...item, status: e.target.value as Lead["status"] } : item))}>
                               {(["New", "Qualified", "Proposal", "Won", "Lost"] as const).map((stage) => <option key={stage}>{stage}</option>)}
                             </select>
@@ -2097,6 +2099,9 @@ function Workspace() {
                       ))}
                     </select>
                     </label>
+                    <label className="block fos-type-label text-[#62738B]">Assign to · optional
+                      <select className={`${inputClass} mt-2`} value={taskInput.assigneeEmail} onChange={(e) => setTaskInput((v) => ({ ...v, assigneeEmail: e.target.value }))}><option value="">Unassigned</option>{(members.some((member) => member.email === account?.email) ? members : [...members, ...(account ? [{ userId: account.id, email: account.email, role: activeOrganization?.role || "member", joinedAt: "" } as OrganizationMember] : [])]).map((member) => <option key={member.userId} value={member.email}>{member.email}</option>)}</select>
+                    </label>
                     <label className="block text-xs text-[#62738B]">
                       Due date
                       <input
@@ -2160,7 +2165,7 @@ function Workspace() {
                                 </div>
                                 <div className="mt-1 text-xs text-[#62738B]">
                                   {project?.name || "General task"}
-                                  {t.due ? ` · Due ${t.due}` : " · No due date"}
+                                  {t.due ? ` · Due ${t.due}` : " · No due date"}{t.assigneeEmail ? ` · Assigned to ${t.assigneeEmail}` : " · Unassigned"}
                                 </div>
                                 {overdue && (
                                   <div className="mt-1 text-xs font-semibold text-rose-700">
