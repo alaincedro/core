@@ -18,7 +18,8 @@ export const Route = createFileRoute("/api/website/credentials")({
           const organizationId = url.searchParams.get("organizationId") || "";
           const formId = url.searchParams.get("formId") || "";
           const role = await membership(organizationId, user.id);
-          if (!role || !["owner", "admin"].includes(role.role)) return json({ error: "Only workspace owners and admins can manage website API keys." }, 403);
+          if (!role) return json({ error: "Choose a workspace you belong to." }, 403);
+          if (!["owner", "admin"].includes(role.role)) return json({ keys: [] });
           const form = await db().prepare("SELECT id FROM website_forms WHERE id=? AND organization_id=?")
             .bind(formId, organizationId).first<{ id: string }>();
           if (!form) return json({ error: "Website connection not found." }, 404);
