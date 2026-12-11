@@ -81,6 +81,7 @@ export const Route = createFileRoute("/api/black/overview")({
             directoryStatus: {
               accountsAvailable: accountsResult.available,
               organizationsAvailable: organizationsResult.available,
+              plansAvailable: plansResult.available,
             },
           });
         } catch (error) {
