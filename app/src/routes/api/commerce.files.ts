@@ -116,10 +116,22 @@ export const Route = createFileRoute("/api/commerce/files")({
             "SELECT object_key FROM commerce_product_files WHERE organization_id=? AND product_id=?",
           ).bind(organizationId, productId).first<{ object_key: string }>();
           const objectKey = `commerce/${organizationId}/${productId}/${crypto.randomUUID()}`;
-          await bucket.put(objectKey, request.body, {
+          let streamedBytes = 0;
+          const boundedBody = request.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
+            transform(chunk, controller) {
+              streamedBytes += chunk.byteLength;
+              if (streamedBytes > MAX_FILE_BYTES) throw new Error("Product files cannot exceed 25 MB.");
+              controller.enqueue(chunk);
+            },
+          }));
+          await bucket.put(objectKey, boundedBody, {
             httpMetadata: { contentType },
             customMetadata: { organizationId, productId: String(productId), uploadedBy: user.id },
           });
+          if (streamedBytes !== contentLength) {
+            await bucket.delete(objectKey);
+            return json({ error: "The uploaded file size did not match the request." }, 400);
+          }
           try {
             const fileId = `cpf_${crypto.randomUUID().replace(/-/g, "")}`;
             await db().prepare(
