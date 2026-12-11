@@ -581,7 +581,6 @@ function Workspace() {
           }
           localStorage.removeItem("core-workspace-v2");
           const data = cloud.data;
-          const data = cloud.data;
           setLocalDataValid(true);
           setClients(data.clients);
           setLeads(Array.isArray(data.leads) ? data.leads : []);
