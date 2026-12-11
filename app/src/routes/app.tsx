@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CURRENCIES, type Currency } from "@/lib/currencies";
 import {
   calculatePricing,
@@ -123,6 +123,9 @@ function Workspace() {
   const [accountServices, setAccountServices] = useState(false);
   const [cloudReady, setCloudReady] = useState(false);
   const [cloudResolved, setCloudResolved] = useState(false);
+  const [cloudConflict, setCloudConflict] = useState(false);
+  const [backupExported, setBackupExported] = useState(false);
+  const cloudVersionRef = useRef<number | null>(null);
   const [cloudStatus, setCloudStatus] = useState("Checking account and cloud storage…");
   const [rateInputs, setRateInputs] = useState({
     monthlyPay: "4200",
@@ -292,6 +295,22 @@ function Workspace() {
             );
             return;
           }
+          cloudVersionRef.current = Number.isSafeInteger(cloud.version) ? cloud.version : 1;
+          const localRaw = localStorage.getItem(`core-workspace-v2:${payload.user.id}`);
+          if (localRaw) {
+            let localCopy: unknown;
+            try { localCopy = JSON.parse(localRaw); } catch { localCopy = null; }
+            const localIsValid = Boolean(
+              localCopy && typeof localCopy === "object" && !Array.isArray(localCopy) &&
+              validWorkspaceData(localCopy as Record<string, unknown>)
+            );
+            if (!localIsValid || JSON.stringify(localCopy) !== JSON.stringify(cloud.data)) {
+              setBackupExported(false);
+              setCloudConflict(true);
+              setCloudStatus("This device and cloud have different saved versions. Both copies are preserved; choose which one to keep.");
+              return;
+            }
+          }
           const data = cloud.data;
           setLocalDataValid(true);
           setClients(data.clients);
@@ -347,10 +366,20 @@ function Workspace() {
           const upload = await fetch("/api/workspace", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ data: local }),
+            body: JSON.stringify({ data: local, expectedVersion: null }),
           });
-          if (!upload.ok)
-            throw new Error("Could not move this browser's workspace to your cloud account.");
+          const uploaded = await upload.json();
+          if (!upload.ok) {
+            if (upload.status === 409) {
+              cloudVersionRef.current = Number.isSafeInteger(uploaded.currentVersion) ? uploaded.currentVersion : null;
+              setBackupExported(false);
+              setCloudConflict(true);
+              setCloudStatus("A cloud workspace appeared while this device was connecting. Your device copy was preserved.");
+              return;
+            }
+            throw new Error(uploaded.error || "Could not move this browser's workspace to your cloud account.");
+          }
+          cloudVersionRef.current = Number.isSafeInteger(uploaded.version) ? uploaded.version : 1;
         }
         canSync = true;
         if (active) setCloudStatus("Cloud workspace connected · Changes sync automatically.");
@@ -380,6 +409,7 @@ function Workspace() {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            expectedVersion: cloudVersionRef.current,
             data: {
               clients,
               projects,
@@ -394,12 +424,21 @@ function Workspace() {
             },
           }),
         });
+        const saved = await response.json();
+        if (response.status === 409) {
+          setCloudReady(false);
+          setBackupExported(false);
+          setCloudConflict(true);
+          setCloudStatus("A newer workspace was saved on another device. This device's copy is safe locally; choose which version to keep.");
+          return;
+        }
         if (!response.ok)
           throw new Error(
             response.status === 413
               ? "Cloud workspace limit reached. Export a backup before removing older records."
-              : "Cloud sync failed. Your browser copy is still saved.",
+              : saved.error || "Cloud sync failed. Your browser copy is still saved.",
           );
+        cloudVersionRef.current = Number.isSafeInteger(saved.version) ? saved.version : cloudVersionRef.current;
         setCloudStatus("Cloud workspace connected · All changes saved.");
       } catch (error) {
         setCloudStatus(
@@ -682,9 +721,23 @@ function Workspace() {
     );
   }
   function exportWorkspace() {
+    if (!localDataValid && account) {
+      const raw = localStorage.getItem(`core-workspace-v2:${account.id}`);
+      if (raw) {
+        const url = URL.createObjectURL(new Blob([raw], { type: "application/json" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `core-device-recovery-${new Date().toISOString().slice(0, 10)}.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+        setBackupExported(true);
+        setNotice("A raw copy of the unreadable device data was downloaded. Keep it private; it may need recovery before it can be imported.");
+        return;
+      }
+    }
     const backup = {
-      product: "Core",
-      formatVersion: 4,
+      format: "core-workspace-backup",
+      version: 2,
       exportedAt: new Date().toISOString(),
       data: {
         clients,
@@ -707,7 +760,41 @@ function Workspace() {
     link.download = `core-backup-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(url);
+    setBackupExported(true);
     setNotice("Workspace backup downloaded. Keep it somewhere private and secure.");
+  }
+
+  async function keepDeviceWorkspace() {
+    if (!cloudConflict || !account) return;
+    if (!confirm("Replace the cloud workspace with the copy saved on this device? Other device changes may be overwritten. Download a backup first.")) return;
+    try {
+      const latest = await fetch("/api/workspace", { cache: "no-store" });
+      if (!latest.ok) throw new Error("Could not check the latest cloud version.");
+      const current = await latest.json();
+      const response = await fetch("/api/workspace", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          expectedVersion: current.version ?? null,
+          data: { clients, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, currency, rateInputs, proposal },
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not save this device's copy.");
+      cloudVersionRef.current = result.version;
+      setCloudConflict(false);
+      setCloudReady(true);
+      setCloudStatus("Cloud workspace connected · This device's copy is now saved.");
+      setNotice("Your device copy replaced the previous cloud version.");
+    } catch (error) {
+      setCloudStatus(error instanceof Error ? error.message : "Could not resolve the workspace conflict.");
+    }
+  }
+
+  function useCloudWorkspace() {
+    if (!cloudConflict || !backupExported || !account) return;
+    localStorage.removeItem(`core-workspace-v2:${account.id}`);
+    window.location.reload();
   }
 
   async function importWorkspace(file?: File) {
@@ -733,6 +820,7 @@ function Workspace() {
       )
         return;
       setLocalDataValid(true);
+      setCloudConflict(false);
       if (account) setCloudReady(true);
       setClients(data.clients);
       setProjects(data.projects);
@@ -904,6 +992,18 @@ function Workspace() {
             <span className="font-semibold text-[#4968E8]">{account ? "Cloud workspace." : "Local workspace."}</span>{" "}{cloudStatus} <span className="text-[#65758B]">Keep a backup of important records.</span>
           </div>
           <div id="workspace-content" className="mx-auto max-w-[1320px] px-5 py-7 pb-28 sm:px-8 lg:px-10 lg:py-9 lg:pb-12">
+            {cloudConflict && (
+              <section role="alert" className="mb-6 rounded-2xl border border-[#D8A34A]/50 bg-[#FFF9ED] p-4 sm:p-5">
+                <h2 className="text-sm font-semibold text-[#68450C]">Two versions of this workspace were found</h2>
+                <p className="mt-1 max-w-3xl text-xs leading-5 text-[#765B2D]">{localDataValid ? "Core has kept the copy on this device and the cloud copy separate. Download a backup before choosing. You can then keep this device's version or load the latest cloud version." : "The copy on this device could not be validated, so Core will not upload it. Download a raw recovery copy before loading the latest cloud version."}</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button onClick={exportWorkspace} className="min-h-10 rounded-xl border border-[#D8A34A]/60 bg-white px-4 text-xs font-semibold text-[#68450C]">Download device backup</button>
+                  <button onClick={() => void keepDeviceWorkspace()} disabled={!localDataValid} className="min-h-10 rounded-xl bg-[#68450C] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45">Keep this device's version</button>
+                  <button onClick={useCloudWorkspace} disabled={!backupExported} className="min-h-10 rounded-xl border border-[#D8A34A]/60 bg-white px-4 text-xs font-semibold text-[#68450C] disabled:cursor-not-allowed disabled:opacity-45">Use cloud version</button>
+                </div>
+                {!backupExported && <p className="mt-2 text-[11px] text-[#765B2D]">Download the device backup before loading the cloud version.</p>}
+              </section>
+            )}
             <div role="status" aria-live="polite" className="mb-6 flex items-start gap-3 rounded-xl border border-[#DCE4EF] bg-white px-4 py-3 text-xs leading-5 text-[#62738B] shadow-[0_2px_8px_rgba(28,48,82,.025)]">
               <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#EEF1FF] text-xs font-bold text-[#4968E8]">i</span>
               <span>{notice}</span>
@@ -943,19 +1043,21 @@ function Workspace() {
                     </div>
                     <div className="rounded-full border border-[#DCE4EF] bg-white px-4 py-2 text-xs text-[#62738B]">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</div>
                   </div>
-                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                    {[
-                      { label: "Active projects", value: String(active.length), target: "Projects" },
-                      { label: "Open tasks", value: String(openTasks.length), target: "Tasks" },
-                      { label: "Needs attention", value: String(proposedChanges.length + overdueTasks.length + paymentOverdue.length), target: proposedChanges.length ? "Scope Control" : overdueTasks.length ? "Tasks" : "Projects" },
-                      { label: "Outstanding", value: money(totalOutstanding, currency), target: "Projects" },
-                    ].map((item) => (
-                      <button key={item.label} onClick={() => setSection(item.target)} className="fos-card p-5 text-left transition hover:border-[#4968E8]/40">
-                        <span className="block text-xs text-[#62738B]">{item.label}</span>
-                        <span className="mt-2 block text-2xl font-semibold tracking-tight text-[#1B2A41]">{item.value}</span>
-                      </button>
-                    ))}
-                  </div>
+                  {hasRecords && (
+                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                      {[
+                        { label: "Active projects", value: String(active.length), target: "Projects" },
+                        { label: "Open tasks", value: String(openTasks.length), target: "Tasks" },
+                        { label: "Needs attention", value: String(proposedChanges.length + overdueTasks.length + paymentOverdue.length), target: proposedChanges.length ? "Scope Control" : overdueTasks.length ? "Tasks" : "Projects" },
+                        { label: "Outstanding", value: money(totalOutstanding, currency), target: "Projects" },
+                      ].map((item) => (
+                        <button key={item.label} onClick={() => setSection(item.target)} className="fos-card p-5 text-left transition hover:border-[#4968E8]/40">
+                          <span className="block text-xs text-[#62738B]">{item.label}</span>
+                          <span className="mt-2 block text-2xl font-semibold tracking-tight text-[#1B2A41]">{item.value}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <div className="grid items-start gap-5 xl:grid-cols-[1.45fr_.75fr]">
                     <section className="fos-card p-5 sm:p-6">
                       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -983,9 +1085,12 @@ function Workspace() {
                         </div>
                       ) : (
                         <div className="mt-5 rounded-2xl bg-[#F4F7FB] p-6">
-                          <div className="text-lg font-semibold">{hasRecords ? "You're clear for now." : "Start with one real client project."}</div>
-                          <p className="mt-2 max-w-lg text-sm leading-6 text-[#62738B]">{hasRecords ? "There are no overdue tasks, proposed scope changes, near-term deadlines or outstanding balances in your current records. Add the next commitment as it comes in." : "Add a project with its agreed fee and delivery date. Then keep its tasks, time, scope and payments together here."}</p>
-                          <button onClick={() => setSection(hasRecords ? "Tasks" : "Projects")} className="fos-primary-button mt-4 rounded-full px-5 py-3 text-sm font-semibold">{hasRecords ? "Plan the next task" : "Create a project"} ↗</button>
+                          <div className="text-lg font-semibold">{hasRecords ? "You're clear for now." : clients.length === 0 ? "Start with your first client." : projects.length === 0 ? "Turn a client into your first project." : "Your workspace is ready for its next commitment."}</div>
+                          <p className="mt-2 max-w-lg text-sm leading-6 text-[#62738B]">{hasRecords ? "There are no overdue tasks, proposed scope changes, near-term deadlines or outstanding balances in your current records. Add the next commitment as it comes in." : clients.length === 0 ? "Save a client once. Core will keep their projects, proposals, delivery and payment records connected." : projects.length === 0 ? "Create a project with its agreed fee and delivery date. Then manage tasks, time, scope and payments in one place." : "Add a task, deadline or payment date to make your next important action visible here."}</p>
+                          <div className="mt-4 flex flex-wrap gap-2">
+                            <button onClick={() => setSection(hasRecords ? "Tasks" : clients.length === 0 ? "Clients" : "Projects")} className="fos-primary-button rounded-full px-5 py-3 text-sm font-semibold">{hasRecords ? "Plan the next task" : clients.length === 0 ? "Add your first client" : "Create your first project"} ↗</button>
+                            {!hasRecords && clients.length === 0 && <button onClick={() => setSection("Projects")} className="fos-secondary-button rounded-full px-5 py-3 text-sm font-semibold">Start with a project</button>}
+                          </div>
                         </div>
                       )}
                       {actions.length > 0 && <button onClick={() => setSection("Tasks")} className="mt-5 text-xs font-semibold text-[#4968E8]">Open full work queue ↗</button>}
