@@ -166,7 +166,7 @@ Black is the private platform-owner control room at `/black`. It is not a custom
 2. Open `/black` directly. If access is denied, verify the owner email configuration and the account's verified email; do not weaken the authorization check.
 3. Review Overview for account and organization trends. Treat unavailable optional metrics as partial service degradation, not as proof that all of Black is unavailable.
 4. Use Accounts and Organizations for metadata-only administration.
-5. Use Invitations only for controlled onboarding. Confirm the recipient address before creating an invitation; revoke links that were sent to the wrong person.
+5. Manage organization invitations inside the relevant customer workspace; Black does not manage account invitations.
 6. Review Product inventory before describing a capability as available to customers.
 7. Review Operations & releases before deployment or integration announcements.
 8. Record product-state changes in this guide and the in-app inventory in the same release.
@@ -175,7 +175,8 @@ Black is the private platform-owner control room at `/black`. It is not a custom
 
 - **Owner authorization failure:** confirm the authenticated account is email-verified and exactly matches the configured platform-owner email. Preserve owner-only checks.
 - **Overview service failure:** inspect Cloudflare Worker logs for the server-side exception. Do not expose SQL, secrets, database identifiers or stack traces in the browser.
-- **Invitation service failure:** keep the remaining control room usable; diagnose and repair the invitation endpoint separately.
+- **Directory query failure:** Black marks the affected account or organization directory as unavailable instead of displaying a false empty state. Check the Worker logs and database binding; the rest of the control room should remain usable.
+- **Workspace invitation failure:** keep the remaining control room usable; diagnose the organization-scoped invitation flow separately. Black does not provide account-invitation administration.
 - **Data or migration incident:** stop further writes if integrity is uncertain, preserve the available restore point, assess the migration and use the documented recovery process. Never run an unreviewed destructive query against production.
 - **External integration failure:** mark the relevant capability Limited or Release candidate until a real end-to-end acceptance test passes.
 
