@@ -835,6 +835,23 @@ function Workspace() {
     activeOrganizationId,
   ]);
 
+
+  useEffect(() => {
+    if (!ready || !activeOrganizationId || section !== "Website Connect") return;
+    let active = true;
+    (async () => {
+      try {
+        const response = await fetch("/api/website/connect?organizationId=" + encodeURIComponent(activeOrganizationId));
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Website connections could not be loaded.");
+        if (active) { setWebsiteForms(payload.forms || []); setWebsiteSubmissions(payload.submissions || []); setWebsiteConnectError(""); }
+      } catch (error) {
+        if (active) setWebsiteConnectError(error instanceof Error ? error.message : "Website connections could not be loaded.");
+      }
+    })();
+    return () => { active = false; };
+  }, [ready, activeOrganizationId, section]);
+
   const pricing = calculatePricing({
     monthlyIncomeTarget: rateInputs.monthlyPay,
     monthlyOverhead: rateInputs.expenses,
