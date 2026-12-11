@@ -1146,7 +1146,12 @@ function Workspace() {
   }
 
   function updateSavedProposalStatus(id: number, status: SavedProposal["status"]) {
+    const record = savedProposals.find((item) => item.id === id);
     setSavedProposals((items) => items.map((item) => item.id === id ? { ...item, status, ...(status === "Sent" ? { sentAt: new Date().toISOString() } : {}) } : item));
+    if (record?.leadId) {
+      const leadStatus: Lead["status"] = status === "Declined" ? "Qualified" : "Proposal";
+      setLeads((items) => items.map((lead) => lead.id === record.leadId ? { ...lead, status: leadStatus } : lead));
+    }
     setNotice(status === "Sent" ? "Proposal marked as sent." : "Proposal status updated.");
   }
 
@@ -1734,7 +1739,7 @@ function Workspace() {
                               setLeads((items) => items.map((item) => item.id === lead.id ? { ...item, status: "Won" } : item));
                               setNotice("Lead marked as won and linked to your client directory. Existing matching clients are not duplicated.");
                             }} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Convert to client</button>}
-                            <button onClick={() => setLeads((items) => items.filter((item) => item.id !== lead.id))} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Remove</button>
+                            <button onClick={() => { setLeads((items) => items.filter((item) => item.id !== lead.id)); setSavedProposals((items) => items.map((record) => record.leadId === lead.id ? { ...record, leadId: null } : record)); }} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Remove</button>
                           </div>
                         </article>
                       )) : <p className="rounded-xl bg-[#F4F7FB] p-4 text-sm text-[#62738B]">No enquiries yet. Add your first lead to start tracking opportunities and follow-ups.</p>}
