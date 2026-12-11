@@ -2992,6 +2992,7 @@ function Workspace() {
                           timeline: "",
                           amount: "",
                           terms: "",
+                          leadId: "",
                         });
                         setNotice("Your account workspace has been cleared.");
                       }
