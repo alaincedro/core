@@ -1601,7 +1601,7 @@ function Workspace() {
     const tax = calculation.taxAmount;
     const total = calculation.total;
     if (!proposal.client.trim() || !proposal.project.trim() ||
-      (isQuotation ? !calculation.valid :
+      (isQuotation ? (!calculation.valid || total <= 0) :
         !proposal.deliverables.trim() || !proposal.amount || Number(proposal.amount) <= 0)) {
       setNotice(isQuotation
         ? "Add a client, title and at least one valid quotation item before downloading."
@@ -3483,10 +3483,10 @@ function Workspace() {
               <div className={panelClass}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-xl font-semibold">Proposal pipeline</h2>
-                    <p className="mt-1 text-xs text-[#62738B]">Track drafts and decisions. Accepting a proposal creates its project and kickoff task.</p>
+                    <h2 className="text-xl font-semibold">Documents pipeline</h2>
+                    <p className="mt-1 text-xs text-[#62738B]">Track quotations and proposals. Recording acceptance creates the project and kickoff task.</p>
                   </div>
-                  <span className="text-xs text-[#62738B]">{savedProposals.length} saved proposals</span>
+                  <span className="text-xs text-[#62738B]">{savedProposals.length} saved documents</span>
                 </div>
                 <div className="mt-5 space-y-3">
                   {savedProposals.length ? savedProposals.map((record) => (
@@ -3509,7 +3509,7 @@ function Workspace() {
                         {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => updateSavedProposalStatus(record.id, "Declined")} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Mark declined</button>}
                         {record.status === "Declined" && <button onClick={() => updateSavedProposalStatus(record.id, "Draft")} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Reopen as draft</button>}
                         {(record.status === "Draft" || record.status === "Sent") && <button disabled={proposalShareBusyId === record.id} onClick={() => void createProposalShare(record, false)} className="rounded-lg border border-[#4968E8]/30 px-3 py-2 text-xs font-semibold text-[#4968E8] disabled:opacity-50">{proposalShareBusyId === record.id ? "Creating link…" : "Create client link"}</button>}
-                        {(record.status === "Draft" || record.status === "Sent") && record.clientEmail && <button disabled={proposalShareBusyId === record.id} onClick={() => void createProposalShare(record, true)} className="rounded-lg bg-[#4968E8] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Email proposal</button>}
+                        {(record.status === "Draft" || record.status === "Sent") && record.clientEmail && <button disabled={proposalShareBusyId === record.id} onClick={() => void createProposalShare(record, true)} className="rounded-lg bg-[#4968E8] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Email {record.documentType === "quotation" ? "quotation" : "proposal"}</button>}
                         {record.projectId && <button onClick={() => setSection("Projects")} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Open projects</button>}
                       </div>
                       {proposalShareStatuses[record.id] && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F7F9FC] px-3 py-2">
