@@ -221,7 +221,7 @@ function Workspace() {
   });
   const [notice, setNotice] = useState("Loading your workspace…");
   const activeOrganization = organizations.find((organization) => organization.id === activeOrganizationId) ?? null;
-  const quotationTotals = calculateQuotationTotals(proposal.lineItems || [], proposal.discountPercent || 0, proposal.taxPercent || 0);
+  const quotationTotals = calculateQuotationTotals(proposal.lineItems || [], proposal.discountPercent || 0, proposal.taxPercent || 0, ["RWF", "UGX", "TZS"].includes(currency) ? 0 : 2);
   const quotationSubtotal = quotationTotals.subtotal;
   const quotationDiscountPercent = quotationTotals.discountPercent;
   const quotationTaxPercent = quotationTotals.taxPercent;
@@ -1486,7 +1486,7 @@ function Workspace() {
 
   function saveProposalRecord() {
     const isQuotation = proposal.documentType === "quotation";
-    const calculation = calculateQuotationTotals(proposal.lineItems || [], proposal.discountPercent || 0, proposal.taxPercent || 0);
+    const calculation = calculateQuotationTotals(proposal.lineItems || [], proposal.discountPercent || 0, proposal.taxPercent || 0, ["RWF", "UGX", "TZS"].includes(currency) ? 0 : 2);
     const lineItems = calculation.lineItems;
     const subtotal = calculation.subtotal;
     const discountAmount = calculation.discountAmount;
@@ -1597,7 +1597,7 @@ function Workspace() {
   }
   function downloadProposal() {
     const isQuotation = proposal.documentType === "quotation";
-    const calculation = calculateQuotationTotals(proposal.lineItems || [], proposal.discountPercent || 0, proposal.taxPercent || 0);
+    const calculation = calculateQuotationTotals(proposal.lineItems || [], proposal.discountPercent || 0, proposal.taxPercent || 0, ["RWF", "UGX", "TZS"].includes(currency) ? 0 : 2);
     const items = calculation.lineItems;
     const subtotal = calculation.subtotal;
     const discount = calculation.discountAmount;
@@ -1617,7 +1617,7 @@ function Workspace() {
     );
     const title = isQuotation ? "Quotation" : "Project proposal";
     const amount = isQuotation ? total : Number(proposal.amount);
-    const quoteNumber = proposal.quoteNumber || `QT-${new Date().getFullYear()}-${String(Date.now()).slice(-6)}`;
+    const quoteNumber = escapeHtml(proposal.quoteNumber || `QT-${new Date().getFullYear()}-${String(Date.now()).slice(-6)}`);
     const rows = items.map((item) =>
       `<tr><td>${escapeHtml(item.description)}</td><td class="right">${escapeHtml(String(item.quantity))}</td><td class="right">${escapeHtml(money(item.unitPrice, currency))}</td><td class="right">${escapeHtml(money(item.total, currency))}</td></tr>`,
     ).join("");
