@@ -41,3 +41,12 @@ test("quotation currency totals are rounded to two decimal places", () => {
   assert.equal(result.taxAmount, 0.05);
   assert.equal(result.total, 1.06);
 });
+
+test("zero-decimal currencies round each quotation line to whole units", () => {
+  const result = calculateQuotationTotals([
+    { description: "Service", quantity: 3, unitPrice: 0.335 },
+  ], 0, 5, 0);
+  assert.equal(result.subtotal, 1);
+  assert.equal(result.taxAmount, 0);
+  assert.equal(result.total, 1);
+});
