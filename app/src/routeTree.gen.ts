@@ -15,6 +15,8 @@ import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as PayRouteImport } from './routes/pay'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as BlackRouteImport } from './routes/black'
+import { Route as ApiBlackOverviewRouteImport } from './routes/api/black.overview'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiWorkspaceRouteImport } from './routes/api/workspace'
 import { Route as ApiWorkspaceExportRouteImport } from './routes/api/workspace.export'
@@ -64,6 +66,16 @@ const AppRoute = AppRouteImport.update({
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlackRoute = BlackRouteImport.update({
+  id: '/black',
+  path: '/black',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBlackOverviewRoute = ApiBlackOverviewRouteImport.update({
+  id: '/api/black/overview',
+  path: '/api/black/overview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -171,6 +183,8 @@ const ApiAuthConsumeLinkRoute = ApiAuthConsumeLinkRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/black': typeof BlackRoute
+  '/api/black/overview': typeof ApiBlackOverviewRoute
   '/app': typeof AppRoute
   '/pay': typeof PayRoute
   '/resources': typeof ResourcesRoute
@@ -199,6 +213,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/black': typeof BlackRoute
+  '/api/black/overview': typeof ApiBlackOverviewRoute
   '/app': typeof AppRoute
   '/pay': typeof PayRoute
   '/resources': typeof ResourcesRoute
@@ -228,6 +244,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/black': typeof BlackRoute
+  '/api/black/overview': typeof ApiBlackOverviewRoute
   '/app': typeof AppRoute
   '/pay': typeof PayRoute
   '/resources': typeof ResourcesRoute
@@ -258,6 +276,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/account'
+    | '/black'
+    | '/api/black/overview'
     | '/app'
     | '/pay'
     | '/resources'
@@ -286,6 +306,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/account'
+    | '/black'
+    | '/api/black/overview'
     | '/app'
     | '/pay'
     | '/resources'
@@ -314,6 +336,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/account'
+    | '/black'
+    | '/api/black/overview'
     | '/app'
     | '/pay'
     | '/resources'
@@ -343,6 +367,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
+  BlackRoute: typeof BlackRoute
+  ApiBlackOverviewRoute: typeof ApiBlackOverviewRoute
   AppRoute: typeof AppRoute
   PayRoute: typeof PayRoute
   ResourcesRoute: typeof ResourcesRoute
@@ -403,6 +429,20 @@ declare module '@tanstack/react-router' {
       path: '/app'
       fullPath: '/app'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/black': {
+      id: '/black'
+      path: '/black'
+      fullPath: '/black'
+      preLoaderRoute: typeof BlackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/black/overview': {
+      id: '/api/black/overview'
+      path: '/api/black/overview'
+      fullPath: '/api/black/overview'
+      preLoaderRoute: typeof ApiBlackOverviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account': {
@@ -570,6 +610,8 @@ const ApiWorkspaceRouteWithChildren = ApiWorkspaceRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
+  BlackRoute: BlackRoute,
+  ApiBlackOverviewRoute: ApiBlackOverviewRoute,
   AppRoute: AppRoute,
   PayRoute: PayRoute,
   ResourcesRoute: ResourcesRoute,
