@@ -201,6 +201,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         isShortText(item.due, 10) &&
         (item.assigneeEmail === undefined || isShortText(item.assigneeEmail, 254)) &&
         (item.priority === undefined || ["Low", "Normal", "High", "Urgent"].includes(String(item.priority))) &&
+        (item.recurrence === undefined || ["Weekly", "Monthly"].includes(String(item.recurrence))) &&
         (item.projectId === null ||
           (typeof item.projectId === "number" && projectIds.has(item.projectId))) &&
         (item.dependsOnTaskId === undefined || item.dependsOnTaskId === null ||
