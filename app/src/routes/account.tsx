@@ -99,7 +99,7 @@ function AccountPage() {
           const payload = await response.json();
           if (!response.ok)
             throw new Error(payload.error || "This sign-in link is invalid or expired.");
-          window.location.replace("/app");
+          await continueAfterAuth();
           return;
         } catch (error) {
           if (active)
