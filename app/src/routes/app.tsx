@@ -11,6 +11,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { buildMyDayActions } from "@/lib/my-day";
 import { toCsv } from "@/lib/csv-export";
 import { calculateQuotationTotals } from "@/lib/quotations";
+import { buildQuotationInvoiceHtml } from "@/lib/quotation-invoice";
 
 export const Route = createFileRoute("/app")({
   head: () => ({
@@ -46,7 +47,7 @@ function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
 type Client = { id: number; name: string; email: string; company: string; phone?: string; notes?: string };
 type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; assigneeEmail?: string; status: "New" | "Qualified" | "Proposal" | "Won" | "Lost" };
 type QuoteLineItem = { id: number; description: string; quantity: string; unitPrice: string };
-type SavedProposal = { id: number; leadId: number | null; client: string; clientEmail: string; clientCompany: string; contactName: string; project: string; deliverables: string; timeline: string; amount: number; terms: string; currency: Currency; status: "Draft" | "Sent" | "Accepted" | "Declined"; createdAt: string; sentAt?: string; acceptedAt?: string; projectId?: number; documentType?: "proposal" | "quotation"; quoteNumber?: string; lineItems?: { description: string; quantity: number; unitPrice: number; total: number }[]; subtotal?: number; discountAmount?: number; taxAmount?: number; validUntil?: string };
+type SavedProposal = { id: number; leadId: number | null; client: string; clientEmail: string; clientCompany: string; contactName: string; project: string; deliverables: string; timeline: string; amount: number; terms: string; currency: Currency; status: "Draft" | "Sent" | "Accepted" | "Declined"; createdAt: string; sentAt?: string; acceptedAt?: string; projectId?: number; documentType?: "proposal" | "quotation"; quoteNumber?: string; lineItems?: { description: string; quantity: number; unitPrice: number; total: number }[]; subtotal?: number; discountAmount?: number; taxAmount?: number; validUntil?: string; invoiceNumber?: string; invoiceCreatedAt?: string };
 type ProjectMilestone = { id: number; title: string; due: string; done: boolean };
 type TaskPriority = "Low" | "Normal" | "High" | "Urgent";
 type Project = {
@@ -1482,6 +1483,39 @@ function Workspace() {
     } finally {
       setProposalShareBusyId(null);
     }
+  }
+
+  function createQuotationInvoice(record: SavedProposal) {
+    if (record.documentType !== "quotation" || record.status !== "Accepted" || !record.projectId) {
+      setNotice("Only an accepted quotation linked to a project can be invoiced.");
+      return;
+    }
+    if (!record.lineItems?.length || record.amount <= 0) {
+      setNotice("This quotation does not contain invoiceable line items.");
+      return;
+    }
+    const invoiceNumber = record.invoiceNumber || `INV-${new Date().getFullYear()}-${String(record.id).slice(-6)}`;
+    const issuedAt = record.invoiceCreatedAt || new Date().toISOString();
+    const updated = { ...record, invoiceNumber, invoiceCreatedAt: issuedAt };
+    setSavedProposals((items) => items.map((item) => item.id === record.id ? updated : item));
+    const html = buildQuotationInvoiceHtml(updated, invoiceNumber, issuedAt);
+    const printWindow = window.open("", "_blank");
+    if (printWindow) {
+      printWindow.document.open();
+      printWindow.document.write(html);
+      printWindow.document.close();
+      printWindow.onload = () => printWindow.print();
+      printWindow.focus();
+      setNotice(`Draft invoice ${invoiceNumber} opened. Review it and choose Save as PDF or print.`);
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${invoiceNumber.toLowerCase()}.html`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setNotice(`Draft invoice ${invoiceNumber} was prepared as a print-ready file.`);
   }
 
   function saveProposalRecord() {
@@ -3517,6 +3551,8 @@ function Workspace() {
                         {(record.status === "Draft" || record.status === "Sent") && <button disabled={proposalShareBusyId === record.id} onClick={() => void createProposalShare(record, false)} className="rounded-lg border border-[#4968E8]/30 px-3 py-2 text-xs font-semibold text-[#4968E8] disabled:opacity-50">{proposalShareBusyId === record.id ? "Creating link…" : "Create client link"}</button>}
                         {(record.status === "Draft" || record.status === "Sent") && record.clientEmail && <button disabled={proposalShareBusyId === record.id} onClick={() => void createProposalShare(record, true)} className="rounded-lg bg-[#4968E8] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Email {record.documentType === "quotation" ? "quotation" : "proposal"}</button>}
                         {record.projectId && <button onClick={() => setSection("Projects")} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Open projects</button>}
+                        {record.documentType === "quotation" && record.status === "Accepted" && record.projectId && <button onClick={() => createQuotationInvoice(record)} className="rounded-lg bg-[#173B2C] px-3 py-2 text-xs font-semibold text-white">{record.invoiceNumber ? "Print draft invoice" : "Create draft invoice"}</button>}
+                        {record.invoiceNumber && <p className="w-full text-[11px] text-[#62738B]">Draft invoice {record.invoiceNumber} · {record.invoiceCreatedAt ? new Date(record.invoiceCreatedAt).toLocaleDateString() : ""}</p>}
                       </div>
                       {proposalShareStatuses[record.id] && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F7F9FC] px-3 py-2">
                         <p className="text-[11px] text-[#62738B]">Client link: {proposalShareStatuses[record.id].revoked ? "Revoked" : proposalShareStatuses[record.id].expired ? "Expired" : proposalShareStatuses[record.id].responseStatus === "accepted" ? "Accepted" : proposalShareStatuses[record.id].responseStatus === "declined" ? "Declined" : "Active"} · {proposalShareStatuses[record.id].viewCount} views · Expires {new Date(proposalShareStatuses[record.id].expiresAt * 1000).toLocaleDateString()}</p>
