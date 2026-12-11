@@ -12,7 +12,7 @@ export const Route = createFileRoute("/api/black/overview")({
           const user = await currentUser(request);
           const ownerEmail = (bindings() as ReturnType<typeof bindings> & BlackEnv)
             .BLACK_OWNER_EMAIL?.trim().toLowerCase();
-          if (!ownerEmail || !user || user.email.toLowerCase() !== ownerEmail) {
+          if (!ownerEmail || !user || user.email_verified !== 1 || user.email.toLowerCase() !== ownerEmail) {
             return json({ error: "Not found." }, 404);
           }
 
