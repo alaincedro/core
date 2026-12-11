@@ -1,0 +1,226 @@
+import { createFileRoute } from "@tanstack/react-router";
+import {
+  consumeRateLimit,
+  currentUser,
+  db,
+  json,
+  randomToken,
+  readJson,
+  sameOrigin,
+  sendAccountEmail,
+  sha256,
+} from "@/lib/accounts.server";
+import { validWorkspaceData } from "@/lib/workspace-validation";
+
+type SharedProposalRow = {
+  proposal_id: number;
+  expires_at: number;
+  viewed_at: string | null;
+  view_count: number;
+  response_status: "accepted" | "declined" | null;
+  responded_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+};
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (character) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character] || character,
+  );
+}
+
+// @ts-expect-error New file route is registered in routeTree.gen.ts during the build.
+export const Route = createFileRoute("/api/proposals/share")({
+  server: {
+    handlers: {
+      GET: async ({ request }) => {
+        try {
+          const user = await currentUser(request);
+          if (!user) return json({ error: "Sign in required." }, 401);
+          const organizationId = new URL(request.url).searchParams.get("organizationId") || "";
+          if (!organizationId || organizationId.length > 128) return json({ error: "Choose a workspace." }, 400);
+          const database = db();
+          const membership = await database.prepare(
+            "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
+          ).bind(organizationId, user.id).first<{ role: string }>();
+          if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
+          const result = await database.prepare(
+            "SELECT proposal_id,expires_at,viewed_at,view_count,response_status,responded_at,revoked_at,created_at FROM shared_proposals WHERE organization_id=? ORDER BY created_at DESC, rowid DESC LIMIT 100",
+          ).bind(organizationId).all<SharedProposalRow>();
+          return json({
+            shares: (result.results || []).map((share) => ({
+              proposalId: share.proposal_id,
+              expiresAt: share.expires_at,
+              viewedAt: share.viewed_at,
+              viewCount: share.view_count,
+              responseStatus: share.response_status,
+              respondedAt: share.responded_at,
+              revoked: Boolean(share.revoked_at),
+              createdAt: share.created_at,
+              expired: share.expires_at <= Math.floor(Date.now() / 1000),
+            })),
+          });
+        } catch {
+          return json({ error: "Proposal sharing records could not be loaded." }, 503);
+        }
+      },
+      POST: async ({ request }) => {
+        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
+        try {
+          if (!(await consumeRateLimit(request, "proposal-share", 20))) {
+            return json({ error: "Too many sharing attempts. Try again later." }, 429);
+          }
+          const user = await currentUser(request);
+          if (!user) return json({ error: "Sign in required." }, 401);
+          const body = await readJson(request, 8_000);
+          const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
+          const proposalId = Number(body?.proposalId);
+          const sendEmail = body?.sendEmail === true;
+          if (!organizationId || organizationId.length > 128 || !Number.isSafeInteger(proposalId) || proposalId <= 0) {
+            return json({ error: "Choose a valid proposal and workspace." }, 400);
+          }
+          const database = db();
+          const membership = await database.prepare(
+            "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
+          ).bind(organizationId, user.id).first<{ role: string }>();
+          if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
+          const organization = await database.prepare(
+            "SELECT name FROM organizations WHERE id=?",
+          ).bind(organizationId).first<{ name: string }>();
+          const workspace = await database.prepare(
+            "SELECT data_json,version FROM organization_workspaces WHERE organization_id=?",
+          ).bind(organizationId).first<{ data_json: string; version: number }>();
+          if (!workspace) return json({ error: "Workspace records could not be found." }, 404);
+          let data: Record<string, unknown>;
+          try {
+            data = JSON.parse(workspace.data_json) as Record<string, unknown>;
+          } catch {
+            return json({ error: "Workspace records could not be read." }, 500);
+          }
+          if (!data || typeof data !== "object" || !validWorkspaceData(data)) {
+            return json({ error: "Workspace records failed validation and cannot be shared." }, 409);
+          }
+          const proposals = Array.isArray(data.savedProposals) ? data.savedProposals as Record<string, unknown>[] : [];
+          const proposal = proposals.find((item) => item.id === proposalId);
+          if (!proposal) return json({ error: "This proposal no longer exists in the selected workspace." }, 404);
+          if (["Accepted", "Declined"].includes(String(proposal.status)) || proposal.projectId) {
+            return json({ error: "Only a draft or sent proposal can be shared for a client decision." }, 409);
+          }
+          const workspaceCurrency = String(data.currency || "USD");
+          if (String(proposal.currency) !== workspaceCurrency) {
+            return json({ error: "Change the workspace currency to match this proposal before sharing it." }, 409);
+          }
+          const clientEmail = typeof proposal.clientEmail === "string" ? proposal.clientEmail.trim() : "";
+          const contactName = typeof proposal.contactName === "string" ? proposal.contactName : String(proposal.client || "there");
+          const projectName = String(proposal.project || "Project proposal");
+          const expiresAt = Math.floor(Date.now() / 1000) + 14 * 24 * 60 * 60;
+          const expiresOn = new Date(expiresAt * 1000).toISOString();
+          const snapshot = {
+            client: String(proposal.client || ""),
+            clientCompany: String(proposal.clientCompany || ""),
+            contactName,
+            clientEmail,
+            project: projectName,
+            deliverables: String(proposal.deliverables || ""),
+            timeline: String(proposal.timeline || ""),
+            amount: Number(proposal.amount),
+            currency: String(proposal.currency),
+            terms: String(proposal.terms || ""),
+            createdAt: String(proposal.createdAt || ""),
+            organizationName: organization?.name || "Core workspace",
+            expiresAt: expiresOn,
+          };
+          const token = randomToken();
+          const tokenHash = await sha256(token);
+          await database.batch([
+            database.prepare(
+              "UPDATE shared_proposals SET revoked_at=datetime('now') WHERE organization_id=? AND proposal_id=? AND response_status IS NULL AND revoked_at IS NULL",
+            ).bind(organizationId, proposalId),
+            database.prepare(
+              "INSERT INTO shared_proposals (token_hash,organization_id,proposal_id,snapshot_json,created_by,expires_at) VALUES (?,?,?,?,?,?)",
+            ).bind(tokenHash, organizationId, proposalId, JSON.stringify(snapshot), user.id, expiresAt),
+          ]);
+          const shareUrl = new URL("/proposal/" + token, request.url).toString();
+          let emailSent = false;
+          let statusUpdated = false;
+          let sentAt: string | null = null;
+          let workspaceVersion: number | null = null;
+          if (sendEmail && clientEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) {
+            const html = "<div style=\"font-family:Arial,sans-serif;max-width:620px;margin:0 auto;color:#172033;line-height:1.6\">" +
+              "<p>Hello " + escapeHtml(contactName) + ",</p>" +
+              "<p>" + escapeHtml(organization?.name || "Your service provider") + " has shared a project proposal with you.</p>" +
+              "<h1 style=\"font-size:22px\">" + escapeHtml(projectName) + "</h1>" +
+              "<p><strong>Investment:</strong> " + escapeHtml(new Intl.NumberFormat("en-US", { style: "currency", currency: String(proposal.currency) }).format(Number(proposal.amount))) + "</p>" +
+              "<p><a href=\"" + shareUrl + "\" style=\"display:inline-block;padding:12px 18px;background:#263f9f;color:#fff;text-decoration:none;border-radius:8px\">Review proposal</a></p>" +
+              "<p>This private link expires in 14 days. You can review the proposal and record your decision online.</p>" +
+              "<p style=\"font-size:12px;color:#687386\">This link records a proposal response; it is not an electronic signature or payment request.</p></div>";
+            emailSent = await sendAccountEmail(clientEmail, "Project proposal: " + projectName, html);
+            if (emailSent) {
+              const latest = await database.prepare(
+                "SELECT data_json,version FROM organization_workspaces WHERE organization_id=?",
+              ).bind(organizationId).first<{ data_json: string; version: number }>();
+              if (latest) {
+                try {
+                  const latestData = JSON.parse(latest.data_json) as Record<string, unknown>;
+                  const latestProposals = Array.isArray(latestData.savedProposals) ? latestData.savedProposals as Record<string, unknown>[] : [];
+                  const latestProposal = latestProposals.find((item) => item.id === proposalId);
+                  if (latestProposal && latestProposal.status === "Draft") {
+                    sentAt = new Date().toISOString();
+                    latestProposal.status = "Sent";
+                    latestProposal.sentAt = sentAt;
+                    const saved = await database.prepare(
+                      "UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=?",
+                    ).bind(JSON.stringify(latestData), organizationId, latest.version).run();
+                    statusUpdated = (saved.meta?.changes || 0) === 1;
+                    if (statusUpdated) workspaceVersion = latest.version + 1;
+                  } else {
+                    statusUpdated = Boolean(latestProposal && latestProposal.status === "Sent");
+                    if (statusUpdated) {
+                      sentAt = typeof latestProposal?.sentAt === "string" ? latestProposal.sentAt : null;
+                      workspaceVersion = latest.version;
+                    }
+                  }
+                } catch {
+                  statusUpdated = false;
+                }
+              }
+            }
+          }
+          return json({
+            shareUrl,
+            expiresAt,
+            emailSent,
+            statusUpdated,
+            sentAt,
+            workspaceVersion,
+            emailAvailable: Boolean(clientEmail),
+          }, 201);
+        } catch {
+          return json({ error: "A secure proposal link could not be created." }, 503);
+        }
+      },
+      DELETE: async ({ request }) => {
+        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
+        try {
+          const user = await currentUser(request);
+          if (!user) return json({ error: "Sign in required." }, 401);
+          const body = await readJson(request, 4_000);
+          const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
+          const proposalId = Number(body?.proposalId);
+          if (!organizationId || !Number.isSafeInteger(proposalId) || proposalId <= 0) return json({ error: "Choose a valid proposal and workspace." }, 400);
+          const database = db();
+          const membership = await database.prepare(
+            "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
+          ).bind(organizationId, user.id).first<{ role: string }>();
+          if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
+          await database.prepare(
+            "UPDATE shared_proposals SET revoked_at=datetime('now') WHERE organization_id=? AND proposal_id=? AND response_status IS NULL AND revoked_at IS NULL",
+          ).bind(organizationId, proposalId).run();
+          return json({ ok: true });
+        } catch {
+          return json({ error: "The proposal link could not be revoked." }, 503);
+        }
+      },
+    },
+  },
+});

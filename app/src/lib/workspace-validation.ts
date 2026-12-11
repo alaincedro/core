@@ -161,7 +161,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         isShortText(item.due, 10) &&
         (item.paymentDue === undefined || (isShortText(item.paymentDue, 10) && (!item.paymentDue || Number.isFinite(Date.parse(item.paymentDue))))) &&
         (item.estimatedHours === undefined || isStoredAmount(item.estimatedHours)) &&
-        (item.scopeSummary === undefined || isShortText(item.scopeSummary, 10_000)) &&
+        (item.scopeSummary === undefined || isShortText(item.scopeSummary, 20_000)) &&
         (item.includedRevisions === undefined ||
           (Number.isInteger(item.includedRevisions) && Number(item.includedRevisions) >= 0)) &&
         (item.usedRevisions === undefined ||

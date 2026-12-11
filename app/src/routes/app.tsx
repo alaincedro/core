@@ -114,6 +114,10 @@ function Workspace() {
   const [notificationReadIds, setNotificationReadIds] = useState<string[]>([]);
   const [mutedNotificationCategories, setMutedNotificationCategories] = useState<string[]>([]);
   const [notificationCenterOpen, setNotificationCenterOpen] = useState(false);
+  const [proposalShareInfo, setProposalShareInfo] = useState<Record<number, { url: string; expiresAt: number; emailSent: boolean; statusUpdated: boolean }>>({});
+  const [proposalShareBusyId, setProposalShareBusyId] = useState<number | null>(null);
+  const [proposalShareError, setProposalShareError] = useState("");
+  const [proposalShareStatuses, setProposalShareStatuses] = useState<Record<number, { expiresAt: number; viewCount: number; responseStatus: "accepted" | "declined" | null; revoked: boolean; expired: boolean }>>({});
   const [paymentInputs, setPaymentInputs] = useState<Record<number, { amount: string; date: string; method: string; note: string }>>({});
   const [clockNow, setClockNow] = useState(Date.now());
   const [taskInput, setTaskInput] = useState({ title: "", projectId: "", due: "", assigneeEmail: "" });
@@ -261,6 +265,26 @@ function Workspace() {
       .catch((error) => { if (active) setMemberError(error instanceof Error ? error.message : "Members could not be loaded."); });
     return () => { active = false; };
   }, [organizationModalOpen, activeOrganizationId, activeOrganization?.isPersonal]);
+
+
+  useEffect(() => {
+    if (section !== "Proposals" || !activeOrganizationId) return;
+    let active = true;
+    fetch("/api/proposals/share?organizationId=" + encodeURIComponent(activeOrganizationId), { cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Proposal link activity could not be loaded.");
+        if (!active) return;
+        const latest: Record<number, { expiresAt: number; viewCount: number; responseStatus: "accepted" | "declined" | null; revoked: boolean; expired: boolean }> = {};
+        for (const share of Array.isArray(payload.shares) ? payload.shares : []) {
+          const id = Number(share.proposalId);
+          if (!latest[id]) latest[id] = { expiresAt: Number(share.expiresAt), viewCount: Number(share.viewCount) || 0, responseStatus: share.responseStatus || null, revoked: Boolean(share.revoked), expired: Boolean(share.expired) };
+        }
+        setProposalShareStatuses(latest);
+      })
+      .catch(() => { if (active) setProposalShareError("Proposal link activity is temporarily unavailable."); });
+    return () => { active = false; };
+  }, [section, activeOrganizationId, proposalShareInfo]);
 
   useEffect(() => {
     if (!organizationModalOpen || !activeOrganizationId || !activeOrganization || !["owner", "admin"].includes(activeOrganization.role)) return;
@@ -1226,6 +1250,60 @@ function Workspace() {
     }
   }
 
+
+
+  async function revokeProposalShare(proposalId: number) {
+    if (!activeOrganizationId) return;
+    setProposalShareError("");
+    try {
+      const response = await fetch("/api/proposals/share", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organizationId: activeOrganizationId, proposalId }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "The proposal link could not be revoked.");
+      setProposalShareStatuses((current) => current[proposalId] ? { ...current, [proposalId]: { ...current[proposalId], revoked: true } } : current);
+      setProposalShareInfo((current) => { const next = { ...current }; delete next[proposalId]; return next; });
+      setNotice("Pending proposal links revoked.");
+    } catch (error) {
+      setProposalShareError(error instanceof Error ? error.message : "The proposal link could not be revoked.");
+    }
+  }
+
+  async function createProposalShare(record: SavedProposal, sendEmail: boolean) {
+    if (!activeOrganizationId || proposalShareBusyId !== null) return;
+    setProposalShareBusyId(record.id);
+    setProposalShareError("");
+    try {
+      const response = await fetch("/api/proposals/share", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organizationId: activeOrganizationId, proposalId: record.id, sendEmail }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "A proposal link could not be created.");
+      setProposalShareInfo((current) => ({ ...current, [record.id]: { url: payload.shareUrl, expiresAt: payload.expiresAt, emailSent: Boolean(payload.emailSent), statusUpdated: Boolean(payload.statusUpdated) } }));
+      setProposalShareStatuses((current) => ({ ...current, [record.id]: { expiresAt: payload.expiresAt, viewCount: 0, responseStatus: null, revoked: false, expired: false } }));
+      if (payload.emailSent && payload.statusUpdated) {
+        if (Number.isSafeInteger(payload.workspaceVersion)) cloudVersionRef.current = payload.workspaceVersion;
+        setSavedProposals((items) => items.map((item) => item.id === record.id ? { ...item, status: "Sent", sentAt: payload.sentAt || new Date().toISOString() } : item));
+        if (record.leadId) setLeads((items) => items.map((lead) => lead.id === record.leadId ? { ...lead, status: "Proposal" } : lead));
+      }
+      try {
+        await navigator.clipboard.writeText(payload.shareUrl);
+        setNotice(payload.emailSent ? (payload.statusUpdated ? "Proposal link emailed and copied. The proposal is marked sent." : "Proposal email delivered and link copied. Refresh the workspace to reconcile its sent status.") : "Private proposal link created and copied. Share it with the client.");
+      } catch {
+        setNotice(payload.emailSent ? "Proposal email delivered. Copy the private link from the proposal card." : "Private proposal link created. Copy it from the proposal card.");
+      }
+      if (payload.emailSent && !payload.statusUpdated) setProposalShareError("The email was delivered, but another workspace update prevented the proposal status from being updated. Refresh before making further changes.");
+    } catch (error) {
+      setProposalShareError(error instanceof Error ? error.message : "A proposal link could not be created.");
+    } finally {
+      setProposalShareBusyId(null);
+    }
+  }
+
   function saveProposalRecord() {
     if (!proposal.client.trim() || !proposal.project.trim() || !proposal.deliverables.trim() || !proposal.amount || !Number.isFinite(Number(proposal.amount)) || Number(proposal.amount) <= 0) {
       setNotice("Add a client, project title, deliverables and a valid investment before saving.");
@@ -1332,15 +1410,23 @@ function Workspace() {
           character,
       );
     const content = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(proposal.project)} — Project proposal</title><style>*{box-sizing:border-box}body{margin:0;padding:48px;background:#f4f4f0;color:#171a18;font:15px/1.65 Arial,sans-serif}.sheet{max-width:780px;margin:0 auto;padding:64px;background:white}header{border-bottom:2px solid #171a18;padding-bottom:28px}.eyebrow{font-size:11px;letter-spacing:.2em;font-weight:700;color:#65733d}h1{font-size:38px;line-height:1.12;letter-spacing:-.04em;margin:22px 0 8px}.muted{color:#70756f}section{margin-top:34px}h2{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#70756f}p{white-space:pre-wrap}.investment{font-size:32px;font-weight:700}.footer{margin-top:56px;padding-top:18px;border-top:1px solid #ddd;color:#777;font-size:11px}@media print{body{padding:0;background:white}.sheet{max-width:none;padding:0;box-shadow:none}@page{margin:18mm}}</style></head><body><main class="sheet"><header><div class="eyebrow">PROJECT PROPOSAL</div><h1>${escapeHtml(proposal.project)}</h1><div class="muted">Prepared for ${escapeHtml(proposal.client)}</div></header><section><h2>Scope & deliverables</h2><p>${escapeHtml(proposal.deliverables)}</p></section><section><h2>Timeline</h2><p>${escapeHtml(proposal.timeline || "To be agreed")}</p></section><section><h2>Project investment</h2><p class="investment">${escapeHtml(money(Number(proposal.amount), currency))}</p></section><section><h2>Terms</h2><p>${escapeHtml(proposal.terms || "To be agreed in writing before work begins.")}</p></section><div class="footer">Prepared with Core · ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div></main></body></html>`;
+    const printWindow = window.open("", "_blank");
+    if (printWindow) {
+      printWindow.onload = () => printWindow.print();
+      printWindow.document.open();
+      printWindow.document.write(content);
+      printWindow.document.close();
+      printWindow.focus();
+      setNotice("Print view opened. Choose Save as PDF in the print dialog to export a PDF copy.");
+      return;
+    }
     const url = URL.createObjectURL(new Blob([content], { type: "text/html;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
     a.download = "project-proposal.html";
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setNotice(
-      "Print-ready proposal downloaded. Open it in a browser and choose Print → Save as PDF to create a PDF copy.",
-    );
+    setNotice("Your browser blocked the print window, so a print-ready HTML copy was downloaded instead.");
   }
 
   function downloadInvoice(project: Project) {
@@ -2959,6 +3045,25 @@ function Workspace() {
                     Proposal builder
                   </div>
                   <h2 className="mt-3 text-2xl font-semibold">Make the next step clear.</h2>
+                  <label className="mt-4 block text-xs text-[#62738B]">Start from a proposal template
+                    <select className={inputClass + " mt-2"} defaultValue="" onChange={(event) => {
+                      const templates = {
+                        creative: { project: "Creative production project", deliverables: "Project objective:\n\nDeliverables:\n\nProduction and review process:\n\nFinal handover:", timeline: "To be agreed after scope confirmation", terms: "Payment schedule:\n\nIncluded revisions:\n\nClient responsibilities:\n\nOut-of-scope work requires written approval." },
+                        retainer: { project: "Monthly service partnership", deliverables: "Monthly objectives:\n\nIncluded services and deliverables:\n\nPublishing or delivery cadence:\n\nReporting and review:", timeline: "Monthly service period · Start date to be agreed", terms: "Monthly fee and payment date:\n\nIncluded monthly capacity:\n\nAdditional work requires written approval. Either party may discuss renewal or changes before the next service period." },
+                        event: { project: "Event media coverage", deliverables: "Event name and date:\n\nCoverage requirements:\n\nPhotography and video deliverables:\n\nEditing and delivery format:\n\nDelivery deadline:", timeline: "Event date and final delivery date to be confirmed", terms: "Booking deposit:\n\nBalance payment date:\n\nCoverage hours and locations:\n\nAdditional hours or deliverables require written approval." },
+                        consulting: { project: "Consulting and advisory engagement", deliverables: "Business objective:\n\nAssessment and discovery:\n\nRecommendations and deliverables:\n\nReview meetings:\n\nHandover:", timeline: "Milestones and review dates to be agreed", terms: "Payment milestones:\n\nClient access and information required:\n\nConfidentiality and permitted use:\n\nChanges to scope require written approval." },
+                      };
+                      const selected = templates[event.target.value as keyof typeof templates];
+                      if (selected) setProposal((current) => ({ ...current, ...selected }));
+                      event.currentTarget.value = "";
+                    }}>
+                      <option value="">Choose a starting point…</option>
+                      <option value="creative">Creative production project</option>
+                      <option value="retainer">Monthly service partnership</option>
+                      <option value="event">Event media coverage</option>
+                      <option value="consulting">Consulting and advisory</option>
+                    </select>
+                  </label>
                   <div className="mt-5 space-y-3">
                     <label className="block text-xs text-[#62738B]">
                       Client
@@ -3030,7 +3135,7 @@ function Workspace() {
                       onClick={downloadProposal}
                       className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold"
                     >
-                      Download print-ready proposal (.html) ↓
+                      Print / Save as PDF
                     </button>
                   </div>
                 </div>
@@ -3094,8 +3199,20 @@ function Workspace() {
                         {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => acceptSavedProposal(record)} className="rounded-lg bg-[#173B2C] px-3 py-2 text-xs font-semibold text-white">Accept & create project</button>}
                         {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => updateSavedProposalStatus(record.id, "Declined")} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Mark declined</button>}
                         {record.status === "Declined" && <button onClick={() => updateSavedProposalStatus(record.id, "Draft")} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Reopen as draft</button>}
+                        {(record.status === "Draft" || record.status === "Sent") && <button disabled={proposalShareBusyId === record.id} onClick={() => void createProposalShare(record, false)} className="rounded-lg border border-[#4968E8]/30 px-3 py-2 text-xs font-semibold text-[#4968E8] disabled:opacity-50">{proposalShareBusyId === record.id ? "Creating link…" : "Create client link"}</button>}
+                        {(record.status === "Draft" || record.status === "Sent") && record.clientEmail && <button disabled={proposalShareBusyId === record.id} onClick={() => void createProposalShare(record, true)} className="rounded-lg bg-[#4968E8] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Email proposal</button>}
                         {record.projectId && <button onClick={() => setSection("Projects")} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Open projects</button>}
                       </div>
+                      {proposalShareStatuses[record.id] && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F7F9FC] px-3 py-2">
+                        <p className="text-[11px] text-[#62738B]">Client link: {proposalShareStatuses[record.id].revoked ? "Revoked" : proposalShareStatuses[record.id].expired ? "Expired" : proposalShareStatuses[record.id].responseStatus === "accepted" ? "Accepted" : proposalShareStatuses[record.id].responseStatus === "declined" ? "Declined" : "Active"} · {proposalShareStatuses[record.id].viewCount} views · Expires {new Date(proposalShareStatuses[record.id].expiresAt * 1000).toLocaleDateString()}</p>
+                        {!proposalShareStatuses[record.id].revoked && !proposalShareStatuses[record.id].expired && !proposalShareStatuses[record.id].responseStatus && <button onClick={() => void revokeProposalShare(record.id)} className="text-[11px] font-semibold text-[#B54747]">Revoke link</button>}
+                      </div>}
+                      {proposalShareInfo[record.id] && <div className="mt-4 rounded-xl bg-[#F4F7FB] p-3">
+                        <p className="text-xs font-semibold">{proposalShareInfo[record.id].emailSent ? "Proposal email delivered" : "Private client link ready"}</p>
+                        <p className="mt-1 text-[11px] text-[#62738B]">Expires {new Date(proposalShareInfo[record.id].expiresAt * 1000).toLocaleDateString()}. The link allows the client to review and record a decision.</p>
+                        <div className="mt-2 flex gap-2"><input readOnly aria-label="Client proposal link" value={proposalShareInfo[record.id].url} className="fos-field min-w-0 flex-1 text-xs" /><button onClick={() => { void navigator.clipboard.writeText(proposalShareInfo[record.id].url).then(() => setNotice("Proposal link copied." )).catch(() => setNotice("Select and copy the proposal link manually.")); }} className="rounded-lg border border-[#DCE4EF] bg-white px-3 text-xs font-semibold">Copy</button></div>
+                      </div>}
+                      {proposalShareError && <p role="alert" className="mt-3 text-xs text-[#B54747]">{proposalShareError}</p>}
                     </article>
                   )) : <p className="rounded-xl bg-[#F4F7FB] p-4 text-sm text-[#62738B]">No saved proposals yet. Build a proposal above and save it to start tracking decisions.</p>}
                 </div>
