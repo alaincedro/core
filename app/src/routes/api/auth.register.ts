@@ -11,7 +11,7 @@ import {
 } from "@/lib/accounts.server";
 
 function validEmail(value: string) {
-  return value.length <= 254 && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);
+  return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
 async function sendVerification(request: Request, email: string, userId: string) {
