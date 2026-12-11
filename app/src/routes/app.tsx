@@ -1285,6 +1285,11 @@ function Workspace() {
       if (!response.ok) throw new Error(payload.error || "A proposal link could not be created.");
       setProposalShareInfo((current) => ({ ...current, [record.id]: { url: payload.shareUrl, expiresAt: payload.expiresAt, emailSent: Boolean(payload.emailSent), statusUpdated: Boolean(payload.statusUpdated) } }));
       setProposalShareStatuses((current) => ({ ...current, [record.id]: { expiresAt: payload.expiresAt, viewCount: 0, responseStatus: null, revoked: false, expired: false } }));
+      if (payload.emailSent && payload.statusUpdated) {
+        if (Number.isSafeInteger(payload.workspaceVersion)) cloudVersionRef.current = payload.workspaceVersion;
+        setSavedProposals((items) => items.map((item) => item.id === record.id ? { ...item, status: "Sent", sentAt: payload.sentAt || new Date().toISOString() } : item));
+        if (record.leadId) setLeads((items) => items.map((lead) => lead.id === record.leadId ? { ...lead, status: "Proposal" } : lead));
+      }
       try {
         await navigator.clipboard.writeText(payload.shareUrl);
         setNotice(payload.emailSent ? (payload.statusUpdated ? "Proposal link emailed and copied. The proposal is marked sent." : "Proposal email delivered and link copied. Refresh the workspace to reconcile its sent status.") : "Private proposal link created and copied. Share it with the client.");
