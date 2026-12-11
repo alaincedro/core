@@ -74,7 +74,7 @@ Body:
 }
 ```
 
-The API key is a server credential. Never place it in HTML, browser JavaScript, mobile apps, public repositories or client-visible configuration. Use HTTPS, keep the key in server-side environment/configuration storage, and revoke it immediately if exposed. A key can submit only to its own connected website. Core validates the connection, rate-limits requests, stores the original enquiry and supports idempotent retries. The API does not create a CRM lead or client automatically.
+The API key is a server credential. Never place it in HTML, browser JavaScript, mobile apps, public repositories or client-visible configuration. Use HTTPS, keep the key in server-side environment/configuration storage, and revoke it immediately if exposed. A key can submit only to its own connected website. Core validates the connection, rate-limits requests, stores the original enquiry and supports idempotent retries. A submission stays in the Website Inbox until a team member chooses **Add to Leads**. That action creates a new lead in the same workspace, preserves a reference to the original submission, and is safe to retry without creating duplicate leads. It does not automatically create a client or mark a sale.
 
 ## WordPress integration
 

@@ -122,6 +122,9 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         (!item.nextFollowUp || Number.isFinite(Date.parse(item.nextFollowUp))) &&
         (item.clientId === undefined || (typeof item.clientId === "number" && clients.some((client) => (client as Record<string, unknown>).id === item.clientId))) &&
         (item.assigneeEmail === undefined || isShortText(item.assigneeEmail, 254)) &&
+        (item.sourceSubmissionId === undefined || (isShortText(item.sourceSubmissionId, 100) && item.sourceSubmissionId.startsWith("wcs_"))) &&
+        (item.phone === undefined || isShortText(item.phone, 40)) &&
+        (item.sourceMessage === undefined || isShortText(item.sourceMessage, 4_000)) &&
         ["New", "Qualified", "Proposal", "Won", "Lost"].includes(String(item.status)),
     )
   )

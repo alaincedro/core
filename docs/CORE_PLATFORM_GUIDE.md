@@ -44,9 +44,9 @@ The current order flow is a request-and-manual-confirmation workflow. It is not 
 
 The intended shared intake path is:
 
-**Existing website / Core-hosted form / CMS or server integration → Website Inbox → Review original enquiry → Link to CRM client → Continue sales workflow**
+**Existing website / Core-hosted form / CMS or server integration → Website Inbox → Review original enquiry → Add to Leads when follow-up is appropriate → Link or convert to a CRM client when the relationship is established → Continue sales workflow**
 
-Every submission remains a separate original enquiry. It does not silently become a lead or client. This avoids duplicate people and preserves the message and source information.
+Every submission remains a separate original enquiry. A team member can explicitly add it to Leads; the lead keeps a reference to its source submission, and repeat actions do not create duplicate leads. Client creation remains a separate decision. This preserves the original message and source information without treating every enquiry as a customer.
 
 Website Connect is deployed: the database migrations, hosted form route, browser submission endpoint, Website Inbox and server-to-server API are live. The WordPress adapter is included in the repository but still needs runtime testing against a supported WordPress installation before it is considered fully validated.
 
@@ -129,7 +129,7 @@ The platform should add configurable industry workflows on top of shared records
 ### Customer intake and integrations
 - Complete Website Connect release and production verification.
 - Add server-to-server integrations and CMS adapters through the shared submission model.
-- Add safe enquiry-to-lead conversion without overwriting the original submission or duplicating clients.
+- Add configurable intake fields, routing rules and consent-aware follow-up automation without weakening the original submission record.
 
 ### Commercial operations
 - Complete provider-approved checkout, signed webhooks, refunds, reconciliation and revocable digital fulfilment.

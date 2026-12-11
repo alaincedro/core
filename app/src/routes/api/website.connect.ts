@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { consumeRateLimit, currentUser, db, json, readJson, sameOrigin, sha256 } from "@/lib/accounts.server";
+import { validWorkspaceData } from "@/lib/workspace-validation";
 
 type FormRow = {
   id: string; public_id: string; organization_id: string; name: string;
@@ -101,6 +102,69 @@ export const Route = createFileRoute("/api/website/connect")({
             await db().prepare("UPDATE website_forms SET verified_at=COALESCE(verified_at,datetime('now')),updated_at=datetime('now') WHERE id=? AND organization_id=?")
               .bind(formId, organizationId).run();
             return json({ verified: true });
+          }
+          if (action === "createLead") {
+            const submissionId = typeof body?.submissionId === "string" ? body.submissionId : "";
+            const submission = await db().prepare(
+              "SELECT id,contact_name,email,company,phone,message FROM website_submissions WHERE id=? AND form_id=? AND organization_id=?",
+            ).bind(submissionId, formId, organizationId).first<{
+              id: string; contact_name: string; email: string; company: string; phone: string; message: string;
+            }>();
+            if (!submission) return json({ error: "Website enquiry not found." }, 404);
+            const name = submission.contact_name.trim();
+            const email = submission.email.trim().slice(0, 254);
+            const company = submission.company.trim().slice(0, 200);
+            if (!name || name.length > 200) return json({ error: "This enquiry needs a valid contact name before it can become a lead." }, 422);
+            const workspace = await db().prepare(
+              "SELECT data_json,version FROM organization_workspaces WHERE organization_id=?",
+            ).bind(organizationId).first<{ data_json: string; version: number }>();
+            if (!workspace) return json({ error: "Create or open the workspace before adding this enquiry to Leads." }, 404);
+            let data: Record<string, unknown>;
+            try {
+              const parsed = JSON.parse(workspace.data_json) as unknown;
+              if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid workspace");
+              data = parsed as Record<string, unknown>;
+            } catch { return json({ error: "Workspace data could not be read. No changes were made." }, 500); }
+            const leads = Array.isArray(data.leads) ? data.leads as Record<string, unknown>[] : [];
+            const existingLead = leads.find((lead) => lead && lead.sourceSubmissionId === submissionId);
+            if (existingLead && typeof existingLead.id === "number") {
+              return json({ created: false, alreadyExists: true, leadId: existingLead.id });
+            }
+            if (leads.length >= 2_000) return json({ error: "The lead list has reached its current limit. Archive old leads before adding another." }, 409);
+            const leadId = Math.max(Date.now(), ...leads.map((lead) => Number.isSafeInteger(lead?.id) ? Number(lead.id) + 1 : 0));
+            const lead = {
+              id: leadId,
+              name,
+              email,
+              company,
+              source: "Website",
+              value: 0,
+              nextFollowUp: "",
+              status: "New",
+              sourceSubmissionId: submissionId,
+              ...(submission.phone.trim() ? { phone: submission.phone.trim().slice(0, 40) } : {}),
+              ...(submission.message.trim() ? { sourceMessage: submission.message.trim().slice(0, 4_000) } : {}),
+            };
+            const nextData = { ...data, leads: [lead, ...leads] };
+            if (!validWorkspaceData(nextData)) return json({ error: "The enquiry could not be safely added to this workspace. No changes were made." }, 422);
+            const saved = await db().prepare(
+              "UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=?) RETURNING version",
+            ).bind(JSON.stringify(nextData), organizationId, workspace.version, organizationId, user.id)
+              .first<{ version: number }>();
+            if (!saved) {
+              const latest = await db().prepare(
+                "SELECT data_json FROM organization_workspaces WHERE organization_id=?",
+              ).bind(organizationId).first<{ data_json: string }>();
+              if (latest) {
+                try {
+                  const latestData = JSON.parse(latest.data_json) as { leads?: Record<string, unknown>[] };
+                  const alreadyAdded = Array.isArray(latestData.leads) ? latestData.leads.find((item) => item?.sourceSubmissionId === submissionId) : undefined;
+                  if (alreadyAdded && typeof alreadyAdded.id === "number") return json({ created: false, alreadyExists: true, leadId: alreadyAdded.id });
+                } catch { /* The normal conflict response below is safer than guessing. */ }
+              }
+              return json({ error: "The workspace changed while this enquiry was being added. Refresh the workspace and try again." }, 409);
+            }
+            return json({ created: true, leadId, workspaceVersion: saved.version });
           }
           if (action === "linkClient") {
             const submissionId = typeof body?.submissionId === "string" ? body.submissionId : "";
