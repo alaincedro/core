@@ -812,6 +812,88 @@ function Workspace() {
   };
   const totalTrackedSeconds = timeEntries.reduce((total, entry) => total + entrySeconds(entry), 0);
 
+  const notificationToday = localDateKey();
+  const notificationWeekEndDate = new Date(notificationToday + "T12:00:00");
+  notificationWeekEndDate.setDate(notificationWeekEndDate.getDate() + 7);
+  const notificationWeekEnd = notificationWeekEndDate.getFullYear() + "-" + String(notificationWeekEndDate.getMonth() + 1).padStart(2, "0") + "-" + String(notificationWeekEndDate.getDate()).padStart(2, "0");
+  const notificationItems = [
+    ...tasks.filter((task) => !task.done && task.due && task.due <= notificationWeekEnd).map((task) => ({
+      id: "task-due-" + task.id + "-" + task.due,
+      category: "Tasks",
+      title: task.due < notificationToday ? "Task overdue" : task.due === notificationToday ? "Task due today" : "Task due soon",
+      detail: task.title + (task.assigneeEmail ? " · Assigned to " + task.assigneeEmail : " · Unassigned"),
+      target: "Tasks",
+      date: task.due,
+      priority: task.due < notificationToday ? 0 : 1,
+    })),
+    ...tasks.filter((task) => !task.done && task.assigneeEmail).map((task) => ({
+      id: "task-assigned-" + task.id + "-" + task.assigneeEmail,
+      category: "Tasks",
+      title: "Task assigned",
+      detail: task.title + " · " + task.assigneeEmail,
+      target: "Tasks",
+      date: "",
+      priority: 2,
+    })),
+    ...leads.filter((lead) => !["Won", "Lost"].includes(lead.status) && lead.nextFollowUp && lead.nextFollowUp <= notificationWeekEnd).map((lead) => ({
+      id: "lead-followup-" + lead.id + "-" + lead.nextFollowUp,
+      category: "Sales",
+      title: lead.nextFollowUp < notificationToday ? "Lead follow-up overdue" : lead.nextFollowUp === notificationToday ? "Lead follow-up today" : "Lead follow-up soon",
+      detail: lead.name + (lead.company ? " · " + lead.company : ""),
+      target: "Leads",
+      date: lead.nextFollowUp,
+      priority: lead.nextFollowUp < notificationToday ? 0 : 1,
+    })),
+    ...projects.filter((project) => project.status !== "Completed" && project.due && project.due <= notificationWeekEnd).map((project) => ({
+      id: "project-deadline-" + project.id + "-" + project.due,
+      category: "Projects",
+      title: project.due < notificationToday ? "Project deadline passed" : project.due === notificationToday ? "Project due today" : "Project deadline soon",
+      detail: project.name + " · " + project.client,
+      target: "Projects",
+      date: project.due,
+      priority: project.due < notificationToday ? 0 : 1,
+    })),
+    ...scopeChanges.filter((change) => change.status === "Proposed").map((change) => ({
+      id: "scope-review-" + change.id,
+      category: "Projects",
+      title: "Scope change awaiting review",
+      detail: change.title + " · " + (projects.find((project) => project.id === change.projectId)?.name || "Project"),
+      target: "Scope Control",
+      date: change.createdAt.slice(0, 10),
+      priority: 1,
+    })),
+    ...projects.filter((project) => project.paymentDue && project.paymentDue < notificationToday && getProjectValue(project) > project.paid).map((project) => ({
+      id: "payment-overdue-" + project.id + "-" + project.paymentDue,
+      category: "Finance",
+      title: "Payment follow-up overdue",
+      detail: project.client + " · " + project.name + " · " + money(Math.max(0, getProjectValue(project) - project.paid), currency) + " outstanding",
+      target: "Projects",
+      date: project.paymentDue || "",
+      priority: 0,
+    })),
+    ...savedProposals.filter((proposal) => proposal.status === "Accepted" && proposal.acceptedAt).map((proposal) => ({
+      id: "proposal-accepted-" + proposal.id + "-" + proposal.acceptedAt,
+      category: "Proposals",
+      title: "Proposal accepted",
+      detail: proposal.project + " · " + proposal.client,
+      target: "Proposals",
+      date: proposal.acceptedAt || "",
+      priority: 1,
+    })),
+    ...savedProposals.filter((proposal) => proposal.status === "Sent" && proposal.sentAt).map((proposal) => ({
+      id: "proposal-sent-" + proposal.id + "-" + proposal.sentAt,
+      category: "Proposals",
+      title: "Proposal marked as sent",
+      detail: proposal.project + " · " + proposal.client,
+      target: "Proposals",
+      date: proposal.sentAt || "",
+      priority: 2,
+    })),
+  ].filter((item) => !mutedNotificationCategories.includes(item.category))
+    .sort((a, b) => a.priority - b.priority || (a.date || "").localeCompare(b.date || ""));
+  const unreadNotificationCount = notificationItems.filter((item) => !notificationReadIds.includes(item.id)).length;
+
+
   useEffect(() => {
     if (!activeTimer) return;
     const interval = window.setInterval(() => setClockNow(Date.now()), 1000);
