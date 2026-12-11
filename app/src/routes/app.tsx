@@ -1508,7 +1508,7 @@ function Workspace() {
       id,
       leadId: linkedLead?.id ?? null,
       client: proposal.client.trim(),
-      clientEmail: proposal.clientEmail.trim() || (linkedLead?.email ?? ""),
+      clientEmail: String(proposal.clientEmail || "").trim() || (linkedLead?.email ?? ""),
       clientCompany: linkedLead?.company ?? "",
       contactName: linkedLead?.name ?? proposal.client.trim(),
       project: proposal.project.trim(),
