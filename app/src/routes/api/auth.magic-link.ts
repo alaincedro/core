@@ -21,11 +21,11 @@ export const Route = createFileRoute("/api/auth/magic-link")({
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
           return json({ error: "Enter a valid email address." }, 400);
         const user = await findUserByEmail(email);
-        if (!user)
+        if (!user || !user.email_verified || user.plan === "demo")
           return json({
             ok: true,
             message:
-              "If this email belongs to an existing account, a sign-in link has been sent. New account registration is currently closed.",
+              "If this email belongs to a verified account, a sign-in link has been sent.",
           });
         const token = await issueMagicLink(user.id);
         const link = `${new URL(request.url).origin}/account?magic=${encodeURIComponent(token)}`;
