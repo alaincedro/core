@@ -3507,8 +3507,9 @@ function Workspace() {
                     <article key={record.id} className="rounded-xl border border-[#DCE4EF] p-4">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <h3 className="text-sm font-semibold">{record.project}</h3>
-                          <p className="mt-1 text-xs text-[#62738B]">For {record.client} · {new Date(record.createdAt).toLocaleDateString()}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[#4968E8]">{record.documentType === "quotation" ? "Quotation" : "Project proposal"}{record.quoteNumber ? " · " + record.quoteNumber : ""}</p>
+                          <h3 className="mt-1 text-sm font-semibold">{record.project}</h3>
+                          <p className="mt-1 text-xs text-[#62738B]">For {record.client} · {new Date(record.createdAt).toLocaleDateString()}{record.validUntil ? " · Valid until " + record.validUntil : ""}</p>
                           <p className="mt-2 text-sm font-semibold">{money(record.amount, record.currency)}</p>
                           {record.projectId ? <p className="mt-1 text-xs text-[#62738B]">Linked project #{record.projectId}</p> : null}
                         </div>
