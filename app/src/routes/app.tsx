@@ -1527,6 +1527,9 @@ function Workspace() {
         ...(update.fulfillmentStatus ? { fulfillment_status: update.fulfillmentStatus } : {}),
         ...(typeof payload.clientId === "number" ? { client_id: payload.clientId } : {}),
       } : item));
+      if (update.linkCustomer && payload.clientCreated && payload.client && typeof payload.client.id === "number") {
+        setClients((items) => items.some((client) => client.id === payload.client.id) ? items : [...items, payload.client as Client]);
+      }
       setNotice(update.linkCustomer ? (payload.clientCreated ? "Customer added to Clients and linked to this order." : "Order linked to the existing client record.") : "Order updated.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Order could not be updated.");
