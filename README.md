@@ -56,4 +56,4 @@ Secrets and production environment variables must be configured in the hosting p
 
 ## Launch status
 
-A successful build or deployment is not the same as launch acceptance. Review `docs/ACCOUNT_LAUNCH_CHECKLIST.md` for the production account policy, infrastructure dependencies and human acceptance tests. Review `docs/MASTER_EXECUTION_ROADMAP.md` for sequencing and product validation gates.
+A successful build or deployment is not the same as launch acceptance. Review `docs/ACCOUNT_LAUNCH_CHECKLIST.md` for the production account policy, infrastructure dependencies and human acceptance tests. Review `docs/MASTER_EXECUTION_ROADMAP.md` for sequencing and product validation gates. Review `docs/CORE_PLATFORM_GUIDE.md` for the complete current/future platform workflows, capability boundaries and release checklist.
