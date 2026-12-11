@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 type PublicProposal = {
@@ -28,7 +28,8 @@ export const Route = createFileRoute("/proposal/$token")({
 });
 
 function PublicProposalPage() {
-  const { token } = Route.useParams({ strict: false }) as { token: string };
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const token = pathname.split("/").filter(Boolean).pop() || "";
   const [proposal, setProposal] = useState<PublicProposal | null>(null);
   const [status, setStatus] = useState<"pending" | "accepted" | "declined" | "expired">("pending");
   const [loading, setLoading] = useState(true);
