@@ -1102,8 +1102,11 @@ function Workspace() {
       phone: client.phone || duplicate.phone,
       notes: [client.notes, duplicate.notes].filter(Boolean).join("\n\n"),
     } : client));
+    setLeads((items) => items.map((lead) => lead.clientId === duplicateId ? { ...lead, clientId: primaryId } : lead));
+    setSavedProposals((items) => items.map((record) => record.clientId === duplicateId ? { ...record, clientId: primaryId } : record));
+    setProjects((items) => items.map((project) => project.clientId === duplicateId ? { ...project, clientId: primaryId } : project));
     setSelectedClientId(primaryId);
-    setNotice("Matching client profiles merged. Related project names remain unchanged.");
+    setNotice("Client profiles merged. Leads, proposals and projects now point to the retained profile.");
   }
   function addProject() {
     if (!newProject.name.trim() || !newProject.value || Number(newProject.value) <= 0) {
@@ -2863,7 +2866,7 @@ function Workspace() {
                             </button>
                             <div className="flex shrink-0 items-center gap-3">
                               {exactDuplicate && <button onClick={() => mergeClientDuplicates(c.id, exactDuplicate.id)} className="text-[11px] font-semibold text-[#4968E8]">Merge duplicate</button>}
-                              <button onClick={() => { if (confirm("Remove " + c.name + " from the client directory?")) setClients((v) => v.filter((x) => x.id !== c.id)); }} aria-label={"Remove client " + c.name} className="text-xs text-[#62738B] hover:text-red-700">Remove</button>
+                              <button onClick={() => { if (confirm("Remove " + c.name + " from the client directory? Related records will keep their saved names but lose this client link.")) { setClients((v) => v.filter((x) => x.id !== c.id)); setLeads((items) => items.map((lead) => lead.clientId === c.id ? { ...lead, clientId: undefined } : lead)); setSavedProposals((items) => items.map((record) => record.clientId === c.id ? { ...record, clientId: undefined } : record)); setProjects((items) => items.map((project) => project.clientId === c.id ? { ...project, clientId: undefined } : project)); } }} aria-label={"Remove client " + c.name} className="text-xs text-[#62738B] hover:text-red-700">Remove</button>
                             </div>
                           </div>
                           {selected && <div className="mt-5 border-t border-[#DCE4EF] pt-4">
