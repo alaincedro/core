@@ -1485,31 +1485,65 @@ function Workspace() {
   }
 
   function saveProposalRecord() {
-    if (!proposal.client.trim() || !proposal.project.trim() || !proposal.deliverables.trim() || !proposal.amount || !Number.isFinite(Number(proposal.amount)) || Number(proposal.amount) <= 0) {
-      setNotice("Add a client, project title, deliverables and a valid investment before saving.");
+    const isQuotation = proposal.documentType === "quotation";
+    const lineItems = (proposal.lineItems || []).filter((item) => item.description.trim()).map((item) => ({
+      description: item.description.trim(),
+      quantity: Number(item.quantity),
+      unitPrice: Number(item.unitPrice),
+      total: Number(item.quantity) * Number(item.unitPrice),
+    }));
+    const subtotal = lineItems.reduce((sum, item) => sum + item.total, 0);
+    const discountAmount = subtotal * quotationDiscountPercent / 100;
+    const taxAmount = (subtotal - discountAmount) * quotationTaxPercent / 100;
+    const total = Math.round((subtotal - discountAmount + taxAmount + Number.EPSILON) * 100) / 100;
+    const amount = isQuotation ? total : Number(proposal.amount);
+    const validQuoteItems = lineItems.length > 0 && lineItems.every((item) =>
+      Number.isFinite(item.quantity) && item.quantity > 0 &&
+      Number.isFinite(item.unitPrice) && item.unitPrice >= 0 &&
+      Number.isFinite(item.total),
+    );
+    if (!proposal.client.trim() || !proposal.project.trim() ||
+      (isQuotation ? !validQuoteItems || amount <= 0 : !proposal.deliverables.trim() || !proposal.amount || !Number.isFinite(amount) || amount <= 0)) {
+      setNotice(isQuotation
+        ? "Add a client, description, quantity and valid unit price for at least one quotation item."
+        : "Add a client, project title, deliverables and a valid investment before saving.");
       setSection("Proposals");
       return;
     }
     const linkedLead = proposal.leadId ? leads.find((lead) => lead.id === Number(proposal.leadId)) : undefined;
+    const id = Math.max(Date.now(), ...savedProposals.map((item) => item.id + 1));
     const record: SavedProposal = {
-      id: Math.max(Date.now(), ...savedProposals.map((item) => item.id + 1)),
+      id,
       leadId: linkedLead?.id ?? null,
       client: proposal.client.trim(),
       clientEmail: linkedLead?.email ?? "",
       clientCompany: linkedLead?.company ?? "",
       contactName: linkedLead?.name ?? proposal.client.trim(),
       project: proposal.project.trim(),
-      deliverables: proposal.deliverables.trim(),
+      deliverables: isQuotation
+        ? lineItems.map((item) => `${item.description} — ${item.quantity} × ${money(item.unitPrice, currency)}`).join("\n")
+        : proposal.deliverables.trim(),
       timeline: proposal.timeline.trim(),
-      amount: Number(proposal.amount),
+      amount,
       terms: proposal.terms.trim(),
       currency,
       status: "Draft",
       createdAt: new Date().toISOString(),
+      documentType: isQuotation ? "quotation" : "proposal",
+      ...(isQuotation ? {
+        quoteNumber: `QT-${new Date().getFullYear()}-${String(id).slice(-6)}`,
+        lineItems,
+        subtotal,
+        discountAmount,
+        taxAmount,
+        validUntil: proposal.validUntil || undefined,
+      } : {}),
     };
     setSavedProposals((items) => [record, ...items]);
     if (linkedLead) setLeads((items) => items.map((lead) => lead.id === linkedLead.id ? { ...lead, status: "Proposal" } : lead));
-    setNotice("Proposal saved. You can now track whether it is sent, accepted or declined.");
+    setNotice(isQuotation
+      ? `Quotation ${record.quoteNumber} saved with a total of ${money(amount, currency)}.`
+      : "Proposal saved. You can now track whether it is sent, accepted or declined.");
   }
 
   function updateSavedProposalStatus(id: number, status: SavedProposal["status"]) {
@@ -3467,7 +3501,7 @@ function Workspace() {
                       </div>
                       <p className="mt-3 whitespace-pre-line text-xs leading-5 text-[#62738B]">{record.deliverables}</p>
                       <div className="mt-4 flex flex-wrap gap-2">
-                        <button onClick={() => { setProposal({ client: record.client, project: record.project, deliverables: record.deliverables, timeline: record.timeline, amount: String(record.amount), terms: record.terms, leadId: record.leadId ? String(record.leadId) : "" }); setNotice("Proposal loaded into the builder."); }} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Load into builder</button>
+                        <button onClick={() => { setProposal((current) => ({ ...current, documentType: record.documentType || "proposal", client: record.client, project: record.project, deliverables: record.deliverables, timeline: record.timeline, amount: String(record.amount), terms: record.terms, leadId: record.leadId ? String(record.leadId) : "", lineItems: record.lineItems?.map((item, index) => ({ id: index + 1, description: item.description, quantity: String(item.quantity), unitPrice: String(item.unitPrice) })) || [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: record.subtotal ? String(Math.round((record.discountAmount || 0) / record.subtotal * 10000) / 100) : "0", taxPercent: record.subtotal && record.discountAmount !== undefined ? String(Math.round((record.taxAmount || 0) / Math.max(0.01, record.subtotal - record.discountAmount) * 10000) / 100) : "0", validUntil: record.validUntil || "" })); setNotice("Document loaded into the builder."); }} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Load into builder</button>
                         {record.status === "Draft" && <button onClick={() => updateSavedProposalStatus(record.id, "Sent")} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Mark as sent</button>}
                         {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => acceptSavedProposal(record)} className="rounded-lg bg-[#173B2C] px-3 py-2 text-xs font-semibold text-white">Accept & create project</button>}
                         {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => updateSavedProposalStatus(record.id, "Declined")} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Mark declined</button>}
