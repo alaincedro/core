@@ -13,13 +13,13 @@ async function safeFirst<T>(label: string, query: Promise<T | null>): Promise<T 
   }
 }
 
-async function safeAll<T>(label: string, query: Promise<{ results?: T[] }>): Promise<T[]> {
+async function safeAll<T>(label: string, query: Promise<{ results?: T[] }>): Promise<{ items: T[]; available: boolean }> {
   try {
     const result = await query;
-    return result.results ?? [];
+    return { items: result.results ?? [], available: true };
   } catch (error) {
     console.error(`Black overview list unavailable: ${label}`, error);
-    return [];
+    return { items: [], available: false };
   }
 }
 
@@ -38,8 +38,8 @@ export const Route = createFileRoute("/api/black/overview")({
           const database = db();
           const now = Math.floor(Date.now() / 1000);
           const [
-            users, verified, unverified, workspaces, sessions, recent, plans,
-            accounts, organizations, organizationCount,
+            users, verified, unverified, workspaces, sessions, recent, plansResult,
+            accountsResult, organizationsResult, organizationCount,
           ] = await Promise.all([
             safeFirst("total accounts", database.prepare("SELECT COUNT(*) AS count FROM users WHERE plan!='demo'").first<{ count: number }>()),
             safeFirst("verified accounts", database.prepare("SELECT COUNT(*) AS count FROM users WHERE plan!='demo' AND email_verified=1").first<{ count: number }>()),
@@ -75,9 +75,13 @@ export const Route = createFileRoute("/api/black/overview")({
               newAccountsLast7Days: recent?.count ?? null,
               totalOrganizations: organizationCount?.count ?? null,
             },
-            plans,
-            accounts,
-            organizations,
+            plans: plansResult.items,
+            accounts: accountsResult.items,
+            organizations: organizationsResult.items,
+            directoryStatus: {
+              accountsAvailable: accountsResult.available,
+              organizationsAvailable: organizationsResult.available,
+            },
           });
         } catch (error) {
           // Keep implementation details out of the response, but retain the
