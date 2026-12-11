@@ -156,7 +156,6 @@ Black is the private platform-owner control room at `/black`. It is not a custom
 - **Overview:** account, verification, organization, workspace and session totals. Metrics that depend on optional services must fail independently and must not block the rest of the console.
 - **Accounts:** search the most recently created account records and inspect email verification, plan, organization count, session count and workspace update metadata. This is not a customer-content viewer.
 - **Organizations:** inspect organization name, type, owner, member count and workspace update metadata. Do not open private workspace records from this directory.
-- **Invitations:** create single-use, email-bound account invitations, copy a link only when email delivery is unavailable, inspect pending invitations and revoke invitations. Invitation errors must remain local to this section.
 - **Product inventory:** review every tracked capability, its release state, its limitations and the workspace area where the customer manages it.
 - **Platform guide:** understand the product lifecycle, present capabilities, planned end state, data boundaries and development sequence.
 - **Operations & releases:** review production boundaries, quality gates, deployment requirements, integration acceptance and operational ownership.
@@ -186,7 +185,7 @@ Black is the private platform-owner control room at `/black`. It is not a custom
 - The configured owner identity must be verified; hiding navigation is not authorization.
 - Do not add global access to private customer records as an administrative convenience.
 - Never display API keys, session tokens, password data, private object keys or secrets.
-- Invitation tokens are single-use, email-bound, short-lived and revocable.
+- Organization invitations must be scoped to the target workspace and role, short-lived and revocable.
 - Keep error responses useful but generic; retain diagnostic details in protected server logs.
 - Keep account and organization listings paginated or bounded, and avoid exposing unnecessary personal data.
 
