@@ -862,7 +862,7 @@ function Workspace() {
       if (data.currency) setCurrency(data.currency);
       if (data.rateInputs && typeof data.rateInputs === "object") setRateInputs(data.rateInputs);
       if (data.proposal && typeof data.proposal === "object") setProposal(data.proposal);
-      setNotice("Backup imported. Your restored workspace is being saved in this browser.");
+      setNotice("Backup imported.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not import this backup.");
     }
@@ -994,10 +994,8 @@ function Workspace() {
             ))}
           </nav>
           <div className="mt-auto rounded-2xl border border-[#DCE4EF] bg-[#F7F9FC] p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#1B2A41]">
-              <span className={`h-2 w-2 rounded-full ${account && cloudReady ? "bg-[#36AFA0]" : "bg-[#D39A3B]"}`} />{account ? cloudReady ? "Cloud workspace" : "Account workspace" : "Saved on this device"}
-            </div>
-            <p className="mt-2 text-xs leading-5 text-[#62738B]">{account ? account.email : "Your records stay in this browser. Export a backup regularly."}</p>
+            <div className="text-xs font-semibold text-[#1B2A41]">Your account</div>
+            {account && <p className="mt-2 break-all text-xs leading-5 text-[#62738B]">{account.email}</p>}
             {accountServices && <a href="/account" className="mt-3 inline-block text-xs font-semibold text-[#4968E8] hover:underline">Account settings ↗</a>}
           </div>
         </aside>
