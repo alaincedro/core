@@ -266,6 +266,26 @@ function Workspace() {
     return () => { active = false; };
   }, [organizationModalOpen, activeOrganizationId, activeOrganization?.isPersonal]);
 
+
+  useEffect(() => {
+    if (section !== "Proposals" || !activeOrganizationId) return;
+    let active = true;
+    fetch("/api/proposals/share?organizationId=" + encodeURIComponent(activeOrganizationId), { cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Proposal link activity could not be loaded.");
+        if (!active) return;
+        const latest: Record<number, { expiresAt: number; viewCount: number; responseStatus: "accepted" | "declined" | null; revoked: boolean; expired: boolean }> = {};
+        for (const share of Array.isArray(payload.shares) ? payload.shares : []) {
+          const id = Number(share.proposalId);
+          if (!latest[id]) latest[id] = { expiresAt: Number(share.expiresAt), viewCount: Number(share.viewCount) || 0, responseStatus: share.responseStatus || null, revoked: Boolean(share.revoked), expired: Boolean(share.expired) };
+        }
+        setProposalShareStatuses(latest);
+      })
+      .catch(() => { if (active) setProposalShareError("Proposal link activity is temporarily unavailable."); });
+    return () => { active = false; };
+  }, [section, activeOrganizationId, proposalShareInfo]);
+
   useEffect(() => {
     if (!organizationModalOpen || !activeOrganizationId || !activeOrganization || !["owner", "admin"].includes(activeOrganization.role)) return;
     let active = true;
@@ -1230,6 +1250,26 @@ function Workspace() {
     }
   }
 
+
+
+  async function revokeProposalShare(proposalId: number) {
+    if (!activeOrganizationId) return;
+    setProposalShareError("");
+    try {
+      const response = await fetch("/api/proposals/share", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organizationId: activeOrganizationId, proposalId }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "The proposal link could not be revoked.");
+      setProposalShareStatuses((current) => current[proposalId] ? { ...current, [proposalId]: { ...current[proposalId], revoked: true } } : current);
+      setProposalShareInfo((current) => { const next = { ...current }; delete next[proposalId]; return next; });
+      setNotice("Pending proposal links revoked.");
+    } catch (error) {
+      setProposalShareError(error instanceof Error ? error.message : "The proposal link could not be revoked.");
+    }
+  }
 
   async function createProposalShare(record: SavedProposal, sendEmail: boolean) {
     if (!activeOrganizationId || proposalShareBusyId !== null) return;
@@ -3131,6 +3171,10 @@ function Workspace() {
                         {(record.status === "Draft" || record.status === "Sent") && record.clientEmail && <button disabled={proposalShareBusyId === record.id} onClick={() => void createProposalShare(record, true)} className="rounded-lg bg-[#4968E8] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Email proposal</button>}
                         {record.projectId && <button onClick={() => setSection("Projects")} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Open projects</button>}
                       </div>
+                      {proposalShareStatuses[record.id] && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F7F9FC] px-3 py-2">
+                        <p className="text-[11px] text-[#62738B]">Client link: {proposalShareStatuses[record.id].revoked ? "Revoked" : proposalShareStatuses[record.id].expired ? "Expired" : proposalShareStatuses[record.id].responseStatus === "accepted" ? "Accepted" : proposalShareStatuses[record.id].responseStatus === "declined" ? "Declined" : "Active"} · {proposalShareStatuses[record.id].viewCount} views · Expires {new Date(proposalShareStatuses[record.id].expiresAt * 1000).toLocaleDateString()}</p>
+                        {!proposalShareStatuses[record.id].revoked && !proposalShareStatuses[record.id].expired && !proposalShareStatuses[record.id].responseStatus && <button onClick={() => void revokeProposalShare(record.id)} className="text-[11px] font-semibold text-[#B54747]">Revoke link</button>}
+                      </div>}
                       {proposalShareInfo[record.id] && <div className="mt-4 rounded-xl bg-[#F4F7FB] p-3">
                         <p className="text-xs font-semibold">{proposalShareInfo[record.id].emailSent ? "Proposal email delivered" : "Private client link ready"}</p>
                         <p className="mt-1 text-[11px] text-[#62738B]">Expires {new Date(proposalShareInfo[record.id].expiresAt * 1000).toLocaleDateString()}. The link allows the client to review and record a decision.</p>
