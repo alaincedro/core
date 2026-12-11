@@ -88,6 +88,17 @@ export const Route = createFileRoute("/api/proposals/public")({
           if (!proposal || !["Draft", "Sent"].includes(String(proposal.status)) || proposal.projectId) {
             return json({ error: "This proposal has already changed and can no longer accept a response through this link." }, 409);
           }
+          if (
+            String(proposal.project) !== String(snapshot.project) ||
+            String(proposal.deliverables) !== String(snapshot.deliverables) ||
+            String(proposal.timeline || "") !== String(snapshot.timeline || "") ||
+            String(proposal.terms || "") !== String(snapshot.terms || "") ||
+            Number(proposal.amount) !== Number(snapshot.amount) ||
+            String(proposal.currency) !== String(snapshot.currency) ||
+            String(proposal.client) !== String(snapshot.client)
+          ) {
+            return json({ error: "The sender has changed this proposal. Ask them for an updated link before responding." }, 409);
+          }
           const now = new Date().toISOString();
           let createdProjectId: number | null = null;
           if (response === "accepted") {
