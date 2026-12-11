@@ -1420,6 +1420,113 @@ function Workspace() {
               </section>
             )}
             {notice && <div role="status" aria-live="polite" className="mb-5 text-xs leading-5 text-[#62738B]">{notice}</div>}
+
+            {section === "Overview" && (() => {
+              const today = localDateKey();
+              const activeLeads = leads.filter((lead) => !["Won", "Lost"].includes(lead.status));
+              const pipelineValue = activeLeads.reduce((sum, lead) => sum + Math.max(0, lead.value || 0), 0);
+              const proposalPipeline = savedProposals.filter((proposal) => ["Draft", "Sent"].includes(proposal.status));
+              const proposalValue = proposalPipeline.reduce((sum, proposal) => sum + Math.max(0, proposal.amount || 0), 0);
+              const activeProjects = projects.filter((project) => project.status !== "Completed");
+              const openTasks = tasks.filter((task) => !task.done);
+              const overdueTasks = openTasks.filter((task) => task.due && task.due < today);
+              const overdueProjects = activeProjects.filter((project) => project.due && project.due < today);
+              const outstanding = projects.reduce((sum, project) => sum + Math.max(0, getProjectValue(project) - project.paid), 0);
+              const recordedPayments = paymentRecords.reduce((sum, payment) => sum + Math.max(0, payment.amount || 0), 0);
+              const recordedExpenses = expenses.reduce((sum, expense) => sum + Math.max(0, expense.amount || 0), 0);
+              const contribution = activeProjects.reduce((sum, project) => sum + projectMetrics(project).contribution, 0);
+              const assignments = new Map<string, { open: number; overdue: number; done: number }>();
+              tasks.forEach((task) => {
+                const owner = task.assigneeEmail?.trim() || "Unassigned";
+                const current = assignments.get(owner) || { open: 0, overdue: 0, done: 0 };
+                if (task.done) current.done += 1;
+                else {
+                  current.open += 1;
+                  if (task.due && task.due < today) current.overdue += 1;
+                }
+                assignments.set(owner, current);
+              });
+              const teamWorkload = [...assignments.entries()].sort((a, b) => b[1].open - a[1].open);
+              const stageCounts = (["New", "Qualified", "Proposal", "Won", "Lost"] as const).map((stage) => ({
+                stage,
+                count: leads.filter((lead) => lead.status === stage).length,
+                value: leads.filter((lead) => lead.status === stage).reduce((sum, lead) => sum + Math.max(0, lead.value || 0), 0),
+              }));
+              const needsAttention = overdueTasks.length + overdueProjects.length + leads.filter((lead) => !["Won", "Lost"].includes(lead.status) && lead.nextFollowUp && lead.nextFollowUp < today).length;
+              return (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#4968E8]">MANAGEMENT OVERVIEW</p>
+                      <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">See how the work is moving.</h2>
+                      <p className="mt-2 max-w-2xl text-sm leading-6 text-[#62738B]">A live summary of this workspace, calculated from its saved leads, proposals, projects, tasks and payment records.</p>
+                    </div>
+                    <button onClick={() => setSection("Today")} className="fos-secondary-button rounded-full px-4 py-2.5 text-xs font-semibold">Back to My Day</button>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    {[
+                      { label: "Active opportunities", value: String(activeLeads.length), detail: money(pipelineValue, currency), target: "Leads" },
+                      { label: "Proposals in progress", value: String(proposalPipeline.length), detail: money(proposalValue, currency), target: "Proposals" },
+                      { label: "Active projects", value: String(activeProjects.length), detail: openTasks.length + " open tasks", target: "Projects" },
+                      { label: "Outstanding balance", value: money(outstanding, currency), detail: projects.filter((project) => getProjectValue(project) > project.paid).length + " projects with a balance", target: "Projects" },
+                    ].map((item) => (
+                      <button key={item.label} onClick={() => setSection(item.target)} className="fos-card p-5 text-left transition hover:border-[#4968E8]/40">
+                        <span className="block text-xs text-[#62738B]">{item.label}</span>
+                        <span className="mt-2 block text-2xl font-semibold tracking-tight text-[#1B2A41]">{item.value}</span>
+                        <span className="mt-1 block text-xs text-[#62738B]">{item.detail}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="grid items-start gap-5 xl:grid-cols-2">
+                    <section className={panelClass}>
+                      <div className="flex items-center justify-between gap-3">
+                        <div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[#4968E8]">SALES PIPELINE</p><h3 className="mt-2 text-lg font-semibold">Opportunities by stage</h3></div>
+                        <button onClick={() => setSection("Leads")} className="text-xs font-semibold text-[#4968E8]">Open leads ↗</button>
+                      </div>
+                      <div className="mt-5 space-y-4">
+                        {stageCounts.map((item) => {
+                          const width = leads.length ? Math.round((item.count / leads.length) * 100) : 0;
+                          return <div key={item.stage}>
+                            <div className="flex items-center justify-between gap-3 text-xs"><span className="font-medium">{item.stage}</span><span className="text-[#62738B]">{item.count} · {money(item.value, currency)}</span></div>
+                            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#EAF0F8]"><div className="h-full rounded-full bg-[#4968E8]" style={{ width: width + "%" }} /></div>
+                          </div>;
+                        })}
+                        {!leads.length && <p className="text-sm text-[#62738B]">Your lead pipeline will appear here when you record an opportunity.</p>}
+                      </div>
+                    </section>
+                    <section className={panelClass}>
+                      <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[#4968E8]">DELIVERY HEALTH</p><h3 className="mt-2 text-lg font-semibold">Projects requiring attention</h3></div><button onClick={() => setSection("Projects")} className="text-xs font-semibold text-[#4968E8]">Open projects ↗</button></div>
+                      <div className="mt-5 grid grid-cols-2 gap-3">
+                        <div className="rounded-xl bg-[#F4F7FB] p-4"><p className="text-xs text-[#62738B]">Overdue tasks</p><p className="mt-2 text-2xl font-semibold">{overdueTasks.length}</p></div>
+                        <div className="rounded-xl bg-[#F4F7FB] p-4"><p className="text-xs text-[#62738B]">Past-due projects</p><p className="mt-2 text-2xl font-semibold">{overdueProjects.length}</p></div>
+                        <div className="rounded-xl bg-[#F4F7FB] p-4"><p className="text-xs text-[#62738B]">Recorded payments</p><p className="mt-2 text-lg font-semibold">{money(recordedPayments, currency)}</p></div>
+                        <div className="rounded-xl bg-[#F4F7FB] p-4"><p className="text-xs text-[#62738B]">Recorded expenses</p><p className="mt-2 text-lg font-semibold">{money(recordedExpenses, currency)}</p></div>
+                      </div>
+                      <p className="mt-4 text-xs leading-5 text-[#62738B]">{needsAttention ? needsAttention + " overdue item(s) need review." : "No overdue tasks, projects or lead follow-ups are recorded."} Financial totals reflect saved records, not bank reconciliation.</p>
+                    </section>
+                  </div>
+                  <div className="grid items-start gap-5 xl:grid-cols-2">
+                    <section className={panelClass}>
+                      <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[#4968E8]">TEAM CAPACITY</p><h3 className="mt-2 text-lg font-semibold">Assigned work</h3></div><button onClick={() => setSection("Tasks")} className="text-xs font-semibold text-[#4968E8]">Open tasks ↗</button></div>
+                      <div className="mt-4 divide-y divide-[#E7ECF3]">
+                        {teamWorkload.map(([owner, workload]) => <div key={owner} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-semibold">{owner}</p><p className="mt-1 text-xs text-[#62738B]">{workload.done} completed · {workload.open} open</p></div><span className={"shrink-0 text-xs font-semibold " + (workload.overdue ? "text-[#B54747]" : "text-[#62738B]")}>{workload.overdue} overdue</span></div>)}
+                        {!teamWorkload.length && <p className="py-5 text-sm text-[#62738B]">Assign tasks to team members to see workload distribution.</p>}
+                      </div>
+                    </section>
+                    <section className={panelClass}>
+                      <div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[#4968E8]">PROJECT ECONOMICS</p><h3 className="mt-2 text-lg font-semibold">Financial snapshot</h3></div>
+                      <div className="mt-5 space-y-3">
+                        <div className="flex items-center justify-between gap-3"><span className="text-sm text-[#62738B]">Outstanding balance</span><strong className="text-sm">{money(outstanding, currency)}</strong></div>
+                        <div className="flex items-center justify-between gap-3"><span className="text-sm text-[#62738B]">Payments recorded</span><strong className="text-sm">{money(recordedPayments, currency)}</strong></div>
+                        <div className="flex items-center justify-between gap-3"><span className="text-sm text-[#62738B]">Project expenses</span><strong className="text-sm">{money(recordedExpenses, currency)}</strong></div>
+                        <div className="border-t border-[#E7ECF3] pt-3"><div className="flex items-center justify-between gap-3"><span className="text-sm font-semibold">Estimated contribution · active projects</span><strong className="text-sm">{money(contribution, currency)}</strong></div><p className="mt-2 text-[11px] leading-5 text-[#8793A4]">Estimate based on recorded project value, direct expenses and tracked time. This is not audited profit or accounting output.</p></div>
+                      </div>
+                    </section>
+                  </div>
+                  <p className="text-[11px] leading-5 text-[#8793A4]">All figures are derived from the active workspace. Lead values are potential opportunity values; proposal values are draft/sent proposals; payment totals use manually recorded payments. No external bank, accounting or email data is included.</p>
+                </div>
+              );
+            })()}
             {section === "Today" && (() => {
               const today = localDateKey();
               const addDays = (key: string, days: number) => {
@@ -1454,7 +1561,10 @@ function Workspace() {
                       <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Good work starts with clarity.</h2>
                       <p className="mt-2 max-w-2xl text-sm leading-6 text-[#62738B]">Your priorities, commitments and money that needs attention—built from the records in this workspace.</p>
                     </div>
-                    <div className="rounded-full border border-[#DCE4EF] bg-white px-4 py-2 text-xs text-[#62738B]">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button onClick={() => setSection("Overview")} className="fos-secondary-button rounded-full px-4 py-2.5 text-xs font-semibold">Management overview ↗</button>
+                      <div className="rounded-full border border-[#DCE4EF] bg-white px-4 py-2 text-xs text-[#62738B]">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</div>
+                    </div>
                   </div>
                   {hasRecords && (
                     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
