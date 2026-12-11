@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
+// @ts-expect-error This file route is registered when the route tree is generated during build.
 export const Route = createFileRoute("/accept-invitation")({
   head: () => ({ meta: [{ title: "Accept invitation — Core" }] }),
   component: AcceptInvitation,
