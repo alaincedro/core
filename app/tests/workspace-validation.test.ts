@@ -144,6 +144,50 @@ test("accepts a valid workspace with project, time and approved scope records", 
   assert.equal(validWorkspaceData(validWorkspace()), true);
 });
 
+test("accepts project milestones and preserves legacy projects without milestones", () => {
+  const data = validWorkspace();
+  data.projects[0] = {
+    ...data.projects[0],
+    milestones: [
+      { id: 11, title: "Approve creative direction", due: "2026-12-15", done: true },
+      { id: 12, title: "Deliver final files", due: "", done: false },
+    ],
+  };
+  assert.equal(validWorkspaceData(data), true);
+  assert.equal(validWorkspaceData(validWorkspace()), true);
+});
+
+test("rejects malformed, duplicate or excessive project milestones", () => {
+  const malformed = validWorkspace();
+  malformed.projects[0] = {
+    ...malformed.projects[0],
+    milestones: [{ id: 11, title: " ", due: "2026-12-15", done: false }],
+  };
+  assert.equal(validWorkspaceData(malformed), false);
+
+  const duplicate = validWorkspace();
+  duplicate.projects[0] = {
+    ...duplicate.projects[0],
+    milestones: [
+      { id: 11, title: "First checkpoint", due: "", done: false },
+      { id: 11, title: "Second checkpoint", due: "", done: false },
+    ],
+  };
+  assert.equal(validWorkspaceData(duplicate), false);
+
+  const excessive = validWorkspace();
+  excessive.projects[0] = {
+    ...excessive.projects[0],
+    milestones: Array.from({ length: 51 }, (_, index) => ({
+      id: index + 1,
+      title: `Checkpoint ${index + 1}`,
+      due: "",
+      done: false,
+    })),
+  };
+  assert.equal(validWorkspaceData(excessive), false);
+});
+
 test("accepts a legacy workspace without newer optional collections or fields", () => {
   const legacy = {
     clients: [{ id: 1, name: "Client", email: "", company: "" }],
