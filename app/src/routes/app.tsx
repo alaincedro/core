@@ -45,15 +45,16 @@ function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
 }
 
 type Client = { id: number; name: string; email: string; company: string; phone?: string; notes?: string };
-type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; assigneeEmail?: string; status: "New" | "Qualified" | "Proposal" | "Won" | "Lost" };
+type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; clientId?: number; assigneeEmail?: string; status: "New" | "Qualified" | "Proposal" | "Won" | "Lost" };
 type QuoteLineItem = { id: number; description: string; quantity: string; unitPrice: string };
-type SavedProposal = { id: number; leadId: number | null; client: string; clientEmail: string; clientCompany: string; contactName: string; project: string; deliverables: string; timeline: string; amount: number; terms: string; currency: Currency; status: "Draft" | "Sent" | "Accepted" | "Declined"; createdAt: string; sentAt?: string; acceptedAt?: string; projectId?: number; documentType?: "proposal" | "quotation"; quoteNumber?: string; lineItems?: { description: string; quantity: number; unitPrice: number; total: number }[]; subtotal?: number; discountAmount?: number; taxAmount?: number; validUntil?: string; invoiceNumber?: string; invoiceCreatedAt?: string };
+type SavedProposal = { id: number; leadId: number | null; clientId?: number; client: string; clientEmail: string; clientCompany: string; contactName: string; project: string; deliverables: string; timeline: string; amount: number; terms: string; currency: Currency; status: "Draft" | "Sent" | "Accepted" | "Declined"; createdAt: string; sentAt?: string; acceptedAt?: string; projectId?: number; documentType?: "proposal" | "quotation"; quoteNumber?: string; lineItems?: { description: string; quantity: number; unitPrice: number; total: number }[]; subtotal?: number; discountAmount?: number; taxAmount?: number; validUntil?: string; invoiceNumber?: string; invoiceCreatedAt?: string };
 type ProjectMilestone = { id: number; title: string; due: string; done: boolean };
 type TaskPriority = "Low" | "Normal" | "High" | "Urgent";
 type Project = {
   id: number;
   name: string;
   client: string;
+  clientId?: number;
   status: string;
   value: number;
   due: string;
@@ -227,6 +228,7 @@ function Workspace() {
     amount: "",
     terms: "",
     leadId: "",
+    clientId: "",
     lineItems: [{ id: 1, description: "", quantity: "1", unitPrice: "" }] as QuoteLineItem[],
     discountPercent: "0",
     taxPercent: "0",
@@ -469,7 +471,7 @@ function Workspace() {
       setMutedNotificationCategories([]);
       setCurrency("USD");
       setRateInputs({ monthlyPay: "4200", expenses: "650", hours: "90", projectHours: "24", contingency: "15", targetMargin: "20" });
-      setProposal({ documentType: "proposal", client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", lineItems: [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: "0", taxPercent: "0", validUntil: "", quoteNumber: "" });
+      setProposal({ documentType: "proposal", client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", clientId: "", lineItems: [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: "0", taxPercent: "0", validUntil: "", quoteNumber: "" });
       const workspaceKey = workspaceStorageKey();
       const legacyPersonalKey = `core-workspace-v2:${account?.id || ""}`;
       const raw = localStorage.getItem(workspaceKey)
@@ -1100,20 +1102,29 @@ function Workspace() {
       phone: client.phone || duplicate.phone,
       notes: [client.notes, duplicate.notes].filter(Boolean).join("\n\n"),
     } : client));
+    setLeads((items) => items.map((lead) => lead.clientId === duplicateId ? { ...lead, clientId: primaryId } : lead));
+    setSavedProposals((items) => items.map((record) => record.clientId === duplicateId ? { ...record, clientId: primaryId } : record));
+    setProjects((items) => items.map((project) => project.clientId === duplicateId ? { ...project, clientId: primaryId } : project));
     setSelectedClientId(primaryId);
-    setNotice("Matching client profiles merged. Related project names remain unchanged.");
+    setNotice("Client profiles merged. Leads, proposals and projects now point to the retained profile.");
   }
   function addProject() {
     if (!newProject.name.trim() || !newProject.value || Number(newProject.value) <= 0) {
       setNotice("Enter a project name and a value greater than zero.");
       return;
     }
+    const projectClientName = newProject.client.trim();
+    const linkedClient = clients.find((client) => projectClientName && (
+      client.company.trim().toLowerCase() === projectClientName.toLowerCase() ||
+      client.name.trim().toLowerCase() === projectClientName.toLowerCase()
+    ));
     setProjects((v) => [
       ...v,
       {
         id: Date.now(),
         name: newProject.name,
         client: newProject.client || "Unassigned",
+        ...(linkedClient ? { clientId: linkedClient.id } : {}),
         status: "Discovery",
         value: Number(newProject.value),
         due: newProject.due,
@@ -1708,6 +1719,7 @@ function Workspace() {
     const record: SavedProposal = {
       id,
       leadId: linkedLead?.id ?? null,
+      clientId: proposal.clientId ? Number(proposal.clientId) : linkedLead?.clientId ?? matchingClient?.id,
       client: proposal.client.trim(),
       clientEmail: String(proposal.clientEmail || "").trim() || linkedLead?.email || matchingClient?.email || "",
       clientCompany: matchingClient?.company || linkedLead?.company || "",
@@ -1755,6 +1767,7 @@ function Workspace() {
       documentType: "proposal",
       client: client.company || client.name,
       clientEmail: client.email,
+      clientId: String(client.id),
       project: "",
       deliverables: "",
       timeline: "",
@@ -1788,19 +1801,19 @@ function Workspace() {
     const clientName = linkedLead?.name || record.contactName || record.client;
     const clientCompany = linkedLead?.company || record.clientCompany || "";
     const clientEmail = linkedLead?.email || record.clientEmail || "";
-    const existingClient = clients.find((client) =>
-      (clientEmail && client.email.toLowerCase() === clientEmail.toLowerCase()) ||
-      (client.name.toLowerCase() === clientName.toLowerCase() && client.company.toLowerCase() === clientCompany.toLowerCase()),
+    const existingClient = (record.clientId ? clients.find((client) => client.id === record.clientId) : undefined) || clients.find((client) =>
+      (clientEmail && client.email.trim().toLowerCase() === clientEmail.trim().toLowerCase()) ||
+      (client.name.trim().toLowerCase() === clientName.trim().toLowerCase() && client.company.trim().toLowerCase() === clientCompany.trim().toLowerCase()),
     );
-    if (!existingClient) {
-      setClients((items) => [...items, { id: Math.max(Date.now(), ...items.map((item) => item.id + 1)), name: clientName, email: clientEmail, company: clientCompany }]);
-    }
+    const resolvedClient = existingClient || { id: Math.max(Date.now(), ...clients.map((item) => item.id + 1)), name: clientName, email: clientEmail, company: clientCompany };
+    if (!existingClient) setClients((items) => [...items, resolvedClient]);
     const projectId = Math.max(Date.now(), ...projects.map((project) => project.id + 1));
     const taskId = Math.max(Date.now() + 1, ...tasks.map((task) => task.id + 1));
     setProjects((items) => [...items, {
       id: projectId,
       name: record.project,
       client: clientCompany || record.client,
+      clientId: resolvedClient.id,
       status: "Discovery",
       value: record.amount,
       due: "",
@@ -1812,8 +1825,8 @@ function Workspace() {
       usedRevisions: 0,
     }]);
     setTasks((items) => [...items, { id: taskId, title: "Confirm project kickoff and delivery plan", projectId, due: "", done: false }]);
-    setSavedProposals((items) => items.map((item) => item.id === record.id ? { ...item, status: "Accepted", acceptedAt: new Date().toISOString(), projectId } : item));
-    if (linkedLead) setLeads((items) => items.map((lead) => lead.id === linkedLead.id ? { ...lead, status: "Won" } : lead));
+    setSavedProposals((items) => items.map((item) => item.id === record.id ? { ...item, clientId: resolvedClient.id, status: "Accepted", acceptedAt: new Date().toISOString(), projectId } : item));
+    if (linkedLead) setLeads((items) => items.map((lead) => lead.id === linkedLead.id ? { ...lead, clientId: resolvedClient.id, status: "Won" } : lead));
     setSection("Projects");
     setNotice("Accepted proposal converted into a project. The client record is linked and a kickoff task has been created.");
   }
@@ -2758,18 +2771,19 @@ function Workspace() {
                           </div>
                           <div className="mt-4 flex flex-wrap gap-3">
                             <button onClick={() => {
-                              setProposal((current) => ({ ...current, documentType: "proposal", client: lead.company || lead.name, clientEmail: lead.email, project: "", deliverables: "", timeline: "", amount: lead.value > 0 ? String(lead.value) : "", terms: "", leadId: String(lead.id) }));
+                              setProposal((current) => ({ ...current, documentType: "proposal", client: lead.company || lead.name, clientEmail: lead.email, project: "", deliverables: "", timeline: "", amount: lead.value > 0 ? String(lead.value) : "", terms: "", leadId: String(lead.id), clientId: lead.clientId ? String(lead.clientId) : "" }));
                               setSection("Proposals");
                               setNotice("Lead details added to a new proposal draft. Complete the scope and investment, then save it.");
                             }} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Prepare proposal</button>
                             {lead.status !== "Lost" && <button onClick={() => {
-                              setClients((items) => {
-                                const existing = items.find((client) => (lead.email && client.email.toLowerCase() === lead.email.toLowerCase()) || (client.name.toLowerCase() === lead.name.toLowerCase() && client.company.toLowerCase() === lead.company.toLowerCase()));
-                                if (existing) return items;
-                                return [...items, { id: Date.now(), name: lead.name, email: lead.email, company: lead.company }];
-                              });
-                              setLeads((items) => items.map((item) => item.id === lead.id ? { ...item, status: "Won" } : item));
-                              setNotice("Lead marked as won and linked to your client directory. Existing matching clients are not duplicated.");
+                              const existing = clients.find((client) =>
+                                (lead.email && client.email.trim().toLowerCase() === lead.email.trim().toLowerCase()) ||
+                                (client.name.trim().toLowerCase() === lead.name.trim().toLowerCase() && client.company.trim().toLowerCase() === lead.company.trim().toLowerCase()),
+                              );
+                              const resolved = existing || { id: Math.max(Date.now(), ...clients.map((client) => client.id + 1)), name: lead.name, email: lead.email, company: lead.company };
+                              if (!existing) setClients((items) => [...items, resolved]);
+                              setLeads((items) => items.map((item) => item.id === lead.id ? { ...item, clientId: resolved.id, status: "Won" } : item));
+                              setNotice("Lead marked as won and linked to its client record. Existing matching clients are not duplicated.");
                             }} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Convert to client</button>}
                             <button onClick={() => { setLeads((items) => items.filter((item) => item.id !== lead.id)); setSavedProposals((items) => items.map((record) => record.leadId === lead.id ? { ...record, leadId: null } : record)); }} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Remove</button>
                           </div>
@@ -2837,11 +2851,11 @@ function Workspace() {
                   <div className="mt-4 space-y-3">
                     {clients.filter((client) => [client.name, client.company, client.email, client.phone || ""].some((value) => value.toLowerCase().includes(clientSearch.toLowerCase()))).length ? (
                       clients.filter((client) => [client.name, client.company, client.email, client.phone || ""].some((value) => value.toLowerCase().includes(clientSearch.toLowerCase()))).map((c) => {
-                        const clientProjects = projects.filter((project) => project.client.toLowerCase() === (c.company || c.name).toLowerCase() || project.client.toLowerCase() === c.name.toLowerCase());
+                        const clientProjects = projects.filter((project) => project.clientId === c.id || (!project.clientId && (project.client.toLowerCase() === (c.company || c.name).toLowerCase() || project.client.toLowerCase() === c.name.toLowerCase())));
                         const projectIds = new Set(clientProjects.map((project) => project.id));
-                        const clientProposals = savedProposals.filter((record) => (c.email && record.clientEmail.toLowerCase() === c.email.toLowerCase()) || (c.company && record.clientCompany.toLowerCase() === c.company.toLowerCase()) || record.client.toLowerCase() === c.name.toLowerCase());
+                        const clientProposals = savedProposals.filter((record) => record.clientId === c.id || (!record.clientId && ((c.email && record.clientEmail.toLowerCase() === c.email.toLowerCase()) || (c.company && record.clientCompany.toLowerCase() === c.company.toLowerCase()) || record.client.toLowerCase() === c.name.toLowerCase())));
                         const activity = [
-                          ...leads.filter((lead) => (c.email && lead.email.toLowerCase() === c.email.toLowerCase()) || (c.company && lead.company.toLowerCase() === c.company.toLowerCase())).map((lead) => ({ id: "lead-" + lead.id, kind: "Lead", title: lead.name + " · " + lead.status, date: lead.nextFollowUp, detail: "Follow-up" })),
+                          ...leads.filter((lead) => lead.clientId === c.id || (!lead.clientId && ((c.email && lead.email.toLowerCase() === c.email.toLowerCase()) || (c.company && lead.company.toLowerCase() === c.company.toLowerCase())))).map((lead) => ({ id: "lead-" + lead.id, kind: "Lead", title: lead.name + " · " + lead.status, date: lead.nextFollowUp, detail: "Follow-up" })),
                           ...clientProposals.map((record) => ({ id: "proposal-" + record.id, kind: "Proposal", title: record.project + " · " + record.status, date: record.createdAt.slice(0, 10), detail: money(record.amount, record.currency) })),
                           ...clientProjects.map((project) => ({ id: "project-" + project.id, kind: "Project", title: project.name + " · " + project.status, date: project.due, detail: money(Math.max(0, getProjectValue(project) - project.paid), currency) + " outstanding" })),
                           ...tasks.filter((task) => task.projectId !== null && projectIds.has(task.projectId)).map((task) => ({ id: "task-" + task.id, kind: "Task", title: task.title + (task.done ? " · Completed" : " · Open"), date: task.due, detail: task.assigneeEmail || "Unassigned" })),
@@ -2858,7 +2872,7 @@ function Workspace() {
                             </button>
                             <div className="flex shrink-0 items-center gap-3">
                               {exactDuplicate && <button onClick={() => mergeClientDuplicates(c.id, exactDuplicate.id)} className="text-[11px] font-semibold text-[#4968E8]">Merge duplicate</button>}
-                              <button onClick={() => { if (confirm("Remove " + c.name + " from the client directory?")) setClients((v) => v.filter((x) => x.id !== c.id)); }} aria-label={"Remove client " + c.name} className="text-xs text-[#62738B] hover:text-red-700">Remove</button>
+                              <button onClick={() => { if (confirm("Remove " + c.name + " from the client directory? Related records will keep their saved names but lose this client link.")) { setClients((v) => v.filter((x) => x.id !== c.id)); setLeads((items) => items.map((lead) => lead.clientId === c.id ? { ...lead, clientId: undefined } : lead)); setSavedProposals((items) => items.map((record) => record.clientId === c.id ? { ...record, clientId: undefined } : record)); setProjects((items) => items.map((project) => project.clientId === c.id ? { ...project, clientId: undefined } : project)); } }} aria-label={"Remove client " + c.name} className="text-xs text-[#62738B] hover:text-red-700">Remove</button>
                             </div>
                           </div>
                           {selected && <div className="mt-5 border-t border-[#DCE4EF] pt-4">
@@ -3819,6 +3833,7 @@ function Workspace() {
                               ...current,
                               client: selected.company.trim() || selected.name,
                               clientEmail: selected.email,
+                              clientId: String(selected.id),
                             }));
                           }}
                         >
@@ -3968,7 +3983,7 @@ function Workspace() {
                       </div>
                       <p className="mt-3 whitespace-pre-line text-xs leading-5 text-[#62738B]">{record.deliverables}</p>
                       <div className="mt-4 flex flex-wrap gap-2">
-                        <button onClick={() => { setProposal((current) => ({ ...current, documentType: record.documentType || "proposal", client: record.client, clientEmail: record.clientEmail || "", project: record.project, deliverables: record.deliverables, timeline: record.timeline, amount: String(record.amount), terms: record.terms, leadId: record.leadId ? String(record.leadId) : "", lineItems: record.lineItems?.map((item, index) => ({ id: index + 1, description: item.description, quantity: String(item.quantity), unitPrice: String(item.unitPrice) })) || [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: record.subtotal ? String(Math.round((record.discountAmount || 0) / record.subtotal * 10000) / 100) : "0", taxPercent: record.subtotal && record.discountAmount !== undefined ? String(Math.round((record.taxAmount || 0) / Math.max(0.01, record.subtotal - record.discountAmount) * 10000) / 100) : "0", validUntil: record.validUntil || "", quoteNumber: record.quoteNumber || "" })); setNotice("Document loaded into the builder."); }} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Load into builder</button>
+                        <button onClick={() => { setProposal((current) => ({ ...current, documentType: record.documentType || "proposal", client: record.client, clientEmail: record.clientEmail || "", clientId: record.clientId ? String(record.clientId) : "", project: record.project, deliverables: record.deliverables, timeline: record.timeline, amount: String(record.amount), terms: record.terms, leadId: record.leadId ? String(record.leadId) : "", lineItems: record.lineItems?.map((item, index) => ({ id: index + 1, description: item.description, quantity: String(item.quantity), unitPrice: String(item.unitPrice) })) || [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: record.subtotal ? String(Math.round((record.discountAmount || 0) / record.subtotal * 10000) / 100) : "0", taxPercent: record.subtotal && record.discountAmount !== undefined ? String(Math.round((record.taxAmount || 0) / Math.max(0.01, record.subtotal - record.discountAmount) * 10000) / 100) : "0", validUntil: record.validUntil || "", quoteNumber: record.quoteNumber || "" })); setNotice("Document loaded into the builder."); }} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Load into builder</button>
                         {record.status === "Draft" && <button onClick={() => updateSavedProposalStatus(record.id, "Sent")} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Mark as sent</button>}
                         {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => acceptSavedProposal(record)} className="rounded-lg bg-[#173B2C] px-3 py-2 text-xs font-semibold text-white">Accept & create project</button>}
                         {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => updateSavedProposalStatus(record.id, "Declined")} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Mark declined</button>}
@@ -4160,7 +4175,7 @@ function Workspace() {
                           targetMargin: "20",
                         });
                         setCurrency("USD");
-                        setProposal({ documentType: "proposal", client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", lineItems: [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: "0", taxPercent: "0", validUntil: "", quoteNumber: "" });
+                        setProposal({ documentType: "proposal", client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", clientId: "", lineItems: [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: "0", taxPercent: "0", validUntil: "", quoteNumber: "" });
                         setNotice("Your account workspace has been cleared.");
                       }
                     }}

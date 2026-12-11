@@ -120,6 +120,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         isStoredAmount(item.value) &&
         isShortText(item.nextFollowUp, 10) &&
         (!item.nextFollowUp || Number.isFinite(Date.parse(item.nextFollowUp))) &&
+        (item.clientId === undefined || (typeof item.clientId === "number" && clients.some((client) => (client as Record<string, unknown>).id === item.clientId))) &&
         (item.assigneeEmail === undefined || isShortText(item.assigneeEmail, 254)) &&
         ["New", "Qualified", "Proposal", "Won", "Lost"].includes(String(item.status)),
     )
@@ -148,6 +149,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         typeof item.createdAt === "string" &&
         Number.isFinite(Date.parse(item.createdAt)) &&
         (item.leadId === null || (typeof item.leadId === "number" && leads.some((lead) => (lead as Record<string, unknown>).id === item.leadId))) &&
+        (item.clientId === undefined || (typeof item.clientId === "number" && clients.some((client) => (client as Record<string, unknown>).id === item.clientId))) &&
         (item.sentAt === undefined || (typeof item.sentAt === "string" && Number.isFinite(Date.parse(item.sentAt)))) &&
 (item.invoiceNumber === undefined || isShortText(item.invoiceNumber, 40)) &&
 (item.invoiceCreatedAt === undefined || (typeof item.invoiceCreatedAt === "string" && Number.isFinite(Date.parse(item.invoiceCreatedAt)))) &&
@@ -165,6 +167,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         isRecord(item) &&
         isShortText(item.name, 200) &&
         isShortText(item.client, 200) &&
+        (item.clientId === undefined || (typeof item.clientId === "number" && clients.some((client) => (client as Record<string, unknown>).id === item.clientId))) &&
         projectStatuses.has(String(item.status)) &&
         isStoredAmount(item.value) &&
         isStoredAmount(item.paid) &&
