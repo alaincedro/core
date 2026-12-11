@@ -26,7 +26,7 @@ The COO coordinates this queue, roadmap, deadlines and dependencies. Specialist 
 | Project delivery controls | Product + Engineering | Milestones, priorities, task dependencies, recurring tasks, progress and project templates | PR #23 merged; CI and production deployment succeeded |
 | Global workspace search | Product + Engineering | Search across clients, leads, projects, tasks, proposals and financial records | PR #25 merged; CI and production deployment succeeded |
 | CSV report exports | Product + Engineering | Export leads, clients, projects, tasks, proposals, payments and expenses with formula-injection protection | PR #26 merged; CI and production deployment succeeded |
-| Account registration policy | CTO + QA/Security | Enforce D-010: public signup closed server-side; account UI and status endpoint agree | PR #30 merged; CI passed; production deployment pending/verified by release run |
+| Account registration policy | CTO + QA/Security | Enforce D-010: public signup closed server-side; account UI and status endpoint agree | PR #30 merged; CI and production deployment #48788996230 succeeded; PR #31 adds and passes an explicit production status assertion |
 | Leadership integration | COO | 14-position role charter, decision rights, hand-offs and operating cadence | `PRODUCT_TEAM_AND_MARKET_RESEARCH.md` v2.0 and `MASTER_EXECUTION_ROADMAP.md` |
 
 ## Design review findings
