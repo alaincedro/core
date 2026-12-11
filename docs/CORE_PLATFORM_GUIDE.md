@@ -48,7 +48,7 @@ The intended shared intake path is:
 
 Every submission remains a separate original enquiry. It does not silently become a lead or client. This avoids duplicate people and preserves the message and source information.
 
-Website Connect's implementation is tracked separately in the release status. Do not describe it as live until the migration and production deployment are verified.
+Website Connect is deployed: the database migrations, hosted form route, browser submission endpoint, Website Inbox and server-to-server API are live. The WordPress adapter is included in the repository but still needs runtime testing against a supported WordPress installation before it is considered fully validated.
 
 ## 3. Main workspace areas
 
@@ -96,7 +96,7 @@ A successful build is not a production release. A production deployment is not p
 - In-app notifications are derived from workspace records; they do not imply scheduled email, SMS or push delivery.
 - Assigning a task identifies responsibility but does not automatically restrict access to every other workspace record.
 - Email delivery and account recovery depend on correctly configured email infrastructure.
-- Private digital files must not be exposed through public object URLs. Customer delivery entitlements require a separate verified-payment and revocable-access design.
+- Private digital files must not be exposed through public object URLs. Customer delivery entitlements require a separate verified-payment and revocable-access design.\n- The app manifest opts into R2, but the current production Worker deployment does not yet bind `STORAGE`. Commerce private-file upload/download therefore remains a release candidate until a bucket is provisioned and the binding is verified.
 
 ## 7. How the finished Core should work
 
