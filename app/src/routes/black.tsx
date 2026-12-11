@@ -10,13 +10,12 @@ type OrganizationRow = {
   id: string; name: string; type: string; createdAt: string; ownerEmail: string;
   members: number; workspaceUpdatedAt: string | null;
 };
-type InvitationRow = { id: string; email: string; expires_at: number; created_at: string };
 type Overview = {
   generatedAt: string;
   metrics: {
-    totalAccounts: number; verifiedAccounts: number; unverifiedAccounts: number;
-    privateWorkspaces: number; activeSessions: number; newAccountsLast7Days: number;
-    totalOrganizations: number; pendingInvitations: number;
+    totalAccounts: number | null; verifiedAccounts: number | null; unverifiedAccounts: number | null;
+    privateWorkspaces: number | null; activeSessions: number | null; newAccountsLast7Days: number | null;
+    totalOrganizations: number | null;
   };
   plans: { plan: string; count: number }[];
   accounts: AccountRow[];
@@ -27,7 +26,7 @@ type SystemStatus = {
   passwordResetEnabled?: boolean; emailLinksEnabled?: boolean;
   cloudWorkspaceEnabled?: boolean; billingEnabled?: boolean; invitationOnlyAccountCreationEnabled?: boolean;
 };
-type View = "overview" | "accounts" | "organizations" | "invitations" | "product" | "guide";
+type View = "overview" | "accounts" | "organizations" | "product" | "guide" | "operations";
 
 const productGroups = [
   { name: "Customer relationships", description: "The customer and sales record system.", features: [
@@ -63,10 +62,14 @@ const productGroups = [
   ]},
   { name: "Workspace and platform", description: "Identity, collaboration and platform operations.", features: [
     { name: "Personal and organization workspaces", detail: "Separate workspaces with organization membership and roles.", state: "Live", area: "Workspace settings" },
-    { name: "Organization and account invitations", detail: "Invite members and manage secure account onboarding.", state: "Live", area: "Workspace settings" },
+    { name: "Organization invitations", detail: "Organization owners invite team members into their workspace with role-based access.", state: "Live", area: "Workspace settings" },
     { name: "My Day, notifications and global search", detail: "Find the next action and navigate workspace records.", state: "Limited", area: "My Day" },
-    { name: "Black owner control room", detail: "Manage account and organization metadata, invitations, product inventory and platform guide.", state: "Live", area: "Black" },
+    { name: "Black owner control room", detail: "Manage platform account and organization metadata, product inventory, operational readiness and platform documentation.", state: "Live", area: "Black" },
     { name: "Subscription billing", detail: "Provider integration is not considered operational until merchant and payment acceptance gates pass.", state: "Planned", area: "Account" },
+    { name: "Account registration and email verification", detail: "Public account creation provisions a personal workspace and requires verified email; delivery depends on configured email infrastructure.", state: "Limited", area: "Account" },
+    { name: "Workspace backup and recovery", detail: "Recovery and restore procedures protect workspace data; production restore operations must follow the documented recovery process.", state: "Live", area: "Platform operations" },
+    { name: "Conflict-safe workspace saves", detail: "Version-checked writes prevent stale edits from silently overwriting newer workspace changes.", state: "Live", area: "Workspace data" },
+    { name: "Workspace data export", detail: "Supported workspace records can be exported to CSV for reporting and portability.", state: "Live", area: "More tools" },
   ]},
 ] as const;
 
@@ -78,20 +81,13 @@ export const Route = createFileRoute("/black")({
 function BlackDashboard() {
   const [data, setData] = useState<Overview | null>(null);
   const [system, setSystem] = useState<SystemStatus | null>(null);
-  const [invitations, setInvitations] = useState<InvitationRow[]>([]);
-  const [invitationLoadError, setInvitationLoadError] = useState("");
   const [query, setQuery] = useState("");
   const [view, setView] = useState<View>("overview");
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteBusy, setInviteBusy] = useState(false);
-  const [inviteError, setInviteError] = useState("");
-  const [inviteNotice, setInviteNotice] = useState("");
-  const [inviteUrl, setInviteUrl] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
   async function load() {
-    setLoading(true); setError(""); setInvitationLoadError("");
+    setLoading(true); setError("");
     try {
       const [overviewResponse, statusResponse] = await Promise.all([
         fetch("/api/black/overview", { cache: "no-store", credentials: "same-origin" }),
@@ -107,21 +103,7 @@ function BlackDashboard() {
       setData(overview);
       if (statusResponse.ok) setSystem(await statusResponse.json().catch(() => null));
 
-      // Invitation management is an optional panel. Its failure must not take
-      // down the entire owner control room or hide the product inventory/guide.
-      try {
-        const invitationResponse = await fetch("/api/black/invitations", { cache: "no-store", credentials: "same-origin" });
-        const invitationPayload = await invitationResponse.json().catch(() => ({}));
-        if (!invitationResponse.ok) {
-          if ([401, 403, 404].includes(invitationResponse.status)) {
-            throw new Error("Invitation management did not authorize this owner session.");
-          }
-          throw new Error(invitationPayload.error || `Invitations could not be loaded (HTTP ${invitationResponse.status}).`);
-        }
-        setInvitations(Array.isArray(invitationPayload.invitations) ? invitationPayload.invitations : []);
-      } catch (reason) {
-        setInvitationLoadError(reason instanceof Error ? reason.message : "Invitations could not be loaded.");
-      }
+
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Black could not be loaded. Try refreshing.");
     } finally { setLoading(false); }
@@ -135,46 +117,6 @@ function BlackDashboard() {
   const filteredOrganizations = useMemo(() => (data?.organizations || []).filter((item) =>
     !needle || item.name.toLowerCase().includes(needle) || item.ownerEmail.toLowerCase().includes(needle) || item.type.toLowerCase().includes(needle)), [data, needle]);
 
-  async function createInvitation(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setInviteBusy(true); setInviteError(""); setInviteNotice(""); setInviteUrl("");
-    try {
-      const response = await fetch("/api/black/invitations", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: inviteEmail.trim().toLowerCase() }),
-      });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Invitation could not be created.");
-      setInviteEmail("");
-      setInviteUrl(payload.inviteUrl || "");
-      setInviteNotice(payload.emailSent ? "Invitation email sent. The link expires in seven days." : "Invitation created, but email delivery is not configured. Copy the secure link and share it privately.");
-      await load();
-    } catch (reason) {
-      setInviteError(reason instanceof Error ? reason.message : "Invitation could not be created.");
-    } finally { setInviteBusy(false); }
-  }
-
-  async function revokeInvitation(id: string) {
-    if (!confirm("Revoke this invitation? Its link will stop working immediately.")) return;
-    setInviteError(""); setInviteNotice("");
-    try {
-      const response = await fetch("/api/black/invitations", {
-        method: "DELETE", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ invitationId: id }),
-      });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Invitation could not be revoked.");
-      setInviteNotice("Invitation revoked."); await load();
-    } catch (reason) {
-      setInviteError(reason instanceof Error ? reason.message : "Invitation could not be revoked.");
-    }
-  }
-
-  async function copyInvite() {
-    if (!inviteUrl) return;
-    try { await navigator.clipboard.writeText(inviteUrl); setInviteNotice("Invitation link copied."); }
-    catch { setInviteNotice("Copy was blocked by the browser. Select and copy the link manually."); }
-  }
-
   async function signOut() {
     await fetch("/api/auth/logout", { method: "POST" });
     window.location.replace("/account");
@@ -186,18 +128,17 @@ function BlackDashboard() {
     ["Organizations", data.metrics.totalOrganizations, "Personal and team workspaces"],
     ["Cloud workspaces", data.metrics.privateWorkspaces, "Organization data stores"],
     ["Active sessions", data.metrics.activeSessions, "Unexpired sessions"],
-    ["Pending invitations", data.metrics.pendingInvitations, "Awaiting account activation"],
     ["New · 7 days", data.metrics.newAccountsLast7Days, "Recent registrations"],
     ["Unverified", data.metrics.unverifiedAccounts, "Requires attention"],
   ] as const : [];
 
   const nav: { id: View; label: string; count?: number }[] = [
     { id: "overview", label: "Overview" },
-    { id: "accounts", label: "Accounts", count: data?.metrics.totalAccounts },
-    { id: "organizations", label: "Organizations", count: data?.metrics.totalOrganizations },
-    { id: "invitations", label: "Invitations", count: data?.metrics.pendingInvitations },
+    { id: "accounts", label: "Accounts", count: data?.metrics.totalAccounts ?? undefined },
+    { id: "organizations", label: "Organizations", count: data?.metrics.totalOrganizations ?? undefined },
     { id: "product", label: "Product inventory" },
     { id: "guide", label: "Platform guide" },
+    { id: "operations", label: "Operations & releases" },
   ];
 
   return (
@@ -208,7 +149,7 @@ function BlackDashboard() {
         <nav className="mt-3 space-y-1" aria-label="Admin navigation">
           {nav.map((item) => <button key={item.id} onClick={() => setView(item.id)} aria-current={view === item.id ? "page" : undefined}
             className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold ${view === item.id ? "bg-[#EEF3FF] text-[#315FEA]" : "text-[#657187] hover:bg-[#F5F7FA]"}`}>
-            <span>{item.id === "overview" ? "◫" : item.id === "accounts" ? "◎" : item.id === "organizations" ? "▦" : item.id === "invitations" ? "✉" : item.id === "product" ? "◈" : "▤"}</span>
+            <span>{item.id === "overview" ? "◫" : item.id === "accounts" ? "◎" : item.id === "organizations" ? "▦" : item.id === "product" ? "◈" : "▤"}</span>
             {item.label}{item.count !== undefined && <span className="ml-auto rounded-full bg-[#EEF1F6] px-2 py-0.5 text-[10px]">{item.count}</span>}
           </button>)}
         </nav>
@@ -252,14 +193,14 @@ function BlackDashboard() {
               {view === "overview" && <>
                 <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                   {metrics.map(([label, value, note]) => <article key={label} className="rounded-2xl border border-[#E6EAF0] bg-white p-5 shadow-[0_2px_10px_rgba(20,35,60,.025)]">
-                    <p className="text-xs font-medium text-[#7A8699]">{label}</p><p className="mt-3 text-[32px] font-semibold tracking-tight tabular-nums">{value.toLocaleString()}</p><p className="mt-1 text-[11px] text-[#9AA4B3]">{note}</p>
+                    <p className="text-xs font-medium text-[#7A8699]">{label}</p><p className="mt-3 text-[32px] font-semibold tracking-tight tabular-nums">{typeof value === "number" ? value.toLocaleString() : "Unavailable"}</p><p className="mt-1 text-[11px] text-[#9AA4B3]">{note}</p>
                   </article>)}
                 </section>
                 <section className="mt-6 grid gap-5 xl:grid-cols-[1fr_1fr]">
                   <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6">
                     <div className="flex items-center justify-between gap-4"><h2 className="text-sm font-semibold">Account distribution</h2><span className="text-[10px] font-semibold uppercase tracking-wider text-[#9AA4B3]">By plan</span></div>
                     {data.plans.length ? <div className="mt-5 space-y-4">{data.plans.map((plan) => {
-                      const percent = Math.round((plan.count / Math.max(data.metrics.totalAccounts, 1)) * 100);
+                      const percent = Math.round((plan.count / Math.max(data.metrics.totalAccounts ?? 0, 1)) * 100);
                       return <div key={plan.plan}><div className="flex items-center justify-between text-xs"><span className="font-medium capitalize text-[#4D5B70]">{plan.plan}</span><span className="tabular-nums text-[#7A8699]">{plan.count.toLocaleString()} · {percent}%</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-[#EEF1F6]"><div className="h-full rounded-full bg-[#4267E8]" style={{ width: `${percent}%` }} /></div></div>;
                     })}</div> : <p className="mt-5 text-sm text-[#8A95A8]">No account records yet.</p>}
                   </article>
@@ -326,27 +267,36 @@ function BlackDashboard() {
                 <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6"><h3 className="text-lg font-semibold">Rules that protect customer trust</h3><div className="mt-4 grid gap-3 sm:grid-cols-2"><p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]">A recorded payment is not a processed payment. Checkout stays unavailable until the provider lifecycle is approved and tested.</p><p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]">An accepted proposal is a recorded decision, not an electronic signature claim.</p><p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]">Website enquiries remain original submissions until a user deliberately converts or links them.</p><p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]">The platform owner console never exposes private customer workspace content.</p></div></article>
                 <article className="rounded-2xl border border-[#DCE5F3] bg-white p-6"><h3 className="font-semibold">Source documents</h3><div className="mt-3 flex flex-wrap gap-4 text-sm"><a className="font-semibold text-[#4267E8]" href="https://github.com/alaincedro/core/blob/main/docs/CORE_INFORMATION_ARCHITECTURE.md" target="_blank" rel="noreferrer">Workspace information architecture ↗</a><a className="font-semibold text-[#4267E8]" href="https://github.com/alaincedro/core/blob/main/docs/MASTER_EXECUTION_ROADMAP.md" target="_blank" rel="noreferrer">Master execution roadmap ↗</a><a className="font-semibold text-[#4267E8]" href="https://github.com/alaincedro/core/blob/main/docs/CORE_PLATFORM_GUIDE.md" target="_blank" rel="noreferrer">Full platform guide ↗</a></div></article>
               </section>}
-              {view === "invitations" && <section className="mt-8 grid gap-5 xl:grid-cols-[.85fr_1.15fr]">
+              {view === "operations" && <section className="mt-8 space-y-6">
+                <div className="max-w-3xl"><h2 className="text-xl font-semibold">Platform operations & release readiness</h2><p className="mt-2 text-sm leading-6 text-[#748096]">A truthful operating view of production capabilities, infrastructure dependencies, release gates and owner responsibilities. A feature is not live merely because its code exists.</p></div>
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Production verified</p><p className="mt-2 text-2xl font-semibold">Core workspace</p><p className="mt-1 text-xs text-[#8A95A8]">CRM, proposals, projects, tasks and organization workspaces.</p></article>
+                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Production verified</p><p className="mt-2 text-2xl font-semibold">Website Connect</p><p className="mt-1 text-xs text-[#8A95A8]">Hosted form, Website Inbox and scoped server API.</p></article>
+                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Release candidate</p><p className="mt-2 text-2xl font-semibold">Private files</p><p className="mt-1 text-xs text-[#8A95A8]">R2 STORAGE bucket and production Worker binding required.</p></article>
+                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Release candidate</p><p className="mt-2 text-2xl font-semibold">WordPress</p><p className="mt-1 text-xs text-[#8A95A8]">Install and test on a real supported WordPress site.</p></article>
+                </div>
                 <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6">
-                  <h2 className="text-lg font-semibold">Invite a new account</h2>
-                  <p className="mt-2 text-sm leading-6 text-[#748096]">Send a private, single-use invitation. The recipient creates their own password and personal workspace. No public registration is opened.</p>
-                  <form onSubmit={createInvitation} className="mt-5 space-y-3">
-                    <label className="block text-xs font-semibold text-[#657187]">Email address
-                      <input required type="email" maxLength={254} value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)} placeholder="person@company.com" className="mt-2 w-full rounded-xl border border-[#DCE3EC] bg-[#FAFBFD] px-4 py-3 text-sm outline-none focus:border-[#4267E8]" />
-                    </label>
-                    <button disabled={inviteBusy || !inviteEmail.trim()} className="w-full rounded-xl bg-[#315FEA] px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{inviteBusy ? "Sending invitation…" : "Send account invitation"}</button>
-                  </form>
-                  {inviteError && <p role="alert" className="mt-4 rounded-xl bg-[#FFF1F1] p-3 text-xs text-[#9F3131]">{inviteError}</p>}
-                  {inviteNotice && <p role="status" className="mt-4 rounded-xl bg-[#F0F6FF] p-3 text-xs leading-5 text-[#315FEA]">{inviteNotice}</p>}
-                  {inviteUrl && <div className="mt-4 rounded-xl border border-[#DCE3EC] p-3"><label className="block text-[11px] font-semibold text-[#657187]">Private invitation link</label><input readOnly value={inviteUrl} className="mt-2 w-full min-w-0 rounded-lg bg-[#F5F7FA] px-3 py-2 text-xs" /><button onClick={() => void copyInvite()} className="mt-2 rounded-lg border border-[#DCE3EC] px-3 py-2 text-xs font-semibold">Copy link</button></div>}
-                  <p className="mt-5 text-[11px] leading-5 text-[#9AA4B3]">Invitations expire after seven days. They are bound to the invited email, single-use and revocable. Never forward an invitation link to another person.</p>
+                  <h3 className="text-lg font-semibold">Release gates — do not bypass</h3>
+                  <div className="mt-4 divide-y divide-[#EDF0F4]">
+                    <div className="py-4"><p className="text-sm font-semibold">1. Code and quality</p><p className="mt-1 text-xs leading-5 text-[#748096]">Changes are reviewed, typecheck passes, domain and workspace tests pass, and a production build succeeds.</p></div>
+                    <div className="py-4"><p className="text-sm font-semibold">2. Data and migrations</p><p className="mt-1 text-xs leading-5 text-[#748096]">Migrations are additive where possible, destructive-migration guard passes, and a production D1 restore point is recorded before applying schema changes.</p></div>
+                    <div className="py-4"><p className="text-sm font-semibold">3. Deployment and endpoints</p><p className="mt-1 text-xs leading-5 text-[#748096]">Cloudflare deployment succeeds; public routes, protected-route behavior, authentication guards, CORS and required API responses are smoke-tested.</p></div>
+                    <div className="py-4"><p className="text-sm font-semibold">4. Real integration acceptance</p><p className="mt-1 text-xs leading-5 text-[#748096]">External services are tested in their real environments. CI cannot certify WordPress runtime behavior, merchant approval, payout setup or customer delivery.</p></div>
+                    <div className="py-4"><p className="text-sm font-semibold">5. Rollout and recordkeeping</p><p className="mt-1 text-xs leading-5 text-[#748096]">Update the product inventory and guide, record limitations, verify rollback/recovery, and communicate what changed to affected users.</p></div>
+                  </div>
                 </article>
                 <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6">
-                  <div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Pending invitations</h2><p className="mt-1 text-xs text-[#8A95A8]">Unaccepted account invitations.</p></div><span className="rounded-full bg-[#F1F3F6] px-3 py-1 text-xs font-semibold">{invitations.length}</span></div>
-                  {invitationLoadError && <p role="alert" className="mt-4 rounded-xl border border-[#F0D9B8] bg-[#FFF9F0] p-3 text-xs leading-5 text-[#8A5A1F]">{invitationLoadError} The rest of Black remains available.</p>}
-                  {invitations.length ? <div className="mt-5 divide-y divide-[#EDF0F4]">{invitations.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="text-sm font-semibold text-[#40516B]">{item.email}</p><p className="mt-1 text-[11px] text-[#8A95A8]">Expires {new Date(item.expires_at * 1000).toLocaleString()}</p></div><button onClick={() => void revokeInvitation(item.id)} className="rounded-lg border border-[#E6D7D7] px-3 py-2 text-xs font-semibold text-[#A34B4B]">Revoke</button></div>)}</div> : <p className="mt-8 rounded-xl bg-[#F5F7FA] p-5 text-sm text-[#8A95A8]">No pending invitations.</p>}
+                  <h3 className="text-lg font-semibold">Operational ownership</h3>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]"><strong>Platform owner:</strong> approve product direction, owner access, provider/legal decisions and production-risk exceptions.</p>
+                    <p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]"><strong>Engineering:</strong> maintain code, migrations, CI, deployments, monitoring, backups and incident fixes.</p>
+                    <p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]"><strong>Support:</strong> reproduce customer-reported issues using account/workspace metadata only; never inspect private customer content without a separately approved support process.</p>
+                    <p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]"><strong>Security:</strong> preserve tenant isolation, least privilege, owner-only routes, secret handling and auditable changes.</p>
+                  </div>
                 </article>
+                <article className="rounded-2xl border border-[#DCE5F3] bg-white p-6"><h3 className="font-semibold">Known production boundaries</h3><ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-[#657187]"><li>Recorded payments are not card or mobile-money processing.</li><li>Private Commerce file uploads and delivery remain unavailable until R2 is provisioned and verified.</li><li>The WordPress adapter requires real installation and submission testing.</li><li>Automated checkout requires merchant approval, signed webhook verification, refunds, reconciliation and end-to-end acceptance.</li><li>Proposal acceptance is a recorded decision, not a legally binding electronic signature.</li></ul></article>
               </section>}
+
             </>
           )}
         </div>
