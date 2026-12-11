@@ -57,11 +57,6 @@ export const Route = createFileRoute("/api/auth/register")({
             }, 202);
           }
 
-          const env = (await import("@/lib/bindings.server")).bindings();
-          if (!env.DB || !env.RESEND_API_KEY || !env.MAIL_FROM) {
-            return json({ error: "Account creation is temporarily unavailable. Please try again later." }, 503);
-          }
-
           const userId = `usr_${crypto.randomUUID().replace(/-/g, "")}`;
           const organizationId = `org_${crypto.randomUUID().replace(/-/g, "")}`;
           const membershipId = `mem_${crypto.randomUUID().replace(/-/g, "")}`;
