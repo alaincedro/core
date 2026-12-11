@@ -42,7 +42,7 @@ function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
 }
 
 type Client = { id: number; name: string; email: string; company: string };
-type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; status: "New" | "Qualified" | "Proposal" | "Won" | "Lost" };
+type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; assigneeEmail?: string; status: "New" | "Qualified" | "Proposal" | "Won" | "Lost" };
 type SavedProposal = { id: number; leadId: number | null; client: string; clientEmail: string; clientCompany: string; contactName: string; project: string; deliverables: string; timeline: string; amount: number; terms: string; currency: Currency; status: "Draft" | "Sent" | "Accepted" | "Declined"; createdAt: string; sentAt?: string; acceptedAt?: string; projectId?: number };
 type Project = {
   id: number;
@@ -80,7 +80,7 @@ type TimeEntry = {
   endedAt: string | null;
   hourlyCostRate?: number;
 };
-type Task = { id: number; title: string; projectId: number | null; due: string; done: boolean };
+type Task = { id: number; title: string; projectId: number | null; due: string; done: boolean; assigneeEmail?: string };
 type SignedInAccount = { id: string; email: string; plan: string };
 type Organization = { id: string; name: string; type: string; industry: string | null; role: "owner" | "admin" | "member"; isPersonal: boolean; createdAt: string };
 type OrganizationInvitation = { id: string; email: string; role: "admin" | "member"; expires_at: number; created_at: string };
@@ -113,7 +113,7 @@ function Workspace() {
   const [paymentRecords, setPaymentRecords] = useState<PaymentRecord[]>([]);
   const [paymentInputs, setPaymentInputs] = useState<Record<number, { amount: string; date: string; method: string; note: string }>>({});
   const [clockNow, setClockNow] = useState(Date.now());
-  const [taskInput, setTaskInput] = useState({ title: "", projectId: "", due: "" });
+  const [taskInput, setTaskInput] = useState({ title: "", projectId: "", due: "", assigneeEmail: "" });
   const [timeInput, setTimeInput] = useState({ projectId: "", description: "" });
   const [scopeChangeInput, setScopeChangeInput] = useState({
     projectId: "",
@@ -247,7 +247,7 @@ function Workspace() {
   }, [activeOrganizationId, activeOrganization?.role]);
 
   useEffect(() => {
-    if (!organizationModalOpen || !activeOrganizationId || !activeOrganization || activeOrganization.isPersonal) return;
+    if (!activeOrganizationId || !activeOrganization || activeOrganization.isPersonal) { setMembers([]); return; }
     let active = true;
     fetch(`/api/organizations/members?organizationId=${encodeURIComponent(activeOrganizationId)}`, { cache: "no-store" })
       .then(async (response) => {
@@ -852,9 +852,10 @@ function Workspace() {
         projectId: taskInput.projectId ? Number(taskInput.projectId) : null,
         due: taskInput.due,
         done: false,
+        ...(taskInput.assigneeEmail ? { assigneeEmail: taskInput.assigneeEmail } : {}),
       },
     ]);
-    setTaskInput({ title: "", projectId: "", due: "" });
+    setTaskInput({ title: "", projectId: "", due: "", assigneeEmail: "" });
     setNotice("Task added to your work list.");
   }
   function addExpense() {
@@ -1680,7 +1681,7 @@ function Workspace() {
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-[#4968E8]">CUSTOMER CONTEXT</p><h2 className="mt-2 text-2xl font-semibold tracking-tight">One history across the work.</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-[#62738B]">Find a person or company to see the connected leads, proposals, projects, tasks, payments and scope changes in this workspace.</p></div><div className="text-xs text-[#62738B]">{items.length} records</div></div>
                 <div className={panelClass}><label className="block text-xs font-semibold text-[#62738B]">Search customer, company, project or record<input className={`${inputClass} mt-2`} type="search" maxLength={200} placeholder="Start typing a name, email or company…" value={historySearch} onChange={(event) => setHistorySearch(event.target.value)} /></label></div>
                 <div className={panelClass}><div className="mb-4 flex items-center justify-between gap-3"><h3 className="text-sm font-semibold">Customer history</h3><span className="text-xs text-[#62738B]">{items.length} matching records</span></div>
-                  <div className="divide-y divide-[#E7ECF3]">{items.map((item) => <article key={item.id} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-[#EEF1FF] px-2.5 py-1 text-[10px] font-semibold text-[#4968E8]">{item.kind}</span><h4 className="text-sm font-semibold text-[#1B2A41]">{item.title}</h4></div><p className="mt-1 text-xs leading-5 text-[#62738B]">{item.detail}</p></div><div className="shrink-0 text-left sm:text-right"><p className="text-xs font-medium text-[#1B2A41]">{item.date ? new Date(`${item.date.slice(0, 10)}T12:00:00`).toLocaleDateString() : "—"}</p><p className="mt-1 text-[10px] text-[#8793A4]">{item.dateLabel}</p></div></article>)}{!items.length && <p className="py-8 text-center text-sm text-[#62738B]">{historySearch ? "No records match that search." : "Your customer history will appear here as you add leads, proposals, projects and payments."}</p>}</div>
+                  <div className="divide-y divide-[#E7ECF3]">{items.map((item) => <article key={item.id} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-[#EEF1FF] px-2.5 py-1 text-[10px] font-semibold text-[#4968E8]">{item.kind}</span><h4 className="text-sm font-semibold text-[#1B2A41]">{item.title}</h4></div><p className="mt-1 text-xs leading-5 text-[#62738B]">{item.detail}{item.kind === "Lead" ? ` · Owner: ${leads.find((lead) => `lead-${lead.id}` === item.id)?.assigneeEmail || "Unassigned"}` : item.kind === "Task" ? ` · Assigned to: ${tasks.find((task) => `task-${task.id}` === item.id)?.assigneeEmail || "Unassigned"}` : ""}</p></div><div className="shrink-0 text-left sm:text-right"><p className="text-xs font-medium text-[#1B2A41]">{item.date ? new Date(`${item.date.slice(0, 10)}T12:00:00`).toLocaleDateString() : "—"}</p><p className="mt-1 text-[10px] text-[#8793A4]">{item.dateLabel}</p></div></article>)}{!items.length && <p className="py-8 text-center text-sm text-[#62738B]">{historySearch ? "No records match that search." : "Your customer history will appear here as you add leads, proposals, projects and payments."}</p>}</div>
                 </div>
                 <p className="text-[11px] leading-5 text-[#8793A4]">History is assembled from records currently saved in this workspace. Core does not invent missing dates or imply that a proposal was emailed or signed.</p>
               </div>;
@@ -1742,8 +1743,9 @@ function Workspace() {
                             <div className="min-w-0">
                               <h3 className="text-sm font-semibold">{lead.name}</h3>
                               <p className="mt-1 text-xs text-[#62738B]">{lead.company || "No company"}{lead.email ? ` · ${lead.email}` : ""} · {lead.source}</p>
-                              <p className="mt-2 text-xs text-[#62738B]">{lead.value > 0 ? `Potential ${money(lead.value, currency)}` : "Value not estimated"}{lead.nextFollowUp ? ` · Follow up ${lead.nextFollowUp}` : ""}</p>
+                              <p className="mt-2 text-xs text-[#62738B]">{lead.value > 0 ? `Potential ${money(lead.value, currency)}` : "Value not estimated"}{lead.nextFollowUp ? ` · Follow up ${lead.nextFollowUp}` : ""}{lead.assigneeEmail ? ` · Owner: ${lead.assigneeEmail}` : " · Unassigned"}</p>
                             </div>
+                            <select aria-label={`Owner for ${lead.name}`} className="fos-field max-w-48 text-xs" value={lead.assigneeEmail || ""} onChange={(e) => setLeads((items) => items.map((item) => item.id === lead.id ? { ...item, assigneeEmail: e.target.value || undefined } : item))}><option value="">Unassigned</option>{(members.some((member) => member.email === account?.email) ? members : [...members, ...(account ? [{ userId: account.id, email: account.email, role: activeOrganization?.role || "member", joinedAt: "" } as OrganizationMember] : [])]).map((member) => <option key={member.userId} value={member.email}>{member.email}</option>)}</select>
                             <select aria-label={`Stage for ${lead.name}`} className="fos-field max-w-36 text-xs" value={lead.status} onChange={(e) => setLeads((items) => items.map((item) => item.id === lead.id ? { ...item, status: e.target.value as Lead["status"] } : item))}>
                               {(["New", "Qualified", "Proposal", "Won", "Lost"] as const).map((stage) => <option key={stage}>{stage}</option>)}
                             </select>
@@ -2097,6 +2099,9 @@ function Workspace() {
                       ))}
                     </select>
                     </label>
+                    <label className="block fos-type-label text-[#62738B]">Assign to · optional
+                      <select className={`${inputClass} mt-2`} value={taskInput.assigneeEmail} onChange={(e) => setTaskInput((v) => ({ ...v, assigneeEmail: e.target.value }))}><option value="">Unassigned</option>{(members.some((member) => member.email === account?.email) ? members : [...members, ...(account ? [{ userId: account.id, email: account.email, role: activeOrganization?.role || "member", joinedAt: "" } as OrganizationMember] : [])]).map((member) => <option key={member.userId} value={member.email}>{member.email}</option>)}</select>
+                    </label>
                     <label className="block text-xs text-[#62738B]">
                       Due date
                       <input
@@ -2160,7 +2165,7 @@ function Workspace() {
                                 </div>
                                 <div className="mt-1 text-xs text-[#62738B]">
                                   {project?.name || "General task"}
-                                  {t.due ? ` · Due ${t.due}` : " · No due date"}
+                                  {t.due ? ` · Due ${t.due}` : " · No due date"}{t.assigneeEmail ? ` · Assigned to ${t.assigneeEmail}` : " · Unassigned"}
                                 </div>
                                 {overdue && (
                                   <div className="mt-1 text-xs font-semibold text-rose-700">
