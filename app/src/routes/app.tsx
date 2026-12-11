@@ -1708,7 +1708,7 @@ function Workspace() {
                               setSection("Proposals");
                               setNotice("Lead details added to a new proposal draft. Complete the scope and investment, then save it.");
                             }} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Prepare proposal</button>
-                            {lead.status !== "Lost" && <button onClick={() => {}
+                            {lead.status !== "Lost" && <button onClick={() => {
                               setClients((items) => {
                                 const existing = items.find((client) => (lead.email && client.email.toLowerCase() === lead.email.toLowerCase()) || (client.name.toLowerCase() === lead.name.toLowerCase() && client.company.toLowerCase() === lead.company.toLowerCase()));
                                 if (existing) return items;
