@@ -149,7 +149,7 @@ The platform should add configurable industry workflows on top of shared records
 
 ## 9. Black platform administration manual
 
-Black is the private platform-owner control room at `/black`. It is not a customer workspace and must never link administrators into, or expose the contents of, a customer's workspace. It manages platform-level identity metadata, product readiness and release guidance only.
+Black is the private platform-owner control room at `/black`. It has its own owner sign-in screen and uses the verified platform-owner identity. It exposes platform-wide account and organization metadata, capability inventory, release readiness and operating documentation. It does not expose private customer workspace records or files. It manages platform-level identity metadata, product readiness and release guidance only.
 
 ### Administration sections
 
@@ -162,13 +162,13 @@ Black is the private platform-owner control room at `/black`. It is not a custom
 
 ### Safe administrative procedure
 
-1. Sign in using the verified platform-owner account.
-2. Open `/black` directly. If access is denied, verify the owner email configuration and the account's verified email; do not weaken the authorization check.
+1. Open `/black` and sign in on the dedicated Black login screen using the verified platform-owner account.
+2. The login screen authenticates the owner account and then checks the server-side Black owner authorization. No separate access-request workflow is part of normal owner sign-in.
 3. Review Overview for account and organization trends. Treat unavailable optional metrics as partial service degradation, not as proof that all of Black is unavailable.
-4. Use Accounts and Organizations for metadata-only administration.
+4. Use Accounts and Organizations for platform identity and membership metadata; private customer workspace records remain tenant-isolated.
 5. Manage organization invitations inside the relevant customer workspace; Black does not manage account invitations.
-6. Review Product inventory before describing a capability as available to customers.
-7. Review Operations & releases before deployment or integration announcements.
+6. Review Capabilities before describing a feature as available to customers.
+7. Review Roadmap & operations before deployment or integration announcements.
 8. Record product-state changes in this guide and the in-app inventory in the same release.
 
 ### Incident handling

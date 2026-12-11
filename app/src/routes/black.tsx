@@ -2,334 +2,269 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 
-type AccountRow = {
-  id: string; email: string; emailVerified: number; plan: string; createdAt: string;
-  workspaceUpdatedAt: string | null; activeSessions: number; organizationCount: number;
-};
-type OrganizationRow = {
-  id: string; name: string; type: string; createdAt: string; ownerEmail: string;
-  members: number; workspaceUpdatedAt: string | null;
-};
+const OWNER_EMAIL = "alain@crt.rw";
+
+type AccountRow = { id: string; email: string; emailVerified: number; plan: string; createdAt: string; workspaceUpdatedAt: string | null; activeSessions: number; organizationCount: number };
+type OrganizationRow = { id: string; name: string; type: string; createdAt: string; ownerEmail: string; members: number; workspaceUpdatedAt: string | null };
 type Overview = {
   generatedAt: string;
-  metrics: {
-    totalAccounts: number | null; verifiedAccounts: number | null; unverifiedAccounts: number | null;
-    privateWorkspaces: number | null; activeSessions: number | null; newAccountsLast7Days: number | null;
-    totalOrganizations: number | null;
-  };
+  metrics: { totalAccounts: number | null; verifiedAccounts: number | null; unverifiedAccounts: number | null; privateWorkspaces: number | null; activeSessions: number | null; newAccountsLast7Days: number | null; totalOrganizations: number | null };
   plans: { plan: string; count: number }[];
   accounts: AccountRow[];
   organizations: OrganizationRow[];
   directoryStatus?: { accountsAvailable: boolean; organizationsAvailable: boolean; plansAvailable: boolean };
 };
-type SystemStatus = {
-  accountRegistrationEnabled?: boolean; passwordLoginEnabled?: boolean;
-  passwordResetEnabled?: boolean; emailLinksEnabled?: boolean;
-  cloudWorkspaceEnabled?: boolean; billingEnabled?: boolean; invitationOnlyAccountCreationEnabled?: boolean;
-};
-type View = "overview" | "accounts" | "organizations" | "product" | "guide" | "operations";
+type SystemStatus = { accountRegistrationEnabled?: boolean; passwordLoginEnabled?: boolean; passwordResetEnabled?: boolean; emailLinksEnabled?: boolean; cloudWorkspaceEnabled?: boolean; billingEnabled?: boolean; invitationOnlyAccountCreationEnabled?: boolean };
+type Section = "overview" | "accounts" | "organizations" | "capabilities" | "guide" | "operations";
 
-const productGroups = [
-  { name: "Customer relationships", description: "The customer and sales record system.", features: [
-    { name: "Lead pipeline", detail: "Track prospects, value, status, ownership and follow-up dates.", state: "Live", area: "Leads" },
-    { name: "Client CRM", detail: "Maintain canonical people and company records with linked history.", state: "Live", area: "Clients" },
-    { name: "Proposals and quotations", detail: "Build offers, itemized pricing, share review links and record client decisions.", state: "Live", area: "Documents" },
-    { name: "Client activity timeline", detail: "See linked leads, proposals, projects, tasks, milestones, time, scope changes, payments and orders.", state: "Live", area: "Clients" },
+const capabilities = [
+  { group: "Customer relationships", items: [
+    ["Lead pipeline", "Track prospects, value, status, ownership and follow-up dates.", "Live"],
+    ["Client CRM", "Canonical people and company records with linked history.", "Live"],
+    ["Proposals and quotations", "Create offers, itemized pricing and record client decisions.", "Live"],
+    ["Client activity timeline", "Connected leads, proposals, projects, tasks, milestones, scope, payments and orders.", "Live"],
   ]},
-  { name: "Project delivery", description: "Plan, assign and review committed work.", features: [
-    { name: "Projects and budgets", detail: "Track delivery status, project value, due dates, scope and outstanding balance.", state: "Live", area: "Projects" },
-    { name: "Tasks and team ownership", detail: "Assign work, set priorities, due dates, dependencies and recurrence.", state: "Live", area: "Tasks" },
-    { name: "Milestones and time tracking", detail: "Track delivery milestones, work sessions and labour cost estimates.", state: "Live", area: "Projects" },
-    { name: "Scope control", detail: "Record additional requests, fees and approval evidence.", state: "Live", area: "More tools" },
+  { group: "Project delivery", items: [
+    ["Projects and budgets", "Delivery status, project value, due dates, scope and balances.", "Live"],
+    ["Tasks and team ownership", "Assignments, priorities, due dates, dependencies and recurrence.", "Live"],
+    ["Milestones and time tracking", "Delivery milestones, work sessions and labour estimates.", "Live"],
+    ["Scope control", "Additional requests, fees and approval evidence.", "Live"],
   ]},
-  { name: "Business visibility", description: "Understand pricing, receipts, costs and estimates.", features: [
-    { name: "Pricing tools", detail: "Calculate pricing floors and project estimates from user-entered assumptions.", state: "Live", area: "More tools" },
-    { name: "Payments and expenses", detail: "Record receipts and costs and trace them to projects.", state: "Live", area: "Money" },
-    { name: "Project contribution", detail: "Review derived estimates; not a replacement for accounting.", state: "Limited", area: "Money" },
-    { name: "CSV exports and management overview", detail: "Review operational records and export supported workspace data.", state: "Live", area: "More tools" },
+  { group: "Business visibility", items: [
+    ["Pricing tools", "Pricing floors and project estimates from user assumptions.", "Live"],
+    ["Payments and expenses", "Record receipts and costs against projects.", "Live"],
+    ["Project contribution", "Derived estimates; not a replacement for accounting.", "Limited"],
+    ["CSV exports and management overview", "Operational reporting and supported workspace exports.", "Live"],
   ]},
-  { name: "Commerce", description: "Manage products, storefront requests and fulfilment.", features: [
-    { name: "Product catalogue", detail: "Create and maintain product records and publication status.", state: "Live", area: "Commerce" },
-    { name: "Public storefront and order requests", detail: "Let customers view published products and submit order requests.", state: "Live", area: "Commerce" },
-    { name: "Manual payment confirmation and fulfilment", detail: "Authorized workspace users confirm payment references and manage order fulfilment.", state: "Limited", area: "Commerce" },
-    { name: "Private product files", detail: "The code and migration exist, but the production Worker does not yet have its R2 STORAGE binding. Uploads remain unavailable until storage is provisioned and verified.", state: "Release candidate", area: "Commerce" },
-    { name: "Automated card and mobile-money checkout", detail: "Requires approved merchant setup, signed webhooks, refunds and reconciliation.", state: "Planned", area: "Commerce" },
+  { group: "Commerce", items: [
+    ["Product catalogue", "Create and maintain product records and publication status.", "Live"],
+    ["Storefront and order requests", "Public product listings and customer order requests.", "Live"],
+    ["Payment confirmation and fulfilment", "Manual payment reference confirmation and order fulfilment.", "Limited"],
+    ["Private product files", "Production Worker still requires its R2 STORAGE binding.", "Release candidate"],
+    ["Automated checkout", "Requires approved merchant setup, signed webhooks, refunds and reconciliation.", "Planned"],
   ]},
-  { name: "Website intake and integrations", description: "Bring website enquiries into the same customer workflow.", features: [
-    { name: "Website Connect inbox and hosted form", detail: "Production deployment verified: domain verification, public submissions and a shared enquiry inbox.", state: "Live", area: "Website Connect" },
-    { name: "Server-to-server API credentials", detail: "Production endpoint deployed with scoped one-time-visible keys, hash-only storage and revocation.", state: "Live", area: "Website Connect" },
-    { name: "WordPress adapter", detail: "Server-side contact form plugin using the same Core submission API.", state: "Release candidate", area: "Integrations" },
-    { name: "Additional CMS and webhook adapters", detail: "Extend through the canonical submission model after the first release is stable.", state: "Planned", area: "Integrations" },
+  { group: "Website intake and integrations", items: [
+    ["Website Connect", "Domain verification, hosted forms, submissions and shared enquiry inbox.", "Live"],
+    ["Server-to-server API", "Scoped, one-time-visible credentials with hash-only storage and revocation.", "Live"],
+    ["WordPress adapter", "Server-side contact form plugin; real WordPress runtime test remains.", "Release candidate"],
+    ["Additional CMS and webhook adapters", "Extend through the canonical submission model.", "Planned"],
   ]},
-  { name: "Workspace and platform", description: "Identity, collaboration and platform operations.", features: [
-    { name: "Personal and organization workspaces", detail: "Separate workspaces with organization membership and roles.", state: "Live", area: "Workspace settings" },
-    { name: "Organization invitations", detail: "Organization owners invite team members into their workspace with role-based access.", state: "Live", area: "Workspace settings" },
-    { name: "My Day, notifications and global search", detail: "Find the next action and navigate workspace records.", state: "Limited", area: "My Day" },
-    { name: "Black owner control room", detail: "Manage platform account and organization metadata, product inventory, operational readiness and platform documentation.", state: "Live", area: "Black" },
-    { name: "Subscription billing", detail: "Provider integration is not considered operational until merchant and payment acceptance gates pass.", state: "Planned", area: "Account" },
-    { name: "Account registration and email verification", detail: "Public account creation provisions a personal workspace and requires verified email; delivery depends on configured email infrastructure.", state: "Limited", area: "Account" },
-    { name: "Workspace backup and recovery", detail: "Recovery and restore procedures protect workspace data; production restore operations must follow the documented recovery process.", state: "Live", area: "Platform operations" },
-    { name: "Conflict-safe workspace saves", detail: "Version-checked writes prevent stale edits from silently overwriting newer workspace changes.", state: "Live", area: "Workspace data" },
-    { name: "Workspace data export", detail: "Supported workspace records can be exported to CSV for reporting and portability.", state: "Live", area: "More tools" },
+  { group: "Workspace and platform", items: [
+    ["Personal and organization workspaces", "Separate workspaces with organization membership and roles.", "Live"],
+    ["Organization invitations", "Workspace-scoped invitations and role-based access.", "Live"],
+    ["My Day, notifications and global search", "Next actions, notifications and workspace record discovery.", "Limited"],
+    ["Subscription billing", "Not operational until provider and payment acceptance gates pass.", "Planned"],
+    ["Account verification and recovery", "Email verification and recovery depend on configured email delivery.", "Limited"],
+    ["Workspace backup and recovery", "Restore-point and recovery procedures; production restores require controlled operations.", "Live"],
+    ["Conflict-safe saves and exports", "Version-checked writes and supported CSV exports.", "Live"],
   ]},
 ] as const;
 
+const roadmap = [
+  { phase: "Foundation and usability", status: "In progress", tasks: ["Complete connected service and commerce workflows", "Validate core tasks with first-time users", "Unify navigation, search, empty states and contextual actions"] },
+  { phase: "Customer intake and integrations", status: "In progress", tasks: ["Complete Website Connect release acceptance", "Test WordPress adapter on a real supported installation", "Add CMS and webhook adapters using the shared submission model"] },
+  { phase: "Commercial operations", status: "Planned", tasks: ["Provision private-file R2 storage and verify private upload/download", "Complete approved checkout, signed webhooks, refunds and reconciliation", "Add revocable digital fulfilment entitlements"] },
+  { phase: "Reporting and extensibility", status: "Planned", tasks: ["Add traceable sales, delivery, commerce and cash-flow reports", "Add industry templates on shared records", "Expand documented APIs and permissioned integrations"] },
+  { phase: "Trust, reliability and scale", status: "Ongoing", tasks: ["Complete tenant isolation, accessibility, audit and security testing", "Establish support, cancellation, export and incident procedures", "Scale against activation, repeat use, retention and unit economics"] },
+] as const;
+
 export const Route = createFileRoute("/black")({
-  head: () => ({ meta: [{ title: "Black — Core control room" }, { name: "robots", content: "noindex,nofollow" }] }),
-  component: BlackDashboard,
+  head: () => ({ meta: [{ title: "Black — Core platform administration" }, { name: "robots", content: "noindex,nofollow" }] }),
+  component: BlackConsole,
 });
 
-function BlackDashboard() {
+function BlackConsole() {
   const [data, setData] = useState<Overview | null>(null);
   const [system, setSystem] = useState<SystemStatus | null>(null);
-  const [query, setQuery] = useState("");
-  const [view, setView] = useState<View>("overview");
-  const [error, setError] = useState("");
+  const [section, setSection] = useState<Section>("overview");
+  const [search, setSearch] = useState("");
+  const [password, setPassword] = useState("");
+  const [loginBusy, setLoginBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [signedOut, setSignedOut] = useState(false);
+  const [error, setError] = useState("");
+  const [authenticated, setAuthenticated] = useState(false);
 
-  async function load() {
-    setLoading(true); setError("");
+  async function loadOverview() {
+    setLoading(true);
+    setError("");
     try {
       const [overviewResponse, statusResponse] = await Promise.all([
         fetch("/api/black/overview", { cache: "no-store", credentials: "same-origin" }),
         fetch("/api/system/status", { cache: "no-store", credentials: "same-origin" }),
       ]);
-      const overview = await overviewResponse.json().catch(() => ({}));
-      if (!overviewResponse.ok) {
-        if ([401, 403, 404].includes(overviewResponse.status)) {
-          throw new Error("Black owner access was not recognized. Sign in with the verified platform-owner account, then refresh this page.");
-        }
-        throw new Error(overview.error || `Platform data could not be loaded (HTTP ${overviewResponse.status}). Try again shortly.`);
+      if (overviewResponse.status === 401 || overviewResponse.status === 403 || overviewResponse.status === 404) {
+        setAuthenticated(false);
+        setData(null);
+        return;
       }
-      setData(overview);
+      const payload = await overviewResponse.json().catch(() => ({}));
+      if (!overviewResponse.ok) throw new Error(payload.error || "Platform information is temporarily unavailable.");
+      setData(payload);
+      setAuthenticated(true);
       if (statusResponse.ok) setSystem(await statusResponse.json().catch(() => null));
-
-
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Black could not be loaded. Try refreshing.");
-    } finally { setLoading(false); }
+      setError(reason instanceof Error ? reason.message : "Black could not load platform information.");
+    } finally {
+      setLoading(false);
+    }
   }
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void loadOverview(); }, []);
 
-  const needle = query.trim().toLowerCase();
-  const filteredAccounts = useMemo(() => (data?.accounts || []).filter((item) =>
-    !needle || item.email.toLowerCase().includes(needle) || item.plan.toLowerCase().includes(needle)), [data, needle]);
-  const filteredOrganizations = useMemo(() => (data?.organizations || []).filter((item) =>
-    !needle || item.name.toLowerCase().includes(needle) || item.ownerEmail.toLowerCase().includes(needle) || item.type.toLowerCase().includes(needle)), [data, needle]);
+  async function signIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoginBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ email: OWNER_EMAIL, password }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Admin sign-in failed. Check your password and try again.");
+      setPassword("");
+      await loadOverview();
+      const check = await fetch("/api/black/overview", { cache: "no-store", credentials: "same-origin" });
+      if (!check.ok) {
+        await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+        throw new Error("This account is not authorized for Black. Use the verified platform-owner account.");
+      }
+      setAuthenticated(true);
+      setSignedOut(false);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Admin sign-in is temporarily unavailable.");
+    } finally {
+      setLoginBusy(false);
+    }
+  }
 
   async function signOut() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    window.location.replace("/account");
+    await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+    setAuthenticated(false);
+    setData(null);
+    setSignedOut(true);
+    setSection("overview");
   }
 
-  const metrics = data ? [
-    ["Accounts", data.metrics.totalAccounts, "Customer identities"],
-    ["Verified", data.metrics.verifiedAccounts, "Email confirmed"],
-    ["Organizations", data.metrics.totalOrganizations, "Personal and team workspaces"],
-    ["Cloud workspaces", data.metrics.privateWorkspaces, "Organization data stores"],
-    ["Active sessions", data.metrics.activeSessions, "Unexpired sessions"],
-    ["New · 7 days", data.metrics.newAccountsLast7Days, "Recent registrations"],
-    ["Unverified", data.metrics.unverifiedAccounts, "Requires attention"],
-  ] as const : [];
-
-  const nav: { id: View; label: string; count?: number }[] = [
+  const query = search.trim().toLowerCase();
+  const accounts = useMemo(() => (data?.accounts || []).filter((item) => !query || item.email.toLowerCase().includes(query) || item.plan.toLowerCase().includes(query)), [data, query]);
+  const organizations = useMemo(() => (data?.organizations || []).filter((item) => !query || item.name.toLowerCase().includes(query) || item.ownerEmail.toLowerCase().includes(query) || item.type.toLowerCase().includes(query)), [data, query]);
+  const nav: { id: Section; label: string }[] = [
     { id: "overview", label: "Overview" },
-    { id: "accounts", label: "Accounts", count: data?.metrics.totalAccounts ?? undefined },
-    { id: "organizations", label: "Organizations", count: data?.metrics.totalOrganizations ?? undefined },
-    { id: "product", label: "Product inventory" },
+    { id: "accounts", label: "Accounts" },
+    { id: "organizations", label: "Organizations" },
+    { id: "capabilities", label: "Capabilities" },
     { id: "guide", label: "Platform guide" },
-    { id: "operations", label: "Operations & releases" },
+    { id: "operations", label: "Roadmap & operations" },
   ];
 
+  if (!authenticated && !loading) {
+    return (
+      <main className="min-h-dvh bg-[#101827] px-5 py-10 text-white">
+        <div className="mx-auto flex min-h-[80dvh] max-w-md flex-col justify-center">
+          <div className="mb-10 flex items-center gap-3"><BrandLogo markSize={38} /><span className="text-xs font-bold tracking-[.22em] text-[#9AA8BE]">BLACK / ADMIN</span></div>
+          <div className="rounded-[28px] border border-white/10 bg-white p-7 text-[#172033] shadow-2xl sm:p-9">
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#4267E8]">Private platform administration</p>
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight">Welcome back.</h1>
+            <p className="mt-2 text-sm leading-6 text-[#718096]">Sign in to manage Core. This console is reserved for the verified platform owner.</p>
+            <form onSubmit={signIn} className="mt-7 space-y-4">
+              <label className="block text-xs font-semibold text-[#536176]">Admin email
+                <input value={OWNER_EMAIL} readOnly className="mt-2 w-full rounded-xl border border-[#DCE3EC] bg-[#F5F7FA] px-4 py-3 text-sm text-[#344156]" />
+              </label>
+              <label className="block text-xs font-semibold text-[#536176]">Password
+                <input required type="password" autoComplete="current-password" minLength={1} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} autoFocus className="mt-2 w-full rounded-xl border border-[#DCE3EC] bg-white px-4 py-3 text-sm outline-none focus:border-[#4267E8] focus:ring-2 focus:ring-[#4267E8]/15" placeholder="Enter your admin password" />
+              </label>
+              {error && <p role="alert" className="rounded-xl bg-[#FFF0F0] px-4 py-3 text-xs leading-5 text-[#A43D3D]">{error}</p>}
+              {signedOut && <p className="text-xs text-[#718096]">You have been signed out.</p>}
+              <button disabled={loginBusy || !password} className="w-full rounded-xl bg-[#172033] px-5 py-3.5 text-sm font-semibold text-white hover:bg-[#2D3D57] disabled:opacity-50">{loginBusy ? "Signing in…" : "Sign in to Black"}</button>
+            </form>
+            <p className="mt-5 text-[11px] leading-5 text-[#8A95A8]">Use the password for the verified owner account. If you need to change it, use the secure password recovery process.</p>
+          </div>
+          <p className="mt-6 text-center text-[10px] tracking-wide text-[#738198]">CORE PLATFORM · PRIVATE ADMINISTRATION</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (loading && !data) return <main className="grid min-h-dvh place-items-center bg-[#F4F6FA] text-sm text-[#66758B]">Loading Black control room…</main>;
+
   return (
-    <main className="min-h-dvh bg-[#F5F7FA] text-[#172033]">
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-[248px] flex-col border-r border-[#E5EAF1] bg-white px-5 py-6 lg:flex">
+    <main className="min-h-dvh bg-[#F4F6F8] text-[#172033]">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-[252px] flex-col border-r border-[#E4E9F0] bg-white px-5 py-6 lg:flex">
         <a href="/" aria-label="Core home" className="px-2"><BrandLogo markSize={34} /></a>
-        <div className="mt-12 px-3 text-[10px] font-bold uppercase tracking-[.2em] text-[#8A95A8]">Platform</div>
-        <nav className="mt-3 space-y-1" aria-label="Admin navigation">
-          {nav.map((item) => <button key={item.id} onClick={() => setView(item.id)} aria-current={view === item.id ? "page" : undefined}
-            className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold ${view === item.id ? "bg-[#EEF3FF] text-[#315FEA]" : "text-[#657187] hover:bg-[#F5F7FA]"}`}>
-            <span>{item.id === "overview" ? "◫" : item.id === "accounts" ? "◎" : item.id === "organizations" ? "▦" : item.id === "product" ? "◈" : "▤"}</span>
-            {item.label}{item.count !== undefined && <span className="ml-auto rounded-full bg-[#EEF1F6] px-2 py-0.5 text-[10px]">{item.count}</span>}
+        <div className="mt-10 px-3 text-[10px] font-bold uppercase tracking-[.2em] text-[#98A3B3]">Control room</div>
+        <nav className="mt-3 space-y-1" aria-label="Black navigation">
+          {nav.map((item) => <button key={item.id} onClick={() => { setSection(item.id); setSearch(""); }} aria-current={section === item.id ? "page" : undefined} className={`flex w-full items-center rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${section === item.id ? "bg-[#172033] text-white" : "text-[#68768A] hover:bg-[#F2F5F8]"}`}>
+            <span>{item.label}</span>{item.id === "accounts" && data?.metrics.totalAccounts != null && <span className="ml-auto text-xs opacity-70">{data.metrics.totalAccounts}</span>}{item.id === "organizations" && data?.metrics.totalOrganizations != null && <span className="ml-auto text-xs opacity-70">{data.metrics.totalOrganizations}</span>}
           </button>)}
         </nav>
-        <div className="mt-auto rounded-2xl bg-[#F5F7FA] p-4">
-          <div className="text-[10px] font-bold uppercase tracking-[.16em] text-[#8A95A8]">Restricted access</div>
-          <p className="mt-2 text-xs leading-5 text-[#657187]">Owner-only platform operations. Customer workspace content is never displayed here.</p>
-        </div>
+        <div className="mt-auto rounded-2xl bg-[#F4F6F8] p-4"><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#7B8799]">Signed in as owner</p><p className="mt-2 text-xs font-semibold text-[#344156]">{OWNER_EMAIL}</p><p className="mt-1 text-[11px] leading-5 text-[#8A95A8]">Platform-level administration. Customer workspace records remain private.</p></div>
       </aside>
 
-      <div className="lg:pl-[248px]">
-        <header className="sticky top-0 z-10 flex min-h-[72px] items-center justify-between border-b border-[#E5EAF1] bg-white/95 px-5 backdrop-blur sm:px-8">
-          <div className="flex items-center gap-3 lg:hidden"><BrandLogo markSize={30} /><span className="text-xs font-bold tracking-wide text-[#657187]">BLACK</span></div>
-          <div className="hidden text-sm text-[#657187] lg:block">Core <span className="px-2 text-[#C2CAD6]">/</span> Private control room</div>
-          <div className="ml-auto flex items-center gap-2">
-            <span className="hidden rounded-full border border-[#DCE5F3] bg-[#F8FAFD] px-3 py-2 text-[10px] font-bold tracking-[.12em] text-[#52627C] sm:inline-flex">OWNER CONSOLE</span>
-            <button onClick={() => void load()} disabled={loading} className="rounded-full border border-[#DCE5F3] bg-white px-4 py-2 text-xs font-semibold text-[#40516B] hover:bg-[#F7F9FC] disabled:opacity-50">{loading ? "Refreshing…" : "Refresh"}</button>
-            <button onClick={() => void signOut()} className="rounded-full bg-[#172033] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2C3B56]">Sign out</button>
-          </div>
+      <div className="lg:pl-[252px]">
+        <header className="sticky top-0 z-10 flex min-h-[70px] items-center gap-4 border-b border-[#E4E9F0] bg-white/95 px-5 backdrop-blur sm:px-8">
+          <div className="flex items-center gap-2 lg:hidden"><BrandLogo markSize={30}/><span className="text-[10px] font-bold tracking-[.2em] text-[#68768A]">BLACK</span></div>
+          <div className="hidden text-xs text-[#8290A3] lg:block">Core / Platform administration</div>
+          <div className="ml-auto flex items-center gap-2"><span className="hidden text-xs text-[#8290A3] sm:block">{OWNER_EMAIL}</span><button onClick={() => void loadOverview()} disabled={loading} className="rounded-full border border-[#DCE3EC] px-4 py-2 text-xs font-semibold hover:bg-[#F5F7FA] disabled:opacity-50">{loading ? "Refreshing…" : "Refresh"}</button><button onClick={() => void signOut()} className="rounded-full bg-[#172033] px-4 py-2 text-xs font-semibold text-white">Sign out</button></div>
         </header>
+        <div className="mx-auto max-w-[1500px] px-5 py-8 sm:px-8 sm:py-10">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#4267E8]">Core · Platform operations</p><h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-[40px]">{nav.find((item) => item.id === section)?.label}</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-[#758297]">One place to understand, operate and track the complete Core platform.</p></div>
+            {data && <p className="text-[11px] text-[#98A3B3]">Last updated {new Date(data.generatedAt).toLocaleString()}</p>}
+          </div>
+          {error && <div role="alert" className="mt-5 rounded-xl border border-[#F0D6B4] bg-[#FFF8EC] px-4 py-3 text-sm text-[#8A5A16]">{error}</div>}
+          <nav className="mt-7 flex gap-2 overflow-x-auto pb-2 lg:hidden">{nav.map((item) => <button key={item.id} onClick={() => setSection(item.id)} className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold ${section === item.id ? "bg-[#172033] text-white" : "bg-white text-[#68768A]"}`}>{item.label}</button>)}</nav>
 
-        <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10">
-          <section className="flex flex-wrap items-end justify-between gap-5">
-            <div>
-              <div className="text-[10px] font-bold uppercase tracking-[.2em] text-[#4267E8]">Core platform · Operations</div>
-              <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-[38px]">Black<span className="ml-3 align-middle text-sm font-medium tracking-normal text-[#8A95A8]">Control room</span></h1>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-[#748096]">Manage platform operations, track every capability, and keep the product roadmap and operating guide in one place.</p>
-            </div>
-            {data && <div className="text-xs text-[#8994A6]">Updated {new Date(data.generatedAt).toLocaleString()}</div>}
-          </section>
+          {section === "overview" && data && <>
+            <section className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {[
+                ["Total accounts", data.metrics.totalAccounts], ["Verified accounts", data.metrics.verifiedAccounts], ["Organizations", data.metrics.totalOrganizations], ["Active sessions", data.metrics.activeSessions], ["New accounts · 7 days", data.metrics.newAccountsLast7Days], ["Unverified accounts", data.metrics.unverifiedAccounts], ["Organization workspaces", data.metrics.privateWorkspaces],
+              ].map(([label, value]) => <article key={String(label)} className="rounded-2xl border border-[#E5EAF0] bg-white p-5"><p className="text-xs text-[#8290A3]">{label}</p><p className="mt-3 text-3xl font-semibold tabular-nums">{typeof value === "number" ? value.toLocaleString() : "—"}</p></article>)}
+            </section>
+            <section className="mt-5 grid gap-4 xl:grid-cols-2">
+              <article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><h2 className="text-sm font-semibold">Account plans</h2>{data.directoryStatus?.plansAvailable === false ? <p className="mt-4 text-sm text-[#A36A1A]">Plan distribution is currently unavailable.</p> : <div className="mt-4 space-y-4">{data.plans.map((plan) => <div key={plan.plan}><div className="flex justify-between text-xs"><span className="capitalize text-[#56657A]">{plan.plan}</span><span>{plan.count}</span></div><div className="mt-2 h-2 rounded-full bg-[#EEF1F5]"><div className="h-2 rounded-full bg-[#4267E8]" style={{ width: `${Math.min(100, (plan.count / Math.max(data.metrics.totalAccounts || 1, 1)) * 100)}%` }}/></div></div>)}</div>}</article>
+              <article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><h2 className="text-sm font-semibold">System configuration</h2><div className="mt-3 divide-y divide-[#EEF1F5]">{[["Cloud workspaces",system?.cloudWorkspaceEnabled],["Password login",system?.passwordLoginEnabled],["Password recovery",system?.passwordResetEnabled],["Email links",system?.emailLinksEnabled],["Account registration",system?.accountRegistrationEnabled],["Billing",system?.billingEnabled]].map(([name,value])=><div key={String(name)} className="flex justify-between py-3 text-xs"><span className="text-[#647287]">{name}</span><span className={value ? "font-semibold text-[#247A52]" : "font-semibold text-[#9A6A2D]"}>{value ? "Enabled" : "Disabled / not configured"}</span></div>)}</div></article>
+            </section>
+            <section className="mt-5 grid gap-4 xl:grid-cols-2">
+              <article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><div className="flex justify-between"><div><h2 className="text-sm font-semibold">Latest accounts</h2><p className="mt-1 text-xs text-[#8A95A5]">Platform identity and subscription metadata.</p></div><button onClick={()=>setSection("accounts")} className="text-xs font-semibold text-[#4267E8]">All accounts →</button></div><AccountTable rows={data.accounts.slice(0,8)}/></article>
+              <article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><div className="flex justify-between"><div><h2 className="text-sm font-semibold">Latest organizations</h2><p className="mt-1 text-xs text-[#8A95A5]">Organization and membership metadata.</p></div><button onClick={()=>setSection("organizations")} className="text-xs font-semibold text-[#4267E8]">All organizations →</button></div><OrganizationTable rows={data.organizations.slice(0,8)}/></article>
+            </section>
+          </>}
 
-          <nav className="mt-7 flex gap-2 overflow-x-auto border-b border-[#E1E7EF] pb-3 lg:hidden" aria-label="Admin sections">
-            {nav.map((item) => <button key={item.id} onClick={() => setView(item.id)} aria-current={view === item.id ? "page" : undefined}
-              className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold ${view === item.id ? "bg-[#EEF3FF] text-[#315FEA]" : "bg-white text-[#657187]"}`}>{item.label}{item.count !== undefined ? ` · ${item.count}` : ""}</button>)}
-          </nav>
+          {section === "accounts" && data && <section className="mt-7 rounded-2xl border border-[#E5EAF0] bg-white p-6"><div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-lg font-semibold">Platform accounts</h2><p className="mt-1 text-xs text-[#8290A3]">Identity, verification, plan and session metadata. No private workspace content.</p></div><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search email or plan" className="w-full max-w-xs rounded-xl border border-[#DCE3EC] px-4 py-2.5 text-sm outline-none focus:border-[#4267E8]"/></div>{data.directoryStatus?.accountsAvailable === false ? <Unavailable/> : <AccountTable rows={accounts}/>}<p className="mt-4 text-[11px] text-[#98A3B3]">The directory currently returns the 100 most recently created accounts.</p></section>}
 
-          {error ? <section role="alert" className="mt-8 rounded-2xl border border-[#E8CACA] bg-white p-7">
-            <h2 className="font-semibold">Access or service unavailable</h2><p className="mt-2 text-sm text-[#748096]">{error}</p>
-            <a href="/account?next=/black" className="mt-4 inline-flex text-sm font-semibold text-[#4267E8]">Sign in to the owner account →</a>
-          </section> : !data ? <p className="mt-8 text-sm text-[#748096]">Loading platform data…</p> : (
-            <>
-              {view === "overview" && <>
-                <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                  {metrics.map(([label, value, note]) => <article key={label} className="rounded-2xl border border-[#E6EAF0] bg-white p-5 shadow-[0_2px_10px_rgba(20,35,60,.025)]">
-                    <p className="text-xs font-medium text-[#7A8699]">{label}</p><p className="mt-3 text-[32px] font-semibold tracking-tight tabular-nums">{typeof value === "number" ? value.toLocaleString() : "Unavailable"}</p><p className="mt-1 text-[11px] text-[#9AA4B3]">{note}</p>
-                  </article>)}
-                </section>
-                <section className="mt-6 grid gap-5 xl:grid-cols-[1fr_1fr]">
-                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6">
-                    <div className="flex items-center justify-between gap-4"><h2 className="text-sm font-semibold">Account distribution</h2><span className="text-[10px] font-semibold uppercase tracking-wider text-[#9AA4B3]">By plan</span></div>
-                    {data.directoryStatus?.plansAvailable === false
-                      ? <p role="status" className="mt-5 rounded-xl bg-[#FFF4E5] p-4 text-sm text-[#8A5A16]">Plan distribution is temporarily unavailable. Account totals are shown separately.</p>
-                      : data.plans.length ? <div className="mt-5 space-y-4">{data.plans.map((plan) => {
-                      const percent = Math.round((plan.count / Math.max(data.metrics.totalAccounts ?? 0, 1)) * 100);
-                      return <div key={plan.plan}><div className="flex items-center justify-between text-xs"><span className="font-medium capitalize text-[#4D5B70]">{plan.plan}</span><span className="tabular-nums text-[#7A8699]">{plan.count.toLocaleString()} · {percent}%</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-[#EEF1F6]"><div className="h-full rounded-full bg-[#4267E8]" style={{ width: `${percent}%` }} /></div></div>;
-                    })}</div> : <p className="mt-5 text-sm text-[#8A95A8]">No account records yet.</p>}
-                  </article>
-                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6">
-                    <h2 className="text-sm font-semibold">Platform readiness</h2><div className="mt-4 divide-y divide-[#EDF0F4]">
-                      {[
-                        ["Private cloud workspaces", system?.cloudWorkspaceEnabled],
-                        ["Password sign-in", system?.passwordLoginEnabled],
-                        ["Email verification & recovery", system?.emailLinksEnabled],
-                        ["Invitation-only onboarding", system?.invitationOnlyAccountCreationEnabled],
-                        ["Public registration", system?.accountRegistrationEnabled],
-                        ["Paid billing", system?.billingEnabled],
-                      ].map(([label, ready]) => <div key={String(label)} className="flex items-center justify-between gap-3 py-3"><span className="text-xs text-[#657187]">{label}</span><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${ready ? "bg-[#E8F6EF] text-[#237A4B]" : "bg-[#F1F3F6] text-[#7D899C]"}`}>{ready ? "Enabled" : "Disabled"}</span></div>)}
-                    </div>
-                    <p className="mt-3 text-[11px] leading-5 text-[#9AA4B3]">Public registration is available only when account storage and verification email are configured. New accounts require email verification. Invitation-only onboarding is a separate mode.</p>
-                  </article>
-                </section>
-                <section className="mt-6 rounded-2xl border border-[#E6EAF0] bg-white p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold">Recent accounts</h2><p className="mt-1 text-xs text-[#8A95A8]">Latest customer accounts. Workspace content is never exposed.</p></div><button onClick={() => setView("accounts")} className="text-xs font-semibold text-[#4267E8]">View accounts →</button></div>
-                  {data.directoryStatus?.accountsAvailable === false
-                    ? <p role="status" className="mt-5 rounded-xl bg-[#FFF4E5] p-4 text-sm text-[#8A5A16]">The account directory could not be loaded. Account totals may still be available. Refresh or check the Worker logs; this is not an empty account list.</p>
-                    : <AccountTable accounts={data.accounts.slice(0, 6)} />}
-                </section>
-              </>}
+          {section === "organizations" && data && <section className="mt-7 rounded-2xl border border-[#E5EAF0] bg-white p-6"><div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-lg font-semibold">Organizations</h2><p className="mt-1 text-xs text-[#8290A3]">Owners, membership and workspace metadata. No customer records or files.</p></div><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search organization or owner" className="w-full max-w-xs rounded-xl border border-[#DCE3EC] px-4 py-2.5 text-sm outline-none focus:border-[#4267E8]"/></div>{data.directoryStatus?.organizationsAvailable === false ? <Unavailable/> : <OrganizationTable rows={organizations}/>}<p className="mt-4 text-[11px] text-[#98A3B3]">The directory currently returns the 100 most recently created organizations.</p></section>}
 
-              {view === "accounts" && <section className="mt-8 rounded-2xl border border-[#E6EAF0] bg-white p-6">
-                <div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-lg font-semibold">Customer accounts</h2><p className="mt-1 text-xs text-[#8A95A8]">Account status, plan and workspace activity. No customer content is shown.</p></div>
-                  <SearchInput value={query} onChange={setQuery} placeholder="Search email or plan…" /></div>
-                <div className="mt-5">{data.directoryStatus?.accountsAvailable === false
-                  ? <p role="status" className="rounded-xl bg-[#FFF4E5] p-4 text-sm text-[#8A5A16]">Account records are temporarily unavailable. The empty state is intentionally hidden so a database error cannot be mistaken for zero accounts.</p>
-                  : <AccountTable accounts={filteredAccounts} />}</div>
-                <p className="mt-4 text-[11px] text-[#9AA4B3]">Showing the 100 most recently created accounts.</p>
-              </section>}
+          {section === "capabilities" && <section className="mt-7 space-y-4"><div className="grid gap-3 sm:grid-cols-4">{["Live","Limited","Release candidate","Planned"].map((status)=> <article key={status} className="rounded-xl border border-[#E5EAF0] bg-white p-4"><p className="text-xs text-[#8290A3]">{status}</p><p className="mt-2 text-2xl font-semibold">{capabilities.reduce((n,g)=>n+g.items.filter((x)=>x[2]===status).length,0)}</p></article>)}</div>{capabilities.map((group)=><article key={group.group} className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><h2 className="text-base font-semibold">{group.group}</h2><div className="mt-4 divide-y divide-[#EEF1F5]">{group.items.map(([name,detail,status])=><div key={name} className="flex flex-col justify-between gap-2 py-4 sm:flex-row sm:items-center"><div><p className="text-sm font-semibold">{name}</p><p className="mt-1 max-w-3xl text-xs leading-5 text-[#758297]">{detail}</p></div><StatusPill status={status}/></div>)}</div></article>)}</section>}
 
-              {view === "organizations" && <section className="mt-8 rounded-2xl border border-[#E6EAF0] bg-white p-6">
-                <div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-lg font-semibold">Organizations</h2><p className="mt-1 text-xs text-[#8A95A8]">Workspace directory and membership counts. Private records remain inaccessible.</p></div>
-                  <SearchInput value={query} onChange={setQuery} placeholder="Search organization or owner…" /></div>
-                <div className="mt-5">{data.directoryStatus?.organizationsAvailable === false
-                  ? <p role="status" className="rounded-xl bg-[#FFF4E5] p-4 text-sm text-[#8A5A16]">Organization records are temporarily unavailable. The empty state is intentionally hidden so a database error cannot be mistaken for zero organizations.</p>
-                  : <OrganizationTable organizations={filteredOrganizations} />}</div>
-                <p className="mt-4 text-[11px] text-[#9AA4B3]">Showing the 100 most recently created organizations.</p>
-              </section>}
+          {section === "guide" && <section className="mt-7 space-y-4"><article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#4267E8]">Core operating model</p><h2 className="mt-2 text-xl font-semibold">One workspace. One connected business lifecycle.</h2><p className="mt-3 max-w-4xl text-sm leading-6 text-[#68768A]">Core brings customer acquisition, sales commitments, delivery, commerce and business visibility into one workspace. Customer, project, order and payment records should connect to a single source of truth.</p><div className="mt-5 grid gap-3 md:grid-cols-2"><Workflow title="Service business" flow="Lead → Client → Proposal → Project → Tasks & milestones → Payments & expenses → Completion"/><Workflow title="Commerce" flow="Product → Storefront → Order request → Payment confirmation → Fulfilment → Customer history"/><Workflow title="Website intake" flow="Website / CMS → Website Inbox → Review enquiry → Add to Leads → Client relationship → Sales workflow"/><Workflow title="Team operations" flow="Organization setup → Roles & members → Shared work → Reports & exports"/></div></article><div className="grid gap-4 xl:grid-cols-2"><article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><h3 className="font-semibold">How Core works today</h3><ol className="mt-4 list-decimal space-y-3 pl-5 text-sm leading-6 text-[#68768A]"><li>Capture enquiries and prospects in Website Inbox or Leads.</li><li>Convert qualified prospects into canonical Client records.</li><li>Create proposals and quotations; record customer decisions.</li><li>Deliver accepted work through Projects, Tasks, Milestones and time tracking.</li><li>Record payments and expenses, distinguishing manual records from provider-confirmed transactions.</li><li>Publish products, receive order requests and manage fulfilment.</li><li>Use organization roles, activity history and exports to coordinate work.</li></ol></article><article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><h3 className="font-semibold">How the finished platform will work</h3><ol className="mt-4 list-decimal space-y-3 pl-5 text-sm leading-6 text-[#68768A]"><li>Guided setup configures a suitable workflow for each business or project.</li><li>Websites, referrals, storefronts and integrations feed one intake system.</li><li>One customer identity follows each relationship across sales, projects and orders.</li><li>Commitments, delivery, payment and fulfilment move through explicit states.</li><li>Provider payments, refunds, expenses and payouts reconcile to source records.</li><li>Industry templates configure shared records rather than creating disconnected apps.</li><li>Reports trace every figure to underlying records; users retain export and account controls.</li></ol></article></div><article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><h3 className="font-semibold">What the status labels mean</h3><div className="mt-4 grid gap-3 sm:grid-cols-2">{[["Live","Merged, deployed and production checks passed."],["Limited","Available with a documented configuration or capability boundary."],["Release candidate","Implemented but missing production infrastructure or real-world acceptance."],["Planned","Not implemented yet."]].map(([label,detail])=><div key={label} className="rounded-xl bg-[#F5F7FA] p-4"><StatusPill status={label}/><p className="mt-2 text-xs leading-5 text-[#68768A]">{detail}</p></div>)}</div></article></section>}
 
-              {view === "product" && <section className="mt-8 space-y-6">
-                <div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-xl font-semibold">Core product inventory</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-[#748096]">A single register of capabilities already built, their actual release state and where an operator can manage them. Release state must reflect production verification, not just code completion.</p></div><div className="flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-[#E8F6EF] px-3 py-1.5 font-semibold text-[#237A4B]">Live</span><span className="rounded-full bg-[#FFF4E5] px-3 py-1.5 font-semibold text-[#A96A13]">Limited</span><span className="rounded-full bg-[#EEF3FF] px-3 py-1.5 font-semibold text-[#315FEA]">Release candidate</span><span className="rounded-full bg-[#F1F3F6] px-3 py-1.5 font-semibold text-[#697589]">Planned</span></div></div>
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Feature areas</p><p className="mt-2 text-3xl font-semibold">{productGroups.length}</p></article>
-                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Tracked capabilities</p><p className="mt-2 text-3xl font-semibold">{productGroups.reduce((n,g)=>n+g.features.length,0)}</p></article>
-                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Live</p><p className="mt-2 text-3xl font-semibold">{productGroups.reduce((n,g)=>n+g.features.filter(f=>f.state==="Live").length,0)}</p></article>
-                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Not yet fully released</p><p className="mt-2 text-3xl font-semibold">{productGroups.reduce((n,g)=>n+g.features.filter(f=>f.state!=="Live").length,0)}</p></article>
-                </div>
-                {productGroups.map((group) => <article key={group.name} className="rounded-2xl border border-[#E6EAF0] bg-white p-6">
-                  <div><h3 className="text-lg font-semibold">{group.name}</h3><p className="mt-1 text-sm text-[#8A95A8]">{group.description}</p></div>
-                  <div className="mt-5 divide-y divide-[#EDF0F4]">{group.features.map((feature) => <div key={feature.name} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="min-w-0"><p className="text-sm font-semibold text-[#344156]">{feature.name}</p><p className="mt-1 max-w-3xl text-xs leading-5 text-[#748096]">{feature.detail}</p><p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-[#9AA4B3]">Manage in: {feature.area}</p></div>
-                    <span className={`shrink-0 self-start rounded-full px-3 py-1.5 text-[10px] font-bold ${feature.state==="Live"?"bg-[#E8F6EF] text-[#237A4B]":feature.state==="Limited"?"bg-[#FFF4E5] text-[#A96A13]":feature.state==="Release candidate"?"bg-[#EEF3FF] text-[#315FEA]":"bg-[#F1F3F6] text-[#697589]"}`}>{feature.state}</span>
-                  </div>)}</div>
-                </article>)}
-                <article className="rounded-2xl border border-[#DCE5F3] bg-white p-6"><h3 className="font-semibold">Operational management boundaries</h3><p className="mt-2 text-sm leading-6 text-[#748096]">This console is reserved for platform operations, product inventory and release guidance. Customer business records remain private to their own workspaces and are not managed from Black.</p></article>
-              </section>}
-              {view === "guide" && <section className="mt-8 space-y-6">
-                <div className="max-w-3xl"><h2 className="text-xl font-semibold">How Core works — and where it is going</h2><p className="mt-2 text-sm leading-6 text-[#748096]">Use this as the operating manual for product decisions, onboarding, support and future development. It separates today's working product from the intended completed platform.</p></div>
-                <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6"><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#4267E8]">The product model</p><h3 className="mt-2 text-xl font-semibold">One workspace. One connected business lifecycle.</h3><p className="mt-3 text-sm leading-6 text-[#657187]">Core connects customer intake, sales commitments, delivery, commerce and business visibility. Each concept has one source of truth, and every screen should explain the next useful action.</p>
-                  <div className="mt-5 grid gap-3 md:grid-cols-2"><div className="rounded-xl bg-[#F5F7FA] p-4"><p className="text-xs font-semibold uppercase tracking-wider text-[#7A8699]">Service workflow</p><p className="mt-2 text-sm font-semibold leading-6">Lead → Client → Proposal → Project → Tasks and milestones → Recorded payments → Completion</p></div><div className="rounded-xl bg-[#F5F7FA] p-4"><p className="text-xs font-semibold uppercase tracking-wider text-[#7A8699]">Commerce workflow</p><p className="mt-2 text-sm font-semibold leading-6">Product → Storefront → Order → Payment confirmation → Fulfilment → Customer history</p></div></div>
-                </article>
-                <div className="grid gap-5 xl:grid-cols-2">
-                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6"><h3 className="text-lg font-semibold">How the platform works today</h3><ol className="mt-4 space-y-3 text-sm leading-6 text-[#657187]"><li><strong>1. Start in My Day.</strong> Review the next actions derived from saved work.</li><li><strong>2. Manage customers.</strong> Track leads, maintain client profiles and prepare proposals or quotations.</li><li><strong>3. Deliver work.</strong> Turn accepted proposals into projects, assign tasks, track milestones and time.</li><li><strong>4. Track money honestly.</strong> Record receipts and costs; distinguish recorded amounts from provider-processed payments.</li><li><strong>5. Sell through Commerce.</strong> Publish products, receive order requests and manage payment confirmation and fulfilment.</li><li><strong>6. Manage the team.</strong> Use separate organization workspaces, roles and invitations.</li></ol></article>
-                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6"><h3 className="text-lg font-semibold">How the finished platform should work</h3><ol className="mt-4 space-y-3 text-sm leading-6 text-[#657187]"><li><strong>1. Connect every intake source.</strong> Websites, storefronts, referrals and integrations feed a shared intake system.</li><li><strong>2. Reuse customer identity.</strong> One client record follows the customer across sales, projects and orders.</li><li><strong>3. Complete each workflow.</strong> Explicit statuses connect commitments, delivery, payment and fulfilment.</li><li><strong>4. Reconcile actuals.</strong> Provider events, refunds, costs and payouts connect to source records.</li><li><strong>5. Configure by industry.</strong> Templates adapt the same core model without fragmenting the platform.</li><li><strong>6. Report with evidence.</strong> Every metric traces back to its underlying records.</li></ol></article>
-                </div>
-                <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6"><h3 className="text-lg font-semibold">Rules that protect customer trust</h3><div className="mt-4 grid gap-3 sm:grid-cols-2"><p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]">A recorded payment is not a processed payment. Checkout stays unavailable until the provider lifecycle is approved and tested.</p><p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]">An accepted proposal is a recorded decision, not an electronic signature claim.</p><p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]">Website enquiries remain original submissions until a user deliberately converts or links them.</p><p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]">The platform owner console never exposes private customer workspace content.</p></div></article>
-                <article className="rounded-2xl border border-[#DCE5F3] bg-white p-6"><h3 className="font-semibold">Source documents</h3><div className="mt-3 flex flex-wrap gap-4 text-sm"><a className="font-semibold text-[#4267E8]" href="https://github.com/alaincedro/core/blob/main/docs/CORE_INFORMATION_ARCHITECTURE.md" target="_blank" rel="noreferrer">Workspace information architecture ↗</a><a className="font-semibold text-[#4267E8]" href="https://github.com/alaincedro/core/blob/main/docs/MASTER_EXECUTION_ROADMAP.md" target="_blank" rel="noreferrer">Master execution roadmap ↗</a><a className="font-semibold text-[#4267E8]" href="https://github.com/alaincedro/core/blob/main/docs/CORE_PLATFORM_GUIDE.md" target="_blank" rel="noreferrer">Full platform guide ↗</a></div></article>
-              </section>}
-              {view === "operations" && <section className="mt-8 space-y-6">
-                <div className="max-w-3xl"><h2 className="text-xl font-semibold">Platform operations & release readiness</h2><p className="mt-2 text-sm leading-6 text-[#748096]">A truthful operating view of production capabilities, infrastructure dependencies, release gates and owner responsibilities. A feature is not live merely because its code exists.</p></div>
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Production verified</p><p className="mt-2 text-2xl font-semibold">Core workspace</p><p className="mt-1 text-xs text-[#8A95A8]">CRM, proposals, projects, tasks and organization workspaces.</p></article>
-                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Production verified</p><p className="mt-2 text-2xl font-semibold">Website Connect</p><p className="mt-1 text-xs text-[#8A95A8]">Hosted form, Website Inbox and scoped server API.</p></article>
-                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Release candidate</p><p className="mt-2 text-2xl font-semibold">Private files</p><p className="mt-1 text-xs text-[#8A95A8]">R2 STORAGE bucket and production Worker binding required.</p></article>
-                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Release candidate</p><p className="mt-2 text-2xl font-semibold">WordPress</p><p className="mt-1 text-xs text-[#8A95A8]">Install and test on a real supported WordPress site.</p></article>
-                </div>
-                <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6">
-                  <h3 className="text-lg font-semibold">Release gates — do not bypass</h3>
-                  <div className="mt-4 divide-y divide-[#EDF0F4]">
-                    <div className="py-4"><p className="text-sm font-semibold">1. Code and quality</p><p className="mt-1 text-xs leading-5 text-[#748096]">Changes are reviewed, typecheck passes, domain and workspace tests pass, and a production build succeeds.</p></div>
-                    <div className="py-4"><p className="text-sm font-semibold">2. Data and migrations</p><p className="mt-1 text-xs leading-5 text-[#748096]">Migrations are additive where possible, destructive-migration guard passes, and a production D1 restore point is recorded before applying schema changes.</p></div>
-                    <div className="py-4"><p className="text-sm font-semibold">3. Deployment and endpoints</p><p className="mt-1 text-xs leading-5 text-[#748096]">Cloudflare deployment succeeds; public routes, protected-route behavior, authentication guards, CORS and required API responses are smoke-tested.</p></div>
-                    <div className="py-4"><p className="text-sm font-semibold">4. Real integration acceptance</p><p className="mt-1 text-xs leading-5 text-[#748096]">External services are tested in their real environments. CI cannot certify WordPress runtime behavior, merchant approval, payout setup or customer delivery.</p></div>
-                    <div className="py-4"><p className="text-sm font-semibold">5. Rollout and recordkeeping</p><p className="mt-1 text-xs leading-5 text-[#748096]">Update the product inventory and guide, record limitations, verify rollback/recovery, and communicate what changed to affected users.</p></div>
-                  </div>
-                </article>
-                <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6">
-                  <h3 className="text-lg font-semibold">Operational ownership</h3>
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    <p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]"><strong>Platform owner:</strong> approve product direction, owner access, provider/legal decisions and production-risk exceptions.</p>
-                    <p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]"><strong>Engineering:</strong> maintain code, migrations, CI, deployments, monitoring, backups and incident fixes.</p>
-                    <p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]"><strong>Support:</strong> reproduce customer-reported issues using account/workspace metadata only; never inspect private customer content without a separately approved support process.</p>
-                    <p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]"><strong>Security:</strong> preserve tenant isolation, least privilege, owner-only routes, secret handling and auditable changes.</p>
-                  </div>
-                </article>
-                <article className="rounded-2xl border border-[#DCE5F3] bg-white p-6"><h3 className="font-semibold">Known production boundaries</h3><ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-[#657187]"><li>Recorded payments are not card or mobile-money processing.</li><li>Private Commerce file uploads and delivery remain unavailable until R2 is provisioned and verified.</li><li>The WordPress adapter requires real installation and submission testing.</li><li>Automated checkout requires merchant approval, signed webhook verification, refunds, reconciliation and end-to-end acceptance.</li><li>Proposal acceptance is a recorded decision, not a legally binding electronic signature.</li></ul></article>
-              </section>}
-
-            </>
-          )}
+          {section === "operations" && <section className="mt-7 space-y-4"><article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><h2 className="text-lg font-semibold">Development roadmap</h2><p className="mt-1 text-sm text-[#8290A3]">Track shipped capabilities, remaining release gates and future work.</p><div className="mt-5 space-y-4">{roadmap.map((phase,i)=><div key={phase.phase} className="rounded-xl border border-[#E9EDF2] p-5"><div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-3"><span className="grid size-8 place-items-center rounded-full bg-[#EEF2F8] text-xs font-bold">{i+1}</span><h3 className="text-sm font-semibold">{phase.phase}</h3></div><span className="text-[10px] font-bold uppercase tracking-wider text-[#63738A]">{phase.status}</span></div><ul className="mt-4 grid gap-2 sm:grid-cols-2">{phase.tasks.map((task)=><li key={task} className="flex gap-2 text-xs leading-5 text-[#68768A]"><span className="text-[#4267E8]">•</span>{task}</li>)}</ul></div>)}</div></article><article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><h2 className="font-semibold">Release and incident controls</h2><ul className="mt-4 grid gap-3 sm:grid-cols-2">{["Code review, typecheck, tests and production build pass on the merged commit.","Database migrations are reviewed and a restore point is available.","Deployment and production endpoint checks succeed.","Authorization and tenant isolation are tested on critical workflows.","External providers pass real end-to-end acceptance before being marked Live.","Update the capability inventory and platform guide with every release.","For incidents, preserve evidence and restore points; never run unreviewed destructive production queries.","Keep private customer workspace content within its tenant boundary."].map((x)=><li key={x} className="rounded-xl bg-[#F5F7FA] p-4 text-xs leading-5 text-[#68768A]">{x}</li>)}</ul></article><article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><h2 className="font-semibold">Known release gates</h2><div className="mt-4 divide-y divide-[#EEF1F5]">{[["Commerce private files","Provision and verify the production R2 STORAGE binding."],["WordPress integration","Run an end-to-end test against a real supported WordPress installation."],["Automated payments","Complete merchant approval, signed webhook, refund and reconciliation tests."],["Owner login","Verify a real owner session using the configured verified owner identity."]].map(([name,detail])=><div key={name} className="py-3"><p className="text-sm font-semibold">{name}</p><p className="mt-1 text-xs text-[#758297]">{detail}</p></div>)}</div></article></section>}
+          <footer className="mt-10 border-t border-[#E4E9F0] pt-5 text-[10px] leading-5 text-[#98A3B3]">Black is the platform-owner console. It provides platform-wide operational metadata and release tracking; private customer business records remain in each customer's own workspace.</footer>
         </div>
       </div>
     </main>
   );
 }
 
-function SearchInput({ value, onChange, placeholder }: { value: string; onChange: (value: string) => void; placeholder: string }) {
-  return <label className="block w-full sm:w-[300px]"><span className="sr-only">Search</span><input value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} className="w-full rounded-xl border border-[#DCE3EC] bg-[#FAFBFD] px-4 py-2.5 text-sm outline-none focus:border-[#4267E8]" /></label>;
+function AccountTable({ rows }: { rows: AccountRow[] }) {
+  if (!rows.length) return <p className="py-5 text-sm text-[#8A95A5]">No account records in this result.</p>;
+  return <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[560px] text-left text-xs"><thead className="text-[10px] uppercase tracking-wider text-[#98A3B3]"><tr><th className="py-2 pr-4">Email</th><th className="py-2 pr-4">Plan</th><th className="py-2 pr-4">Verified</th><th className="py-2 pr-4">Sessions</th><th className="py-2">Organizations</th></tr></thead><tbody>{rows.map((row)=><tr key={row.id} className="border-t border-[#EEF1F5]"><td className="py-3 pr-4 font-medium text-[#344156]">{row.email}</td><td className="py-3 pr-4 capitalize text-[#68768A]">{row.plan}</td><td className="py-3 pr-4">{row.emailVerified ? "Yes" : "No"}</td><td className="py-3 pr-4 tabular-nums">{row.activeSessions}</td><td className="py-3 tabular-nums">{row.organizationCount}</td></tr>)}</tbody></table></div>;
 }
-
-function AccountTable({ accounts }: { accounts: AccountRow[] }) {
-  if (!accounts.length) return <p className="py-8 text-center text-sm text-[#8A95A8]">No accounts to display.</p>;
-  return <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[820px] border-collapse text-left">
-    <thead><tr className="border-b border-[#EDF0F4] text-[10px] font-bold uppercase tracking-[.12em] text-[#9AA4B3]"><th className="py-3 pr-4">Account</th><th className="py-3 pr-4">Verification</th><th className="py-3 pr-4">Plan</th><th className="py-3 pr-4">Organizations</th><th className="py-3 pr-4">Sessions</th><th className="py-3 pr-4">Workspace updated</th><th className="py-3">Created</th></tr></thead>
-    <tbody>{accounts.map((account) => <tr key={account.id} className="border-b border-[#F0F2F6] last:border-0"><td className="py-4 pr-4 text-xs font-semibold text-[#3F4C61]">{account.email}</td><td className="py-4 pr-4"><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${account.emailVerified ? "bg-[#E8F6EF] text-[#237A4B]" : "bg-[#FFF4E5] text-[#A96A13]"}`}>{account.emailVerified ? "Verified" : "Pending"}</span></td><td className="py-4 pr-4 text-xs capitalize text-[#657187]">{account.plan}</td><td className="py-4 pr-4 text-xs tabular-nums text-[#657187]">{account.organizationCount}</td><td className="py-4 pr-4 text-xs tabular-nums text-[#657187]">{account.activeSessions}</td><td className="py-4 pr-4 text-xs text-[#657187]">{account.workspaceUpdatedAt ? new Date(account.workspaceUpdatedAt + "Z").toLocaleString() : "—"}</td><td className="py-4 text-xs text-[#657187]">{new Date(account.createdAt + "Z").toLocaleDateString()}</td></tr>)}</tbody>
-  </table></div>;
+function OrganizationTable({ rows }: { rows: OrganizationRow[] }) {
+  if (!rows.length) return <p className="py-5 text-sm text-[#8A95A5]">No organization records in this result.</p>;
+  return <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[560px] text-left text-xs"><thead className="text-[10px] uppercase tracking-wider text-[#98A3B3]"><tr><th className="py-2 pr-4">Organization</th><th className="py-2 pr-4">Owner</th><th className="py-2 pr-4">Type</th><th className="py-2">Members</th></tr></thead><tbody>{rows.map((row)=><tr key={row.id} className="border-t border-[#EEF1F5]"><td className="py-3 pr-4 font-medium text-[#344156]">{row.name}</td><td className="py-3 pr-4 text-[#68768A]">{row.ownerEmail}</td><td className="py-3 pr-4 capitalize text-[#68768A]">{row.type}</td><td className="py-3 tabular-nums">{row.members}</td></tr>)}</tbody></table></div>;
 }
-
-function OrganizationTable({ organizations }: { organizations: OrganizationRow[] }) {
-  if (!organizations.length) return <p className="py-8 text-center text-sm text-[#8A95A8]">No organizations to display.</p>;
-  return <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[760px] border-collapse text-left">
-    <thead><tr className="border-b border-[#EDF0F4] text-[10px] font-bold uppercase tracking-[.12em] text-[#9AA4B3]"><th className="py-3 pr-4">Organization</th><th className="py-3 pr-4">Type</th><th className="py-3 pr-4">Owner</th><th className="py-3 pr-4">Members</th><th className="py-3 pr-4">Workspace updated</th><th className="py-3">Created</th></tr></thead>
-    <tbody>{organizations.map((item) => <tr key={item.id} className="border-b border-[#F0F2F6] last:border-0"><td className="py-4 pr-4 text-xs font-semibold text-[#3F4C61]">{item.name}</td><td className="py-4 pr-4 text-xs capitalize text-[#657187]">{item.type.replace("-", " ")}</td><td className="py-4 pr-4 text-xs text-[#657187]">{item.ownerEmail}</td><td className="py-4 pr-4 text-xs tabular-nums text-[#657187]">{item.members}</td><td className="py-4 pr-4 text-xs text-[#657187]">{item.workspaceUpdatedAt ? new Date(item.workspaceUpdatedAt + "Z").toLocaleString() : "—"}</td><td className="py-4 text-xs text-[#657187]">{new Date(item.createdAt + "Z").toLocaleDateString()}</td></tr>)}</tbody>
-  </table></div>;
+function StatusPill({ status }: { status: string }) {
+  const style = status === "Live" ? "bg-[#E8F6EF] text-[#247A52]" : status === "Limited" ? "bg-[#FFF4E5] text-[#9A681D]" : status === "Release candidate" ? "bg-[#EEF2FF] text-[#425FCE]" : "bg-[#F0F2F5] text-[#697589]";
+  return <span className={`inline-flex shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${style}`}>{status}</span>;
+}
+function Workflow({ title, flow }: { title: string; flow: string }) {
+  return <div className="rounded-xl bg-[#F4F6F8] p-4"><p className="text-[10px] font-bold uppercase tracking-wider text-[#8290A3]">{title}</p><p className="mt-2 text-sm font-semibold leading-6 text-[#344156]">{flow}</p></div>;
+}
+function Unavailable() {
+  return <p role="status" className="mt-4 rounded-xl bg-[#FFF4E5] p-4 text-sm text-[#8A5A16]">This directory is temporarily unavailable. No records have been deleted; refresh or inspect the protected service logs.</p>;
 }
