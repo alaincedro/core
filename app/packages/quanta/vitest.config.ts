@@ -1,18 +1,9 @@
 import { defineConfig } from 'vitest/config'
 import { fileURLToPath } from 'node:url'
 
+const publicIconBridge = fileURLToPath(new URL('../../src/lib/quanta-material-icons.ts', import.meta.url))
+
 export default defineConfig({
-  resolve: {
-    // The public app intentionally replaces the private icon package with a
-    // Material Symbols bridge. Use that same bridge in package tests so the
-    // tests exercise the shipped components without requiring private Nexus access.
-    alias: [
-      {
-        find: /^@higgsfield-ai\/icons\/.+$/,
-        replacement: fileURLToPath(new URL('../../src/lib/quanta-material-icons.ts', import.meta.url)),
-      },
-    ],
-  },
   test: {
     projects: [
       {
@@ -30,6 +21,14 @@ export default defineConfig({
         },
       },
       {
+        resolve: {
+          alias: [
+            {
+              find: /^@higgsfield-ai\\/icons\\/.+$/,
+              replacement: publicIconBridge,
+            },
+          ],
+        },
         test: {
           name: 'components',
           environment: 'happy-dom',
@@ -43,7 +42,7 @@ export default defineConfig({
           },
           server: {
             deps: {
-              inline: [/use-sync-external-store/, /@base-ui\/react/],
+              inline: [/use-sync-external-store/, /@base-ui\\/react/],
             },
           },
         },
