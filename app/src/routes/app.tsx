@@ -884,6 +884,15 @@ function Workspace() {
       date: project.due,
       priority: project.due < notificationToday ? 0 : 1,
     })),
+    ...projects.flatMap((project) => (project.milestones || []).filter((milestone) => !milestone.done && milestone.due && milestone.due <= notificationWeekEnd).map((milestone) => ({
+      id: "milestone-due-" + project.id + "-" + milestone.id + "-" + milestone.due,
+      category: "Projects",
+      title: milestone.due < notificationToday ? "Milestone overdue" : milestone.due === notificationToday ? "Milestone due today" : "Milestone due soon",
+      detail: project.name + " · " + milestone.title,
+      target: "Projects",
+      date: milestone.due,
+      priority: milestone.due < notificationToday ? 0 : 1,
+    }))),
     ...scopeChanges.filter((change) => change.status === "Proposed").map((change) => ({
       id: "scope-review-" + change.id,
       category: "Projects",
