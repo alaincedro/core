@@ -45,7 +45,7 @@ export const Route = createFileRoute("/api/proposals/share")({
           ).bind(organizationId, user.id).first<{ role: string }>();
           if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
           const result = await database.prepare(
-            "SELECT proposal_id,expires_at,viewed_at,view_count,response_status,responded_at,revoked_at,created_at FROM shared_proposals WHERE organization_id=? ORDER BY created_at DESC LIMIT 100",
+            "SELECT proposal_id,expires_at,viewed_at,view_count,response_status,responded_at,revoked_at,created_at FROM shared_proposals WHERE organization_id=? ORDER BY created_at DESC, rowid DESC LIMIT 100",
           ).bind(organizationId).all<SharedProposalRow>();
           return json({
             shares: (result.results || []).map((share) => ({
@@ -119,6 +119,7 @@ export const Route = createFileRoute("/api/proposals/share")({
             client: String(proposal.client || ""),
             clientCompany: String(proposal.clientCompany || ""),
             contactName,
+            clientEmail,
             project: projectName,
             deliverables: String(proposal.deliverables || ""),
             timeline: String(proposal.timeline || ""),
