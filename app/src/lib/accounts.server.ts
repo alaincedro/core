@@ -170,10 +170,10 @@ export async function currentUser(request: Request) {
   const tokenHash = await sha256(token);
   const user = await db()
     .prepare(
-      `SELECT u.id, u.email, u.plan FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.email_verified=1 AND u.plan!='demo'`,
+      `SELECT u.id, u.email, u.plan, u.email_verified FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.plan!='demo'`,
     )
     .bind(tokenHash, Math.floor(Date.now() / 1000))
-    .first<{ id: string; email: string; plan: string }>();
+    .first<{ id: string; email: string; plan: string; email_verified: number }>();
   return user || null;
 }
 
