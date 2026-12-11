@@ -21,7 +21,9 @@ const organizationTypes = new Set([
   "personal",
 ]);
 
-// The generated route tree is refreshed by the Vite build; CI typechecks before that step.\n// @ts-expect-error The new file route is added to routeTree.gen.ts during the build.\nexport const Route = createFileRoute("/api/organizations")({
+// The generated route tree is refreshed by the Vite build; CI typechecks before that step.
+// @ts-expect-error The new file route is added to routeTree.gen.ts during the build.
+export const Route = createFileRoute("/api/organizations")({
   server: {
     handlers: {
       GET: async ({ request }) => {
