@@ -126,6 +126,13 @@ export const Route = createFileRoute("/api/proposals/share")({
             amount: Number(proposal.amount),
             currency: String(proposal.currency),
             terms: String(proposal.terms || ""),
+            documentType: proposal.documentType === "quotation" ? "quotation" : "proposal",
+            quoteNumber: typeof proposal.quoteNumber === "string" ? proposal.quoteNumber : "",
+            lineItems: Array.isArray(proposal.lineItems) ? proposal.lineItems : [],
+            subtotal: Number(proposal.subtotal || 0),
+            discountAmount: Number(proposal.discountAmount || 0),
+            taxAmount: Number(proposal.taxAmount || 0),
+            validUntil: typeof proposal.validUntil === "string" ? proposal.validUntil : "",
             createdAt: String(proposal.createdAt || ""),
             organizationName: organization?.name || "Core workspace",
             expiresAt: expiresOn,
@@ -148,13 +155,13 @@ export const Route = createFileRoute("/api/proposals/share")({
           if (sendEmail && clientEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) {
             const html = "<div style=\"font-family:Arial,sans-serif;max-width:620px;margin:0 auto;color:#172033;line-height:1.6\">" +
               "<p>Hello " + escapeHtml(contactName) + ",</p>" +
-              "<p>" + escapeHtml(organization?.name || "Your service provider") + " has shared a project proposal with you.</p>" +
+              "<p>" + escapeHtml(organization?.name || "Your service provider") + " has shared a " + (proposal.documentType === "quotation" ? "quotation" : "project proposal") + " with you.</p>" +
               "<h1 style=\"font-size:22px\">" + escapeHtml(projectName) + "</h1>" +
               "<p><strong>Investment:</strong> " + escapeHtml(new Intl.NumberFormat("en-US", { style: "currency", currency: String(proposal.currency) }).format(Number(proposal.amount))) + "</p>" +
               "<p><a href=\"" + shareUrl + "\" style=\"display:inline-block;padding:12px 18px;background:#263f9f;color:#fff;text-decoration:none;border-radius:8px\">Review proposal</a></p>" +
               "<p>This private link expires in 14 days. You can review the proposal and record your decision online.</p>" +
               "<p style=\"font-size:12px;color:#687386\">This link records a proposal response; it is not an electronic signature or payment request.</p></div>";
-            emailSent = await sendAccountEmail(clientEmail, "Project proposal: " + projectName, html);
+            emailSent = await sendAccountEmail(clientEmail, (proposal.documentType === "quotation" ? "Quotation: " : "Project proposal: ") + projectName, html);
             if (emailSent) {
               const latest = await database.prepare(
                 "SELECT data_json,version FROM organization_workspaces WHERE organization_id=?",
