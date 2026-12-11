@@ -82,6 +82,7 @@ type Task = { id: number; title: string; projectId: number | null; due: string; 
 type SignedInAccount = { id: string; email: string; plan: string };
 type Organization = { id: string; name: string; type: string; industry: string | null; role: "owner" | "admin" | "member"; isPersonal: boolean; createdAt: string };
 type OrganizationInvitation = { id: string; email: string; role: "admin" | "member"; expires_at: number; created_at: string };
+type OrganizationMember = { userId: string; email: string; role: "owner" | "admin" | "member"; joinedAt: string };
 const money = (n: number, currency: Currency = "USD") =>
   new Intl.NumberFormat(undefined, {
     style: "currency",
@@ -130,6 +131,9 @@ function Workspace() {
   const [organizationError, setOrganizationError] = useState("");
   const [newOrganization, setNewOrganization] = useState({ name: "", type: "business", industry: "" });
   const [invitations, setInvitations] = useState<OrganizationInvitation[]>([]);
+  const [members, setMembers] = useState<OrganizationMember[]>([]);
+  const [memberError, setMemberError] = useState("");
+  const [memberBusyId, setMemberBusyId] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<"admin" | "member">("member");
   const [inviteSaving, setInviteSaving] = useState(false);
@@ -236,6 +240,19 @@ function Workspace() {
   }, [activeOrganizationId, activeOrganization?.role]);
 
   useEffect(() => {
+    if (!organizationModalOpen || !activeOrganizationId || !activeOrganization || activeOrganization.isPersonal) return;
+    let active = true;
+    fetch(`/api/organizations/members?organizationId=${encodeURIComponent(activeOrganizationId)}`, { cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Members could not be loaded.");
+        if (active) setMembers(Array.isArray(payload.members) ? payload.members : []);
+      })
+      .catch((error) => { if (active) setMemberError(error instanceof Error ? error.message : "Members could not be loaded."); });
+    return () => { active = false; };
+  }, [organizationModalOpen, activeOrganizationId, activeOrganization?.isPersonal]);
+
+  useEffect(() => {
     if (!organizationModalOpen || !activeOrganizationId || !activeOrganization || !["owner", "admin"].includes(activeOrganization.role)) return;
     let active = true;
     fetch(`/api/organizations/invitations?organizationId=${encodeURIComponent(activeOrganizationId)}`, { cache: "no-store" })
@@ -262,6 +279,36 @@ function Workspace() {
       setInviteLink(payload.inviteUrl || ""); setInviteEmailSent(Boolean(payload.emailSent)); setInviteEmail("");
     } catch (error) { setInviteError(error instanceof Error ? error.message : "Invitation could not be sent."); }
     finally { setInviteSaving(false); }
+  }
+
+  async function updateMemberRole(member: OrganizationMember, role: "admin" | "member") {
+    if (!activeOrganizationId) return;
+    setMemberBusyId(member.userId); setMemberError("");
+    try {
+      const response = await fetch("/api/organizations/members", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organizationId: activeOrganizationId, userId: member.userId, role }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Member role could not be updated.");
+      setMembers((current) => current.map((item) => item.userId === member.userId ? { ...item, role } : item));
+    } catch (error) { setMemberError(error instanceof Error ? error.message : "Member role could not be updated."); }
+    finally { setMemberBusyId(""); }
+  }
+
+  async function removeOrganizationMember(member: OrganizationMember) {
+    if (!activeOrganizationId || !confirm(`Remove ${member.email} from this organization? They will lose access to its workspace.`)) return;
+    setMemberBusyId(member.userId); setMemberError("");
+    try {
+      const response = await fetch("/api/organizations/members", {
+        method: "DELETE", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organizationId: activeOrganizationId, userId: member.userId }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Member could not be removed.");
+      setMembers((current) => current.filter((item) => item.userId !== member.userId));
+    } catch (error) { setMemberError(error instanceof Error ? error.message : "Member could not be removed."); }
+    finally { setMemberBusyId(""); }
   }
 
   async function revokeInvitation(invitationId: string) {
