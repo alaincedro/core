@@ -1418,6 +1418,7 @@ function Workspace() {
               };
               const weekEnd = addDays(today, 7);
               const openTasks = tasks.filter((task) => !task.done);
+              const leadsDue = leads.filter((lead) => lead.status !== "Won" && lead.status !== "Lost" && lead.nextFollowUp && lead.nextFollowUp <= weekEnd);
               const overdueTasks = openTasks.filter((task) => task.due && task.due < today);
               const proposedChanges = scopeChanges.filter((change) => change.status === "Proposed");
               const unpaidProjects = projects.filter((project) => getProjectValue(project) > project.paid);
@@ -1433,7 +1434,7 @@ function Workspace() {
               });
               const active = projects.filter((project) => project.status !== "Completed");
               const totalOutstanding = unpaidProjects.reduce((sum, project) => sum + getProjectValue(project) - project.paid, 0);
-              const hasRecords = clients.length > 0 || projects.length > 0 || tasks.length > 0 || scopeChanges.length > 0 || expenses.length > 0 || timeEntries.length > 0 || paymentRecords.length > 0;
+              const hasRecords = clients.length > 0 || leads.length > 0 || savedProposals.length > 0 || projects.length > 0 || tasks.length > 0 || scopeChanges.length > 0 || expenses.length > 0 || timeEntries.length > 0 || paymentRecords.length > 0;
               return (
                 <div className="space-y-6">
                   <div className="flex flex-wrap items-end justify-between gap-4">
@@ -1449,7 +1450,7 @@ function Workspace() {
                       {[
                         { label: "Active projects", value: String(active.length), target: "Projects" },
                         { label: "Open tasks", value: String(openTasks.length), target: "Tasks" },
-                        { label: "Needs attention", value: String(proposedChanges.length + overdueTasks.length + paymentOverdue.length), target: proposedChanges.length ? "Scope Control" : overdueTasks.length ? "Tasks" : "Projects" },
+                        { label: "Needs attention", value: String(proposedChanges.length + overdueTasks.length + paymentOverdue.length + leadsDue.length), target: leadsDue.length ? "Leads" : proposedChanges.length ? "Scope Control" : overdueTasks.length ? "Tasks" : "Projects" },
                         { label: "Outstanding", value: money(totalOutstanding, currency), target: "Projects" },
                       ].map((item) => (
                         <button key={item.label} onClick={() => setSection(item.target)} className="fos-card p-5 text-left transition hover:border-[#4968E8]/40">
@@ -1468,8 +1469,18 @@ function Workspace() {
                         </div>
                         <span className="rounded-full bg-[#EAF0F8] px-3 py-1.5 text-xs font-semibold text-[#62738B]">{actions.length} priorities</span>
                       </div>
-                      {actions.length ? (
+                      {(actions.length > 0 || leadsDue.length > 0) ? (
                         <div className="mt-5 divide-y divide-[#DCE4EF]">
+                          {leadsDue.map((lead) => (
+                            <div key={`lead-follow-up-${lead.id}`} className="flex flex-col gap-3 py-4 first:pt-0 sm:flex-row sm:items-center">
+                              <div className="min-w-0 flex-1">
+                                <div className={`text-xs font-bold tracking-[.14em] ${lead.nextFollowUp < today ? "text-[#B45309]" : "text-[#4968E8]"}`}>{lead.nextFollowUp < today ? "LEAD FOLLOW-UP OVERDUE" : "LEAD FOLLOW-UP THIS WEEK"}</div>
+                                <div className="mt-1 font-semibold text-[#1B2A41]">{lead.name}{lead.company ? ` · ${lead.company}` : ""}</div>
+                                <p className="mt-1 text-xs leading-5 text-[#62738B]">Follow up by {lead.nextFollowUp}. {lead.status} opportunity from {lead.source}.</p>
+                              </div>
+                              <button onClick={() => setSection("Leads")} className="fos-primary-button rounded-full px-4 py-2 text-xs font-semibold">Open lead ↗</button>
+                            </div>
+                          ))}
                           {actions.map((item) => (
                             <div key={item.key} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center">
                               <div className="min-w-0 flex-1">
@@ -1494,7 +1505,7 @@ function Workspace() {
                           </div>
                         </div>
                       )}
-                      {actions.length > 0 && <button onClick={() => setSection("Tasks")} className="mt-5 text-xs font-semibold text-[#4968E8]">Open full work queue ↗</button>}
+                      {(actions.length > 0 || leadsDue.length > 0) && <button onClick={() => setSection(leadsDue.length > 0 ? "Leads" : "Tasks")} className="mt-5 text-xs font-semibold text-[#4968E8]">Open full work queue ↗</button>}
                     </section>
                     <div className="space-y-5">
                       <section className="fos-card p-5 sm:p-6">
