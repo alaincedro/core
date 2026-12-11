@@ -41,7 +41,8 @@ export const Route = createFileRoute("/api/proposals/public")({
           await database.prepare(
             "UPDATE shared_proposals SET viewed_at=COALESCE(viewed_at,datetime('now')),view_count=view_count+1 WHERE token_hash=? AND revoked_at IS NULL AND expires_at>?",
           ).bind(tokenHash, Math.floor(Date.now() / 1000)).run();
-          const { clientEmail: _privateClientEmail, ...publicProposal } = proposal;
+          const publicProposal = { ...proposal };
+          delete publicProposal.clientEmail;
           return json({ proposal: publicProposal, status: share.response_status || "pending", expiresAt: share.expires_at });
         } catch {
           return json({ error: "The proposal service is temporarily unavailable." }, 503);
