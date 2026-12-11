@@ -314,3 +314,16 @@ test("rejects malformed milestones and invalid or cyclic task dependencies", () 
   };
   assert.equal(validWorkspaceData(cyclicDependencies), false);
 });
+
+
+test("accepts recurring tasks with supported frequencies", () => {
+  const base = validWorkspace();
+  const data = { ...base, tasks: [{ ...base.tasks[0], recurrence: "Weekly", priority: "Urgent" }] };
+  assert.equal(validWorkspaceData(data), true);
+});
+
+test("rejects unsupported recurring task frequencies", () => {
+  const base = validWorkspace();
+  const data = { ...base, tasks: [{ ...base.tasks[0], recurrence: "Daily" }] };
+  assert.equal(validWorkspaceData(data), false);
+});
