@@ -111,6 +111,9 @@ function Workspace() {
   const [timeEntries, setTimeEntries] = useState<TimeEntry[]>([]);
   const [scopeChanges, setScopeChanges] = useState<ScopeChange[]>([]);
   const [paymentRecords, setPaymentRecords] = useState<PaymentRecord[]>([]);
+  const [notificationReadIds, setNotificationReadIds] = useState<string[]>([]);
+  const [mutedNotificationCategories, setMutedNotificationCategories] = useState<string[]>([]);
+  const [notificationCenterOpen, setNotificationCenterOpen] = useState(false);
   const [paymentInputs, setPaymentInputs] = useState<Record<number, { amount: string; date: string; method: string; note: string }>>({});
   const [clockNow, setClockNow] = useState(Date.now());
   const [taskInput, setTaskInput] = useState({ title: "", projectId: "", due: "", assigneeEmail: "" });
@@ -409,6 +412,8 @@ function Workspace() {
         setTimeEntries(Array.isArray(data.timeEntries) ? data.timeEntries : []);
         setScopeChanges(Array.isArray(data.scopeChanges) ? data.scopeChanges : []);
         setPaymentRecords(Array.isArray(data.paymentRecords) ? data.paymentRecords : []);
+        setNotificationReadIds(Array.isArray(data.notificationReadIds) ? data.notificationReadIds : []);
+        setMutedNotificationCategories(Array.isArray(data.mutedNotificationCategories) ? data.mutedNotificationCategories : []);
         if (data.currency) setCurrency(data.currency);
         if (data.rateInputs) setRateInputs(data.rateInputs);
         if (data.proposal) setProposal(data.proposal);
@@ -439,6 +444,8 @@ function Workspace() {
           timeEntries,
           scopeChanges,
           paymentRecords,
+          notificationReadIds,
+          mutedNotificationCategories,
           currency,
           rateInputs,
           proposal,
@@ -457,6 +464,8 @@ function Workspace() {
     timeEntries,
     scopeChanges,
     paymentRecords,
+    notificationReadIds,
+    mutedNotificationCategories,
     currency,
     rateInputs,
     proposal,
@@ -546,6 +555,8 @@ function Workspace() {
           setTimeEntries(Array.isArray(data.timeEntries) ? data.timeEntries : []);
           setScopeChanges(Array.isArray(data.scopeChanges) ? data.scopeChanges : []);
         setPaymentRecords(Array.isArray(data.paymentRecords) ? data.paymentRecords : []);
+        setNotificationReadIds(Array.isArray(data.notificationReadIds) ? data.notificationReadIds : []);
+        setMutedNotificationCategories(Array.isArray(data.mutedNotificationCategories) ? data.mutedNotificationCategories : []);
           if (data.currency) setCurrency(data.currency);
           if (data.rateInputs) setRateInputs(data.rateInputs);
           if (data.proposal) setProposal(data.proposal);
@@ -570,6 +581,8 @@ function Workspace() {
                 timeEntries: [],
                 scopeChanges: [],
                 paymentRecords: [],
+                notificationReadIds: [],
+                mutedNotificationCategories: [],
                 currency: "USD",
                 rateInputs: {
                   monthlyPay: "4200",
@@ -656,6 +669,8 @@ function Workspace() {
               timeEntries,
               scopeChanges,
               paymentRecords,
+              notificationReadIds,
+              mutedNotificationCategories,
               currency,
               rateInputs,
               proposal,
@@ -699,6 +714,8 @@ function Workspace() {
     timeEntries,
     scopeChanges,
     paymentRecords,
+    notificationReadIds,
+    mutedNotificationCategories,
     currency,
     rateInputs,
     proposal,
@@ -999,6 +1016,8 @@ function Workspace() {
         timeEntries,
         scopeChanges,
         paymentRecords,
+        notificationReadIds,
+        mutedNotificationCategories,
         currency,
         rateInputs,
         proposal,
@@ -1029,7 +1048,7 @@ function Workspace() {
         body: JSON.stringify({
           organizationId: activeOrganizationId,
           expectedVersion: current.version ?? null,
-          data: { clients, leads, savedProposals, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, currency, rateInputs, proposal },
+          data: { clients, leads, savedProposals, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, notificationReadIds, mutedNotificationCategories, currency, rateInputs, proposal },
         }),
       });
       const result = await response.json();
@@ -3120,6 +3139,10 @@ function Workspace() {
                         setTimeEntries([]);
                         setScopeChanges([]);
                         setPaymentRecords([]);
+                        setNotificationReadIds([]);
+                        setMutedNotificationCategories([]);
+       setNotificationReadIds([]);
+       setMutedNotificationCategories([]);
                         setRateInputs({
                           monthlyPay: "4200",
                           expenses: "650",
