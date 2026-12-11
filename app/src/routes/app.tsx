@@ -1211,44 +1211,71 @@ function Workspace() {
               <section role="dialog" aria-modal="true" aria-labelledby="organization-dialog-title" className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
                 <div className="flex items-start justify-between gap-4"><div><h2 id="organization-dialog-title" className="text-lg font-semibold">Organizations</h2><p className="mt-1 text-xs text-[#65758B]">Separate spaces for the businesses and teams you manage.</p></div><button onClick={() => setOrganizationModalOpen(false)} className="h-9 w-9 rounded-lg border border-[#DCE4EF]" aria-label="Close">×</button></div>
                 <div className="mt-5 space-y-2">{organizations.map((org) => <button type="button" key={org.id} onClick={() => switchOrganization(org.id)} aria-pressed={activeOrganizationId === org.id} className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition ${activeOrganizationId === org.id ? "border-[#4968E8] bg-[#F2F4FF]" : "border-[#E4EAF2] hover:bg-[#F7F9FC]"}`}><div><p className="text-sm font-semibold">{org.name}</p><p className="mt-0.5 text-xs capitalize text-[#65758B]">{org.isPersonal ? "Personal workspace" : org.type.replace("-", " ")} · {org.role}</p></div><span className="flex items-center gap-2">{activeOrganizationId === org.id && <span className="text-[10px] font-semibold text-[#4968E8]">Active</span>}{org.isPersonal && <span className="rounded-full bg-[#EEF1FF] px-2.5 py-1 text-[10px] font-semibold text-[#4968E8]">Personal</span>}</span></button>)}</div>
-                {activeOrganization && !activeOrganization.isPersonal && ["owner", "admin"].includes(activeOrganization.role) && (
+                {activeOrganization && !activeOrganization.isPersonal && (
                   <section className="mt-6 border-t border-[#E4EAF2] pt-5">
                     <h3 className="text-sm font-semibold">Team access</h3>
-                    <p className="mt-1 text-xs leading-5 text-[#65758B]">Invite people to this organization. Invitations are tied to the invited email address and expire after seven days.</p>
-                    <form className="mt-4 space-y-3" onSubmit={(event) => { event.preventDefault(); void inviteMember(); }}>
-                      <label className="block text-xs font-medium text-[#52627A]">Email address
-                        <input type="email" required value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)} maxLength={254} placeholder="name@company.com" className="fos-field mt-1 w-full" />
-                      </label>
-                      <div className="flex flex-wrap items-end gap-3">
-                        <label className="min-w-0 flex-1 text-xs font-medium text-[#52627A]">Role
-                          <select value={inviteRole} onChange={(event) => setInviteRole(event.target.value as "admin" | "member")} className="fos-field mt-1 w-full">
-                            <option value="member">Member</option>
-                            {activeOrganization.role === "owner" && <option value="admin">Admin</option>}
-                          </select>
-                        </label>
-                        <button type="submit" disabled={inviteSaving || !inviteEmail.trim()} className="fos-primary-button min-h-10 rounded-xl px-4 text-xs disabled:opacity-50">{inviteSaving ? "Sending…" : "Invite member"}</button>
-                      </div>
-                    </form>
-                    {inviteError && <p role="alert" className="mt-3 text-xs text-[#B54747]">{inviteError}</p>}
-                    {inviteLink && (
-                      <div className="mt-4 rounded-xl bg-[#F2F5FA] p-3">
-                        <p className="text-xs font-semibold">{inviteEmailSent ? "Invitation email sent" : "Email could not be sent automatically"}</p>
-                        <p className="mt-1 text-xs text-[#65758B]">You can share this single-use invitation link directly.</p>
-                        <div className="mt-2 flex gap-2">
-                          <input readOnly value={inviteLink} aria-label="Invitation link" className="fos-field min-w-0 flex-1 text-xs" />
-                          <button type="button" onClick={() => void inviteMemberCopyLink()} className="min-h-10 rounded-xl border border-[#DCE4EF] bg-white px-3 text-xs font-semibold">Copy</button>
-                        </div>
-                      </div>
-                    )}
-                    {invitations.length > 0 && (
-                      <div className="mt-5 space-y-2">
-                        <p className="text-xs font-semibold text-[#52627A]">Pending invitations</p>
-                        {invitations.map((invitation) => (
-                          <div key={invitation.id} className="flex items-center justify-between gap-3 rounded-xl border border-[#E4EAF2] px-3 py-3">
-                            <div className="min-w-0"><p className="truncate text-xs font-semibold">{invitation.email}</p><p className="mt-1 text-[11px] capitalize text-[#65758B]">{invitation.role} · Expires {new Date(invitation.expires_at * 1000).toLocaleDateString()}</p></div>
-                            <button type="button" onClick={() => void revokeInvitation(invitation.id)} className="shrink-0 text-xs font-semibold text-[#9F4545]">Revoke</button>
+                    <p className="mt-1 text-xs leading-5 text-[#65758B]">Members and their access to this organization.</p>
+                    {memberError && <p role="alert" className="mt-3 text-xs text-[#B54747]">{memberError}</p>}
+                    <div className="mt-4 space-y-2">
+                      {members.map((member) => (
+                        <div key={member.userId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E4EAF2] px-3 py-3">
+                          <div className="min-w-0"><p className="truncate text-xs font-semibold">{member.email}</p><p className="mt-1 text-[11px] text-[#65758B]">Joined {new Date(member.joinedAt).toLocaleDateString()}</p></div>
+                          <div className="flex items-center gap-2">
+                            {member.role === "owner" ? <span className="rounded-full bg-[#EEF1FF] px-2.5 py-1 text-[10px] font-semibold text-[#4968E8]">Owner</span>
+                              : ["owner", "admin"].includes(activeOrganization.role) && (activeOrganization.role === "owner" || member.role === "member") ? (
+                                <select aria-label={`Role for ${member.email}`} value={member.role} disabled={memberBusyId === member.userId} onChange={(event) => void updateMemberRole(member, event.target.value as "admin" | "member")} className="fos-field min-h-8 py-1 text-xs">
+                                  <option value="member">Member</option>
+                                  {activeOrganization.role === "owner" && <option value="admin">Admin</option>}
+                                </select>
+                              ) : <span className="text-xs capitalize text-[#65758B]">{member.role}</span>}
+                            {["owner", "admin"].includes(activeOrganization.role) && member.role !== "owner" && (
+                              <button type="button" disabled={memberBusyId === member.userId || (activeOrganization.role === "admin" && member.role !== "member")} onClick={() => void removeOrganizationMember(member)} className="text-xs font-semibold text-[#9F4545] disabled:opacity-40">Remove</button>
+                            )}
                           </div>
-                        ))}
+                        </div>
+                      ))}
+                      {!members.length && <p className="rounded-xl bg-[#F4F7FB] p-3 text-xs text-[#65758B]">No members are listed yet.</p>}
+                    </div>
+                    {["owner", "admin"].includes(activeOrganization.role) && (
+                      <div className="mt-5 border-t border-[#E4EAF2] pt-5">
+                        <h4 className="text-sm font-semibold">Invite a team member</h4>
+                        <p className="mt-1 text-xs leading-5 text-[#65758B]">Invitations are tied to the invited email address and expire after seven days.</p>
+                        <form className="mt-4 space-y-3" onSubmit={(event) => { event.preventDefault(); void inviteMember(); }}>
+                          <label className="block text-xs font-medium text-[#52627A]">Email address
+                            <input type="email" required value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)} maxLength={254} placeholder="name@company.com" className="fos-field mt-1 w-full" />
+                          </label>
+                          <div className="flex flex-wrap items-end gap-3">
+                            <label className="min-w-0 flex-1 text-xs font-medium text-[#52627A]">Role
+                              <select value={inviteRole} onChange={(event) => setInviteRole(event.target.value as "admin" | "member")} className="fos-field mt-1 w-full">
+                                <option value="member">Member</option>
+                                {activeOrganization.role === "owner" && <option value="admin">Admin</option>}
+                              </select>
+                            </label>
+                            <button type="submit" disabled={inviteSaving || !inviteEmail.trim()} className="fos-primary-button min-h-10 rounded-xl px-4 text-xs disabled:opacity-50">{inviteSaving ? "Sending…" : "Invite member"}</button>
+                          </div>
+                        </form>
+                        {inviteError && <p role="alert" className="mt-3 text-xs text-[#B54747]">{inviteError}</p>}
+                        {inviteLink && (
+                          <div className="mt-4 rounded-xl bg-[#F2F5FA] p-3">
+                            <p className="text-xs font-semibold">{inviteEmailSent ? "Invitation email sent" : "Email could not be sent automatically"}</p>
+                            <p className="mt-1 text-xs text-[#65758B]">Share this single-use invitation link directly.</p>
+                            <div className="mt-2 flex gap-2">
+                              <input readOnly value={inviteLink} aria-label="Invitation link" className="fos-field min-w-0 flex-1 text-xs" />
+                              <button type="button" onClick={() => void inviteMemberCopyLink()} className="min-h-10 rounded-xl border border-[#DCE4EF] bg-white px-3 text-xs font-semibold">Copy</button>
+                            </div>
+                          </div>
+                        )}
+                        {invitations.length > 0 && (
+                          <div className="mt-5 space-y-2">
+                            <p className="text-xs font-semibold text-[#52627A]">Pending invitations</p>
+                            {invitations.map((invitation) => (
+                              <div key={invitation.id} className="flex items-center justify-between gap-3 rounded-xl border border-[#E4EAF2] px-3 py-3">
+                                <div className="min-w-0"><p className="truncate text-xs font-semibold">{invitation.email}</p><p className="mt-1 text-[11px] capitalize text-[#65758B]">{invitation.role} · Expires {new Date(invitation.expires_at * 1000).toLocaleDateString()}</p></div>
+                                <button type="button" onClick={() => void revokeInvitation(invitation.id)} className="shrink-0 text-xs font-semibold text-[#9F4545]">Revoke</button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     )}
                   </section>
