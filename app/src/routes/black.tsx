@@ -251,12 +251,12 @@ function BlackDashboard() {
                         ["Private cloud workspaces", system?.cloudWorkspaceEnabled],
                         ["Password sign-in", system?.passwordLoginEnabled],
                         ["Email verification & recovery", system?.emailLinksEnabled],
-                        ["Invitation-only onboarding", Boolean(system?.passwordLoginEnabled)],
+                        ["Invitation-only onboarding", system?.invitationOnlyAccountCreationEnabled],
                         ["Public registration", system?.accountRegistrationEnabled],
                         ["Paid billing", system?.billingEnabled],
                       ].map(([label, ready]) => <div key={String(label)} className="flex items-center justify-between gap-3 py-3"><span className="text-xs text-[#657187]">{label}</span><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${ready ? "bg-[#E8F6EF] text-[#237A4B]" : "bg-[#F1F3F6] text-[#7D899C]"}`}>{ready ? "Enabled" : "Disabled"}</span></div>)}
                     </div>
-                    <p className="mt-3 text-[11px] leading-5 text-[#9AA4B3]">Public registration remains closed. Only owner-issued, email-bound invitations can create new accounts.</p>
+                    <p className="mt-3 text-[11px] leading-5 text-[#9AA4B3]">Public registration is available only when account storage and verification email are configured. New accounts require email verification. Invitation-only onboarding is a separate mode.</p>
                   </article>
                 </section>
                 <section className="mt-6 rounded-2xl border border-[#E6EAF0] bg-white p-6">
