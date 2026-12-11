@@ -114,6 +114,10 @@ function Workspace() {
   const [notificationReadIds, setNotificationReadIds] = useState<string[]>([]);
   const [mutedNotificationCategories, setMutedNotificationCategories] = useState<string[]>([]);
   const [notificationCenterOpen, setNotificationCenterOpen] = useState(false);
+  const [proposalShareInfo, setProposalShareInfo] = useState<Record<number, { url: string; expiresAt: number; emailSent: boolean; statusUpdated: boolean }>>({});
+  const [proposalShareBusyId, setProposalShareBusyId] = useState<number | null>(null);
+  const [proposalShareError, setProposalShareError] = useState("");
+  const [proposalShareStatuses, setProposalShareStatuses] = useState<Record<number, { expiresAt: number; viewCount: number; responseStatus: "accepted" | "declined" | null; revoked: boolean; expired: boolean }>>({});
   const [paymentInputs, setPaymentInputs] = useState<Record<number, { amount: string; date: string; method: string; note: string }>>({});
   const [clockNow, setClockNow] = useState(Date.now());
   const [taskInput, setTaskInput] = useState({ title: "", projectId: "", due: "", assigneeEmail: "" });
@@ -1223,6 +1227,35 @@ function Workspace() {
       setNotice("Payment follow-up copied. Review it and send it through your usual channel.");
     } catch {
       setNotice("Clipboard access is unavailable in this browser. Use the invoice details to follow up.");
+    }
+  }
+
+
+  async function createProposalShare(record: SavedProposal, sendEmail: boolean) {
+    if (!activeOrganizationId || proposalShareBusyId !== null) return;
+    setProposalShareBusyId(record.id);
+    setProposalShareError("");
+    try {
+      const response = await fetch("/api/proposals/share", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organizationId: activeOrganizationId, proposalId: record.id, sendEmail }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "A proposal link could not be created.");
+      setProposalShareInfo((current) => ({ ...current, [record.id]: { url: payload.shareUrl, expiresAt: payload.expiresAt, emailSent: Boolean(payload.emailSent), statusUpdated: Boolean(payload.statusUpdated) } }));
+      setProposalShareStatuses((current) => ({ ...current, [record.id]: { expiresAt: payload.expiresAt, viewCount: 0, responseStatus: null, revoked: false, expired: false } }));
+      try {
+        await navigator.clipboard.writeText(payload.shareUrl);
+        setNotice(payload.emailSent ? (payload.statusUpdated ? "Proposal link emailed and copied. The proposal is marked sent." : "Proposal email delivered and link copied. Refresh the workspace to reconcile its sent status.") : "Private proposal link created and copied. Share it with the client.");
+      } catch {
+        setNotice(payload.emailSent ? "Proposal email delivered. Copy the private link from the proposal card." : "Private proposal link created. Copy it from the proposal card.");
+      }
+      if (payload.emailSent && !payload.statusUpdated) setProposalShareError("The email was delivered, but another workspace update prevented the proposal status from being updated. Refresh before making further changes.");
+    } catch (error) {
+      setProposalShareError(error instanceof Error ? error.message : "A proposal link could not be created.");
+    } finally {
+      setProposalShareBusyId(null);
     }
   }
 
