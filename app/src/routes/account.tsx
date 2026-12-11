@@ -52,6 +52,7 @@ function AccountPage() {
   useEffect(() => {
     let active = true;
     const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "register") setAuthMode("register");
     const magic = params.get("magic");
     const verify = params.get("verify");
     const reset = params.get("reset");
@@ -355,7 +356,7 @@ function AccountPage() {
                       {status.accountRegistrationEnabled && <button type="button" onClick={() => setAuthMode("register")} className="font-semibold text-[#4968E8]">Create an account</button>}
                     </> : <button type="button" onClick={() => setAuthMode("login")} className="font-semibold text-[#4968E8]">Already have an account? Sign in</button>}
                   </div>
-                  {!status.accountRegistrationEnabled && <p className="mt-4 rounded-xl bg-[#F4F7FB] p-3 text-xs leading-5 text-[#62738B]">Public account creation is temporarily unavailable because email verification is not configured. Please try again later.</p>}
+                  {!status.accountRegistrationEnabled && <p className="mt-4 rounded-xl bg-[#F4F7FB] p-3 text-xs leading-5 text-[#62738B]">Account creation is temporarily unavailable. Core needs its account database and email verification service online.</p>}
                 </form>
               )}
 
