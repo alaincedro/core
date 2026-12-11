@@ -9,17 +9,18 @@ This roadmap carries forward the existing product, code and decisions. It is not
 
 ## Current state
 
-- Strategic direction updated 10 December 2026: Client Revenue & Delivery OS for independent creative service professionals, with My Day as the daily command center. This is approved for validation and iterative development, not validated product-market fit. See `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIVERY_OS.md`.
-- The first My Day iteration now derives an action queue from existing task, proposed scope-change, project deadline and outstanding-balance records. It is evaluated when the local workspace is open; no background reminder capability is implied.
-
-- A deployed local-first freelancer workspace exists with pricing, clients, projects, proposals, tasks, expenses, invoices, persistent time tracking, project time budgets, scope-change tracking and estimated project contribution.
-- The design audit found that the current experience is a feature collection rather than a guided product journey. The Product Design Council and product-direction challenge now have authority to recommend a complete pivot.
-- Local backup/restore and workspace validation are implemented.
-- Subscription checkout infrastructure is prepared for Paddle, but no merchant credentials or live checkout test exist. Billing remains disabled.
-- New account registration remains closed by prior product decision. Public paid onboarding cannot be considered complete until secure account creation and recovery are decided and tested.
+- Product-owner platform direction: Core is intended to become a general B2B SaaS operating system for individuals, projects, businesses, teams and organizations. The initial customer segment is a go-to-market hypothesis, not an architecture restriction. Keep the data model and product extensible across industries.
+- The current strategic entry-point hypothesis remains the Client Revenue & Delivery OS for project-based service work. It is not validated product-market fit; see `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIVERY_OS.md`.
+- The deployed product now includes personal and organization workspaces, invitations and roles, organization-scoped data, compare-and-swap saves, backup/recovery, CRM, customer profiles and history, proposal sharing and response workflow, project/task management, assigned ownership, milestones, task priorities/dependencies/recurrence, notifications, management overview, global search and CSV exports.
+- The proposal flow supports secure client links and manual/client-recorded decisions. It does not claim legally binding e-signature. Email delivery is conditional on configured email service and successful provider response.
+- In-app notifications are derived from saved workspace records. There is no background scheduler or push delivery.
+- Subscription checkout infrastructure is prepared for Paddle, but live merchant approval, credentials, checkout acceptance tests and payout verification are not confirmed. Billing must remain disabled until those gates pass.
+- Cloudflare D1 is configured. R2 object storage is not enabled in `app/app.manifest.json` and the production deploy workflow does not currently bind an R2 bucket. Durable file attachments therefore remain an infrastructure-dependent task.
+- Account implementation and product decision documents currently disagree: the registration API creates a free, unverified account and a session when D1 is available; password login does not require email verification; password recovery requires a verified account and configured email delivery. Reconcile this implementation with Decision D-010 before publicly promoting self-service signup.
 - Legal/privacy/terms/refund materials are drafts only and must not be published as final legal policies.
 - No primary customer interviews, paid pilots, validated conversion, or retention evidence has been recorded. Market research so far is desk research.
-- The RWF 10,000 starting-capital ceiling applies. Default incremental spend is RWF 0.
+- Real multi-account browser acceptance, live proposal email delivery, live billing and complete accessibility testing remain unverified. CI and successful deployment do not replace these tests.
+- Production deployment runs automatically on pushes to `main` that change `app/**` or the deployment workflow; it can also be started manually.
 
 ## Execution sequence and gates
 
