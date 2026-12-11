@@ -156,7 +156,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
                 return json({ updated: true, clientId: latest.client_id, clientCreated: false });
               }
             }
-            return json({ updated: true, clientId: client.id, clientCreated });
+            return json({ updated: true, clientId: client.id, clientCreated, ...(clientCreated ? { client } : {}) });
           }
           if (paymentReference.length > 160 || (paymentStatus === "confirmed" && paymentReference.length < 2)) return json({ error: "Add a short payment reference before confirming payment." }, 400);
           const membership = await db().prepare(
