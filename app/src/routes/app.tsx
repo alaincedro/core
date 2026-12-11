@@ -1974,9 +1974,37 @@ function Workspace() {
                   <p className="mt-3 text-[10px] leading-4 text-[#8793A4]">In-app reminders update while Core is open. Email and push notifications are not enabled.</p>
                 </section>}
               </div>
-              <button onClick={() => setSection("Projects")} className="fos-primary-button min-h-10 rounded-xl px-4 text-xs">
-                <span aria-hidden="true" className="text-base leading-none">+</span><span className="hidden sm:inline">New project</span><span className="sm:hidden">New</span>
-              </button>
+              {section !== "More" && <button
+                type="button"
+                onClick={() => setSection(({
+                  Today: "Tasks",
+                  Leads: "Leads",
+                  Clients: "Clients",
+                  History: "Clients",
+                  Projects: "Projects",
+                  Tasks: "Tasks",
+                  "Time & Profit": "Time & Profit",
+                  Pricing: "Pricing",
+                  Proposals: "Proposals",
+                  Commerce: "Commerce",
+                } as Record<string, string>)[section] || "Today")}
+                className="fos-primary-button min-h-10 rounded-xl px-4 text-xs"
+              >
+                <span aria-hidden="true" className="text-base leading-none">+</span>
+                <span className="hidden sm:inline">{({
+                  Today: "New task",
+                  Leads: "Add lead",
+                  Clients: "Add client",
+                  History: "Add client",
+                  Projects: "New project",
+                  Tasks: "New task",
+                  "Time & Profit": "Record payment",
+                  Pricing: "Set pricing",
+                  Proposals: "New document",
+                  Commerce: "Add product",
+                } as Record<string, string>)[section] || "Create"}</span>
+                <span className="sm:hidden">New</span>
+              </button>}
               {accountServices && <a href="/account" aria-label="Account settings" className="grid h-10 w-10 place-items-center rounded-xl border border-[#DCE4EF] bg-white text-xs font-semibold text-[#62738B] hover:bg-[#F4F7FB]">{account ? account.email.slice(0,1).toUpperCase() : "A"}</a>}
             </div>
           </header>
