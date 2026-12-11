@@ -13,9 +13,9 @@ type OrganizationRow = {
 type Overview = {
   generatedAt: string;
   metrics: {
-    totalAccounts: number; verifiedAccounts: number; unverifiedAccounts: number;
-    privateWorkspaces: number; activeSessions: number; newAccountsLast7Days: number;
-    totalOrganizations: number;
+    totalAccounts: number | null; verifiedAccounts: number | null; unverifiedAccounts: number | null;
+    privateWorkspaces: number | null; activeSessions: number | null; newAccountsLast7Days: number | null;
+    totalOrganizations: number | null;
   };
   plans: { plan: string; count: number }[];
   accounts: AccountRow[];
@@ -134,8 +134,8 @@ function BlackDashboard() {
 
   const nav: { id: View; label: string; count?: number }[] = [
     { id: "overview", label: "Overview" },
-    { id: "accounts", label: "Accounts", count: data?.metrics.totalAccounts },
-    { id: "organizations", label: "Organizations", count: data?.metrics.totalOrganizations },
+    { id: "accounts", label: "Accounts", count: data?.metrics.totalAccounts ?? undefined },
+    { id: "organizations", label: "Organizations", count: data?.metrics.totalOrganizations ?? undefined },
     { id: "product", label: "Product inventory" },
     { id: "guide", label: "Platform guide" },
     { id: "operations", label: "Operations & releases" },
