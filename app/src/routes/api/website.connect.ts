@@ -41,8 +41,9 @@ export const Route = createFileRoute("/api/website/connect")({
           const user = await currentUser(request);
           if (!user) return json({ error: "Sign in required." }, 401);
           const organizationId = new URL(request.url).searchParams.get("organizationId") || "";
-          if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !(await membership(organizationId, user.id))) {
-            return json({ error: "Choose a workspace you belong to." }, 403);
+          const role = await membership(organizationId, user.id);
+          if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !role || !["owner", "admin"].includes(role.role)) {
+            return json({ error: "Only workspace owners and admins can view website connection details." }, 403);
           }
           const [forms, submissions] = await Promise.all([
             db().prepare("SELECT id,public_id,organization_id,name,website_domain,verification_token,verified_at,is_active,created_at FROM website_forms WHERE organization_id=? ORDER BY created_at DESC")
