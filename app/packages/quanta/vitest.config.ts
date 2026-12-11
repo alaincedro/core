@@ -1,4 +1,7 @@
 import { defineConfig } from 'vitest/config'
+import { fileURLToPath } from 'node:url'
+
+const testIconShims = fileURLToPath(new URL('./src/test-icons.tsx', import.meta.url))
 
 export default defineConfig({
   test: {
@@ -18,6 +21,14 @@ export default defineConfig({
         },
       },
       {
+        resolve: {
+          alias: [
+            {
+              find: new RegExp('^@higgsfield-ai/icons/.+$'),
+              replacement: testIconShims,
+            },
+          ],
+        },
         test: {
           name: 'components',
           environment: 'happy-dom',
@@ -31,7 +42,7 @@ export default defineConfig({
           },
           server: {
             deps: {
-              inline: [/use-sync-external-store/, /@base-ui\/react/],
+              inline: [new RegExp('use-sync-external-store'), new RegExp('@base-ui/react')],
             },
           },
         },

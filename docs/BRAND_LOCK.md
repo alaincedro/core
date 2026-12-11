@@ -1,16 +1,17 @@
 # Core — Brand Identity
 
-**Status: Approved**
-**Effective: 10 December 2026**
+**Status: Updated by Founder request**
+**Effective:** 11 December 2026
 
 Core is the product name for the independent business workspace previously called Freelancer OS.
 
 ## Identity
 - **Brand name:** Core
 - **Wordmark:** uppercase CORE, bold geometric sans-serif.
-- **Logo:** the approved interlocking ribbon mark with a central blue dot and cyan-to-blue gradient, implemented in `app/src/components/brand-logo.tsx`.
-- **Favicon:** `app/public/favicon.svg`, using the same standalone mark.
+- **Logo:** the Core Aperture mark — four open corner forms framing a central diamond and point. It represents focus, connected work and the central place where a business comes together.
+- **Favicon:** `app/public/favicon.svg`, using the standalone mark.
 - **Social artwork:** `app/public/core-cover.svg`.
+- **Shared implementation:** `app/src/components/brand-logo.tsx`.
 - **Design tokens:** `app/src/styles.css`.
 
 ## Palette
