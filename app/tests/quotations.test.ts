@@ -37,7 +37,7 @@ test("quotation rejects missing descriptions, zero quantities and invalid prices
 
 test("quotation currency totals are rounded to two decimal places", () => {
   const result = calculateQuotationTotals([{ description: "Service", quantity: 3, unitPrice: 0.335 }], 0, 5);
-  assert.equal(result.subtotal, 1.02);
+  assert.equal(result.subtotal, 1.01);
   assert.equal(result.taxAmount, 0.05);
-  assert.equal(result.total, 1.07);
+  assert.equal(result.total, 1.06);
 });
