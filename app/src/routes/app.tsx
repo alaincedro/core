@@ -721,9 +721,23 @@ function Workspace() {
     );
   }
   function exportWorkspace() {
+    if (!localDataValid && account) {
+      const raw = localStorage.getItem(`core-workspace-v2:${account.id}`);
+      if (raw) {
+        const url = URL.createObjectURL(new Blob([raw], { type: "application/json" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `core-device-recovery-${new Date().toISOString().slice(0, 10)}.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+        setBackupExported(true);
+        setNotice("A raw copy of the unreadable device data was downloaded. Keep it private; it may need recovery before it can be imported.");
+        return;
+      }
+    }
     const backup = {
-      product: "Core",
-      formatVersion: 4,
+      format: "core-workspace-backup",
+      version: 2,
       exportedAt: new Date().toISOString(),
       data: {
         clients,
@@ -981,10 +995,10 @@ function Workspace() {
             {cloudConflict && (
               <section role="alert" className="mb-6 rounded-2xl border border-[#D8A34A]/50 bg-[#FFF9ED] p-4 sm:p-5">
                 <h2 className="text-sm font-semibold text-[#68450C]">Two versions of this workspace were found</h2>
-                <p className="mt-1 max-w-3xl text-xs leading-5 text-[#765B2D]">Core has kept the copy on this device and the cloud copy separate. Download a backup before choosing. You can then keep this device's version or load the latest cloud version.</p>
+                <p className="mt-1 max-w-3xl text-xs leading-5 text-[#765B2D]">{localDataValid ? "Core has kept the copy on this device and the cloud copy separate. Download a backup before choosing. You can then keep this device's version or load the latest cloud version." : "The copy on this device could not be validated, so Core will not upload it. Download a raw recovery copy before loading the latest cloud version."}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <button onClick={exportWorkspace} className="min-h-10 rounded-xl border border-[#D8A34A]/60 bg-white px-4 text-xs font-semibold text-[#68450C]">Download device backup</button>
-                  <button onClick={() => void keepDeviceWorkspace()} className="min-h-10 rounded-xl bg-[#68450C] px-4 text-xs font-semibold text-white">Keep this device's version</button>
+                  <button onClick={() => void keepDeviceWorkspace()} disabled={!localDataValid} className="min-h-10 rounded-xl bg-[#68450C] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45">Keep this device's version</button>
                   <button onClick={useCloudWorkspace} disabled={!backupExported} className="min-h-10 rounded-xl border border-[#D8A34A]/60 bg-white px-4 text-xs font-semibold text-[#68450C] disabled:cursor-not-allowed disabled:opacity-45">Use cloud version</button>
                 </div>
                 {!backupExported && <p className="mt-2 text-[11px] text-[#765B2D]">Download the device backup before loading the cloud version.</p>}
