@@ -276,3 +276,41 @@ test("rejects customer profile fields beyond supported limits", () => {
   const tooLongNotes = { ...base, clients: base.clients.map((client) => ({ ...client, notes: "x".repeat(10_001) })) };
   assert.equal(validWorkspaceData(tooLongNotes), false);
 });
+
+
+test("accepts project milestones and ordered task dependencies", () => {
+  const base = validWorkspace();
+  const data = {
+    ...base,
+    projects: base.projects.map((project) => ({ ...project, milestones: [{ id: 20, title: "First review", due: "2026-12-15", done: false }] })),
+    tasks: [
+      { ...base.tasks[0], priority: "High" },
+      { id: 7, title: "Publish final files", projectId: 2, due: "2026-12-22", done: false, priority: "Urgent", dependsOnTaskId: 4 },
+    ],
+  };
+  assert.equal(validWorkspaceData(data), true);
+});
+
+test("rejects malformed milestones and invalid or cyclic task dependencies", () => {
+  const base = validWorkspace();
+  const malformedMilestone = {
+    ...base,
+    projects: base.projects.map((project) => ({ ...project, milestones: [{ id: 20, title: "Review", due: "", done: "yes" }] })),
+  };
+  assert.equal(validWorkspaceData(malformedMilestone), false);
+
+  const missingDependency = {
+    ...base,
+    tasks: [{ ...base.tasks[0], dependsOnTaskId: 99 }],
+  };
+  assert.equal(validWorkspaceData(missingDependency), false);
+
+  const cyclicDependencies = {
+    ...base,
+    tasks: [
+      { ...base.tasks[0], dependsOnTaskId: 7 },
+      { id: 7, title: "Publish", projectId: 2, due: "", done: false, dependsOnTaskId: 4 },
+    ],
+  };
+  assert.equal(validWorkspaceData(cyclicDependencies), false);
+});
