@@ -345,7 +345,7 @@ function AccountPage() {
                       {status.accountRegistrationEnabled && <button type="button" onClick={() => setAuthMode("register")} className="font-semibold text-[#4968E8]">Create an account</button>}
                     </> : <button type="button" onClick={() => setAuthMode("login")} className="font-semibold text-[#4968E8]">Already have an account? Sign in</button>}
                   </div>
-                  {!status.accountRegistrationEnabled && <p className="mt-4 rounded-xl bg-[#F4F7FB] p-3 text-xs leading-5 text-[#62738B]">New account registration is currently closed. To join a team, ask its organization administrator to invite you.</p>}
+                  {!status.accountRegistrationEnabled && <p className="mt-4 rounded-xl bg-[#F4F7FB] p-3 text-xs leading-5 text-[#62738B]">New account registration is currently closed. Existing verified Core accounts can join a team through an organization invitation.</p>}
                 </form>
               )}
 
