@@ -1115,6 +1115,81 @@ function Workspace() {
     }
   }
 
+  function saveProposalRecord() {
+    if (!proposal.client.trim() || !proposal.project.trim() || !proposal.deliverables.trim() || !proposal.amount || !Number.isFinite(Number(proposal.amount)) || Number(proposal.amount) <= 0) {
+      setNotice("Add a client, project title, deliverables and a valid investment before saving.");
+      setSection("Proposals");
+      return;
+    }
+    const linkedLead = proposal.leadId ? leads.find((lead) => lead.id === Number(proposal.leadId)) : undefined;
+    const record: SavedProposal = {
+      id: Math.max(Date.now(), ...savedProposals.map((item) => item.id + 1)),
+      leadId: linkedLead?.id ?? null,
+      client: proposal.client.trim(),
+      clientEmail: linkedLead?.email ?? "",
+      clientCompany: linkedLead?.company ?? "",
+      contactName: linkedLead?.name ?? proposal.client.trim(),
+      project: proposal.project.trim(),
+      deliverables: proposal.deliverables.trim(),
+      timeline: proposal.timeline.trim(),
+      amount: Number(proposal.amount),
+      terms: proposal.terms.trim(),
+      currency,
+      status: "Draft",
+      createdAt: new Date().toISOString(),
+    };
+    setSavedProposals((items) => [record, ...items]);
+    if (linkedLead) setLeads((items) => items.map((lead) => lead.id === linkedLead.id ? { ...lead, status: "Proposal" } : lead));
+    setNotice("Proposal saved. You can now track whether it is sent, accepted or declined.");
+  }
+
+  function updateSavedProposalStatus(id: number, status: SavedProposal["status"]) {
+    setSavedProposals((items) => items.map((item) => item.id === id ? { ...item, status, ...(status === "Sent" ? { sentAt: new Date().toISOString() } : {}) } : item));
+    setNotice(status === "Sent" ? "Proposal marked as sent." : "Proposal status updated.");
+  }
+
+  function acceptSavedProposal(record: SavedProposal) {
+    if (record.status === "Accepted" || record.projectId) {
+      setNotice("This proposal already has a project linked to it.");
+      return;
+    }
+    if (record.status === "Declined") {
+      setNotice("A declined proposal cannot be converted. Change its status first if the client has reconsidered.");
+      return;
+    }
+    const linkedLead = record.leadId ? leads.find((lead) => lead.id === record.leadId) : undefined;
+    const clientName = linkedLead?.name || record.contactName || record.client;
+    const clientCompany = linkedLead?.company || record.clientCompany || "";
+    const clientEmail = linkedLead?.email || record.clientEmail || "";
+    const existingClient = clients.find((client) =>
+      (clientEmail && client.email.toLowerCase() === clientEmail.toLowerCase()) ||
+      (client.name.toLowerCase() === clientName.toLowerCase() && client.company.toLowerCase() === clientCompany.toLowerCase()),
+    );
+    if (!existingClient) {
+      setClients((items) => [...items, { id: Math.max(Date.now(), ...items.map((item) => item.id + 1)), name: clientName, email: clientEmail, company: clientCompany }]);
+    }
+    const projectId = Math.max(Date.now(), ...projects.map((project) => project.id + 1));
+    const taskId = Math.max(Date.now() + 1, ...tasks.map((task) => task.id + 1));
+    setProjects((items) => [...items, {
+      id: projectId,
+      name: record.project,
+      client: clientCompany || record.client,
+      status: "Discovery",
+      value: record.amount,
+      due: "",
+      paymentDue: "",
+      paid: 0,
+      estimatedHours: 0,
+      scopeSummary: record.deliverables,
+      includedRevisions: 2,
+      usedRevisions: 0,
+    }]);
+    setTasks((items) => [...items, { id: taskId, title: "Confirm project kickoff and delivery plan", projectId, due: "", done: false }]);
+    setSavedProposals((items) => items.map((item) => item.id === record.id ? { ...item, status: "Accepted", acceptedAt: new Date().toISOString(), projectId } : item));
+    if (linkedLead) setLeads((items) => items.map((lead) => lead.id === linkedLead.id ? { ...lead, status: "Won" } : lead));
+    setSection("Projects");
+    setNotice("Accepted proposal converted into a project. The client record is linked and a kickoff task has been created.");
+  }
   function downloadProposal() {
     if (
       !proposal.client.trim() ||
