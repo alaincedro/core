@@ -11,6 +11,7 @@ import {
   sha256,
 } from "@/lib/accounts.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
+import { calculateQuotationTotals } from "@/lib/quotations";
 
 type SharedProposalRow = {
   proposal_id: number;
@@ -103,6 +104,21 @@ export const Route = createFileRoute("/api/proposals/share")({
           const proposals = Array.isArray(data.savedProposals) ? data.savedProposals as Record<string, unknown>[] : [];
           const proposal = proposals.find((item) => item.id === proposalId);
           if (!proposal) return json({ error: "This proposal no longer exists in the selected workspace." }, 404);
+          if (proposal.documentType === "quotation") {
+            const items = Array.isArray(proposal.lineItems) ? proposal.lineItems as { description: string; quantity: number; unitPrice: number }[] : [];
+            const subtotal = Number(proposal.subtotal || 0);
+            const discountAmount = Number(proposal.discountAmount || 0);
+            const taxAmount = Number(proposal.taxAmount || 0);
+            const taxable = subtotal - discountAmount;
+            const discountPercent = subtotal > 0 ? discountAmount / subtotal * 100 : 0;
+            const taxPercent = taxable > 0 ? taxAmount / taxable * 100 : 0;
+            const totals = calculateQuotationTotals(items, discountPercent, taxPercent);
+            if (!totals.valid || totals.subtotal !== subtotal || totals.discountAmount !== discountAmount ||
+              totals.taxAmount !== taxAmount || totals.total !== Number(proposal.amount) ||
+              totals.lineItems.some((item, index) => item.total !== Number((items[index] as { total?: number }).total ?? item.total))) {
+              return json({ error: "This quotation's saved totals do not match its line items. Reopen and save the quotation before sharing it." }, 409);
+            }
+          }
           if (["Accepted", "Declined"].includes(String(proposal.status)) || proposal.projectId) {
             return json({ error: "Only a draft or sent proposal can be shared for a client decision." }, 409);
           }
