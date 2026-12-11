@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { BrandLogo } from "@/components/brand-logo";
 import { useEffect, useState, type FormEvent } from "react";
 
-type Account = { id: string; email: string; plan: string };
+type Account = { id: string; email: string; plan: string; isAdmin?: boolean };
 type SystemStatus = {
   accountRegistrationEnabled?: boolean;
   passwordLoginEnabled?: boolean;
@@ -38,6 +38,13 @@ function AccountPage() {
   const [subscription, setSubscription] = useState<SubscriptionInfo | null>(null);
   const [message, setMessage] = useState("Checking account services…");
   const [busy, setBusy] = useState(false);
+  async function continueAfterAuth() {
+    const response = await fetch("/api/auth/me", { cache: "no-store" });
+    const payload = response.ok ? await response.json() : { user: null };
+    const requested = new URLSearchParams(window.location.search).get("next");
+    const safeRequested = requested && requested.startsWith("/") && !requested.startsWith("//") && !requested.includes("\\") ? requested : null;
+    window.location.replace(safeRequested || (payload.user?.isAdmin ? "/black" : "/app"));
+  }
 
   useEffect(() => {
     let active = true;
@@ -76,7 +83,7 @@ function AccountPage() {
           const response = await fetch("/api/auth/verify-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: verify }) });
           const payload = await response.json();
           if (!response.ok) throw new Error(payload.error || "This verification link is invalid or expired.");
-          window.location.replace("/app");
+          await continueAfterAuth();
           return;
         } catch (error) {
           if (active) setMessage(error instanceof Error ? error.message : "Could not verify your email.");
@@ -233,10 +240,10 @@ function AccountPage() {
               <p className="mt-1 text-xs text-[#62738B]">Account type: {account.plan}</p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <a
-                  href="/app"
+                  href={account.isAdmin ? "/black" : "/app"}
                   className="fos-primary-button rounded-full px-5 py-3 text-sm font-bold"
                 >
-                  Open workspace →
+                  {account.isAdmin ? "Open Black admin →" : "Open workspace →"}
                 </a>
                 <button
                   onClick={signOut}
