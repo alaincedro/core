@@ -1467,7 +1467,7 @@ function Workspace() {
                           <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#4968E8]">ACTION QUEUE</p>
                           <h3 className="mt-2 text-xl font-semibold">What needs your attention</h3>
                         </div>
-                        <span className="rounded-full bg-[#EAF0F8] px-3 py-1.5 text-xs font-semibold text-[#62738B]">{actions.length} priorities</span>
+                        <span className="rounded-full bg-[#EAF0F8] px-3 py-1.5 text-xs font-semibold text-[#62738B]">{actions.length + leadsDue.length} priorities</span>
                       </div>
                       {(actions.length > 0 || leadsDue.length > 0) ? (
                         <div className="mt-5 divide-y divide-[#DCE4EF]">
