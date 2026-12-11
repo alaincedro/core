@@ -57,7 +57,7 @@ export const Route = createFileRoute("/api/workspace")({
             return json({ error: "Workspace version is required. Refresh and try again." }, 428);
           }
           const expectedVersion = body.expectedVersion;
-          if (expectedVersion !== null && (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1)) {
+          if (expectedVersion !== null && (typeof expectedVersion !== "number" || !Number.isSafeInteger(expectedVersion) || expectedVersion < 1)) {
             return json({ error: "Invalid workspace version." }, 400);
           }
           const database = db();
