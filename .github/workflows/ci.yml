@@ -1,0 +1,45 @@
+name: Core CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "docs/**"
+      - ".github/workflows/ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Typecheck, tests and production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Install dependencies
+        working-directory: app
+        run: bun install --frozen-lockfile
+      - name: Typecheck application
+        working-directory: app
+        run: bun run typecheck
+      - name: Test core domain logic
+        working-directory: app
+        run: bun run test:core
+      - name: Test workspace packages
+        working-directory: app
+        run: bun run test:packages
+      - name: Build production application
+        working-directory: app
+        env:
+          HF_DESIGN_INSPECTOR: "1"
+        run: bun run build
