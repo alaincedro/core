@@ -29,6 +29,7 @@ const escapeHtml = (value: string) =>
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   })[character] || character);
 
+// @ts-expect-error This file route is registered when the route tree is generated during build.
 export const Route = createFileRoute("/api/black/invitations")({
   server: {
     handlers: {
