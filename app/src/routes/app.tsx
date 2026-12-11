@@ -1422,6 +1422,34 @@ function Workspace() {
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
               <button onClick={() => { setOrganizationError(""); setOrganizationModalOpen(true); }} className="min-h-10 rounded-xl border border-[#DCE4EF] bg-white px-3 text-xs font-semibold text-[#40516A] hover:bg-[#F7F9FC]">{activeOrganization?.name || "Organizations"}{organizations.length > 1 ? " · " + organizations.length : ""}</button>
+              <div className="relative">
+                <button type="button" onClick={() => setNotificationCenterOpen((open) => !open)} aria-label={"Notifications, " + unreadNotificationCount + " unread"} aria-expanded={notificationCenterOpen} className="relative grid h-10 w-10 place-items-center rounded-xl border border-[#DCE4EF] bg-white text-[#40516A] hover:bg-[#F7F9FC]">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+                  {unreadNotificationCount > 0 && <span className="absolute -right-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-[#B54747] px-1 text-[10px] font-bold text-white">{unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}</span>}
+                </button>
+                {notificationCenterOpen && <section role="dialog" aria-label="Notifications" className="absolute right-0 top-12 z-50 w-[min(92vw,390px)] rounded-2xl border border-[#DCE4EF] bg-white p-4 shadow-2xl">
+                  <div className="flex items-center justify-between gap-3"><div><h2 className="text-sm font-semibold">Notifications</h2><p className="mt-1 text-xs text-[#62738B]">{unreadNotificationCount} unread · {notificationItems.length} active</p></div><button type="button" onClick={() => setNotificationCenterOpen(false)} aria-label="Close notifications" className="h-8 w-8 rounded-lg border border-[#DCE4EF] text-[#62738B]">×</button></div>
+                  {unreadNotificationCount > 0 && <button type="button" onClick={() => setNotificationReadIds((current) => [...new Set([...current, ...notificationItems.map((item) => item.id)])].slice(-5000))} className="mt-3 text-xs font-semibold text-[#4968E8]">Mark all as read</button>}
+                  <div className="mt-3 max-h-[52vh] space-y-2 overflow-y-auto">
+                    {notificationItems.slice(0, 30).map((item) => {
+                      const isRead = notificationReadIds.includes(item.id);
+                      return <button type="button" key={item.id} onClick={() => { setNotificationReadIds((current) => current.includes(item.id) ? current : [...current, item.id].slice(-5000)); setSection(item.target); setNotificationCenterOpen(false); }} className={"block w-full rounded-xl p-3 text-left transition " + (isRead ? "bg-[#F7F9FC]" : "bg-[#EEF1FF] hover:bg-[#E6EAFF]")}>
+                        <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-bold uppercase tracking-[.12em] text-[#4968E8]">{item.category}</span><span className="text-[10px] text-[#8793A4]">{item.date || "Action needed"}</span></div>
+                        <p className="mt-1 text-xs font-semibold text-[#1B2A41]">{item.title}</p><p className="mt-1 text-xs leading-5 text-[#62738B]">{item.detail}</p>
+                      </button>;
+                    })}
+                    {!notificationItems.length && <p className="rounded-xl bg-[#F7F9FC] p-4 text-xs leading-5 text-[#62738B]">You are all caught up. New reminders will appear here when saved records need attention.</p>}
+                  </div>
+                  <details className="mt-3 border-t border-[#E7ECF3] pt-3">
+                    <summary className="cursor-pointer text-xs font-semibold text-[#62738B]">Notification preferences</summary>
+                    <p className="mt-2 text-[11px] leading-5 text-[#8793A4]">Choose which in-app reminders appear in this workspace.</p>
+                    <div className="mt-2 grid grid-cols-2 gap-2">
+                      {["Tasks", "Sales", "Projects", "Finance", "Proposals"].map((category) => <label key={category} className="flex items-center gap-2 text-xs text-[#40516A]"><input type="checkbox" checked={!mutedNotificationCategories.includes(category)} onChange={(event) => setMutedNotificationCategories((current) => event.target.checked ? current.filter((item) => item !== category) : [...new Set([...current, category])])} />{category}</label>)}
+                    </div>
+                  </details>
+                  <p className="mt-3 text-[10px] leading-4 text-[#8793A4]">In-app reminders update while Core is open. Email and push notifications are not enabled.</p>
+                </section>}
+              </div>
               <button onClick={() => setSection("Projects")} className="fos-primary-button min-h-10 rounded-xl px-4 text-xs">
                 <span aria-hidden="true" className="text-base leading-none">+</span><span className="hidden sm:inline">New project</span><span className="sm:hidden">New</span>
               </button>
