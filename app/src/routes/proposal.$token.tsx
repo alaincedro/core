@@ -28,7 +28,7 @@ export const Route = createFileRoute("/proposal/$token")({
 });
 
 function PublicProposalPage() {
-  const { token } = Route.useParams();
+  const { token } = Route.useParams({ strict: false }) as { token: string };
   const [proposal, setProposal] = useState<PublicProposal | null>(null);
   const [status, setStatus] = useState<"pending" | "accepted" | "declined" | "expired">("pending");
   const [loading, setLoading] = useState(true);
