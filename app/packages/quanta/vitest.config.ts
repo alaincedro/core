@@ -24,7 +24,7 @@ export default defineConfig({
         resolve: {
           alias: [
             {
-              find: /^@higgsfield-ai\\/icons\\/.+$/,
+              find: new RegExp('^@higgsfield-ai/icons/.+$'),
               replacement: publicIconBridge,
             },
           ],
