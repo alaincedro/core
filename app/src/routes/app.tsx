@@ -103,6 +103,7 @@ function Workspace() {
   const [clients, setClients] = useState<Client[]>([]);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [savedProposals, setSavedProposals] = useState<SavedProposal[]>([]);
+  const [historySearch, setHistorySearch] = useState("");
   const [newLead, setNewLead] = useState({ name: "", email: "", company: "", source: "Website", value: "", nextFollowUp: "" });
   const [projects, setProjects] = useState<Project[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -740,6 +741,7 @@ function Workspace() {
     { label: "My Day", target: "Today", icon: "home" },
     { label: "Leads", target: "Leads", icon: "clients" },
     { label: "Clients", target: "Clients", icon: "clients" },
+    { label: "History", target: "History", icon: "documents" },
     { label: "Projects", target: "Projects", icon: "projects" },
     { label: "Tasks", target: "Tasks", icon: "tasks" },
     { label: "Money", target: "Time & Profit", icon: "money" },
@@ -749,12 +751,13 @@ function Workspace() {
   const activeNavTarget = section === "Today" ? "Today"
     : section === "Leads" ? "Leads"
     : section === "Clients" ? "Clients"
+    : section === "History" ? "History"
     : section === "Projects" ? "Projects"
     : section === "Tasks" ? "Tasks"
     : section === "Time & Profit" || section === "Pricing" ? "Time & Profit"
     : section === "Proposals" ? "Proposals"
     : "More";
-  const mobileNavTarget = ["Today", "Leads", "Clients", "Projects", "Tasks"].includes(section) ? section : "More";
+  const mobileNavTarget = ["Today", "Leads", "Clients", "History", "Projects", "Tasks"].includes(section) ? section : "More";
   const entrySeconds = (entry: TimeEntry) => {
     const start = Date.parse(entry.startedAt);
     const end = entry.endedAt ? Date.parse(entry.endedAt) : clockNow;
@@ -1661,6 +1664,27 @@ function Workspace() {
                 </div>
               </div>
             )}
+            {section === "History" && (() => {
+              type HistoryItem = { id: string; kind: string; title: string; detail: string; date?: string; dateLabel: string; person: string; searchable: string };
+              const normalized = historySearch.trim().toLowerCase();
+              const items: HistoryItem[] = [
+                ...leads.map((lead) => ({ id: `lead-${lead.id}`, kind: "Lead", title: lead.name || lead.company || "Unnamed enquiry", detail: `${lead.company || "Individual"} · ${lead.email || "No email"} · ${lead.status} stage · Source: ${lead.source}`, date: lead.nextFollowUp || undefined, dateLabel: lead.nextFollowUp ? "Next follow-up" : "Follow-up not scheduled", person: lead.name, searchable: `${lead.name} ${lead.company} ${lead.email}` })),
+                ...clients.map((client) => ({ id: `client-${client.id}`, kind: "Client", title: client.name, detail: `${client.company || "Individual"} · ${client.email || "No email"} · Client record`, date: undefined, dateLabel: "Date not recorded", person: client.name, searchable: `${client.name} ${client.company} ${client.email}` })),
+                ...savedProposals.map((record) => ({ id: `proposal-${record.id}`, kind: "Proposal", title: record.project, detail: `${record.clientCompany || record.client} · ${money(record.amount, record.currency)} · ${record.status}`, date: record.acceptedAt || record.sentAt || record.createdAt, dateLabel: record.acceptedAt ? "Accepted" : record.sentAt ? "Marked sent" : "Created", person: record.contactName || record.client, searchable: `${record.project} ${record.client} ${record.contactName} ${record.clientCompany} ${record.clientEmail}` })),
+                ...projects.map((project) => ({ id: `project-${project.id}`, kind: "Project", title: project.name, detail: `${project.client} · ${project.status} · ${money(getProjectValue(project), currency)} project value`, date: project.due || undefined, dateLabel: project.due ? "Delivery due" : "Date not recorded", person: project.client, searchable: `${project.name} ${project.client}` })),
+                ...tasks.map((task) => ({ id: `task-${task.id}`, kind: "Task", title: task.title, detail: `${task.projectId ? projects.find((project) => project.id === task.projectId)?.name || "Project" : "General task"} · ${task.done ? "Completed" : "Open"}`, date: task.due || undefined, dateLabel: task.due ? "Due date" : "Date not recorded", person: task.projectId ? projects.find((project) => project.id === task.projectId)?.client || "" : "", searchable: `${task.title} ${projects.find((project) => project.id === task.projectId)?.name || ""} ${projects.find((project) => project.id === task.projectId)?.client || ""}` })),
+                ...paymentRecords.map((payment) => { const project = projects.find((item) => item.id === payment.projectId); return { id: `payment-${payment.id}`, kind: "Payment", title: `${money(payment.amount, currency)} received`, detail: `${project?.client || "Client not linked"} · ${project?.name || "Project not linked"} · ${payment.method}${payment.note ? ` · ${payment.note}` : ""}`, date: payment.date, dateLabel: "Payment recorded", person: project?.client || "", searchable: `${project?.client || ""} ${project?.name || ""} ${payment.method} ${payment.note}` }; }),
+                ...scopeChanges.map((change) => { const project = projects.find((item) => item.id === change.projectId); return { id: `change-${change.id}`, kind: "Scope change", title: change.title, detail: `${project?.client || "Client not linked"} · ${project?.name || "Project not linked"} · ${change.status} · ${money(change.fee, currency)}`, date: change.approvedAt || change.createdAt, dateLabel: change.approvedAt ? "Approved" : "Created", person: project?.client || "", searchable: `${change.title} ${change.description} ${project?.client || ""} ${project?.name || ""}` }; }),
+              ].filter((item) => !normalized || `${item.kind} ${item.title} ${item.detail} ${item.searchable}`.toLowerCase().includes(normalized)).sort((a, b) => (Date.parse(b.date || "") || 0) - (Date.parse(a.date || "") || 0));
+              return <div className="space-y-5">
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-[#4968E8]">CUSTOMER CONTEXT</p><h2 className="mt-2 text-2xl font-semibold tracking-tight">One history across the work.</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-[#62738B]">Find a person or company to see the connected leads, proposals, projects, tasks, payments and scope changes in this workspace.</p></div><div className="text-xs text-[#62738B]">{items.length} records</div></div>
+                <div className={panelClass}><label className="block text-xs font-semibold text-[#62738B]">Search customer, company, project or record<input className={`${inputClass} mt-2`} type="search" maxLength={200} placeholder="Start typing a name, email or company…" value={historySearch} onChange={(event) => setHistorySearch(event.target.value)} /></label></div>
+                <div className={panelClass}><div className="mb-4 flex items-center justify-between gap-3"><h3 className="text-sm font-semibold">Customer history</h3><span className="text-xs text-[#62738B]">{items.length} matching records</span></div>
+                  <div className="divide-y divide-[#E7ECF3]">{items.map((item) => <article key={item.id} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-[#EEF1FF] px-2.5 py-1 text-[10px] font-semibold text-[#4968E8]">{item.kind}</span><h4 className="text-sm font-semibold text-[#1B2A41]">{item.title}</h4></div><p className="mt-1 text-xs leading-5 text-[#62738B]">{item.detail}</p></div><div className="shrink-0 text-left sm:text-right"><p className="text-xs font-medium text-[#1B2A41]">{item.date ? new Date(`${item.date.slice(0, 10)}T12:00:00`).toLocaleDateString() : "—"}</p><p className="mt-1 text-[10px] text-[#8793A4]">{item.dateLabel}</p></div></article>)}{!items.length && <p className="py-8 text-center text-sm text-[#62738B]">{historySearch ? "No records match that search." : "Your customer history will appear here as you add leads, proposals, projects and payments."}</p>}</div>
+                </div>
+                <p className="text-[11px] leading-5 text-[#8793A4]">History is assembled from records currently saved in this workspace. Core does not invent missing dates or imply that a proposal was emailed or signed.</p>
+              </div>;
+            })()}
             {section === "Leads" && (
               <div className="space-y-5">
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
@@ -3017,8 +3041,8 @@ function Workspace() {
               </p>
             </div>
           </div>
-          <nav className="mobile-workspace-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-[#DCE4EF] bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden" aria-label="Workspace navigation">
-            {nav.filter((item) => ["Today", "Leads", "Clients", "Projects", "Tasks", "More"].includes(item.target)).map((item) => (
+          <nav className="mobile-workspace-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t border-[#DCE4EF] bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden" aria-label="Workspace navigation">
+            {nav.filter((item) => ["Today", "Leads", "Clients", "History", "Projects", "Tasks", "More"].includes(item.target)).map((item) => (
               <button key={item.label} onClick={() => setSection(item.target)} aria-current={mobileNavTarget === item.target ? "page" : undefined}
                 className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium transition ${mobileNavTarget === item.target ? "text-[#4968E8]" : "text-[#65758B]"}`}>
                 <span className={`grid h-6 w-8 place-items-center rounded-lg ${mobileNavTarget === item.target ? "bg-[#EEF1FF]" : ""}`}><WorkspaceIcon name={item.icon} /></span>
