@@ -1,34 +1,39 @@
 # Core — Account Launch Checklist
 
-## Implemented account model
+## Current implementation
 
-- Email + password registration and sign-in.
-- Email verification before an account can access the workspace.
-- Password recovery by time-limited, single-use email link.
-- Passwords stored as salted PBKDF2-HMAC-SHA-256 hashes (150,000 iterations (tuned for the Worker CPU budget; review and benchmark against the production runtime before increasing)); passwords are never stored or returned in plain text.
-- Minimum password length: 14 characters; recommend four unrelated words as a memorable passphrase.
-- Rate limits on registration, sign-in and password-recovery requests.
-- HttpOnly, Secure, SameSite session cookies; session tokens are stored hashed in D1.
-- Dashboard access requires a valid verified account session.
-- Free and Pro customer accounts have separate D1 workspace rows; each query is scoped to the authenticated user ID.
-- Browser backup storage is namespaced by account ID to avoid mixing workspaces on shared devices.
-- The old shared `alain` / `000000` demo credential is no longer exposed as a login path.
+- Email + password registration and sign-in routes exist.
+- When the D1 database binding is available, the registration status endpoint reports registration enabled.
+- Registration creates a free account with `email_verified=0` and immediately creates a session. The new account can use the workspace before verifying its email.
+- Password login currently does not require `email_verified=1`.
+- Consuming a valid magic sign-in link marks the account email as verified.
+- Password recovery is available only for verified accounts and requires configured email delivery.
+- Password reset links are time-limited and single-use; successful reset invalidates prior sessions and creates a new session.
+- Passwords are stored as salted PBKDF2-HMAC-SHA-256 hashes. The configured minimum password length is 14 characters.
+- Registration, sign-in and recovery endpoints apply rate limits.
+- Session cookies are HttpOnly, Secure and SameSite; session tokens are stored hashed in D1.
+- Workspace data is scoped to the authenticated user and organization. Browser backup storage is account-namespaced.
+- The old shared demo credential is not a valid login path.
 
-## Required production configuration
+## Product decision requiring reconciliation
 
-The current site has no configured email secrets. Before opening registration, configure these through the site's secure settings (never commit them to source or send them in chat):
+The current API behavior conflicts with Decision D-010 in `PRODUCT_DECISION_LOG.md`, which says new email account registration should remain closed until an explicit product decision.
 
-- `RESEND_API_KEY` — Resend API key for account verification and recovery emails.
-- `MAIL_FROM` — a verified sender address on a domain authorized in Resend.
+Do not assume that the code or the old decision document is authoritative. Before public promotion, the product owner must resolve this mismatch. If signup is intended to remain closed, enforce that server-side and in the status endpoint/UI. If self-service signup is approved, document the decision and complete abuse, verification, recovery and two-account isolation tests.
 
-Then deploy and confirm `/api/system/status` reports `accountRegistrationEnabled: true` and `passwordResetEnabled: true`. Send a real verification email, verify the account, sign out/in, request a password reset, and confirm that a second account cannot read or overwrite the first account's workspace.
+## Email and billing configuration
 
-## Release checks
+`/api/system/status` reports whether database-backed account functions and email links are enabled. Email links require the D1 binding plus the Resend API key and sender configuration. Do not infer that email is working merely because the route exists.
 
-- Apply the existing D1 schema containing `users`, `sessions`, `email_tokens`, `auth_limits` and `workspaces`.
-- Confirm `/app` redirects unauthenticated visitors to `/account`.
-- Confirm unverified accounts cannot create sessions.
-- Confirm password reset invalidates previous sessions.
-- Confirm service worker does not cache `/app` or `/account` responses.
-- Confirm account workspace GET/PUT uses the authenticated user ID and rejects demo identities.
-- Test registration, email verification, sign-in, sign-out, recovery, session expiry, rate limiting, and two-account isolation in production-like conditions before public launch.
+Paddle billing is a separate gate. Keep paid checkout disabled until merchant approval, correct environment credentials, signed webhook processing, cancellation/refund handling and a controlled transaction have been verified by the authorized adult business owner.
+
+## Required release checks
+
+- Confirm production `/api/system/status` values without exposing secrets.
+- Verify the intended registration policy is enforced by the server, not only hidden in the UI.
+- Test registration, unverified sign-in policy, magic-link verification, sign-in, sign-out, recovery, session expiry and rate limiting.
+- Test that password reset invalidates old sessions.
+- Confirm service worker does not cache private `/app` or `/account` responses.
+- Confirm workspace GET/PUT uses the authenticated user ID and rejects demo identities.
+- Use two separate test accounts to verify workspace and organization isolation, invitations, roles, member removal and concurrent-edit recovery.
+- Record browser acceptance evidence. CI passing is not a substitute for these tests.
