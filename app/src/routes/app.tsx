@@ -869,7 +869,7 @@ function Workspace() {
     : section === "Proposals" ? "Proposals"
     : section === "Commerce" ? "Commerce"
     : "More";
-  const mobileNavTarget = ["Today", "Leads", "Clients", "History", "Projects", "Tasks"].includes(section) ? section : "More";
+  const mobileNavTarget = ["Today", "Leads", "Clients", "History", "Projects", "Tasks", "Commerce"].includes(section) ? section : "More";
   const entrySeconds = (entry: TimeEntry) => {
     const start = Date.parse(entry.startedAt);
     const end = entry.endedAt ? Date.parse(entry.endedAt) : clockNow;
@@ -3987,8 +3987,8 @@ function Workspace() {
               </p>
             </div>
           </div>
-          <nav className="mobile-workspace-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t border-[#DCE4EF] bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden" aria-label="Workspace navigation">
-            {nav.filter((item) => ["Today", "Leads", "Clients", "History", "Projects", "Tasks", "More"].includes(item.target)).map((item) => (
+          <nav className="mobile-workspace-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-8 border-t border-[#DCE4EF] bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden" aria-label="Workspace navigation">
+            {nav.filter((item) => ["Today", "Leads", "Clients", "History", "Projects", "Tasks", "Commerce", "More"].includes(item.target)).map((item) => (
               <button key={item.label} onClick={() => setSection(item.target)} aria-current={mobileNavTarget === item.target ? "page" : undefined}
                 className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium transition ${mobileNavTarget === item.target ? "text-[#4968E8]" : "text-[#65758B]"}`}>
                 <span className={`grid h-6 w-8 place-items-center rounded-lg ${mobileNavTarget === item.target ? "bg-[#EEF1FF]" : ""}`}><WorkspaceIcon name={item.icon} /></span>
