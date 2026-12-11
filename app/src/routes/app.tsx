@@ -132,6 +132,7 @@ function Workspace() {
   const [paymentRecords, setPaymentRecords] = useState<PaymentRecord[]>([]);
   const [digitalProducts, setDigitalProducts] = useState<DigitalProduct[]>([]);
   const [productInput, setProductInput] = useState({ name: "", description: "", category: "", kind: "Download" as DigitalProduct["kind"], price: "" });
+  const [editingProductId, setEditingProductId] = useState<number | null>(null);
   const [notificationReadIds, setNotificationReadIds] = useState<string[]>([]);
   const [mutedNotificationCategories, setMutedNotificationCategories] = useState<string[]>([]);
   const [notificationCenterOpen, setNotificationCenterOpen] = useState(false);
@@ -457,6 +458,8 @@ function Workspace() {
       setScopeChanges([]);
       setPaymentRecords([]);
       setDigitalProducts([]);
+      setProductInput({ name: "", description: "", category: "", kind: "Download", price: "" });
+      setEditingProductId(null);
       setNotificationReadIds([]);
       setMutedNotificationCategories([]);
       setCurrency("USD");
@@ -1455,14 +1458,22 @@ function Workspace() {
       setNotice("This workspace has reached the 500-product catalog limit.");
       return;
     }
-    const product: DigitalProduct = {
-      id: Math.max(Date.now(), ...digitalProducts.map((item) => item.id + 1)),
-      name, description: productInput.description.trim(), category: productInput.category.trim(),
-      kind: productInput.kind, price, currency, status: "Draft", createdAt: new Date().toISOString(),
-    };
-    setDigitalProducts((items) => [...items, product]);
+    if (editingProductId !== null) {
+      setDigitalProducts((items) => items.map((item) => item.id === editingProductId
+        ? { ...item, name, description: productInput.description.trim(), category: productInput.category.trim(), kind: productInput.kind, price, currency }
+        : item));
+      setNotice("Product details updated.");
+    } else {
+      const product: DigitalProduct = {
+        id: Math.max(Date.now(), ...digitalProducts.map((item) => item.id + 1)),
+        name, description: productInput.description.trim(), category: productInput.category.trim(),
+        kind: productInput.kind, price, currency, status: "Draft", createdAt: new Date().toISOString(),
+      };
+      setDigitalProducts((items) => [...items, product]);
+      setNotice("Product added to your private catalog as a draft.");
+    }
     setProductInput({ name: "", description: "", category: "", kind: "Download", price: "" });
-    setNotice("Product added to your private catalog as a draft.");
+    setEditingProductId(null);
   }
 
   function recordPayment(project: Project) {
@@ -2305,7 +2316,7 @@ function Workspace() {
                       <label className="block text-xs text-[#62738B]">Price ({currency})
                         <input className={inputClass + " mt-2"} type="number" min="0" step="0.01" value={productInput.price} onChange={(e) => setProductInput((v) => ({ ...v, price: e.target.value }))} placeholder="0.00" />
                       </label>
-                      <button onClick={addDigitalProduct} className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold">Add product</button>
+                      <div className="flex gap-2"><button onClick={addDigitalProduct} className="fos-primary-button flex-1 rounded-xl px-4 py-3 text-sm font-bold">{editingProductId !== null ? "Save changes" : "Add product"}</button>{editingProductId !== null && <button onClick={() => { setEditingProductId(null); setProductInput({ name: "", description: "", category: "", kind: "Download", price: "" }); }} className="rounded-xl border border-[#DCE4EF] px-4 py-3 text-xs font-semibold">Cancel</button>}</div>
                     </div>
                   </div>
                   <div className={panelClass}>
@@ -2332,7 +2343,7 @@ function Workspace() {
                           </div>
                           <div className="mt-4 flex flex-wrap gap-2">
                             <button onClick={() => setDigitalProducts((items) => items.map((item) => item.id === product.id ? { ...item, status: item.status === "Active" ? "Draft" : "Active" } : item))} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">{product.status === "Active" ? "Move to draft" : "Mark active"}</button>
-                            <button onClick={() => { setProductInput({ name: product.name, description: product.description, category: product.category, kind: product.kind, price: String(product.price) }); setDigitalProducts((items) => items.filter((item) => item.id !== product.id)); setNotice("Product loaded into the form for editing. Save it to add the updated record."); }} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Edit</button>
+                            <button onClick={() => { setProductInput({ name: product.name, description: product.description, category: product.category, kind: product.kind, price: String(product.price) }); setEditingProductId(product.id); }} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Edit</button>
                             <button onClick={() => { if (confirm("Delete this product from the catalog?")) setDigitalProducts((items) => items.filter((item) => item.id !== product.id)); }} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Delete</button>
                           </div>
                         </article>
@@ -3943,6 +3954,9 @@ function Workspace() {
                         setTimeEntries([]);
                         setScopeChanges([]);
                         setPaymentRecords([]);
+                        setDigitalProducts([]);
+                        setProductInput({ name: "", description: "", category: "", kind: "Download", price: "" });
+                        setEditingProductId(null);
                         setNotificationReadIds([]);
                         setMutedNotificationCategories([]);
                         setRateInputs({
