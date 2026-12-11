@@ -1603,27 +1603,38 @@ function Workspace() {
     setNotice("Accepted proposal converted into a project. The client record is linked and a kickoff task has been created.");
   }
   function downloadProposal() {
-    if (
-      !proposal.client.trim() ||
-      !proposal.project.trim() ||
-      !proposal.deliverables.trim() ||
-      !proposal.amount ||
-      Number(proposal.amount) <= 0
-    ) {
-      setNotice(
-        "Add the client, project, deliverables and a valid investment before downloading the proposal.",
-      );
+    const isQuotation = proposal.documentType === "quotation";
+    const items = (proposal.lineItems || []).filter((item) => item.description.trim()).map((item) => ({
+      description: item.description.trim(),
+      quantity: Number(item.quantity),
+      unitPrice: Number(item.unitPrice),
+      total: Number(item.quantity) * Number(item.unitPrice),
+    }));
+    const subtotal = items.reduce((sum, item) => sum + item.total, 0);
+    const discount = subtotal * quotationDiscountPercent / 100;
+    const tax = (subtotal - discount) * quotationTaxPercent / 100;
+    const total = Math.round((subtotal - discount + tax + Number.EPSILON) * 100) / 100;
+    if (!proposal.client.trim() || !proposal.project.trim() ||
+      (isQuotation ? !items.length || items.some((item) => !Number.isFinite(item.quantity) || item.quantity <= 0 || !Number.isFinite(item.unitPrice) || item.unitPrice < 0) :
+        !proposal.deliverables.trim() || !proposal.amount || Number(proposal.amount) <= 0)) {
+      setNotice(isQuotation
+        ? "Add a client, title and at least one valid quotation item before downloading."
+        : "Add the client, project, deliverables and a valid investment before downloading the proposal.");
       setSection("Proposals");
       return;
     }
-    const escapeHtml = (value: string) =>
-      value.replace(
-        /[&<>"']/g,
-        (character) =>
-          ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character] ||
-          character,
-      );
-    const content = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(proposal.project)} — Project proposal</title><style>*{box-sizing:border-box}body{margin:0;padding:48px;background:#f4f4f0;color:#171a18;font:15px/1.65 Arial,sans-serif}.sheet{max-width:780px;margin:0 auto;padding:64px;background:white}header{border-bottom:2px solid #171a18;padding-bottom:28px}.eyebrow{font-size:11px;letter-spacing:.2em;font-weight:700;color:#65733d}h1{font-size:38px;line-height:1.12;letter-spacing:-.04em;margin:22px 0 8px}.muted{color:#70756f}section{margin-top:34px}h2{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#70756f}p{white-space:pre-wrap}.investment{font-size:32px;font-weight:700}.footer{margin-top:56px;padding-top:18px;border-top:1px solid #ddd;color:#777;font-size:11px}@media print{body{padding:0;background:white}.sheet{max-width:none;padding:0;box-shadow:none}@page{margin:18mm}}</style></head><body><main class="sheet"><header><div class="eyebrow">PROJECT PROPOSAL</div><h1>${escapeHtml(proposal.project)}</h1><div class="muted">Prepared for ${escapeHtml(proposal.client)}</div></header><section><h2>Scope & deliverables</h2><p>${escapeHtml(proposal.deliverables)}</p></section><section><h2>Timeline</h2><p>${escapeHtml(proposal.timeline || "To be agreed")}</p></section><section><h2>Project investment</h2><p class="investment">${escapeHtml(money(Number(proposal.amount), currency))}</p></section><section><h2>Terms</h2><p>${escapeHtml(proposal.terms || "To be agreed in writing before work begins.")}</p></section><div class="footer">Prepared with Core · ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div></main></body></html>`;
+    const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character] || character,
+    );
+    const title = isQuotation ? "Quotation" : "Project proposal";
+    const amount = isQuotation ? total : Number(proposal.amount);
+    const quoteNumber = `QT-${new Date().getFullYear()}-${String(Date.now()).slice(-6)}`;
+    const rows = items.map((item) =>
+      `<tr><td>${escapeHtml(item.description)}</td><td class="right">${escapeHtml(String(item.quantity))}</td><td class="right">${escapeHtml(money(item.unitPrice, currency))}</td><td class="right">${escapeHtml(money(item.total, currency))}</td></tr>`,
+    ).join("");
+    const quotationTable = `<table><thead><tr><th>Description</th><th class="right">Qty</th><th class="right">Unit price</th><th class="right">Total</th></tr></thead><tbody>${rows}</tbody></table><div class="totals"><div><span>Subtotal</span><strong>${escapeHtml(money(subtotal, currency))}</strong></div><div><span>Discount</span><strong>−${escapeHtml(money(discount, currency))}</strong></div><div><span>Tax</span><strong>${escapeHtml(money(tax, currency))}</strong></div><div class="grand"><span>Total</span><strong>${escapeHtml(money(total, currency))}</strong></div></div><p class="muted">Quotation number: ${quoteNumber}${proposal.validUntil ? " · Valid until " + escapeHtml(proposal.validUntil) : ""}</p>`;
+    const proposalContent = `<section><h2>Scope & deliverables</h2><p>${escapeHtml(proposal.deliverables)}</p></section><section><h2>Timeline</h2><p>${escapeHtml(proposal.timeline || "To be agreed")}</p></section><section><h2>Project investment</h2><p class="investment">${escapeHtml(money(amount, currency))}</p></section>`;
+    const content = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(proposal.project)} — ${title}</title><style>*{box-sizing:border-box}body{margin:0;padding:48px;background:#f4f4f0;color:#171a18;font:15px/1.65 Arial,sans-serif}.sheet{max-width:780px;margin:0 auto;padding:64px;background:white}header{border-bottom:2px solid #171a18;padding-bottom:28px}.eyebrow{font-size:11px;letter-spacing:.2em;font-weight:700;color:#65733d}h1{font-size:38px;line-height:1.12;letter-spacing:-.04em;margin:22px 0 8px}.muted{color:#70756f}section{margin-top:34px}h2{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#70756f}p{white-space:pre-wrap}.investment{font-size:32px;font-weight:700}table{width:100%;border-collapse:collapse;margin-top:32px}th,td{padding:12px 8px;border-bottom:1px solid #e4e6e2;text-align:left;font-size:13px}.right{text-align:right}.totals{margin:24px 0 0 auto;max-width:320px}.totals div{display:flex;justify-content:space-between;padding:6px 0}.grand{border-top:2px solid #171a18;margin-top:8px;padding-top:14px!important;font-size:18px}.footer{margin-top:56px;padding-top:18px;border-top:1px solid #ddd;color:#777;font-size:11px}@media print{body{padding:0;background:white}.sheet{max-width:none;padding:0;box-shadow:none}@page{margin:18mm}}</style></head><body><main class="sheet"><header><div class="eyebrow">CORE / ${isQuotation ? "QUOTATION" : "PROJECT PROPOSAL"}</div><h1>${escapeHtml(proposal.project)}</h1><div class="muted">Prepared for ${escapeHtml(proposal.client)}</div></header>${isQuotation ? quotationTable : proposalContent}${proposal.terms.trim() ? `<section><h2>Terms & notes</h2><p>${escapeHtml(proposal.terms)}</p></section>` : ""}<div class="footer">Prepared with Core · ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div></main></body></html>`;
     const printWindow = window.open("", "_blank");
     if (printWindow) {
       printWindow.onload = () => printWindow.print();
@@ -1631,16 +1642,16 @@ function Workspace() {
       printWindow.document.write(content);
       printWindow.document.close();
       printWindow.focus();
-      setNotice("Print view opened. Choose Save as PDF in the print dialog to export a PDF copy.");
+      setNotice("Print view opened. Choose Save as PDF in the print dialog.");
       return;
     }
     const url = URL.createObjectURL(new Blob([content], { type: "text/html;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = "project-proposal.html";
+    a.download = isQuotation ? "core-quotation.html" : "project-proposal.html";
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setNotice("Your browser blocked the print window, so a print-ready HTML copy was downloaded instead.");
+    setNotice("Your browser blocked the print window, so a print-ready HTML copy was downloaded.");
   }
 
   function downloadInvoice(project: Project) {
