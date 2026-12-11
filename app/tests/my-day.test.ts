@@ -35,7 +35,7 @@ test("prioritizes approvals, overdue tasks, due-today work and overdue payments"
   assert.equal(actions[3]?.title, "$500.00 outstanding");
 });
 
-test("excludes completed work, completed projects and fully paid balances", () => {
+test("excludes completed tasks and fully paid balances but retains collections due", () => {
   const actions = buildMyDayActions({
     today: "2026-12-11",
     weekEnd: "2026-12-18",
@@ -49,7 +49,7 @@ test("excludes completed work, completed projects and fully paid balances", () =
     formatMoney,
   });
 
-  assert.deepEqual(actions, []);
+  assert.deepEqual(actions.map((action) => action.key), ["balance-1"]);
 });
 
 test("keeps the queue short and preserves priority order", () => {
