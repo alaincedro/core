@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 
 type AccountRow = {
@@ -76,7 +76,7 @@ function BlackDashboard() {
   const filteredOrganizations = useMemo(() => (data?.organizations || []).filter((item) =>
     !needle || item.name.toLowerCase().includes(needle) || item.ownerEmail.toLowerCase().includes(needle) || item.type.toLowerCase().includes(needle)), [data, needle]);
 
-  async function createInvitation(event: React.FormEvent<HTMLFormElement>) {
+  async function createInvitation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setInviteBusy(true); setInviteError(""); setInviteNotice(""); setInviteUrl("");
     try {
       const response = await fetch("/api/black/invitations", {
