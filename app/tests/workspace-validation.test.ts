@@ -377,3 +377,27 @@ test("rejects malformed digital products and duplicate product identifiers", () 
   };
   assert.equal(validWorkspaceData(duplicate), false);
 });
+
+test("accepts private file metadata on digital products", () => {
+  const data = {
+    ...validWorkspace(),
+    digitalProducts: [{
+      id: 20, name: "Brand kit", description: "", category: "Design", kind: "Template",
+      price: 29, currency: "USD", status: "Draft", createdAt: "2026-12-11T12:00:00.000Z",
+      file: { name: "brand-kit.zip", contentType: "application/zip", sizeBytes: 1024 },
+    }],
+  };
+  assert.equal(validWorkspaceData(data), true);
+});
+
+test("rejects invalid private file metadata on digital products", () => {
+  const data = {
+    ...validWorkspace(),
+    digitalProducts: [{
+      id: 20, name: "Brand kit", description: "", category: "Design", kind: "Template",
+      price: 29, currency: "USD", status: "Draft", createdAt: "2026-12-11T12:00:00.000Z",
+      file: { name: "", contentType: "application/zip", sizeBytes: 30 * 1024 * 1024 },
+    }],
+  };
+  assert.equal(validWorkspaceData(data), false);
+});
