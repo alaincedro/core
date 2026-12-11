@@ -5,285 +5,450 @@ export const Route = createFileRoute("/")({
   head: () => ({
     links: [{ rel: "canonical", href: "https://core.crt.rw/" }],
     meta: [
-      { title: "Core — One workspace for work that moves business forward" },
+      { title: "Core — Run your work in one connected workspace" },
       {
         name: "description",
         content:
-          "Core connects clients, proposals, projects, tasks, teams and financial tracking in one flexible workspace for businesses and organizations.",
+          "Core connects customers, proposals, projects, tasks, teams and business records in one flexible workspace for businesses and organizations.",
       },
+      { property: "og:title", content: "Core — Run your work in one connected workspace" },
+      {
+        property: "og:description",
+        content:
+          "From the first opportunity to the final delivery, keep your people, work and business records connected with Core.",
+      },
+      { property: "og:type", content: "website" },
     ],
   }),
   component: Index,
 });
 
-const capabilities = [
+const platformAreas = [
   {
     number: "01",
-    title: "Client relationships",
+    name: "Customer relationships",
+    eyebrow: "CRM",
     description:
-      "Keep client and prospect records together with contact details, ownership, pipeline context and a shared history of activity.",
-    detail: "CRM · Profiles · Activity history",
+      "Keep people, organizations, contact details, opportunities and relationship activity in one shared place.",
+    outcome: "Know who you are working with and what needs attention.",
   },
   {
     number: "02",
-    title: "Proposals and quotations",
+    name: "Proposals and quotations",
+    eyebrow: "AGREE",
     description:
-      "Prepare clear proposals and itemized quotations, share secure review links, and keep client decisions connected to the work.",
-    detail: "Documents · Pricing · Client review",
+      "Prepare proposals and itemized quotations, share them for review, and keep the decision connected to the work.",
+    outcome: "Make scope, pricing and client decisions easier to follow.",
   },
   {
     number: "03",
-    title: "Projects and delivery",
+    name: "Projects and delivery",
+    eyebrow: "DELIVER",
     description:
-      "Turn approved work into projects with budgets, milestones, priorities, dependencies, timelines and scope changes.",
-    detail: "Projects · Milestones · Time tracking",
+      "Organize approved work with budgets, milestones, priorities, timelines, dependencies and scope changes.",
+    outcome: "Give every commitment a visible plan.",
   },
   {
     number: "04",
-    title: "Tasks and accountability",
+    name: "Tasks and team coordination",
+    eyebrow: "COORDINATE",
     description:
-      "Give work an owner, a due date and a clear next step. Keep daily priorities and follow-ups visible across the team.",
-    detail: "My Day · Assignments · Notifications",
+      "Assign owners, set due dates and keep daily priorities and follow-ups visible across the team.",
+    outcome: "Make the next action clear to the people doing the work.",
   },
   {
     number: "05",
-    title: "Financial visibility",
+    name: "Business and financial records",
+    eyebrow: "UNDERSTAND",
     description:
-      "Track project value, recorded payments and expenses. Review project economics and export your records when needed.",
-    detail: "Budgets · Payments recorded · Expenses",
+      "Track project value, expenses and manually recorded payments, then review project performance.",
+    outcome: "Keep the business context close to the work.",
   },
   {
     number: "06",
-    title: "Teams and organizations",
+    name: "Workspaces and roles",
+    eyebrow: "WORK TOGETHER",
     description:
-      "Work in a private personal space or a shared organization workspace with invitations, memberships and roles.",
-    detail: "Workspaces · Memberships · Roles",
+      "Use a private workspace or invite people into a shared organization workspace with memberships and roles.",
+    outcome: "Bring the right people into the same operating picture.",
   },
 ];
 
-const steps = [
+const workflow = [
   {
     number: "01",
-    title: "Bring the work together",
+    title: "Capture the opportunity",
     description:
-      "Create a client record, keep the relationship history close and make the next opportunity visible.",
+      "Create a customer record, keep the conversation context and make the next step visible.",
+    label: "CUSTOMER",
   },
   {
     number: "02",
-    title: "Agree on what comes next",
+    title: "Make the agreement clear",
     description:
-      "Build a proposal or quotation, share it with your client and record their response.",
+      "Set out the scope and price in a proposal or quotation, then keep the response with the record.",
+    label: "PROPOSAL",
   },
   {
     number: "03",
-    title: "Deliver with clarity",
+    title: "Turn the agreement into action",
     description:
-      "Move approved work into a project, organize tasks and milestones, and give every responsibility an owner.",
+      "Organize the project, break delivery into tasks and milestones, and assign responsibility.",
+    label: "PROJECT",
   },
   {
     number: "04",
-    title: "See the business clearly",
+    title: "Keep the business in view",
     description:
-      "Keep project costs, expenses and recorded payments in view, then use the information to make better decisions.",
+      "Review progress, expenses, project value and payments your team has recorded.",
+    label: "OVERVIEW",
+  },
+];
+
+const audiences = [
+  {
+    title: "Businesses",
+    description:
+      "Connect customer relationships, commercial work, delivery and operational records.",
+  },
+  {
+    title: "Teams",
+    description:
+      "Give people shared context, clear responsibilities and a view of what is moving.",
+  },
+  {
+    title: "Projects",
+    description:
+      "Bring scope, budgets, milestones, tasks and delivery information together.",
+  },
+  {
+    title: "Organizations",
+    description:
+      "Create a structured workspace for the way your organization operates.",
+  },
+];
+
+const faqs = [
+  {
+    question: "Who is Core built for?",
+    answer:
+      "Core is designed as a flexible workspace for businesses, teams, projects and organizations. It is not limited to one industry or one type of work.",
+  },
+  {
+    question: "What can I manage in Core?",
+    answer:
+      "Core brings customer records, proposals and quotations, projects, tasks, team workspaces and business financial records into one connected environment.",
+  },
+  {
+    question: "Can I start on my own and add a team later?",
+    answer:
+      "Yes. You can begin in a private workspace and use an organization workspace when you are ready to work with others.",
+  },
+  {
+    question: "Does Core process card payments?",
+    answer:
+      "Not currently. Core lets you record payments and expenses for business visibility; it is not a card-payment processor.",
+  },
+  {
+    question: "Does a quotation from Core certify a tax invoice?",
+    answer:
+      "No. Quotation calculations use the tax rate entered by the user. They do not certify a tax invoice or replace your applicable accounting and tax requirements.",
   },
 ];
 
 function Index() {
   return (
-    <main className="min-h-dvh overflow-hidden bg-[#F7F9FC] text-[#17243A]">
-      <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-10">
-        <a href="/" className="rounded-xl transition-opacity hover:opacity-80" aria-label="Core public home">
-          <BrandLogo markSize={40} />
-        </a>
-        <nav className="hidden items-center gap-8 text-sm font-medium text-[#64748B] md:flex" aria-label="Main navigation">
-          <a href="#platform" className="transition hover:text-[#17243A]">Platform</a>
-          <a href="#workflow" className="transition hover:text-[#17243A]">How it works</a>
-          <a href="#teams" className="transition hover:text-[#17243A]">Who it is for</a>
-        </nav>
-        <div className="flex items-center gap-3 sm:gap-5">
-          <a href="/account" className="hidden text-sm font-semibold text-[#52627A] transition hover:text-[#17243A] sm:inline-flex">Sign in</a>
-          <a href="/account?mode=register" className="fos-primary-button rounded-full px-5 py-3 text-sm font-bold">
-            Get started <span aria-hidden="true">↗</span>
+    <main className="min-h-dvh overflow-hidden bg-white text-[#14233B]">
+      <header className="sticky top-0 z-40 border-b border-[#E8EDF4] bg-white/95 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8 lg:px-10">
+          <a href="/" aria-label="Core home" className="shrink-0 transition-opacity hover:opacity-80">
+            <BrandLogo markSize={38} />
           </a>
+          <nav className="hidden items-center gap-8 text-[13px] font-semibold text-[#65748A] lg:flex" aria-label="Main navigation">
+            <a href="#platform" className="transition hover:text-[#14233B]">Platform</a>
+            <a href="#workflow" className="transition hover:text-[#14233B]">How it works</a>
+            <a href="#who-its-for" className="transition hover:text-[#14233B]">Who it’s for</a>
+            <a href="#questions" className="transition hover:text-[#14233B]">FAQ</a>
+          </nav>
+          <div className="flex items-center gap-3">
+            <a href="/account" className="hidden px-3 py-2 text-[13px] font-semibold text-[#52627A] transition hover:text-[#14233B] sm:inline-flex">Sign in</a>
+            <a href="/account?mode=register" className="fos-primary-button inline-flex items-center gap-2 rounded-full px-5 py-3 text-[13px] font-bold">
+              Create workspace <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
       </header>
 
-      <section className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-24 pt-14 sm:px-8 lg:grid-cols-[1.04fr_.96fr] lg:px-10 lg:pb-32 lg:pt-24">
-        <div>
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#4968E8]/20 bg-[#EEF1FF] px-3.5 py-2 text-xs font-bold uppercase tracking-[.15em] text-[#4968E8]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#4968E8]" />
-            One workspace. Connected work.
+      <section className="relative isolate overflow-hidden bg-[#101D32] text-white">
+        <div className="pointer-events-none absolute -right-40 -top-48 h-[34rem] w-[34rem] rounded-full bg-[#4968E8]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-72 left-[28%] h-[36rem] w-[36rem] rounded-full bg-[#2A8F83]/10 blur-3xl" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-16 sm:px-8 sm:pb-24 sm:pt-20 lg:grid-cols-[.92fr_1.08fr] lg:px-10 lg:pb-28 lg:pt-24">
+          <div className="max-w-2xl">
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.06] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[.18em] text-[#B9C8FF]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#91A5FF]" />
+              A connected workspace for business
+            </div>
+            <h1 className="max-w-2xl text-[2.8rem] font-semibold leading-[1.04] tracking-[-.055em] sm:text-6xl lg:text-[4.35rem]">
+              Run your work.
+              <br />
+              <span className="text-[#9EAEFF]">Not around it.</span>
+            </h1>
+            <p className="mt-7 max-w-xl text-base leading-8 text-[#C0CAD9] sm:text-lg">
+              Core brings customers, proposals, projects, tasks, teams and business records into one connected workspace—so your organization can move from the first opportunity to the finished work with less fragmentation.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <a href="/account?mode=register" className="inline-flex items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-bold text-[#14233B] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#EEF2FF]">
+                Get started with Core <span aria-hidden="true">↗</span>
+              </a>
+              <a href="#platform" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-4 text-sm font-semibold text-white transition hover:bg-white/10">
+                Explore the platform
+              </a>
+            </div>
+            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-xs text-[#AAB8CA]">
+              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#70C7A1]" /> Start with a private workspace</span>
+              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#70C7A1]" /> Add your team when ready</span>
+            </div>
           </div>
-          <h1 className="fos-type-display max-w-3xl">
-            Bring your work together.
-            <br />
-            <span className="text-[#4968E8]">Move forward with clarity.</span>
-          </h1>
-          <p className="mt-7 max-w-xl text-base leading-8 text-[#64748B] sm:text-lg">
-            Core brings clients, proposals, projects, tasks, teams and financial tracking into one connected workspace. See what is happening, what needs attention and what comes next.
-          </p>
-          <div className="mt-9 flex flex-wrap items-center gap-4">
-            <a href="/account?mode=register" className="fos-primary-button rounded-full px-7 py-4 text-sm font-bold">
-              Create your free account <span aria-hidden="true">↗</span>
-            </a>
-            <a href="#platform" className="rounded-full px-3 py-4 text-sm font-semibold text-[#64748B] transition hover:text-[#17243A]">
-              Explore the platform
-            </a>
-          </div>
-          <p className="mt-6 max-w-lg text-xs leading-6 text-[#718096]">
-            Start with a private workspace. Add your team and organize more of your operation as you grow.
-          </p>
-        </div>
 
-        <div className="relative">
-          <div className="absolute -inset-5 rounded-[2.5rem] bg-[#4968E8]/[.08] blur-2xl" aria-hidden="true" />
-          <div className="relative overflow-hidden rounded-[1.8rem] border border-[#DCE4EF] bg-white p-5 shadow-[0_28px_90px_rgba(35,55,95,.12)] sm:p-7">
-            <div className="flex items-center justify-between border-b border-[#E8EDF4] pb-5">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[.16em] text-[#4968E8]">The Core workspace</p>
-                <p className="mt-1 text-sm font-semibold text-[#17243A]">A connected view of your operation</p>
-              </div>
-              <span className="rounded-full bg-[#EDF7F2] px-3 py-1.5 text-[11px] font-semibold text-[#287653]">Your workspace</span>
-            </div>
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-[#F4F7FB] p-4">
-                <p className="text-xs text-[#718096]">Client relationships</p>
-                <p className="mt-2 text-lg font-semibold text-[#17243A]">Connected</p>
-                <p className="mt-1 text-xs text-[#718096]">Profiles and activity</p>
-              </div>
-              <div className="rounded-2xl bg-[#F4F7FB] p-4">
-                <p className="text-xs text-[#718096]">Projects and delivery</p>
-                <p className="mt-2 text-lg font-semibold text-[#17243A]">In view</p>
-                <p className="mt-1 text-xs text-[#718096]">Tasks and milestones</p>
-              </div>
-            </div>
-            <div className="mt-4 rounded-2xl border border-[#E1E8F1] p-4 sm:p-5">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-semibold text-[#17243A]">From first contact to completed work</p>
-                <span className="text-[10px] font-semibold uppercase tracking-[.12em] text-[#8A97A9]">Workflow</span>
-              </div>
-              <div className="mt-5 space-y-3">
-                {[
-                  ["01", "Client", "Relationship and opportunity"],
-                  ["02", "Proposal", "Scope, price and client response"],
-                  ["03", "Project", "Plan, milestones and delivery"],
-                  ["04", "Business view", "Expenses and recorded payments"],
-                ].map(([number, title, description], index) => (
-                  <div key={number} className="flex items-center gap-3">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#EEF1FF] text-xs font-bold text-[#4968E8]">{number}</span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-[#25344B]">{title}</p>
-                      <p className="mt-0.5 text-xs text-[#718096]">{description}</p>
-                    </div>
-                    {index < 3 && <span className="text-[#A3AEC0]" aria-hidden="true">↗</span>}
+          <div className="relative mx-auto w-full max-w-[660px]">
+            <div className="absolute -inset-5 rounded-[2rem] bg-[#8EA2FF]/10 blur-2xl" />
+            <div className="relative overflow-hidden rounded-[1.35rem] border border-white/15 bg-[#F7F9FC] text-[#14233B] shadow-[0_35px_100px_rgba(0,0,0,.38)]">
+              <div className="flex items-center justify-between border-b border-[#E6EBF2] bg-white px-4 py-3.5 sm:px-5">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-8 w-8 place-items-center rounded-lg bg-[#17243A] text-xs font-bold text-white">C</div>
+                  <div>
+                    <p className="text-xs font-bold">Workspace overview</p>
+                    <p className="mt-0.5 text-[10px] text-[#8793A4]">Illustrative product view</p>
                   </div>
-                ))}
+                </div>
+                <span className="rounded-full bg-[#EDF7F2] px-3 py-1.5 text-[10px] font-semibold text-[#287653]">All areas connected</span>
+              </div>
+              <div className="grid grid-cols-[112px_1fr] sm:grid-cols-[148px_1fr]">
+                <aside className="border-r border-[#E6EBF2] bg-white px-3 py-4 sm:px-4">
+                  <p className="px-2 text-[9px] font-bold uppercase tracking-[.15em] text-[#A0AABC]">Workspace</p>
+                  <div className="mt-3 space-y-1">
+                    {["Overview", "Customers", "Proposals", "Projects", "Tasks", "Reports"].map((item, index) => (
+                      <div key={item} className={`flex items-center gap-2 rounded-lg px-2 py-2 text-[10px] font-semibold ${index === 0 ? "bg-[#EEF1FF] text-[#4968E8]" : "text-[#718096]"}`}>
+                        <span className={`h-1.5 w-1.5 rounded-sm ${index === 0 ? "bg-[#4968E8]" : "bg-[#C5CEDA]"}`} />
+                        {item}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-8 rounded-lg bg-[#F4F6FA] p-2.5">
+                    <p className="text-[9px] font-bold text-[#52627A]">Your organization</p>
+                    <p className="mt-1 text-[8px] leading-4 text-[#8A97A9]">People and work in one place</p>
+                  </div>
+                </aside>
+                <div className="min-w-0 p-3 sm:p-5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-[9px] font-bold uppercase tracking-[.14em] text-[#8793A4]">Good morning</p>
+                      <h2 className="mt-1 text-base font-bold tracking-[-.03em] sm:text-xl">Your work, at a glance.</h2>
+                    </div>
+                    <span className="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1.5 text-[8px] font-semibold text-[#718096]">My workspace</span>
+                  </div>
+                  <div className="mt-4 grid grid-cols-3 gap-2">
+                    {[
+                      ["Customers", "Records"],
+                      ["Projects", "Delivery"],
+                      ["Tasks", "Next actions"],
+                    ].map(([name, detail]) => (
+                      <div key={name} className="rounded-xl border border-[#E5EAF1] bg-white p-2.5 sm:p-3">
+                        <p className="text-[9px] text-[#8793A4]">{name}</p>
+                        <p className="mt-1 text-[11px] font-bold sm:text-sm">{detail}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-3 rounded-xl border border-[#E5EAF1] bg-white p-3 sm:p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[10px] font-bold sm:text-xs">A connected workflow</p>
+                      <span className="text-[8px] font-semibold uppercase tracking-[.1em] text-[#8793A4]">From start to finish</span>
+                    </div>
+                    <div className="mt-4 space-y-2.5">
+                      {[
+                        ["01", "Customer", "Keep the relationship and opportunity"],
+                        ["02", "Proposal", "Agree on scope and price"],
+                        ["03", "Project", "Plan and coordinate delivery"],
+                        ["04", "Business records", "Review costs and recorded payments"],
+                      ].map(([number, title, detail], index) => (
+                        <div key={number} className="flex items-center gap-2.5">
+                          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#EEF1FF] text-[9px] font-bold text-[#4968E8]">{number}</span>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[10px] font-bold sm:text-[11px]">{title}</p>
+                            <p className="mt-0.5 truncate text-[8px] text-[#8793A4] sm:text-[9px]">{detail}</p>
+                          </div>
+                          {index < 3 && <span className="text-[10px] text-[#A2AEC0]">↗</span>}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between rounded-xl bg-[#17243A] px-3 py-2.5 text-white">
+                    <span className="text-[9px] text-white/75">One view. Shared context.</span>
+                    <span className="text-[9px] font-bold">CORE</span>
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="mt-4 flex items-center justify-between rounded-xl bg-[#17243A] px-4 py-3 text-white">
-              <span className="text-xs font-medium text-white/75">One place to see what comes next</span>
-              <span className="text-xs font-bold">Core <span aria-hidden="true">↗</span></span>
-            </div>
+            <p className="relative mt-3 text-center text-[10px] text-[#8F9DB1]">Illustrative interface preview. Product areas shown are subject to the features available in your workspace.</p>
           </div>
         </div>
       </section>
 
-      <section id="platform" className="scroll-mt-8 border-y border-[#E1E8F1] bg-white px-5 py-20 sm:px-8 lg:py-24">
+      <section className="border-b border-[#E8EDF4] bg-white">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-5 py-8 sm:px-8 md:grid-cols-4 lg:px-10">
+          {[
+            ["CUSTOMERS", "Relationships and opportunities"],
+            ["AGREEMENTS", "Proposals and quotations"],
+            ["DELIVERY", "Projects, tasks and milestones"],
+            ["OVERVIEW", "Business and financial records"],
+          ].map(([label, description]) => (
+            <div key={label} className="border-l-2 border-[#4968E8] pl-3">
+              <p className="text-[10px] font-bold tracking-[.14em] text-[#4968E8]">{label}</p>
+              <p className="mt-1.5 text-xs leading-5 text-[#64748B]">{description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="platform" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto max-w-7xl">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[.2em] text-[#4968E8]">The platform</p>
-            <h2 className="mt-4 text-3xl font-semibold tracking-[-.04em] sm:text-5xl">The parts of work should work together.</h2>
-            <p className="mt-5 text-sm leading-7 text-[#64748B] sm:text-base">
-              Stop scattering essential information across disconnected tools. Core connects the records and everyday workflows that help a team move from an idea to delivered work.
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#4968E8]">One connected platform</p>
+              <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">The work is connected.<br />Your tools should be too.</h2>
+            </div>
+            <p className="max-w-md text-sm leading-7 text-[#64748B]">
+              Core brings the essential parts of running and delivering work into one place. Each area has a purpose—and the context carries through.
             </p>
           </div>
-          <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-[#E1E8F1] bg-[#E1E8F1] sm:grid-cols-2 lg:grid-cols-3">
-            {capabilities.map((item) => (
-              <article key={item.number} className="bg-white p-6 sm:p-8">
-                <span className="text-xs font-bold tracking-[.16em] text-[#4968E8]">{item.number}</span>
-                <h3 className="mt-7 text-lg font-semibold tracking-[-.02em]">{item.title}</h3>
+          <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {platformAreas.map((area) => (
+              <article key={area.number} className="group rounded-2xl border border-[#E4EAF2] bg-white p-6 transition duration-200 hover:-translate-y-1 hover:border-[#C9D4F8] hover:shadow-[0_18px_50px_rgba(25,45,85,.08)] sm:p-7">
+                <div className="flex items-center justify-between">
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#EEF1FF] text-xs font-bold text-[#4968E8]">{area.number}</span>
+                  <span className="text-[9px] font-bold tracking-[.15em] text-[#9AA6B7]">{area.eyebrow}</span>
+                </div>
+                <h3 className="mt-7 text-lg font-semibold tracking-[-.025em]">{area.name}</h3>
+                <p className="mt-3 min-h-[5.5rem] text-sm leading-6 text-[#64748B]">{area.description}</p>
+                <div className="mt-5 border-t border-[#EDF1F6] pt-4">
+                  <p className="text-xs font-semibold leading-5 text-[#34445D]">{area.outcome}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="workflow" className="scroll-mt-24 bg-[#F4F6FA] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#4968E8]">How Core connects the work</p>
+            <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">From first conversation<br />to work well delivered.</h2>
+            <p className="mt-5 text-sm leading-7 text-[#64748B] sm:text-base">A practical flow that keeps the customer, agreement, delivery and business context close together.</p>
+          </div>
+          <div className="mt-14 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+            {workflow.map((item, index) => (
+              <article key={item.number} className="relative rounded-2xl border border-[#E1E7F0] bg-white p-6 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold tracking-[.16em] text-[#4968E8]">{item.number}</span>
+                  <span className="rounded-full bg-[#F1F4F8] px-2.5 py-1 text-[9px] font-bold tracking-[.1em] text-[#78869A]">{item.label}</span>
+                </div>
+                <h3 className="mt-8 text-lg font-semibold">{item.title}</h3>
                 <p className="mt-3 text-sm leading-6 text-[#64748B]">{item.description}</p>
-                <p className="mt-5 border-t border-[#EDF1F6] pt-4 text-[11px] font-semibold uppercase tracking-[.08em] text-[#8A97A9]">{item.detail}</p>
+                {index < workflow.length - 1 && <span className="absolute -right-2.5 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 place-items-center rounded-full border border-[#DCE4EF] bg-white text-[10px] text-[#4968E8] lg:grid">→</span>}
               </article>
             ))}
           </div>
+          <p className="mt-6 text-center text-xs text-[#8995A7]">Use the areas you need. Your organization does not have to follow a fixed sequence.</p>
         </div>
       </section>
 
-      <section id="workflow" className="scroll-mt-8 bg-[#F0F4FA] px-5 py-20 sm:px-8 lg:py-24">
-        <div className="mx-auto max-w-7xl">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[.2em] text-[#4968E8]">How it works</p>
-            <h2 className="mt-4 text-3xl font-semibold tracking-[-.04em] sm:text-5xl">One clear path through the work.</h2>
-            <p className="mt-5 text-sm leading-7 text-[#64748B] sm:text-base">
-              Keep the important context attached as work moves between people, decisions and delivery.
+      <section id="who-its-for" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.8fr_1.2fr]">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#4968E8]">Built to be flexible</p>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Your organization.<br />Your way of working.</h2>
+            <p className="mt-6 max-w-md text-sm leading-7 text-[#64748B]">
+              A service business, an internal team, a growing company or a project-based organization should not need to force its work into someone else’s template.
             </p>
+            <a href="/account?mode=register" className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[#4968E8] transition hover:gap-3">Build your workspace <span aria-hidden="true">→</span></a>
           </div>
-          <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-            {steps.map((step) => (
-              <article key={step.number} className="border-t border-[#CCD7E5] pt-5">
-                <span className="text-xs font-bold tracking-[.16em] text-[#4968E8]">{step.number}</span>
-                <h3 className="mt-6 text-lg font-semibold">{step.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-[#64748B]">{step.description}</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {audiences.map((item, index) => (
+              <article key={item.title} className="rounded-2xl border border-[#E4EAF2] p-6 sm:p-7">
+                <span className="text-[10px] font-bold tracking-[.16em] text-[#4968E8]">0{index + 1}</span>
+                <h3 className="mt-5 text-lg font-semibold">{item.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-[#64748B]">{item.description}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="teams" className="scroll-mt-8 mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:px-10 lg:py-24">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[.2em] text-[#4968E8]">Made to adapt</p>
-          <h2 className="mt-4 text-3xl font-semibold tracking-[-.04em] sm:text-5xl">For the way your organization works.</h2>
+      <section className="bg-[#101D32] px-5 py-16 text-white sm:px-8 lg:px-10 lg:py-20">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 lg:flex-row lg:items-center">
+          <div className="max-w-2xl">
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#AAB8FF]">A clearer operating picture</p>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.04em] sm:text-4xl">Less switching between tools.<br />More visibility across the work.</h2>
+            <p className="mt-4 max-w-xl text-sm leading-7 text-[#B8C4D5]">Bring your customer records, agreements, delivery and business tracking into one workspace that can grow with the way you work.</p>
+          </div>
+          <a href="/account?mode=register" className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-bold text-[#14233B] transition hover:-translate-y-0.5 hover:bg-[#EEF2FF]">Get started with Core <span aria-hidden="true">↗</span></a>
         </div>
-        <div>
-          <p className="text-base leading-8 text-[#64748B]">
-            Core is being built as a flexible B2B workspace for businesses, teams, projects and organizations. Start with the workflows you need now, then bring more of your operation into one place. It is not locked to one industry or one type of project.
+      </section>
+
+      <section id="questions" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.7fr_1.3fr]">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#4968E8]">Good to know</p>
+            <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">A few things<br />you may be asking.</h2>
+            <p className="mt-5 max-w-sm text-sm leading-7 text-[#64748B]">Clear answers about what Core is designed to do today.</p>
+          </div>
+          <div className="divide-y divide-[#E6EBF2] border-y border-[#E6EBF2]">
+            {faqs.map((faq) => (
+              <details key={faq.question} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-sm font-semibold text-[#23334B] marker:hidden">
+                  {faq.question}
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#F1F4F8] text-base font-normal text-[#4968E8] transition group-open:rotate-45">+</span>
+                </summary>
+                <p className="max-w-2xl pt-4 pr-10 text-sm leading-7 text-[#64748B]">{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-[#E6EBF2] bg-[#F5F7FA] px-5 py-16 text-center sm:px-8 lg:py-20">
+        <div className="mx-auto max-w-3xl">
+          <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#4968E8]">Start with what matters</p>
+          <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Make room for better work.</h2>
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#64748B] sm:text-base">Create your workspace, bring in the information you need and build a clearer way to move work forward.</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <a href="/account?mode=register" className="fos-primary-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">Create your workspace <span aria-hidden="true">↗</span></a>
+            <a href="/account" className="inline-flex items-center rounded-full border border-[#DCE4EF] bg-white px-7 py-4 text-sm font-semibold text-[#52627A] transition hover:bg-[#F7F9FC]">Sign in</a>
+          </div>
+          <p className="mx-auto mt-6 max-w-2xl text-[11px] leading-5 text-[#8995A7]">
+            Core currently records payments and expenses for business visibility; it does not process card payments. Quotation calculations use the tax rate entered by the user and do not certify a tax invoice.
           </p>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2">
-            <div className="border-t border-[#DCE4EF] pt-4">
-              <h3 className="text-sm font-semibold">For independent operators</h3>
-              <p className="mt-2 text-sm leading-6 text-[#64748B]">Keep clients, commitments, tasks and business records organized in your own workspace.</p>
-            </div>
-            <div className="border-t border-[#DCE4EF] pt-4">
-              <h3 className="text-sm font-semibold">For growing teams</h3>
-              <p className="mt-2 text-sm leading-6 text-[#64748B]">Coordinate responsibilities, share an organization workspace and keep delivery visible.</p>
-            </div>
-            <div className="border-t border-[#DCE4EF] pt-4">
-              <h3 className="text-sm font-semibold">For project-based work</h3>
-              <p className="mt-2 text-sm leading-6 text-[#64748B]">Connect the client agreement, project plan, tasks and financial tracking.</p>
-            </div>
-            <div className="border-t border-[#DCE4EF] pt-4">
-              <h3 className="text-sm font-semibold">For organizations</h3>
-              <p className="mt-2 text-sm leading-6 text-[#64748B]">Bring teams and operational records into a structured, shared environment.</p>
-            </div>
-          </div>
         </div>
       </section>
 
-      <section className="border-y border-[#DCE4EF] bg-white px-5 py-20 text-center sm:px-8 lg:py-24">
-        <p className="text-xs font-bold uppercase tracking-[.2em] text-[#4968E8]">Start with Core</p>
-        <h2 className="mx-auto mt-4 max-w-3xl text-3xl font-semibold tracking-[-.04em] sm:text-5xl">A clearer way to run the work behind your business.</h2>
-        <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#64748B] sm:text-base">
-          Create your account, verify your email and open your private workspace. Bring your work together one step at a time.
-        </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <a href="/account?mode=register" className="fos-primary-button inline-flex rounded-full px-7 py-4 text-sm font-bold">Create your free account <span className="ml-2" aria-hidden="true">↗</span></a>
-          <a href="/account" className="inline-flex items-center rounded-full border border-[#DCE4EF] px-7 py-4 text-sm font-semibold text-[#52627A] transition hover:bg-[#F7F9FC]">Sign in</a>
-        </div>
-        <p className="mx-auto mt-5 max-w-2xl text-xs leading-5 text-[#8A97A9]">
-          Core records payments and expenses for business visibility; it does not currently process card payments. Quotation calculations use the tax rate entered by the user and do not certify a tax invoice.
-        </p>
-      </section>
-
-      <footer className="px-5 py-8 sm:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 text-xs text-[#718096] sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3"><BrandLogo markSize={30} /><span>© {new Date().getFullYear()} Core. Work, connected.</span></div>
-          <div className="flex gap-5">
-            <a href="/resources" className="transition hover:text-[#17243A]">Resources</a>
-            <a href="/account" className="transition hover:text-[#17243A]">Sign in</a>
-            <a href="/account?mode=register" className="transition hover:text-[#17243A]">Create account</a>
+      <footer className="bg-white px-5 py-8 sm:px-8 lg:px-10">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 border-t border-[#E8EDF4] pt-7 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <BrandLogo markSize={32} />
+            <div>
+              <p className="text-xs font-semibold text-[#34445D]">Core</p>
+              <p className="mt-1 text-[10px] text-[#8995A7]">Work, connected.</p>
+            </div>
           </div>
+          <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-[#718096]">
+            <a href="#platform" className="hover:text-[#14233B]">Platform</a>
+            <a href="#workflow" className="hover:text-[#14233B]">How it works</a>
+            <a href="/resources" className="hover:text-[#14233B]">Resources</a>
+            <a href="/account" className="hover:text-[#14233B]">Sign in</a>
+            <a href="/account?mode=register" className="hover:text-[#14233B]">Create account</a>
+          </div>
+          <p className="text-[10px] text-[#9AA5B5]">© {new Date().getFullYear()} Core. All rights reserved.</p>
         </div>
       </footer>
     </main>
