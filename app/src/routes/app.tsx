@@ -2548,7 +2548,7 @@ function Workspace() {
                     <select
                       className={`${inputClass} mt-2`}
                       value={taskInput.projectId}
-                      onChange={(e) => setTaskInput((v) => ({ ...v, projectId: e.target.value }))}
+                      onChange={(e) => setTaskInput((v) => ({ ...v, projectId: e.target.value, dependsOnTaskId: "" }))}
                     >
                       <option value="">No project link</option>
                       {projects.map((p) => (
@@ -2560,6 +2560,17 @@ function Workspace() {
                     </label>
                     <label className="block fos-type-label text-[#62738B]">Assign to · optional
                       <select className={`${inputClass} mt-2`} value={taskInput.assigneeEmail} onChange={(e) => setTaskInput((v) => ({ ...v, assigneeEmail: e.target.value }))}><option value="">Unassigned</option>{(members.some((member) => member.email === account?.email) ? members : [...members, ...(account ? [{ userId: account.id, email: account.email, role: activeOrganization?.role || "member", joinedAt: "" } as OrganizationMember] : [])]).map((member) => <option key={member.userId} value={member.email}>{member.email}</option>)}</select>
+                    </label>
+                    <label className="block fos-type-label text-[#62738B]">Priority
+                      <select className={`${inputClass} mt-2`} value={taskInput.priority} onChange={(e) => setTaskInput((v) => ({ ...v, priority: e.target.value as TaskPriority }))}>
+                        <option>Low</option><option>Normal</option><option>High</option><option>Urgent</option>
+                      </select>
+                    </label>
+                    <label className="block fos-type-label text-[#62738B]">Blocked by · optional
+                      <select className={`${inputClass} mt-2`} value={taskInput.dependsOnTaskId} onChange={(e) => setTaskInput((v) => ({ ...v, dependsOnTaskId: e.target.value }))}>
+                        <option value="">No dependency</option>
+                        {tasks.filter((task) => !task.done && task.projectId === (taskInput.projectId ? Number(taskInput.projectId) : null)).map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}
+                      </select>
                     </label>
                     <label className="block text-xs text-[#62738B]">
                       Due date
@@ -2607,13 +2618,7 @@ function Workspace() {
                                 aria-label={`Mark ${t.title} complete`}
                                 type="checkbox"
                                 checked={t.done}
-                                onChange={(e) =>
-                                  setTasks((v) =>
-                                    v.map((x) =>
-                                      x.id === t.id ? { ...x, done: e.target.checked } : x,
-                                    ),
-                                  )
-                                }
+                                onChange={(e) => toggleTaskCompletion(t.id, e.target.checked)}
                                 className="mt-1 h-4 w-4 accent-[#4968E8]"
                               />
                               <div className="min-w-0 flex-1">
@@ -2624,7 +2629,7 @@ function Workspace() {
                                 </div>
                                 <div className="mt-1 text-xs text-[#62738B]">
                                   {project?.name || "General task"}
-                                  {t.due ? ` · Due ${t.due}` : " · No due date"}{t.assigneeEmail ? ` · Assigned to ${t.assigneeEmail}` : " · Unassigned"}
+                                  {t.due ? ` · Due ${t.due}` : " · No due date"}{t.assigneeEmail ? ` · Assigned to ${t.assigneeEmail}` : " · Unassigned"}{t.priority && t.priority !== "Normal" ? ` · ${t.priority} priority` : ""}{t.dependsOnTaskId ? ` · Blocked by ${tasks.find((dependency) => dependency.id === t.dependsOnTaskId)?.title || "another task"}` : ""}
                                 </div>
                                 {overdue && (
                                   <div className="mt-1 text-xs font-semibold text-rose-700">
@@ -2633,7 +2638,7 @@ function Workspace() {
                                 )}
                               </div>
                               <button
-                                onClick={() => setTasks((v) => v.filter((x) => x.id !== t.id))}
+                                onClick={() => setTasks((v) => v.filter((x) => x.id !== t.id).map((task) => task.dependsOnTaskId === t.id ? { ...task, dependsOnTaskId: null } : task))}
                                 className="text-xs text-[#62738B] hover:text-rose-700"
                               >
                                 Remove
