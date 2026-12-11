@@ -43,6 +43,7 @@ function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
 
 type Client = { id: number; name: string; email: string; company: string };
 type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; status: "New" | "Qualified" | "Proposal" | "Won" | "Lost" };
+type SavedProposal = { id: number; leadId: number | null; client: string; clientEmail: string; clientCompany: string; contactName: string; project: string; deliverables: string; timeline: string; amount: number; terms: string; currency: Currency; status: "Draft" | "Sent" | "Accepted" | "Declined"; createdAt: string; sentAt?: string; acceptedAt?: string; projectId?: number };
 type Project = {
   id: number;
   name: string;
@@ -101,6 +102,7 @@ function Workspace() {
   const [section, setSection] = useState("Today");
   const [clients, setClients] = useState<Client[]>([]);
   const [leads, setLeads] = useState<Lead[]>([]);
+  const [savedProposals, setSavedProposals] = useState<SavedProposal[]>([]);
   const [newLead, setNewLead] = useState({ name: "", email: "", company: "", source: "Website", value: "", nextFollowUp: "" });
   const [projects, setProjects] = useState<Project[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
