@@ -14,6 +14,13 @@ type PublicProposal = {
   createdAt: string;
   organizationName: string;
   expiresAt: string;
+  documentType?: "proposal" | "quotation";
+  quoteNumber?: string;
+  lineItems?: { description: string; quantity: number; unitPrice: number; total: number }[];
+  subtotal?: number;
+  discountAmount?: number;
+  taxAmount?: number;
+  validUntil?: string;
 };
 
 type PublicProposalResponse = {
@@ -92,26 +99,46 @@ function PublicProposalPage() {
             <div className="py-10"><p className="text-xs font-bold uppercase tracking-[.16em] text-[#4968E8]">PROPOSAL LINK</p><h1 className="mt-3 text-2xl font-semibold">This proposal is unavailable.</h1><p className="mt-3 text-sm leading-6 text-[#62738B]">{error}</p></div>
           ) : proposal ? (
             <>
-              <p className="text-xs font-bold uppercase tracking-[.16em] text-[#4968E8]">{proposal.organizationName}</p>
+              <p className="text-xs font-bold uppercase tracking-[.16em] text-[#4968E8]">{proposal.organizationName} · {proposal.documentType === "quotation" ? "QUOTATION" : "PROJECT PROPOSAL"}</p>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{proposal.project}</h1>
               <p className="mt-3 text-sm text-[#62738B]">Prepared for {proposal.clientCompany || proposal.client || proposal.contactName}</p>
               <div className="mt-8 rounded-2xl bg-[#F4F7FB] p-5 sm:p-6">
-                <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#62738B]">Project investment</p>
+                <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#62738B]">{proposal.documentType === "quotation" ? "Quotation total" : "Project investment"}</p>
                 <p className="mt-2 text-3xl font-semibold tracking-tight">{formattedAmount}</p>
+                {proposal.quoteNumber && <p className="mt-2 text-xs text-[#62738B]">{proposal.quoteNumber}</p>}
                 {proposal.timeline && <p className="mt-2 text-sm text-[#62738B]">Timeline: {proposal.timeline}</p>}
+                {proposal.validUntil && <p className="mt-2 text-sm text-[#62738B]">Valid until: {proposal.validUntil}</p>}
               </div>
-              <section className="mt-8"><h2 className="text-xs font-bold uppercase tracking-[.14em] text-[#62738B]">Scope & deliverables</h2><p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#40516A]">{proposal.deliverables}</p></section>
+              {proposal.documentType === "quotation" ? (
+                <section className="mt-8">
+                  <h2 className="text-xs font-bold uppercase tracking-[.14em] text-[#62738B]">Quoted items</h2>
+                  <div className="mt-3 divide-y divide-[#E7ECF3]">
+                    {(proposal.lineItems || []).map((item, index) => (
+                      <div key={index} className="flex items-start justify-between gap-4 py-3 text-sm">
+                        <div className="min-w-0"><p className="font-medium">{item.description}</p><p className="mt-1 text-xs text-[#62738B]">{item.quantity} × {new Intl.NumberFormat(undefined, { style: "currency", currency: proposal.currency, maximumFractionDigits: 2 }).format(item.unitPrice)}</p></div>
+                        <p className="shrink-0 font-semibold">{new Intl.NumberFormat(undefined, { style: "currency", currency: proposal.currency, maximumFractionDigits: 2 }).format(item.total)}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="ml-auto mt-4 max-w-xs space-y-2 text-sm">
+                    <div className="flex justify-between"><span className="text-[#62738B]">Subtotal</span><span>{new Intl.NumberFormat(undefined, { style: "currency", currency: proposal.currency }).format(proposal.subtotal || 0)}</span></div>
+                    <div className="flex justify-between"><span className="text-[#62738B]">Discount</span><span>−{new Intl.NumberFormat(undefined, { style: "currency", currency: proposal.currency }).format(proposal.discountAmount || 0)}</span></div>
+                    <div className="flex justify-between"><span className="text-[#62738B]">Tax</span><span>{new Intl.NumberFormat(undefined, { style: "currency", currency: proposal.currency }).format(proposal.taxAmount || 0)}</span></div>
+                    <div className="flex justify-between border-t border-[#DCE4EF] pt-3 text-base font-bold"><span>Total</span><span>{formattedAmount}</span></div>
+                  </div>
+                </section>
+              ) : <section className="mt-8"><h2 className="text-xs font-bold uppercase tracking-[.14em] text-[#62738B]">Scope & deliverables</h2><p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#40516A]">{proposal.deliverables}</p></section>}
               {proposal.terms && <section className="mt-8 border-t border-[#E7ECF3] pt-6"><h2 className="text-xs font-bold uppercase tracking-[.14em] text-[#62738B]">Terms</h2><p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#40516A]">{proposal.terms}</p></section>}
               <div className="mt-8 border-t border-[#E7ECF3] pt-6">
                 {status === "pending" ? (
                   <>
                     <h2 className="text-lg font-semibold">Your decision</h2>
-                    <p className="mt-2 text-sm leading-6 text-[#62738B]">Review the scope, timeline, investment and terms before responding. Your response will be recorded and shared with the sender.</p>
+                    <p className="mt-2 text-sm leading-6 text-[#62738B]">Review the {proposal.documentType === "quotation" ? "quoted items, totals and terms" : "scope, timeline, investment and terms"} before responding. Your response will be recorded and shared with the sender.</p>
                     <div className="mt-5 flex flex-wrap gap-3">
-                      <button type="button" disabled={saving} onClick={() => void respond("accepted")} className="min-h-11 rounded-xl bg-[#173B2C] px-5 text-sm font-semibold text-white disabled:opacity-50">{saving ? "Saving…" : "Accept proposal"}</button>
+                      <button type="button" disabled={saving} onClick={() => void respond("accepted")} className="min-h-11 rounded-xl bg-[#173B2C] px-5 text-sm font-semibold text-white disabled:opacity-50">{saving ? "Saving…" : proposal.documentType === "quotation" ? "Accept quotation" : "Accept proposal"}</button>
                       <button type="button" disabled={saving} onClick={() => void respond("declined")} className="min-h-11 rounded-xl border border-[#DCE4EF] px-5 text-sm font-semibold text-[#40516A] disabled:opacity-50">Decline proposal</button>
                     </div>
-                    <p className="mt-4 text-[11px] leading-5 text-[#8793A4]">This records your proposal decision. It is not an electronic signature, payment or tax invoice. Contact the sender if you need to discuss changes before responding.</p>
+                    <p className="mt-4 text-[11px] leading-5 text-[#8793A4]">This records your {proposal.documentType === "quotation" ? "quotation" : "proposal"} decision. It is not an electronic signature, payment or tax invoice. Contact the sender if you need to discuss changes before responding.</p>
                   </>
                 ) : (
                   <div className="rounded-2xl bg-[#F4F7FB] p-5">
