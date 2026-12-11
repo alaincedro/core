@@ -1410,15 +1410,23 @@ function Workspace() {
           character,
       );
     const content = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(proposal.project)} — Project proposal</title><style>*{box-sizing:border-box}body{margin:0;padding:48px;background:#f4f4f0;color:#171a18;font:15px/1.65 Arial,sans-serif}.sheet{max-width:780px;margin:0 auto;padding:64px;background:white}header{border-bottom:2px solid #171a18;padding-bottom:28px}.eyebrow{font-size:11px;letter-spacing:.2em;font-weight:700;color:#65733d}h1{font-size:38px;line-height:1.12;letter-spacing:-.04em;margin:22px 0 8px}.muted{color:#70756f}section{margin-top:34px}h2{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#70756f}p{white-space:pre-wrap}.investment{font-size:32px;font-weight:700}.footer{margin-top:56px;padding-top:18px;border-top:1px solid #ddd;color:#777;font-size:11px}@media print{body{padding:0;background:white}.sheet{max-width:none;padding:0;box-shadow:none}@page{margin:18mm}}</style></head><body><main class="sheet"><header><div class="eyebrow">PROJECT PROPOSAL</div><h1>${escapeHtml(proposal.project)}</h1><div class="muted">Prepared for ${escapeHtml(proposal.client)}</div></header><section><h2>Scope & deliverables</h2><p>${escapeHtml(proposal.deliverables)}</p></section><section><h2>Timeline</h2><p>${escapeHtml(proposal.timeline || "To be agreed")}</p></section><section><h2>Project investment</h2><p class="investment">${escapeHtml(money(Number(proposal.amount), currency))}</p></section><section><h2>Terms</h2><p>${escapeHtml(proposal.terms || "To be agreed in writing before work begins.")}</p></section><div class="footer">Prepared with Core · ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div></main></body></html>`;
+    const printWindow = window.open("", "_blank");
+    if (printWindow) {
+      printWindow.onload = () => printWindow.print();
+      printWindow.document.open();
+      printWindow.document.write(content);
+      printWindow.document.close();
+      printWindow.focus();
+      setNotice("Print view opened. Choose Save as PDF in the print dialog to export a PDF copy.");
+      return;
+    }
     const url = URL.createObjectURL(new Blob([content], { type: "text/html;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
     a.download = "project-proposal.html";
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setNotice(
-      "Print-ready proposal downloaded. Open it in a browser and choose Print → Save as PDF to create a PDF copy.",
-    );
+    setNotice("Your browser blocked the print window, so a print-ready HTML copy was downloaded instead.");
   }
 
   function downloadInvoice(project: Project) {
@@ -3127,7 +3135,7 @@ function Workspace() {
                       onClick={downloadProposal}
                       className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold"
                     >
-                      Download print-ready proposal (.html) ↓
+                      Print / Save as PDF
                     </button>
                   </div>
                 </div>
