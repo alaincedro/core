@@ -132,12 +132,7 @@ function AccountPage() {
       const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim().toLowerCase(), password }) });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Account access is unavailable.");
-      if (authMode === "register") {
-        setPassword(""); setConfirmPassword(""); setAuthMode("login");
-        setMessage(payload.message || "Check your email to verify your account.");
-      } else {
-        window.location.replace("/app");
-      }
+      await continueAfterAuth();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Account access is temporarily unavailable.");
     } finally { setBusy(false); }
@@ -227,8 +222,8 @@ function AccountPage() {
           <p className="mt-5 text-sm leading-7 text-[#62738B]">
             {status.passwordLoginEnabled
               ? status.accountRegistrationEnabled
-                ? "Create your own account or sign in to a private workspace. Your records are tied to your account and sync securely across devices."
-                : "Sign in to your private workspace. New account registration will open once email verification is configured."
+                ? "Create an account and open your private workspace immediately. Confirm your email later to enable password recovery."
+                : "Sign in to your private workspace. New accounts can be created immediately."
               : "Account services are temporarily unavailable. Please try again later."}
           </p>
           {account ? (
@@ -343,14 +338,14 @@ function AccountPage() {
                     <p className="mt-3 text-xs leading-5 text-[#62738B]">Make it strong and easy to remember: use four unrelated words, with spaces or separators. At least 14 characters. Never reuse a password from another service.</p>
                   </>}
                   <button disabled={busy || (authMode === "register" && !status.accountRegistrationEnabled)} className="mt-5 w-full fos-primary-button rounded-full px-5 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-45">{busy ? "Please wait…" : authMode === "register" ? "Create secure account" : "Sign in"}</button>
-                  {authMode === "register" && !status.accountRegistrationEnabled && <p className="mt-3 text-xs leading-5 text-[#62738B]">Account creation is temporarily unavailable because email verification has not been configured yet.</p>}
+                  {authMode === "register" && !status.accountRegistrationEnabled && <p className="mt-3 text-xs leading-5 text-[#62738B]">Account creation is available. Email confirmation is optional for workspace access.</p>}
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm">
                           {authMode === "login" ? <>
                       {status.passwordResetEnabled && <button type="button" onClick={() => setAuthMode("reset-request")} className="font-medium text-[#4968E8]">Forgot password?</button>}
                       {status.accountRegistrationEnabled && <button type="button" onClick={() => setAuthMode("register")} className="font-semibold text-[#4968E8]">Create an account</button>}
                     </> : <button type="button" onClick={() => setAuthMode("login")} className="font-semibold text-[#4968E8]">Already have an account? Sign in</button>}
                   </div>
-                  {!status.accountRegistrationEnabled && <p className="mt-4 rounded-xl bg-[#F4F7FB] p-3 text-xs leading-5 text-[#62738B]">New account creation is waiting for the email verification service to be connected. Existing verified accounts can sign in here.</p>}
+                  {!status.accountRegistrationEnabled && <p className="mt-4 rounded-xl bg-[#F4F7FB] p-3 text-xs leading-5 text-[#62738B]">Create an account and start using your workspace immediately. Confirm your email later to enable password recovery.</p>}
                 </form>
               )}
 
