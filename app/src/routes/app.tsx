@@ -44,6 +44,8 @@ function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
 type Client = { id: number; name: string; email: string; company: string; phone?: string; notes?: string };
 type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; assigneeEmail?: string; status: "New" | "Qualified" | "Proposal" | "Won" | "Lost" };
 type SavedProposal = { id: number; leadId: number | null; client: string; clientEmail: string; clientCompany: string; contactName: string; project: string; deliverables: string; timeline: string; amount: number; terms: string; currency: Currency; status: "Draft" | "Sent" | "Accepted" | "Declined"; createdAt: string; sentAt?: string; acceptedAt?: string; projectId?: number };
+type ProjectMilestone = { id: number; title: string; due: string; done: boolean };
+type TaskPriority = "Low" | "Normal" | "High" | "Urgent";
 type Project = {
   id: number;
   name: string;
@@ -57,6 +59,7 @@ type Project = {
   scopeSummary?: string;
   includedRevisions?: number;
   usedRevisions?: number;
+  milestones?: ProjectMilestone[];
 };
 type ScopeChange = {
   id: number;
@@ -80,7 +83,7 @@ type TimeEntry = {
   endedAt: string | null;
   hourlyCostRate?: number;
 };
-type Task = { id: number; title: string; projectId: number | null; due: string; done: boolean; assigneeEmail?: string };
+type Task = { id: number; title: string; projectId: number | null; due: string; done: boolean; assigneeEmail?: string; priority?: TaskPriority; dependsOnTaskId?: number | null; recurrence?: "Weekly" | "Monthly" };
 type SignedInAccount = { id: string; email: string; plan: string };
 type Organization = { id: string; name: string; type: string; industry: string | null; role: "owner" | "admin" | "member"; isPersonal: boolean; createdAt: string };
 type OrganizationInvitation = { id: string; email: string; role: "admin" | "member"; expires_at: number; created_at: string };
@@ -93,8 +96,7 @@ const money = (n: number, currency: Currency = "USD") =>
   }).format(Number.isFinite(n) ? n : 0);
 const inputClass = "fos-field";
 const panelClass = "fos-card p-5 sm:p-6";
-const localDateKey = () => {
-  const date = new Date();
+const localDateKey = (date = new Date()) => {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 };
 
@@ -122,7 +124,8 @@ function Workspace() {
   const [proposalShareStatuses, setProposalShareStatuses] = useState<Record<number, { expiresAt: number; viewCount: number; responseStatus: "accepted" | "declined" | null; revoked: boolean; expired: boolean }>>({});
   const [paymentInputs, setPaymentInputs] = useState<Record<number, { amount: string; date: string; method: string; note: string }>>({});
   const [clockNow, setClockNow] = useState(Date.now());
-  const [taskInput, setTaskInput] = useState({ title: "", projectId: "", due: "", assigneeEmail: "" });
+  const [taskInput, setTaskInput] = useState({ title: "", projectId: "", due: "", assigneeEmail: "", priority: "Normal" as TaskPriority, dependsOnTaskId: "", recurrence: "" as "" | "Weekly" | "Monthly" });
+  const [milestoneInputs, setMilestoneInputs] = useState<Record<number, { title: string; due: string }>>({});
   const [timeInput, setTimeInput] = useState({ projectId: "", description: "" });
   const [scopeChangeInput, setScopeChangeInput] = useState({
     projectId: "",
@@ -880,6 +883,15 @@ function Workspace() {
       date: project.due,
       priority: project.due < notificationToday ? 0 : 1,
     })),
+    ...projects.flatMap((project) => (project.milestones || []).filter((milestone) => !milestone.done && milestone.due && milestone.due <= notificationWeekEnd).map((milestone) => ({
+      id: "milestone-due-" + project.id + "-" + milestone.id + "-" + milestone.due,
+      category: "Projects",
+      title: milestone.due < notificationToday ? "Milestone overdue" : milestone.due === notificationToday ? "Milestone due today" : "Milestone due soon",
+      detail: project.name + " · " + milestone.title,
+      target: "Projects",
+      date: milestone.due,
+      priority: milestone.due < notificationToday ? 0 : 1,
+    }))),
     ...scopeChanges.filter((change) => change.status === "Proposed").map((change) => ({
       id: "scope-review-" + change.id,
       category: "Projects",
@@ -1007,6 +1019,7 @@ function Workspace() {
         scopeSummary: newProject.scopeSummary.trim(),
         includedRevisions: Math.max(0, Math.floor(Number(newProject.includedRevisions) || 0)),
         usedRevisions: 0,
+        milestones: [],
       },
     ]);
     setNewProject({
@@ -1026,20 +1039,85 @@ function Workspace() {
       setNotice("Give the task a name before adding it.");
       return;
     }
-    setTasks((v) => [
-      ...v,
+    if (taskInput.recurrence && !taskInput.due) {
+      setNotice("Choose a due date for a recurring task.");
+      return;
+    }
+    const projectId = taskInput.projectId ? Number(taskInput.projectId) : null;
+    const dependencyId = taskInput.dependsOnTaskId ? Number(taskInput.dependsOnTaskId) : null;
+    if (dependencyId && !tasks.some((task) => task.id === dependencyId && task.projectId === projectId)) {
+      setNotice("Choose a dependency from the same project.");
+      return;
+    }
+    setTasks((items) => [
+      ...items,
       {
-        id: Date.now(),
+        id: Math.max(Date.now(), ...items.map((task) => task.id + 1)),
         title: taskInput.title.trim(),
-        projectId: taskInput.projectId ? Number(taskInput.projectId) : null,
+        projectId,
         due: taskInput.due,
         done: false,
+        priority: taskInput.priority,
+        dependsOnTaskId: dependencyId,
+        ...(taskInput.recurrence ? { recurrence: taskInput.recurrence } : {}),
         ...(taskInput.assigneeEmail ? { assigneeEmail: taskInput.assigneeEmail } : {}),
       },
     ]);
-    setTaskInput({ title: "", projectId: "", due: "", assigneeEmail: "" });
+    setTaskInput({ title: "", projectId: "", due: "", assigneeEmail: "", priority: "Normal", dependsOnTaskId: "", recurrence: "" });
     setNotice("Task added to your work list.");
   }
+
+  function addProjectMilestone(projectId: number) {
+    const input = milestoneInputs[projectId] || { title: "", due: "" };
+    if (!input.title.trim()) {
+      setNotice("Give the milestone a name first.");
+      return;
+    }
+    setProjects((items) => items.map((project) => project.id === projectId ? {
+      ...project,
+      milestones: [...(project.milestones || []), { id: Math.max(Date.now(), ...(project.milestones || []).map((item) => item.id + 1)), title: input.title.trim(), due: input.due, done: false }],
+    } : project));
+    setMilestoneInputs((items) => ({ ...items, [projectId]: { title: "", due: "" } }));
+    setNotice("Project milestone added.");
+  }
+
+  function toggleProjectMilestone(projectId: number, milestoneId: number, done: boolean) {
+    setProjects((items) => items.map((project) => project.id === projectId ? {
+      ...project,
+      milestones: (project.milestones || []).map((milestone) => milestone.id === milestoneId ? { ...milestone, done } : milestone),
+    } : project));
+  }
+
+  function toggleTaskCompletion(taskId: number, done: boolean) {
+    const task = tasks.find((item) => item.id === taskId);
+    if (done && task?.dependsOnTaskId) {
+      const dependency = tasks.find((item) => item.id === task.dependsOnTaskId);
+      if (dependency && !dependency.done) {
+        setNotice("Complete the blocking task first: " + dependency.title);
+        return;
+      }
+    }
+    let nextOccurrence: Task | null = null;
+    if (done && task && !task.done && task.recurrence && task.due) {
+      const nextDue = new Date(task.due + "T12:00:00");
+      if (task.recurrence === "Weekly") nextDue.setDate(nextDue.getDate() + 7);
+      if (task.recurrence === "Monthly") {
+        const originalDay = nextDue.getDate();
+        nextDue.setMonth(nextDue.getMonth() + 1);
+        if (nextDue.getDate() !== originalDay) nextDue.setDate(0);
+      }
+      nextOccurrence = {
+        ...task,
+        id: Math.max(Date.now(), ...tasks.map((item) => item.id + 1)),
+        due: localDateKey(nextDue),
+        done: false,
+        dependsOnTaskId: task.dependsOnTaskId ?? null,
+      };
+    }
+    setTasks((items) => [...items.map((item) => item.id === taskId ? { ...item, done } : item), ...(nextOccurrence ? [nextOccurrence] : [])]);
+    if (nextOccurrence) setNotice("Task completed. The next " + nextOccurrence.recurrence?.toLowerCase() + " occurrence was added for " + nextOccurrence.due + ".");
+  }
+
   function addExpense() {
     if (!expenseInput.label.trim() || !expenseInput.amount || Number(expenseInput.amount) <= 0) {
       setNotice("Enter an expense name and an amount greater than zero.");
@@ -2382,6 +2460,13 @@ function Workspace() {
                                 {p.usedRevisions ?? 0} / {p.includedRevisions ?? 2} included
                                 revisions used
                               </div>
+                              <div className="mt-3 max-w-sm">
+                                <div className="flex items-center justify-between gap-2 text-[10px] text-[#62738B]">
+                                  <span>{tasks.filter((task) => task.projectId === p.id && task.done).length} / {tasks.filter((task) => task.projectId === p.id).length} tasks complete</span>
+                                  <span className={p.status === "Completed" ? "font-semibold text-[#26734D]" : p.due && p.due < localDateKey() ? "font-semibold text-[#B54747]" : "font-semibold text-[#62738B]"}>{p.status === "Completed" ? "Complete" : p.due && p.due < localDateKey() ? "Overdue" : "Active"}</span>
+                                </div>
+                                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#EAF0F8]"><div className="h-full rounded-full bg-[#4968E8]" style={{ width: (tasks.filter((task) => task.projectId === p.id).length ? Math.round(tasks.filter((task) => task.projectId === p.id && task.done).length / tasks.filter((task) => task.projectId === p.id).length * 100) : 0) + "%" }} /></div>
+                              </div>
                             </div>
                             <div className="text-sm font-semibold">
                               {money(getProjectValue(p), currency)}
@@ -2413,6 +2498,7 @@ function Workspace() {
                             >
                               Invoice ↓
                             </button>
+                            <button onClick={() => { setNewProject({ name: p.name + " (copy)", client: p.client, value: String(getProjectValue(p)), due: "", paymentDue: "", estimatedHours: String(p.estimatedHours || ""), scopeSummary: p.scopeSummary || "", includedRevisions: String(p.includedRevisions ?? 2) }); setNotice("Project details loaded as a starting template. Review the fee, client and dates before creating it."); }} className="text-xs font-semibold text-[#4968E8]">Use as template</button>
                             <button
                               onClick={() => {
                                 if (
@@ -2464,6 +2550,23 @@ function Workspace() {
                             {getProjectValue(p) > p.paid && <button onClick={() => void copyPaymentFollowUp(p)} className="mt-4 text-xs font-semibold text-[#4968E8]">Copy payment follow-up message ↗</button>}
                             <p className="mt-2 text-xs leading-4 text-[#62738B]">Records payments you have already received. It does not collect money or verify bank transactions.</p>
                           </details>
+                          <details className="mt-3 rounded-xl border border-[#DCE4EF] px-3 py-3">
+                            <summary className="cursor-pointer text-xs font-semibold text-[#62738B]">Milestones · {(p.milestones || []).filter((milestone) => milestone.done).length}/{(p.milestones || []).length} complete</summary>
+                            <div className="mt-3 space-y-2">
+                              {(p.milestones || []).map((milestone) => <div key={milestone.id} className="flex items-center gap-2 rounded-lg bg-[#F7F9FC] p-2">
+                                <input type="checkbox" checked={milestone.done} onChange={(event) => toggleProjectMilestone(p.id, milestone.id, event.target.checked)} aria-label={"Mark milestone " + milestone.title + " complete"} />
+                                <span className={"min-w-0 flex-1 text-xs " + (milestone.done ? "text-[#8793A4] line-through" : "text-[#40516A]")}>{milestone.title}</span>
+                                <span className="shrink-0 text-[10px] text-[#8793A4]">{milestone.due || "No date"}</span>
+                                <button onClick={() => setProjects((items) => items.map((project) => project.id === p.id ? { ...project, milestones: (project.milestones || []).filter((item) => item.id !== milestone.id) } : project))} aria-label={"Remove milestone " + milestone.title} className="text-xs text-[#8793A4]">×</button>
+                              </div>)}
+                              {!p.milestones?.length && <p className="text-xs text-[#8793A4]">Break the project into clear delivery checkpoints.</p>}
+                            </div>
+                            <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_140px]">
+                              <input className={inputClass} maxLength={200} placeholder="Milestone name" value={milestoneInputs[p.id]?.title || ""} onChange={(event) => setMilestoneInputs((items) => ({ ...items, [p.id]: { title: event.target.value, due: items[p.id]?.due || "" } }))} />
+                              <input className={inputClass} type="date" value={milestoneInputs[p.id]?.due || ""} onChange={(event) => setMilestoneInputs((items) => ({ ...items, [p.id]: { title: items[p.id]?.title || "", due: event.target.value } }))} />
+                            </div>
+                            <button onClick={() => addProjectMilestone(p.id)} className="fos-secondary-button mt-2 rounded-lg px-3 py-2 text-xs font-semibold">Add milestone</button>
+                          </details>
                         </div>
                       ))
                     ) : (
@@ -2501,7 +2604,7 @@ function Workspace() {
                     <select
                       className={`${inputClass} mt-2`}
                       value={taskInput.projectId}
-                      onChange={(e) => setTaskInput((v) => ({ ...v, projectId: e.target.value }))}
+                      onChange={(e) => setTaskInput((v) => ({ ...v, projectId: e.target.value, dependsOnTaskId: "" }))}
                     >
                       <option value="">No project link</option>
                       {projects.map((p) => (
@@ -2513,6 +2616,22 @@ function Workspace() {
                     </label>
                     <label className="block fos-type-label text-[#62738B]">Assign to · optional
                       <select className={`${inputClass} mt-2`} value={taskInput.assigneeEmail} onChange={(e) => setTaskInput((v) => ({ ...v, assigneeEmail: e.target.value }))}><option value="">Unassigned</option>{(members.some((member) => member.email === account?.email) ? members : [...members, ...(account ? [{ userId: account.id, email: account.email, role: activeOrganization?.role || "member", joinedAt: "" } as OrganizationMember] : [])]).map((member) => <option key={member.userId} value={member.email}>{member.email}</option>)}</select>
+                    </label>
+                    <label className="block fos-type-label text-[#62738B]">Priority
+                      <select className={`${inputClass} mt-2`} value={taskInput.priority} onChange={(e) => setTaskInput((v) => ({ ...v, priority: e.target.value as TaskPriority }))}>
+                        <option>Low</option><option>Normal</option><option>High</option><option>Urgent</option>
+                      </select>
+                    </label>
+                    <label className="block fos-type-label text-[#62738B]">Blocked by · optional
+                      <select className={`${inputClass} mt-2`} value={taskInput.dependsOnTaskId} onChange={(e) => setTaskInput((v) => ({ ...v, dependsOnTaskId: e.target.value }))}>
+                        <option value="">No dependency</option>
+                        {tasks.filter((task) => !task.done && task.projectId === (taskInput.projectId ? Number(taskInput.projectId) : null)).map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}
+                      </select>
+                    </label>
+                    <label className="block fos-type-label text-[#62738B]">Repeat
+                      <select className={`${inputClass} mt-2`} value={taskInput.recurrence} onChange={(e) => setTaskInput((v) => ({ ...v, recurrence: e.target.value as "" | "Weekly" | "Monthly" }))}>
+                        <option value="">Does not repeat</option><option value="Weekly">Weekly</option><option value="Monthly">Monthly</option>
+                      </select>
                     </label>
                     <label className="block text-xs text-[#62738B]">
                       Due date
@@ -2544,6 +2663,7 @@ function Workspace() {
                         .sort(
                           (a, b) =>
                             Number(a.done) - Number(b.done) ||
+                            ["Urgent", "High", "Normal", "Low"].indexOf(a.priority || "Normal") - ["Urgent", "High", "Normal", "Low"].indexOf(b.priority || "Normal") ||
                             (a.due || "9999").localeCompare(b.due || "9999"),
                         )
                         .map((t) => {
@@ -2560,13 +2680,7 @@ function Workspace() {
                                 aria-label={`Mark ${t.title} complete`}
                                 type="checkbox"
                                 checked={t.done}
-                                onChange={(e) =>
-                                  setTasks((v) =>
-                                    v.map((x) =>
-                                      x.id === t.id ? { ...x, done: e.target.checked } : x,
-                                    ),
-                                  )
-                                }
+                                onChange={(e) => toggleTaskCompletion(t.id, e.target.checked)}
                                 className="mt-1 h-4 w-4 accent-[#4968E8]"
                               />
                               <div className="min-w-0 flex-1">
@@ -2575,9 +2689,10 @@ function Workspace() {
                                 >
                                   {t.title}
                                 </div>
+                                {t.priority && t.priority !== "Normal" && <span className={"mt-1 inline-flex rounded-full px-2 py-1 text-[10px] font-semibold " + (t.priority === "Urgent" ? "bg-[#FCE8E8] text-[#A53B3B]" : t.priority === "High" ? "bg-[#FFF2DD] text-[#93611B]" : "bg-[#EAF0F8] text-[#62738B]")}>{t.priority} priority</span>}
                                 <div className="mt-1 text-xs text-[#62738B]">
                                   {project?.name || "General task"}
-                                  {t.due ? ` · Due ${t.due}` : " · No due date"}{t.assigneeEmail ? ` · Assigned to ${t.assigneeEmail}` : " · Unassigned"}
+                                  {t.due ? ` · Due ${t.due}` : " · No due date"}{t.assigneeEmail ? ` · Assigned to ${t.assigneeEmail}` : " · Unassigned"}{t.priority && t.priority !== "Normal" ? ` · ${t.priority} priority` : ""}{t.dependsOnTaskId ? ` · Blocked by ${tasks.find((dependency) => dependency.id === t.dependsOnTaskId)?.title || "another task"}` : ""}{t.recurrence ? ` · Repeats ${t.recurrence.toLowerCase()}` : ""}
                                 </div>
                                 {overdue && (
                                   <div className="mt-1 text-xs font-semibold text-rose-700">
@@ -2586,7 +2701,7 @@ function Workspace() {
                                 )}
                               </div>
                               <button
-                                onClick={() => setTasks((v) => v.filter((x) => x.id !== t.id))}
+                                onClick={() => setTasks((v) => v.filter((x) => x.id !== t.id).map((task) => task.dependsOnTaskId === t.id ? { ...task, dependsOnTaskId: null } : task))}
                                 className="text-xs text-[#62738B] hover:text-rose-700"
                               >
                                 Remove

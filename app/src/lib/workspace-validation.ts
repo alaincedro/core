@@ -167,7 +167,13 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         (item.includedRevisions === undefined ||
           (Number.isInteger(item.includedRevisions) && Number(item.includedRevisions) >= 0)) &&
         (item.usedRevisions === undefined ||
-          (Number.isInteger(item.usedRevisions) && Number(item.usedRevisions) >= 0)),
+          (Number.isInteger(item.usedRevisions) && Number(item.usedRevisions) >= 0)) &&
+        (item.milestones === undefined ||
+          (Array.isArray(item.milestones) && item.milestones.length <= 100 && isUniqueIds(item.milestones) &&
+            item.milestones.every((milestone) => isRecord(milestone) &&
+              isShortText(milestone.title, 200) && milestone.title.trim().length > 0 &&
+              isShortText(milestone.due, 10) && (!milestone.due || Number.isFinite(Date.parse(milestone.due))) &&
+              typeof milestone.done === "boolean"))),
     )
   )
     return false;
@@ -194,11 +200,34 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         typeof item.done === "boolean" &&
         isShortText(item.due, 10) &&
         (item.assigneeEmail === undefined || isShortText(item.assigneeEmail, 254)) &&
+        (item.priority === undefined || ["Low", "Normal", "High", "Urgent"].includes(String(item.priority))) &&
+        (item.recurrence === undefined || (["Weekly", "Monthly"].includes(String(item.recurrence)) && isShortText(item.due, 10) && item.due.length > 0)) &&
         (item.projectId === null ||
-          (typeof item.projectId === "number" && projectIds.has(item.projectId))),
+          (typeof item.projectId === "number" && projectIds.has(item.projectId))) &&
+        (item.dependsOnTaskId === undefined || item.dependsOnTaskId === null ||
+          (typeof item.dependsOnTaskId === "number" && item.dependsOnTaskId !== item.id &&
+            tasks.some((other) => isRecord(other) && other.id === item.dependsOnTaskId && other.projectId === item.projectId))),
     )
   )
     return false;
+
+  const taskRecords = tasks as Record<string, unknown>[];
+  const taskById = new Map(taskRecords.map((task) => [Number(task.id), task]));
+  const visitingTasks = new Set<number>();
+  const visitedTasks = new Set<number>();
+  const hasTaskDependencyCycle = (taskId: number): boolean => {
+    if (visitingTasks.has(taskId)) return true;
+    if (visitedTasks.has(taskId)) return false;
+    visitingTasks.add(taskId);
+    const dependencyId = Number(taskById.get(taskId)?.dependsOnTaskId);
+    const hasCycle = Number.isFinite(dependencyId) && dependencyId > 0 && taskById.has(dependencyId)
+      ? hasTaskDependencyCycle(dependencyId)
+      : false;
+    visitingTasks.delete(taskId);
+    visitedTasks.add(taskId);
+    return hasCycle;
+  };
+  if (taskRecords.some((task) => hasTaskDependencyCycle(Number(task.id)))) return false;
 
   if (timeEntries.filter((item) => isRecord(item) && item.endedAt === null).length > 1)
     return false;
