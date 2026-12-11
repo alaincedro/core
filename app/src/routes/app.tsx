@@ -79,7 +79,7 @@ type ScopeChange = {
 };
 type Expense = { id: number; label: string; amount: number; projectId?: number | null };
 type PaymentRecord = { id: number; projectId: number; amount: number; date: string; method: string; note: string };
-type DigitalProduct = { id: number; name: string; description: string; category: string; kind: "Download" | "Template" | "Course" | "Audio & video" | "Software" | "Other"; price: number; currency: Currency; status: "Draft" | "Ready"; createdAt: string };
+type DigitalProduct = { id: number; name: string; description: string; category: string; kind: "Download" | "Template" | "Course" | "Audio & video" | "Software" | "Other"; price: number; currency: Currency; status: "Draft" | "Ready"; createdAt: string; file?: { name: string; contentType: string; sizeBytes: number } };
 type TimeEntry = {
   id: number;
   projectId: number;
@@ -133,6 +133,7 @@ function Workspace() {
   const [digitalProducts, setDigitalProducts] = useState<DigitalProduct[]>([]);
   const [productInput, setProductInput] = useState({ name: "", description: "", category: "", kind: "Download" as DigitalProduct["kind"], price: "" });
   const [editingProductId, setEditingProductId] = useState<number | null>(null);
+  const [productFileBusyId, setProductFileBusyId] = useState<number | null>(null);
   const [notificationReadIds, setNotificationReadIds] = useState<string[]>([]);
   const [mutedNotificationCategories, setMutedNotificationCategories] = useState<string[]>([]);
   const [notificationCenterOpen, setNotificationCenterOpen] = useState(false);
@@ -1476,6 +1477,32 @@ function Workspace() {
     setEditingProductId(null);
   }
 
+  async function uploadDigitalProductFile(product: DigitalProduct, file: File) {
+    if (!activeOrganizationId) { setNotice("Select a saved organization workspace before uploading product files."); return; }
+    if (!file.size || file.size > 25 * 1024 * 1024) { setNotice("Choose a file between 1 byte and 25 MB."); return; }
+    setProductFileBusyId(product.id);
+    try {
+      const response = await fetch("/api/commerce/files", { method: "POST", headers: { "Content-Type": file.type || "application/octet-stream", "X-Core-Organization": activeOrganizationId, "X-Core-Product": String(product.id), "X-Core-File-Name": encodeURIComponent(file.name) }, body: file });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "The product file could not be uploaded.");
+      setDigitalProducts((items) => items.map((item) => item.id === product.id ? { ...item, file: payload.file } : item));
+      setNotice("Private product file uploaded for " + product.name + ".");
+    } catch (error) { setNotice(error instanceof Error ? error.message : "The product file could not be uploaded."); }
+    finally { setProductFileBusyId(null); }
+  }
+
+  async function downloadDigitalProductFile(product: DigitalProduct) {
+    if (!activeOrganizationId || !product.file) return;
+    try {
+      const query = new URLSearchParams({ organizationId: activeOrganizationId, productId: String(product.id) });
+      const response = await fetch("/api/commerce/files?" + query.toString());
+      if (!response.ok) { const payload = await response.json().catch(() => ({})); throw new Error(payload.error || "The product file could not be downloaded."); }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a"); link.href = url; link.download = product.file.name; link.click(); URL.revokeObjectURL(url);
+      setNotice("Private product file downloaded.");
+    } catch (error) { setNotice(error instanceof Error ? error.message : "The product file could not be downloaded."); }
+  }
   function recordPayment(project: Project) {
     const input = paymentInputs[project.id] || { amount: "", date: localDateKey(), method: "Bank transfer", note: "" };
     const amount = Number(input.amount);
@@ -2362,7 +2389,10 @@ function Workspace() {
                             </div>
                             <p className="text-sm font-semibold">{money(product.price, product.currency)}</p>
                           </div>
+                          {product.file && <p className="mt-3 text-xs text-[#62738B]">Attached file: {product.file.name} · {(product.file.sizeBytes / (1024 * 1024)).toFixed(2)} MB</p>}
                           <div className="mt-4 flex flex-wrap gap-2">
+                            <label className="cursor-pointer rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">{productFileBusyId === product.id ? "Uploading…" : product.file ? "Replace file" : "Upload file"}<input type="file" className="sr-only" disabled={productFileBusyId === product.id} accept=".pdf,.zip,.jpg,.jpeg,.png,.webp,.mp3,.mp4" onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadDigitalProductFile(product, file); event.currentTarget.value = ""; }} /></label>
+                            {product.file && <button onClick={() => void downloadDigitalProductFile(product)} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Download file</button>}
                             <button onClick={() => setDigitalProducts((items) => items.map((item) => item.id === product.id ? { ...item, status: item.status === "Ready" ? "Draft" : "Ready" } : item))} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">{product.status === "Ready" ? "Move to draft" : "Mark ready"}</button>
                             <button onClick={() => { setProductInput({ name: product.name, description: product.description, category: product.category, kind: product.kind, price: String(product.price) }); setEditingProductId(product.id); }} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Edit</button>
                             <button onClick={() => { if (confirm("Delete this product from the catalog?")) setDigitalProducts((items) => items.filter((item) => item.id !== product.id)); }} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Delete</button>

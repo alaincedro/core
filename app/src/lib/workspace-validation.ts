@@ -307,7 +307,13 @@ export function validWorkspaceData(data: Record<string, unknown>) {
       isStoredAmount(item.price) &&
       currencies.has(String(item.currency)) &&
       ["Draft", "Ready"].includes(String(item.status)) &&
-      typeof item.createdAt === "string" && Number.isFinite(Date.parse(item.createdAt)),
+      typeof item.createdAt === "string" && Number.isFinite(Date.parse(item.createdAt)) &&
+      (item.file === undefined || (
+        isRecord(item.file) &&
+        isShortText(item.file.name, 180) && item.file.name.trim().length > 0 &&
+        isShortText(item.file.contentType, 100) &&
+        isStoredAmount(item.file.sizeBytes) && item.file.sizeBytes > 0 && item.file.sizeBytes <= 25 * 1024 * 1024
+      )),
     )
   ) return false;
 
