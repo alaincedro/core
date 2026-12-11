@@ -55,7 +55,7 @@ The commerce journey is:
 Rules:
 - Product catalogue records are not orders.
 - An order stores a snapshot of product name, price and currency at the time the customer requests it.
-- Customer details collected on an order must be reusable as a customer record in the longer-term CRM design. Until that linkage is implemented, do not pretend order contacts are already unified with CRM clients.
+- When an order email matches a CRM client email, link the order to that existing client record. Workspace owners and admins can add an unmatched order customer to Clients; the order retains its original customer and product snapshots for history.
 - Payment status changes only after a verified provider event in an automated checkout integration, or an explicit authorized manual confirmation in the current manual workflow.
 - Fulfilment is allowed only after payment confirmation, unless a future workspace policy explicitly supports approved pay-later or free orders.
 - Digital files stay private. A public storefront must never expose private object keys or raw storage locations.
@@ -65,7 +65,7 @@ Rules:
 
 | Concept | Source of truth | Do not duplicate it in |
 |---|---|---|
-| Person or company relationship | Client / future unified contact record | Project notes, proposal-only contact copies |
+| Person or company relationship | Client record in the workspace | Project notes, proposal-only contact copies; Commerce orders link to this record when matched |
 | Potential sale | Lead | Separate spreadsheet-like pipeline |
 | Offer and decision | Proposal / quotation | Project description |
 | Delivery commitment | Project | Task title |
@@ -124,7 +124,7 @@ Every record should show relevant relationships and offer the next valid action.
 - Project: open client, manage tasks and milestones, record payment, review costs.
 - Task: open its project, see owner and due date, complete or reschedule.
 - Product: preview public listing, publish/unpublish, view related orders.
-- Order: open product, contact customer, confirm payment, fulfil or cancel.
+- Order: open product, open its linked client or add the customer to Clients, contact customer, confirm payment, fulfil or cancel.
 - Money: trace every figure to the projects, payment records and expenses that produced it.
 
 Do not add cross-links that lead to empty or unrelated destinations.
@@ -176,7 +176,7 @@ Build in layers and keep the existing working client-to-project system intact.
 - Keep global search and a consistent create pattern.
 
 **Layer B — Connected records**
-- Unify customer identity across leads, clients and commerce orders.
+- Extend the existing email-based client matching into stable customer identity across leads, clients, proposals and commerce orders.
 - Add relationship panels and reliable record linking.
 - Ensure accepted proposals, projects, tasks and payments stay connected.
 
