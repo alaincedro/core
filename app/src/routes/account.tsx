@@ -168,7 +168,9 @@ function AccountPage() {
       const response = await fetch("/api/auth/password-reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: resetToken, password }) });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Could not update your password.");
-      window.location.replace("/app");
+      const requested = new URLSearchParams(window.location.search).get("next");
+      const safeRequested = requested && requested.startsWith("/") && !requested.startsWith("//") && !requested.includes("\\") ? requested : null;
+      window.location.replace(safeRequested || "/app");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Password reset is unavailable."); }
     finally { setBusy(false); }
   }
