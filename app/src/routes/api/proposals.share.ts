@@ -142,6 +142,8 @@ export const Route = createFileRoute("/api/proposals/share")({
           const shareUrl = new URL("/proposal/" + token, request.url).toString();
           let emailSent = false;
           let statusUpdated = false;
+          let sentAt: string | null = null;
+          let workspaceVersion: number | null = null;
           if (sendEmail && clientEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) {
             const html = "<div style=\"font-family:Arial,sans-serif;max-width:620px;margin:0 auto;color:#172033;line-height:1.6\">" +
               "<p>Hello " + escapeHtml(contactName) + ",</p>" +
@@ -162,14 +164,20 @@ export const Route = createFileRoute("/api/proposals/share")({
                   const latestProposals = Array.isArray(latestData.savedProposals) ? latestData.savedProposals as Record<string, unknown>[] : [];
                   const latestProposal = latestProposals.find((item) => item.id === proposalId);
                   if (latestProposal && latestProposal.status === "Draft") {
+                    sentAt = new Date().toISOString();
                     latestProposal.status = "Sent";
-                    latestProposal.sentAt = new Date().toISOString();
+                    latestProposal.sentAt = sentAt;
                     const saved = await database.prepare(
                       "UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=?",
                     ).bind(JSON.stringify(latestData), organizationId, latest.version).run();
                     statusUpdated = (saved.meta?.changes || 0) === 1;
+                    if (statusUpdated) workspaceVersion = latest.version + 1;
                   } else {
                     statusUpdated = Boolean(latestProposal && latestProposal.status === "Sent");
+                    if (statusUpdated) {
+                      sentAt = typeof latestProposal?.sentAt === "string" ? latestProposal.sentAt : null;
+                      workspaceVersion = latest.version;
+                    }
                   }
                 } catch {
                   statusUpdated = false;
@@ -182,6 +190,8 @@ export const Route = createFileRoute("/api/proposals/share")({
             expiresAt,
             emailSent,
             statusUpdated,
+            sentAt,
+            workspaceVersion,
             emailAvailable: Boolean(clientEmail),
           }, 201);
         } catch {
