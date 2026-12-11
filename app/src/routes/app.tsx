@@ -1149,6 +1149,10 @@ function Workspace() {
   }
 
   function acceptSavedProposal(record: SavedProposal) {
+    if (record.currency !== currency) {
+      setNotice(`This proposal is in ${record.currency}. Change the workspace currency to ${record.currency} before converting it, so the project and invoice values are labelled correctly.`);
+      return;
+    }
     if (record.status === "Accepted" || record.projectId) {
       setNotice("This proposal already has a project linked to it.");
       return;
@@ -2670,6 +2674,7 @@ function Workspace() {
                       Client
                       <input
                         className={`${inputClass} mt-2`}
+                        maxLength={200}
                         value={proposal.client}
                         onChange={(e) => setProposal((v) => ({ ...v, client: e.target.value }))}
                       />
@@ -2678,6 +2683,7 @@ function Workspace() {
                       Project title
                       <input
                         className={`${inputClass} mt-2`}
+                        maxLength={200}
                         value={proposal.project}
                         onChange={(e) => setProposal((v) => ({ ...v, project: e.target.value }))}
                       />
@@ -2686,6 +2692,7 @@ function Workspace() {
                       Deliverables
                       <textarea
                         className={`${inputClass} mt-2 min-h-28`}
+                        maxLength={20000}
                         value={proposal.deliverables}
                         onChange={(e) =>
                           setProposal((v) => ({ ...v, deliverables: e.target.value }))
@@ -2697,6 +2704,7 @@ function Workspace() {
                         Timeline
                         <input
                           className={`${inputClass} mt-2`}
+                          maxLength={2000}
                           value={proposal.timeline}
                           onChange={(e) => setProposal((v) => ({ ...v, timeline: e.target.value }))}
                         />
@@ -2706,6 +2714,8 @@ function Workspace() {
                         <input
                           className={`${inputClass} mt-2`}
                           type="number"
+                          min="0.01"
+                          step="any"
                           value={proposal.amount}
                           onChange={(e) => setProposal((v) => ({ ...v, amount: e.target.value }))}
                         />
@@ -2715,6 +2725,7 @@ function Workspace() {
                       Terms
                       <textarea
                         className={`${inputClass} mt-2 min-h-20`}
+                        maxLength={10000}
                         value={proposal.terms}
                         onChange={(e) => setProposal((v) => ({ ...v, terms: e.target.value }))}
                       />
