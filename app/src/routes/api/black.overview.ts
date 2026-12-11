@@ -44,18 +44,7 @@ export const Route = createFileRoute("/api/black/overview")({
             database.prepare("SELECT COUNT(*) AS count FROM organizations o JOIN users u ON u.id=o.created_by WHERE u.plan!='demo'").first<{ count: number }>(),
           ]);
 
-          // Invitation storage is an optional administrative capability. A missing
-          // or temporarily unavailable invitation table must never make the
-          // account directory, organization directory, inventory or guide fail.
-          let pendingInvitationCount: number | null = null;
-          try {
-            const pending = await database.prepare(
-              "SELECT COUNT(*) AS count FROM account_invitations WHERE accepted_at IS NULL AND revoked_at IS NULL AND expires_at>?",
-            ).bind(now).first<{ count: number }>();
-            pendingInvitationCount = pending?.count ?? 0;
-          } catch (invitationError) {
-            console.error("Black overview: invitation metric unavailable", invitationError);
-          }
+
 
           return json({
             generatedAt: new Date().toISOString(),
@@ -67,7 +56,6 @@ export const Route = createFileRoute("/api/black/overview")({
               activeSessions: sessions?.count ?? 0,
               newAccountsLast7Days: recent?.count ?? 0,
               totalOrganizations: organizationCount?.count ?? 0,
-              pendingInvitations: pendingInvitationCount,
             },
             plans: plans.results ?? [],
             accounts: accounts.results ?? [],
