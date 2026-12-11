@@ -17,6 +17,12 @@ Core helps an independent service business keep client work moving from first co
 
 This is a product hypothesis, not a claim that the product currently automates every part of this promise.
 
+## Platform scope
+
+The product owner's broader requirement is that Core become a general B2B SaaS platform usable by an individual, project, business, team or organization in any industry. The Client Revenue & Delivery workflow is an initial product wedge to validate, not a restriction on the platform's architecture or long-term audience.
+
+Keep core concepts configurable and reusable. Avoid hard-coding creative-industry assumptions into organization, customer, project, task, document, permission, reporting or billing foundations. At the same time, do not claim universal product-market fit: validate the first market segment through real workflows and buying evidence.
+
 ## Who we serve first
 
 Start with direct-client, project-based creative service professionals:
