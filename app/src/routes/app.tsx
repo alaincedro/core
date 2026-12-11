@@ -1009,21 +1009,12 @@ function Workspace() {
               <p className="mt-0.5 hidden text-xs text-[#65758B] sm:block">A clearer view of the business behind your work.</p>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
-              <span className="hidden items-center gap-2 rounded-full border border-[#DCE4EF] bg-[#F7F9FC] px-3 py-2 text-xs font-semibold text-[#62738B] sm:inline-flex">
-                <span className={`h-1.5 w-1.5 rounded-full ${account && cloudReady ? "bg-[#36AFA0]" : "bg-[#D39A3B]"}`} />{account ? cloudReady ? "CLOUD SYNC" : "SYNC CHECK" : "SAVED LOCALLY"}
-              </span>
               <button onClick={() => setSection("Projects")} className="fos-primary-button min-h-10 rounded-xl px-4 text-xs">
                 <span aria-hidden="true" className="text-base leading-none">+</span><span className="hidden sm:inline">New project</span><span className="sm:hidden">New</span>
               </button>
               {accountServices && <a href="/account" aria-label="Account settings" className="grid h-10 w-10 place-items-center rounded-xl border border-[#DCE4EF] bg-white text-xs font-semibold text-[#62738B] hover:bg-[#F4F7FB]">{account ? account.email.slice(0,1).toUpperCase() : "A"}</a>}
             </div>
           </header>
-          <div className="border-b border-[#DCE4EF] bg-[#F8FAFD] px-5 py-2.5 text-xs text-[#62738B] sm:px-8 lg:px-10">
-            <span className="font-semibold text-[#4968E8]">{account ? "Cloud workspace." : "Local workspace."}</span>{" "}{cloudStatus} <span className="text-[#65758B]">Keep a backup of important records.</span>
-            {account && networkOnline && syncFailed && !cloudConflict && (
-              <button onClick={() => cloudReady ? setSyncRetryNonce((value) => value + 1) : setConnectionRetryNonce((value) => value + 1)} className="ml-2 inline-flex min-h-8 items-center rounded-full border border-[#4968E8]/30 bg-white px-3 text-xs font-semibold text-[#4968E8] hover:bg-[#EEF1FF]">Retry sync</button>
-            )}
-          </div>
           <div id="workspace-content" className="mx-auto max-w-[1320px] px-5 py-7 pb-28 sm:px-8 lg:px-10 lg:py-9 lg:pb-12">
             {cloudConflict && (
               <section role="alert" className="mb-6 rounded-2xl border border-[#D8A34A]/50 bg-[#FFF9ED] p-4 sm:p-5">
