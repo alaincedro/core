@@ -79,6 +79,7 @@ function BlackDashboard() {
   const [data, setData] = useState<Overview | null>(null);
   const [system, setSystem] = useState<SystemStatus | null>(null);
   const [invitations, setInvitations] = useState<InvitationRow[]>([]);
+  const [invitationLoadError, setInvitationLoadError] = useState("");
   const [query, setQuery] = useState("");
   const [view, setView] = useState<View>("overview");
   const [inviteEmail, setInviteEmail] = useState("");
@@ -90,22 +91,39 @@ function BlackDashboard() {
   const [loading, setLoading] = useState(true);
 
   async function load() {
-    setLoading(true); setError("");
+    setLoading(true); setError(""); setInvitationLoadError("");
     try {
-      const [overviewResponse, statusResponse, invitationResponse] = await Promise.all([
-        fetch("/api/black/overview", { cache: "no-store" }),
-        fetch("/api/system/status", { cache: "no-store" }),
-        fetch("/api/black/invitations", { cache: "no-store" }),
+      const [overviewResponse, statusResponse] = await Promise.all([
+        fetch("/api/black/overview", { cache: "no-store", credentials: "same-origin" }),
+        fetch("/api/system/status", { cache: "no-store", credentials: "same-origin" }),
       ]);
-      const overview = await overviewResponse.json();
-      if (!overviewResponse.ok) throw new Error(overview.error || "Black could not be loaded.");
-      const invitationPayload = await invitationResponse.json();
-      if (!invitationResponse.ok) throw new Error(invitationPayload.error || "Account invitations could not be loaded.");
+      const overview = await overviewResponse.json().catch(() => ({}));
+      if (!overviewResponse.ok) {
+        if ([401, 403, 404].includes(overviewResponse.status)) {
+          throw new Error("Black owner access was not recognized. Sign in with the verified platform-owner account, then refresh this page.");
+        }
+        throw new Error(overview.error || `Platform data could not be loaded (HTTP ${overviewResponse.status}). Try again shortly.`);
+      }
       setData(overview);
-      setInvitations(Array.isArray(invitationPayload.invitations) ? invitationPayload.invitations : []);
-      if (statusResponse.ok) setSystem(await statusResponse.json());
+      if (statusResponse.ok) setSystem(await statusResponse.json().catch(() => null));
+
+      // Invitation management is an optional panel. Its failure must not take
+      // down the entire owner control room or hide the product inventory/guide.
+      try {
+        const invitationResponse = await fetch("/api/black/invitations", { cache: "no-store", credentials: "same-origin" });
+        const invitationPayload = await invitationResponse.json().catch(() => ({}));
+        if (!invitationResponse.ok) {
+          if ([401, 403, 404].includes(invitationResponse.status)) {
+            throw new Error("Invitation management did not authorize this owner session.");
+          }
+          throw new Error(invitationPayload.error || `Invitations could not be loaded (HTTP ${invitationResponse.status}).`);
+        }
+        setInvitations(Array.isArray(invitationPayload.invitations) ? invitationPayload.invitations : []);
+      } catch (reason) {
+        setInvitationLoadError(reason instanceof Error ? reason.message : "Invitations could not be loaded.");
+      }
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Black could not be loaded.");
+      setError(reason instanceof Error ? reason.message : "Black could not be loaded. Try refreshing.");
     } finally { setLoading(false); }
   }
 
@@ -294,7 +312,7 @@ function BlackDashboard() {
                     <span className={`shrink-0 self-start rounded-full px-3 py-1.5 text-[10px] font-bold ${feature.state==="Live"?"bg-[#E8F6EF] text-[#237A4B]":feature.state==="Limited"?"bg-[#FFF4E5] text-[#A96A13]":feature.state==="Release candidate"?"bg-[#EEF3FF] text-[#315FEA]":"bg-[#F1F3F6] text-[#697589]"}`}>{feature.state}</span>
                   </div>)}</div>
                 </article>)}
-                <article className="rounded-2xl border border-[#DCE5F3] bg-white p-6"><h3 className="font-semibold">Operational management boundaries</h3><p className="mt-2 text-sm leading-6 text-[#748096]">Use this console to manage platform accounts, organizations and invitations, and to track product delivery. Customer business records remain private to their workspaces. Owners and admins manage those records inside the workspace itself.</p><a href="/app" className="mt-4 inline-flex rounded-xl bg-[#172033] px-4 py-2.5 text-xs font-semibold text-white">Open Core workspace</a></article>
+                <article className="rounded-2xl border border-[#DCE5F3] bg-white p-6"><h3 className="font-semibold">Operational management boundaries</h3><p className="mt-2 text-sm leading-6 text-[#748096]">This console is reserved for platform operations, product inventory and release guidance. Customer business records remain private to their own workspaces and are not managed from Black.</p></article>
               </section>}
               {view === "guide" && <section className="mt-8 space-y-6">
                 <div className="max-w-3xl"><h2 className="text-xl font-semibold">How Core works — and where it is going</h2><p className="mt-2 text-sm leading-6 text-[#748096]">Use this as the operating manual for product decisions, onboarding, support and future development. It separates today's working product from the intended completed platform.</p></div>
@@ -325,6 +343,7 @@ function BlackDashboard() {
                 </article>
                 <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6">
                   <div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Pending invitations</h2><p className="mt-1 text-xs text-[#8A95A8]">Unaccepted account invitations.</p></div><span className="rounded-full bg-[#F1F3F6] px-3 py-1 text-xs font-semibold">{invitations.length}</span></div>
+                  {invitationLoadError && <p role="alert" className="mt-4 rounded-xl border border-[#F0D9B8] bg-[#FFF9F0] p-3 text-xs leading-5 text-[#8A5A1F]">{invitationLoadError} The rest of Black remains available.</p>}
                   {invitations.length ? <div className="mt-5 divide-y divide-[#EDF0F4]">{invitations.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="text-sm font-semibold text-[#40516B]">{item.email}</p><p className="mt-1 text-[11px] text-[#8A95A8]">Expires {new Date(item.expires_at * 1000).toLocaleString()}</p></div><button onClick={() => void revokeInvitation(item.id)} className="rounded-lg border border-[#E6D7D7] px-3 py-2 text-xs font-semibold text-[#A34B4B]">Revoke</button></div>)}</div> : <p className="mt-8 rounded-xl bg-[#F5F7FA] p-5 text-sm text-[#8A95A8]">No pending invitations.</p>}
                 </article>
               </section>}
