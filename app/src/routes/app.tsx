@@ -1115,7 +1115,7 @@ function Workspace() {
       };
     }
     setTasks((items) => [...items.map((item) => item.id === taskId ? { ...item, done } : item), ...(nextOccurrence ? [nextOccurrence] : [])]);
-    if (nextOccurrence) setNotice("Task completed. The next " + task.recurrence?.toLowerCase() + " occurrence was added for " + nextOccurrence.due + ".");
+    if (nextOccurrence) setNotice("Task completed. The next " + nextOccurrence.recurrence?.toLowerCase() + " occurrence was added for " + nextOccurrence.due + ".");
   }
 
   function addExpense() {
