@@ -11,6 +11,7 @@ import {
   sha256,
 } from "@/lib/accounts.server";
 
+// @ts-expect-error This file route is registered when the route tree is generated during build.
 export const Route = createFileRoute("/api/auth/accept-account-invitation")({
   server: {
     handlers: {
