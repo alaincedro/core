@@ -6,8 +6,10 @@ type OrderRow = {
   id: string; product_id: number; product_name: string; customer_name: string;
   customer_email: string; customer_note: string; amount: number; currency: string;
   payment_status: "unpaid" | "confirmed"; payment_reference: string;
-  fulfillment_status: "pending" | "fulfilled" | "cancelled"; created_at: string;
+  fulfillment_status: "pending" | "fulfilled" | "cancelled"; created_at: string; client_id: number | null;
 };
+type WorkspaceClient = { id: number; name: string; email: string; company: string; phone?: string; notes?: string };
+const normalizedEmail = (value: string) => value.trim().toLowerCase();
 const fileRequiredKinds = new Set(["Download", "Template", "Audio & video", "Software"]);
 const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
@@ -26,7 +28,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
           ).bind(organizationId, user.id).first<{ role: string }>();
           if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
           const rows = await db().prepare(
-            "SELECT id,product_id,product_name,customer_name,customer_email,customer_note,amount,currency,payment_status,payment_reference,fulfillment_status,created_at FROM commerce_orders WHERE organization_id=? ORDER BY created_at DESC LIMIT 200",
+            "SELECT id,product_id,product_name,customer_name,customer_email,customer_note,amount,currency,payment_status,payment_reference,fulfillment_status,created_at,client_id FROM commerce_orders WHERE organization_id=? ORDER BY created_at DESC LIMIT 200",
           ).bind(organizationId).all<OrderRow>();
           return json({ orders: rows.results || [] });
         } catch {
@@ -51,7 +53,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
             "SELECT data_json FROM organization_workspaces WHERE organization_id=?",
           ).bind(organizationId).first<{ data_json: string }>();
           if (!workspace) return json({ error: "This storefront is unavailable." }, 404);
-          const data = JSON.parse(workspace.data_json) as { digitalProducts?: unknown };
+          const data = JSON.parse(workspace.data_json) as { digitalProducts?: unknown; clients?: unknown };
           const products = Array.isArray(data.digitalProducts) ? data.digitalProducts as Product[] : [];
           const product = products.find((item) => item && item.id === productId && item.status === "Published");
           if (!product || !Number.isFinite(product.price) || product.price < 0 || !/^[A-Z]{3}$/.test(product.currency)) {
@@ -63,10 +65,15 @@ export const Route = createFileRoute("/api/storefront/orders")({
             ).bind(organizationId, productId).first<{ present: number }>();
             if (!file) return json({ error: "This product is not ready to order." }, 409);
           }
+          const clients = Array.isArray(data.clients) ? data.clients as WorkspaceClient[] : [];
+          const matchedClient = clients.find((client) =>
+            client && typeof client.email === "string" &&
+            normalizedEmail(client.email) === normalizedEmail(customerEmail),
+          );
           const id = "ord_" + crypto.randomUUID().replace(/-/g, "");
           await db().prepare(
-            "INSERT INTO commerce_orders (id,organization_id,product_id,product_name,customer_name,customer_email,customer_note,amount,currency) VALUES (?,?,?,?,?,?,?,?,?)",
-          ).bind(id, organizationId, productId, product.name.slice(0, 200), customerName, customerEmail, customerNote, product.price, product.currency).run();
+            "INSERT INTO commerce_orders (id,organization_id,product_id,product_name,customer_name,customer_email,customer_note,amount,currency,client_id) VALUES (?,?,?,?,?,?,?,?,?,?)",
+          ).bind(id, organizationId, productId, product.name.slice(0, 200), customerName, customerEmail, customerNote, product.price, product.currency, matchedClient?.id ?? null).run();
           return json({ order: { id, productName: product.name, amount: product.price, currency: product.currency, paymentStatus: "unpaid" } }, 201);
         } catch {
           return json({ error: "Your order request could not be submitted. Please try again." }, 503);
@@ -83,7 +90,73 @@ export const Route = createFileRoute("/api/storefront/orders")({
           const paymentStatus = body?.paymentStatus === "confirmed" || body?.paymentStatus === "unpaid" ? body.paymentStatus : "";
           const fulfillmentStatus = ["pending", "fulfilled", "cancelled"].includes(String(body?.fulfillmentStatus)) ? String(body?.fulfillmentStatus) : "";
           const paymentReference = typeof body?.paymentReference === "string" ? body.paymentReference.trim() : "";
-          if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !/^ord_[a-f0-9-]{36}$/.test(orderId) || (!paymentStatus && !fulfillmentStatus)) return json({ error: "Choose a valid order update." }, 400);
+          if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !/^ord_[a-f0-9-]{36}$/.test(orderId) || (!paymentStatus && !fulfillmentStatus && !linkCustomer)) return json({ error: "Choose a valid order update." }, 400);
+          if (linkCustomer) {
+            const membership = await db().prepare(
+              "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
+            ).bind(organizationId, user.id).first<{ role: string }>();
+            if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can link orders to client records." }, 403);
+            const database = db();
+            const order = await database.prepare(
+              "SELECT customer_name,customer_email,client_id FROM commerce_orders WHERE id=? AND organization_id=?",
+            ).bind(orderId, organizationId).first<{ customer_name: string; customer_email: string; client_id: number | null }>();
+            if (!order) return json({ error: "This order could not be found." }, 404);
+            if (order.client_id !== null) return json({ updated: true, clientId: order.client_id, clientCreated: false });
+            const workspace = await database.prepare(
+              "SELECT data_json,version FROM organization_workspaces WHERE organization_id=?",
+            ).bind(organizationId).first<{ data_json: string; version: number }>();
+            if (!workspace) return json({ error: "Workspace data could not be found." }, 404);
+            let data: Record<string, unknown>;
+            try { data = JSON.parse(workspace.data_json) as Record<string, unknown>; }
+            catch { return json({ error: "Workspace data could not be read." }, 500); }
+            const clients = Array.isArray(data.clients) ? data.clients as WorkspaceClient[] : [];
+            let client = clients.find((item) =>
+              item && typeof item.email === "string" &&
+              normalizedEmail(item.email) === normalizedEmail(order.customer_email),
+            );
+            let clientCreated = false;
+            let nextDataJson: string | null = null;
+            if (!client) {
+              const maxId = clients.reduce((max, item) =>
+                item && Number.isSafeInteger(item.id) ? Math.max(max, item.id) : max, 0);
+              client = {
+                id: Math.max(Date.now(), maxId + 1),
+                name: order.customer_name.slice(0, 200),
+                email: normalizedEmail(order.customer_email),
+                company: "",
+                notes: "Added from Commerce order " + orderId + ".",
+              };
+              data.clients = [...clients, client];
+              nextDataJson = JSON.stringify(data);
+              clientCreated = true;
+            }
+            if (!client || !Number.isSafeInteger(client.id)) return json({ error: "A valid client record could not be prepared." }, 409);
+            if (clientCreated && nextDataJson) {
+              const results = await database.batch([
+                database.prepare(
+                  "UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=? AND data_json=?",
+                ).bind(nextDataJson, organizationId, workspace.version, workspace.data_json),
+                database.prepare(
+                  "UPDATE commerce_orders SET client_id=?,updated_at=datetime('now') WHERE id=? AND organization_id=? AND client_id IS NULL AND EXISTS (SELECT 1 FROM organization_workspaces WHERE organization_id=? AND version=? AND data_json=?)",
+                ).bind(client.id, orderId, organizationId, organizationId, workspace.version + 1, nextDataJson),
+              ]);
+              if (!(results[0]?.meta?.changes) || !(results[1]?.meta?.changes)) {
+                return json({ error: "The workspace changed while linking this customer. Refresh and try again." }, 409);
+              }
+            } else {
+              const linked = await database.prepare(
+                "UPDATE commerce_orders SET client_id=?,updated_at=datetime('now') WHERE id=? AND organization_id=? AND client_id IS NULL",
+              ).bind(client.id, orderId, organizationId).run();
+              if (!linked.meta.changes) {
+                const latest = await database.prepare(
+                  "SELECT client_id FROM commerce_orders WHERE id=? AND organization_id=?",
+                ).bind(orderId, organizationId).first<{ client_id: number | null }>();
+                if (!latest?.client_id) return json({ error: "This order could not be linked. Refresh and try again." }, 409);
+                return json({ updated: true, clientId: latest.client_id, clientCreated: false });
+              }
+            }
+            return json({ updated: true, clientId: client.id, clientCreated });
+          }
           if (paymentReference.length > 160 || (paymentStatus === "confirmed" && paymentReference.length < 2)) return json({ error: "Add a short payment reference before confirming payment." }, 400);
           const membership = await db().prepare(
             "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
