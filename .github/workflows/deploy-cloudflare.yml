@@ -82,6 +82,7 @@ jobs:
           # Sender for account emails (crt.rw is verified in Resend). RESEND_API_KEY is a
           # Worker secret set in the Cloudflare dashboard; secrets survive deploys.
           MAIL_FROM = "Core <no-reply@crt.rw>"
+          BLACK_OWNER_EMAIL = "alain@crt.rw"
 
           [[d1_databases]]
           binding = "DB"
