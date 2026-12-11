@@ -1,37 +1,37 @@
 # Core — Account Launch Checklist
 
-## Current implementation
+## Current production policy
 
-- Email + password registration and sign-in routes exist.
-- When the D1 database binding is available, the registration status endpoint reports registration enabled.
-- Registration creates a free account with `email_verified=0` and immediately creates a session. The new account can use the workspace before verifying its email.
-- Password login currently does not require `email_verified=1`.
-- Consuming a valid magic sign-in link marks the account email as verified.
+- Public email/password registration is closed in accordance with Decision D-010.
+- `/api/auth/register` rejects requests with HTTP 403 and does not create a user or session.
+- `/api/system/status` reports `accountRegistrationEnabled: false`.
+- The account page does not offer public signup.
+- Existing accounts can sign in with email and password.
+- Organization invitations can be accepted only by an existing, verified account whose email matches the invitation. Invitations do not create new accounts.
+- Email verification and magic-link sign-in remain available only for accounts that already exist and have valid tokens.
 - Password recovery is available only for verified accounts and requires configured email delivery.
 - Password reset links are time-limited and single-use; successful reset invalidates prior sessions and creates a new session.
 - Passwords are stored as salted PBKDF2-HMAC-SHA-256 hashes. The configured minimum password length is 14 characters.
-- Registration, sign-in and recovery endpoints apply rate limits.
+- Sign-in and recovery endpoints apply rate limits.
 - Session cookies are HttpOnly, Secure and SameSite; session tokens are stored hashed in D1.
-- Workspace data is scoped to the authenticated user and organization. Browser backup storage is account-namespaced.
+- Workspace data is scoped to the authenticated user and organization. Organization workspace reads and writes verify active membership in the same database operation as the data access.
 - The old shared demo credential is not a valid login path.
 
-## Product decision requiring reconciliation
+## Account creation decision required
 
-The current API behavior conflicts with Decision D-010 in `PRODUCT_DECISION_LOG.md`, which says new email account registration should remain closed until an explicit product decision.
-
-Do not assume that the code or the old decision document is authoritative. Before public promotion, the product owner must resolve this mismatch. If signup is intended to remain closed, enforce that server-side and in the status endpoint/UI. If self-service signup is approved, document the decision and complete abuse, verification, recovery and two-account isolation tests.
+Do not reopen public registration or describe invitation links as a way to create a new account until the product owner approves a secure onboarding method. Options require a separate threat model and test plan, such as verified invitation-based enrollment, passkeys or an approved identity provider. Any new method must prevent silent account creation, bind identity to the correct email, rate-limit abuse, and support safe recovery.
 
 ## Email and billing configuration
 
-`/api/system/status` reports whether database-backed account functions and email links are enabled. Email links require the D1 binding plus the Resend API key and sender configuration. Do not infer that email is working merely because the route exists.
+`/api/system/status` reports whether database-backed account functions, email links and billing are enabled. Email links require the D1 binding plus the Resend API key and sender configuration. Do not infer that email is working merely because the route exists.
 
 Paddle billing is a separate gate. Keep paid checkout disabled until merchant approval, correct environment credentials, signed webhook processing, cancellation/refund handling and a controlled transaction have been verified by the authorized adult business owner.
 
 ## Required release checks
 
 - Confirm production `/api/system/status` values without exposing secrets.
-- Verify the intended registration policy is enforced by the server, not only hidden in the UI.
-- Test registration, unverified sign-in policy, magic-link verification, sign-in, sign-out, recovery, session expiry and rate limiting.
+- Verify public registration returns 403 and creates neither a user nor a session.
+- Verify existing-account sign-in, magic-link verification, sign-out, recovery, session expiry and rate limiting.
 - Test that password reset invalidates old sessions.
 - Confirm service worker does not cache private `/app` or `/account` responses.
 - Confirm workspace GET/PUT uses the authenticated user ID and rejects demo identities.
