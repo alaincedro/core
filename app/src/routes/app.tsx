@@ -43,6 +43,7 @@ function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
 
 type Client = { id: number; name: string; email: string; company: string };
 type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; status: "New" | "Qualified" | "Proposal" | "Won" | "Lost" };
+type SavedProposal = { id: number; leadId: number | null; client: string; clientEmail: string; clientCompany: string; contactName: string; project: string; deliverables: string; timeline: string; amount: number; terms: string; currency: Currency; status: "Draft" | "Sent" | "Accepted" | "Declined"; createdAt: string; sentAt?: string; acceptedAt?: string; projectId?: number };
 type Project = {
   id: number;
   name: string;
@@ -101,6 +102,7 @@ function Workspace() {
   const [section, setSection] = useState("Today");
   const [clients, setClients] = useState<Client[]>([]);
   const [leads, setLeads] = useState<Lead[]>([]);
+  const [savedProposals, setSavedProposals] = useState<SavedProposal[]>([]);
   const [newLead, setNewLead] = useState({ name: "", email: "", company: "", source: "Website", value: "", nextFollowUp: "" });
   const [projects, setProjects] = useState<Project[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -180,6 +182,7 @@ function Workspace() {
     timeline: "",
     amount: "",
     terms: "",
+    leadId: "",
   });
   const [notice, setNotice] = useState("Loading your workspace…");
   const activeOrganization = organizations.find((organization) => organization.id === activeOrganizationId) ?? null;
@@ -373,6 +376,7 @@ function Workspace() {
       setLocalDataValid(true);
       setClients([]);
       setLeads([]);
+      setSavedProposals([]);
       setProjects([]);
       setExpenses([]);
       setTasks([]);
@@ -381,7 +385,7 @@ function Workspace() {
       setPaymentRecords([]);
       setCurrency("USD");
       setRateInputs({ monthlyPay: "4200", expenses: "650", hours: "90", projectHours: "24", contingency: "15", targetMargin: "20" });
-      setProposal({ client: "", project: "", deliverables: "", timeline: "", amount: "", terms: "" });
+      setProposal({ client: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "" });
       const workspaceKey = workspaceStorageKey();
       const legacyPersonalKey = `core-workspace-v2:${account?.id || ""}`;
       const raw = localStorage.getItem(workspaceKey)
@@ -397,6 +401,7 @@ function Workspace() {
         }
         setClients(data.clients);
         setLeads(Array.isArray(data.leads) ? data.leads : []);
+        setSavedProposals(Array.isArray(data.savedProposals) ? data.savedProposals : []);
         setProjects(data.projects);
         setExpenses(data.expenses);
         setTasks(Array.isArray(data.tasks) ? data.tasks : []);
@@ -426,6 +431,7 @@ function Workspace() {
         JSON.stringify({
           clients,
           leads,
+          savedProposals,
           projects,
           expenses,
           tasks,
@@ -443,6 +449,7 @@ function Workspace() {
   }, [
     clients,
     leads,
+    savedProposals,
     projects,
     expenses,
     tasks,
@@ -531,6 +538,7 @@ function Workspace() {
           setLocalDataValid(true);
           setClients(data.clients);
           setLeads(Array.isArray(data.leads) ? data.leads : []);
+        setSavedProposals(Array.isArray(data.savedProposals) ? data.savedProposals : []);
           setProjects(data.projects);
           setExpenses(data.expenses);
           setTasks(Array.isArray(data.tasks) ? data.tasks : []);
@@ -554,6 +562,7 @@ function Workspace() {
             : {
                 clients: [],
                 leads: [],
+                savedProposals: [],
                 projects: [],
                 expenses: [],
                 tasks: [],
@@ -576,6 +585,7 @@ function Workspace() {
                   timeline: "",
                   amount: "",
                   terms: "",
+                  leadId: "",
                 },
               };
           if (!validWorkspaceData(local)) {
@@ -638,6 +648,7 @@ function Workspace() {
             data: {
               clients,
               leads,
+              savedProposals,
               projects,
               expenses,
               tasks,
@@ -680,6 +691,7 @@ function Workspace() {
   }, [
     clients,
     leads,
+    savedProposals,
     projects,
     expenses,
     tasks,
@@ -976,6 +988,7 @@ function Workspace() {
       data: {
         clients,
         leads,
+        savedProposals,
         projects,
         expenses,
         tasks,
@@ -1012,7 +1025,7 @@ function Workspace() {
         body: JSON.stringify({
           organizationId: activeOrganizationId,
           expectedVersion: current.version ?? null,
-          data: { clients, leads, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, currency, rateInputs, proposal },
+          data: { clients, leads, savedProposals, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, currency, rateInputs, proposal },
         }),
       });
       const result = await response.json();
@@ -1060,6 +1073,7 @@ function Workspace() {
       if (account) setCloudReady(true);
       setClients(data.clients);
       setLeads(Array.isArray(data.leads) ? data.leads : []);
+        setSavedProposals(Array.isArray(data.savedProposals) ? data.savedProposals : []);
       setProjects(data.projects);
       setExpenses(data.expenses);
       setTasks(Array.isArray(data.tasks) ? data.tasks : []);
@@ -1103,6 +1117,85 @@ function Workspace() {
     }
   }
 
+  function saveProposalRecord() {
+    if (!proposal.client.trim() || !proposal.project.trim() || !proposal.deliverables.trim() || !proposal.amount || !Number.isFinite(Number(proposal.amount)) || Number(proposal.amount) <= 0) {
+      setNotice("Add a client, project title, deliverables and a valid investment before saving.");
+      setSection("Proposals");
+      return;
+    }
+    const linkedLead = proposal.leadId ? leads.find((lead) => lead.id === Number(proposal.leadId)) : undefined;
+    const record: SavedProposal = {
+      id: Math.max(Date.now(), ...savedProposals.map((item) => item.id + 1)),
+      leadId: linkedLead?.id ?? null,
+      client: proposal.client.trim(),
+      clientEmail: linkedLead?.email ?? "",
+      clientCompany: linkedLead?.company ?? "",
+      contactName: linkedLead?.name ?? proposal.client.trim(),
+      project: proposal.project.trim(),
+      deliverables: proposal.deliverables.trim(),
+      timeline: proposal.timeline.trim(),
+      amount: Number(proposal.amount),
+      terms: proposal.terms.trim(),
+      currency,
+      status: "Draft",
+      createdAt: new Date().toISOString(),
+    };
+    setSavedProposals((items) => [record, ...items]);
+    if (linkedLead) setLeads((items) => items.map((lead) => lead.id === linkedLead.id ? { ...lead, status: "Proposal" } : lead));
+    setNotice("Proposal saved. You can now track whether it is sent, accepted or declined.");
+  }
+
+  function updateSavedProposalStatus(id: number, status: SavedProposal["status"]) {
+    setSavedProposals((items) => items.map((item) => item.id === id ? { ...item, status, ...(status === "Sent" ? { sentAt: new Date().toISOString() } : {}) } : item));
+    setNotice(status === "Sent" ? "Proposal marked as sent." : "Proposal status updated.");
+  }
+
+  function acceptSavedProposal(record: SavedProposal) {
+    if (record.currency !== currency) {
+      setNotice(`This proposal is in ${record.currency}. Change the workspace currency to ${record.currency} before converting it, so the project and invoice values are labelled correctly.`);
+      return;
+    }
+    if (record.status === "Accepted" || record.projectId) {
+      setNotice("This proposal already has a project linked to it.");
+      return;
+    }
+    if (record.status === "Declined") {
+      setNotice("A declined proposal cannot be converted. Change its status first if the client has reconsidered.");
+      return;
+    }
+    const linkedLead = record.leadId ? leads.find((lead) => lead.id === record.leadId) : undefined;
+    const clientName = linkedLead?.name || record.contactName || record.client;
+    const clientCompany = linkedLead?.company || record.clientCompany || "";
+    const clientEmail = linkedLead?.email || record.clientEmail || "";
+    const existingClient = clients.find((client) =>
+      (clientEmail && client.email.toLowerCase() === clientEmail.toLowerCase()) ||
+      (client.name.toLowerCase() === clientName.toLowerCase() && client.company.toLowerCase() === clientCompany.toLowerCase()),
+    );
+    if (!existingClient) {
+      setClients((items) => [...items, { id: Math.max(Date.now(), ...items.map((item) => item.id + 1)), name: clientName, email: clientEmail, company: clientCompany }]);
+    }
+    const projectId = Math.max(Date.now(), ...projects.map((project) => project.id + 1));
+    const taskId = Math.max(Date.now() + 1, ...tasks.map((task) => task.id + 1));
+    setProjects((items) => [...items, {
+      id: projectId,
+      name: record.project,
+      client: clientCompany || record.client,
+      status: "Discovery",
+      value: record.amount,
+      due: "",
+      paymentDue: "",
+      paid: 0,
+      estimatedHours: 0,
+      scopeSummary: record.deliverables,
+      includedRevisions: 2,
+      usedRevisions: 0,
+    }]);
+    setTasks((items) => [...items, { id: taskId, title: "Confirm project kickoff and delivery plan", projectId, due: "", done: false }]);
+    setSavedProposals((items) => items.map((item) => item.id === record.id ? { ...item, status: "Accepted", acceptedAt: new Date().toISOString(), projectId } : item));
+    if (linkedLead) setLeads((items) => items.map((lead) => lead.id === linkedLead.id ? { ...lead, status: "Won" } : lead));
+    setSection("Projects");
+    setNotice("Accepted proposal converted into a project. The client record is linked and a kickoff task has been created.");
+  }
   function downloadProposal() {
     if (
       !proposal.client.trim() ||
@@ -1327,6 +1420,7 @@ function Workspace() {
               };
               const weekEnd = addDays(today, 7);
               const openTasks = tasks.filter((task) => !task.done);
+              const leadsDue = leads.filter((lead) => lead.status !== "Won" && lead.status !== "Lost" && lead.nextFollowUp && lead.nextFollowUp <= weekEnd);
               const overdueTasks = openTasks.filter((task) => task.due && task.due < today);
               const proposedChanges = scopeChanges.filter((change) => change.status === "Proposed");
               const unpaidProjects = projects.filter((project) => getProjectValue(project) > project.paid);
@@ -1342,7 +1436,7 @@ function Workspace() {
               });
               const active = projects.filter((project) => project.status !== "Completed");
               const totalOutstanding = unpaidProjects.reduce((sum, project) => sum + getProjectValue(project) - project.paid, 0);
-              const hasRecords = clients.length > 0 || projects.length > 0 || tasks.length > 0 || scopeChanges.length > 0 || expenses.length > 0 || timeEntries.length > 0 || paymentRecords.length > 0;
+              const hasRecords = clients.length > 0 || leads.length > 0 || savedProposals.length > 0 || projects.length > 0 || tasks.length > 0 || scopeChanges.length > 0 || expenses.length > 0 || timeEntries.length > 0 || paymentRecords.length > 0;
               return (
                 <div className="space-y-6">
                   <div className="flex flex-wrap items-end justify-between gap-4">
@@ -1358,7 +1452,7 @@ function Workspace() {
                       {[
                         { label: "Active projects", value: String(active.length), target: "Projects" },
                         { label: "Open tasks", value: String(openTasks.length), target: "Tasks" },
-                        { label: "Needs attention", value: String(proposedChanges.length + overdueTasks.length + paymentOverdue.length), target: proposedChanges.length ? "Scope Control" : overdueTasks.length ? "Tasks" : "Projects" },
+                        { label: "Needs attention", value: String(proposedChanges.length + overdueTasks.length + paymentOverdue.length + leadsDue.length), target: leadsDue.length ? "Leads" : proposedChanges.length ? "Scope Control" : overdueTasks.length ? "Tasks" : "Projects" },
                         { label: "Outstanding", value: money(totalOutstanding, currency), target: "Projects" },
                       ].map((item) => (
                         <button key={item.label} onClick={() => setSection(item.target)} className="fos-card p-5 text-left transition hover:border-[#4968E8]/40">
@@ -1375,10 +1469,20 @@ function Workspace() {
                           <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#4968E8]">ACTION QUEUE</p>
                           <h3 className="mt-2 text-xl font-semibold">What needs your attention</h3>
                         </div>
-                        <span className="rounded-full bg-[#EAF0F8] px-3 py-1.5 text-xs font-semibold text-[#62738B]">{actions.length} priorities</span>
+                        <span className="rounded-full bg-[#EAF0F8] px-3 py-1.5 text-xs font-semibold text-[#62738B]">{actions.length + leadsDue.length} priorities</span>
                       </div>
-                      {actions.length ? (
+                      {(actions.length > 0 || leadsDue.length > 0) ? (
                         <div className="mt-5 divide-y divide-[#DCE4EF]">
+                          {leadsDue.map((lead) => (
+                            <div key={`lead-follow-up-${lead.id}`} className="flex flex-col gap-3 py-4 first:pt-0 sm:flex-row sm:items-center">
+                              <div className="min-w-0 flex-1">
+                                <div className={`text-xs font-bold tracking-[.14em] ${lead.nextFollowUp < today ? "text-[#B45309]" : "text-[#4968E8]"}`}>{lead.nextFollowUp < today ? "LEAD FOLLOW-UP OVERDUE" : "LEAD FOLLOW-UP THIS WEEK"}</div>
+                                <div className="mt-1 font-semibold text-[#1B2A41]">{lead.name}{lead.company ? ` · ${lead.company}` : ""}</div>
+                                <p className="mt-1 text-xs leading-5 text-[#62738B]">Follow up by {lead.nextFollowUp}. {lead.status} opportunity from {lead.source}.</p>
+                              </div>
+                              <button onClick={() => setSection("Leads")} className="fos-primary-button rounded-full px-4 py-2 text-xs font-semibold">Open lead ↗</button>
+                            </div>
+                          ))}
                           {actions.map((item) => (
                             <div key={item.key} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center">
                               <div className="min-w-0 flex-1">
@@ -1403,7 +1507,7 @@ function Workspace() {
                           </div>
                         </div>
                       )}
-                      {actions.length > 0 && <button onClick={() => setSection("Tasks")} className="mt-5 text-xs font-semibold text-[#4968E8]">Open full work queue ↗</button>}
+                      {(actions.length > 0 || leadsDue.length > 0) && <button onClick={() => setSection(leadsDue.length > 0 ? "Leads" : "Tasks")} className="mt-5 text-xs font-semibold text-[#4968E8]">Open full work queue ↗</button>}
                     </section>
                     <div className="space-y-5">
                       <section className="fos-card p-5 sm:p-6">
@@ -1616,6 +1720,11 @@ function Workspace() {
                             </select>
                           </div>
                           <div className="mt-4 flex flex-wrap gap-3">
+                            <button onClick={() => {
+                              setProposal({ client: lead.company || lead.name, project: "", deliverables: "", timeline: "", amount: lead.value > 0 ? String(lead.value) : "", terms: "", leadId: String(lead.id) });
+                              setSection("Proposals");
+                              setNotice("Lead details added to a new proposal draft. Complete the scope and investment, then save it.");
+                            }} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Prepare proposal</button>
                             {lead.status !== "Lost" && <button onClick={() => {
                               setClients((items) => {
                                 const existing = items.find((client) => (lead.email && client.email.toLowerCase() === lead.email.toLowerCase()) || (client.name.toLowerCase() === lead.name.toLowerCase() && client.company.toLowerCase() === lead.company.toLowerCase()));
@@ -2578,6 +2687,7 @@ function Workspace() {
                       Client
                       <input
                         className={`${inputClass} mt-2`}
+                        maxLength={200}
                         value={proposal.client}
                         onChange={(e) => setProposal((v) => ({ ...v, client: e.target.value }))}
                       />
@@ -2586,6 +2696,7 @@ function Workspace() {
                       Project title
                       <input
                         className={`${inputClass} mt-2`}
+                        maxLength={200}
                         value={proposal.project}
                         onChange={(e) => setProposal((v) => ({ ...v, project: e.target.value }))}
                       />
@@ -2594,6 +2705,7 @@ function Workspace() {
                       Deliverables
                       <textarea
                         className={`${inputClass} mt-2 min-h-28`}
+                        maxLength={20000}
                         value={proposal.deliverables}
                         onChange={(e) =>
                           setProposal((v) => ({ ...v, deliverables: e.target.value }))
@@ -2605,6 +2717,7 @@ function Workspace() {
                         Timeline
                         <input
                           className={`${inputClass} mt-2`}
+                          maxLength={2000}
                           value={proposal.timeline}
                           onChange={(e) => setProposal((v) => ({ ...v, timeline: e.target.value }))}
                         />
@@ -2614,6 +2727,8 @@ function Workspace() {
                         <input
                           className={`${inputClass} mt-2`}
                           type="number"
+                          min="0.01"
+                          step="any"
                           value={proposal.amount}
                           onChange={(e) => setProposal((v) => ({ ...v, amount: e.target.value }))}
                         />
@@ -2623,10 +2738,17 @@ function Workspace() {
                       Terms
                       <textarea
                         className={`${inputClass} mt-2 min-h-20`}
+                        maxLength={10000}
                         value={proposal.terms}
                         onChange={(e) => setProposal((v) => ({ ...v, terms: e.target.value }))}
                       />
                     </label>
+                    <button
+                      onClick={saveProposalRecord}
+                      className="w-full rounded-xl border border-[#DCE4EF] px-4 py-3 text-sm font-bold text-[#1B2A41] hover:bg-[#F4F7FB]"
+                    >
+                      Save proposal to pipeline
+                    </button>
                     <button
                       onClick={downloadProposal}
                       className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold"
@@ -2664,6 +2786,41 @@ function Workspace() {
                     <div className="mt-6 text-xs font-semibold text-[#62738B]">TERMS</div>
                     <p className="mt-2 text-sm leading-6 text-[#62738B]">{proposal.terms}</p>
                   </div>
+                </div>
+              </div>
+            )}
+            {section === "Proposals" && (
+              <div className={panelClass}>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-xl font-semibold">Proposal pipeline</h2>
+                    <p className="mt-1 text-xs text-[#62738B]">Track drafts and decisions. Accepting a proposal creates its project and kickoff task.</p>
+                  </div>
+                  <span className="text-xs text-[#62738B]">{savedProposals.length} saved proposals</span>
+                </div>
+                <div className="mt-5 space-y-3">
+                  {savedProposals.length ? savedProposals.map((record) => (
+                    <article key={record.id} className="rounded-xl border border-[#DCE4EF] p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-semibold">{record.project}</h3>
+                          <p className="mt-1 text-xs text-[#62738B]">For {record.client} · {new Date(record.createdAt).toLocaleDateString()}</p>
+                          <p className="mt-2 text-sm font-semibold">{money(record.amount, record.currency)}</p>
+                          {record.projectId ? <p className="mt-1 text-xs text-[#62738B]">Linked project #{record.projectId}</p> : null}
+                        </div>
+                        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${record.status === "Accepted" ? "bg-emerald-50 text-emerald-700" : record.status === "Declined" ? "bg-red-50 text-red-700" : record.status === "Sent" ? "bg-blue-50 text-blue-700" : "bg-[#F4F7FB] text-[#62738B]"}`}>{record.status}</span>
+                      </div>
+                      <p className="mt-3 whitespace-pre-line text-xs leading-5 text-[#62738B]">{record.deliverables}</p>
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <button onClick={() => { setProposal({ client: record.client, project: record.project, deliverables: record.deliverables, timeline: record.timeline, amount: String(record.amount), terms: record.terms, leadId: record.leadId ? String(record.leadId) : "" }); setNotice("Proposal loaded into the builder."); }} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Load into builder</button>
+                        {record.status === "Draft" && <button onClick={() => updateSavedProposalStatus(record.id, "Sent")} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Mark as sent</button>}
+                        {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => acceptSavedProposal(record)} className="rounded-lg bg-[#173B2C] px-3 py-2 text-xs font-semibold text-white">Accept & create project</button>}
+                        {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => updateSavedProposalStatus(record.id, "Declined")} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Mark declined</button>}
+                        {record.status === "Declined" && <button onClick={() => updateSavedProposalStatus(record.id, "Draft")} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Reopen as draft</button>}
+                        {record.projectId && <button onClick={() => setSection("Projects")} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Open projects</button>}
+                      </div>
+                    </article>
+                  )) : <p className="rounded-xl bg-[#F4F7FB] p-4 text-sm text-[#62738B]">No saved proposals yet. Build a proposal above and save it to start tracking decisions.</p>}
                 </div>
               </div>
             )}
@@ -2812,6 +2969,7 @@ function Workspace() {
                         setLocalDataValid(true);
                         setClients([]);
                         setLeads([]);
+      setSavedProposals([]);
                         setProjects([]);
                         setExpenses([]);
                         setTasks([]);
@@ -2834,6 +2992,7 @@ function Workspace() {
                           timeline: "",
                           amount: "",
                           terms: "",
+                          leadId: "",
                         });
                         setNotice("Your account workspace has been cleared.");
                       }
