@@ -20,7 +20,7 @@ export const Route = createFileRoute("/api/black/overview")({
           const now = Math.floor(Date.now() / 1000);
           const [
             users, verified, unverified, workspaces, sessions, recent, plans,
-            accounts, organizations, organizationCount, pendingInvitations,
+            accounts, organizations, organizationCount,
           ] = await Promise.all([
             database.prepare("SELECT COUNT(*) AS count FROM users WHERE plan!='demo'").first<{ count: number }>(),
             database.prepare("SELECT COUNT(*) AS count FROM users WHERE plan!='demo' AND email_verified=1").first<{ count: number }>(),
@@ -42,8 +42,20 @@ export const Route = createFileRoute("/api/black/overview")({
               members: number; workspaceUpdatedAt: string | null;
             }>(),
             database.prepare("SELECT COUNT(*) AS count FROM organizations o JOIN users u ON u.id=o.created_by WHERE u.plan!='demo'").first<{ count: number }>(),
-            database.prepare("SELECT COUNT(*) AS count FROM account_invitations WHERE accepted_at IS NULL AND revoked_at IS NULL AND expires_at>?").bind(now).first<{ count: number }>(),
           ]);
+
+          // Invitation storage is an optional administrative capability. A missing
+          // or temporarily unavailable invitation table must never make the
+          // account directory, organization directory, inventory or guide fail.
+          let pendingInvitationCount: number | null = null;
+          try {
+            const pending = await database.prepare(
+              "SELECT COUNT(*) AS count FROM account_invitations WHERE accepted_at IS NULL AND revoked_at IS NULL AND expires_at>?",
+            ).bind(now).first<{ count: number }>();
+            pendingInvitationCount = pending?.count ?? 0;
+          } catch (invitationError) {
+            console.error("Black overview: invitation metric unavailable", invitationError);
+          }
 
           return json({
             generatedAt: new Date().toISOString(),
@@ -55,14 +67,17 @@ export const Route = createFileRoute("/api/black/overview")({
               activeSessions: sessions?.count ?? 0,
               newAccountsLast7Days: recent?.count ?? 0,
               totalOrganizations: organizationCount?.count ?? 0,
-              pendingInvitations: pendingInvitations?.count ?? 0,
+              pendingInvitations: pendingInvitationCount,
             },
             plans: plans.results ?? [],
             accounts: accounts.results ?? [],
             organizations: organizations.results ?? [],
           });
-        } catch {
-          return json({ error: "Black is temporarily unavailable." }, 503);
+        } catch (error) {
+          // Keep implementation details out of the response, but retain the
+          // exception in Worker logs so production failures can be diagnosed.
+          console.error("Black overview request failed", error);
+          return json({ error: "Black is temporarily unavailable. Check the Worker logs for the Black overview failure." }, 503);
         }
       },
     },
