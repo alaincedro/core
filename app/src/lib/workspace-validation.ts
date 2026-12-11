@@ -167,7 +167,19 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         (item.includedRevisions === undefined ||
           (Number.isInteger(item.includedRevisions) && Number(item.includedRevisions) >= 0)) &&
         (item.usedRevisions === undefined ||
-          (Number.isInteger(item.usedRevisions) && Number(item.usedRevisions) >= 0)),
+          (Number.isInteger(item.usedRevisions) && Number(item.usedRevisions) >= 0)) &&
+        (item.milestones === undefined ||
+          (Array.isArray(item.milestones) &&
+            item.milestones.length <= 50 &&
+            isUniqueIds(item.milestones) &&
+            item.milestones.every((milestone) =>
+              isRecord(milestone) &&
+              isShortText(milestone.title, 200) &&
+              milestone.title.trim().length > 0 &&
+              isShortText(milestone.due, 10) &&
+              (!milestone.due || Number.isFinite(Date.parse(milestone.due))) &&
+              typeof milestone.done === "boolean",
+            ))),
     )
   )
     return false;
