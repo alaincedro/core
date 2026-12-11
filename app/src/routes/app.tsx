@@ -1031,6 +1031,10 @@ function Workspace() {
       setNotice("Give the task a name before adding it.");
       return;
     }
+    if (taskInput.recurrence && !taskInput.due) {
+      setNotice("Choose a due date for a recurring task.");
+      return;
+    }
     const projectId = taskInput.projectId ? Number(taskInput.projectId) : null;
     const dependencyId = taskInput.dependsOnTaskId ? Number(taskInput.dependsOnTaskId) : null;
     if (dependencyId && !tasks.some((task) => task.id === dependencyId && task.projectId === projectId)) {
@@ -2612,6 +2616,11 @@ function Workspace() {
                         {tasks.filter((task) => !task.done && task.projectId === (taskInput.projectId ? Number(taskInput.projectId) : null)).map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}
                       </select>
                     </label>
+                    <label className="block fos-type-label text-[#62738B]">Repeat
+                      <select className={`${inputClass} mt-2`} value={taskInput.recurrence} onChange={(e) => setTaskInput((v) => ({ ...v, recurrence: e.target.value as "" | "Weekly" | "Monthly" }))}>
+                        <option value="">Does not repeat</option><option value="Weekly">Weekly</option><option value="Monthly">Monthly</option>
+                      </select>
+                    </label>
                     <label className="block text-xs text-[#62738B]">
                       Due date
                       <input
@@ -2671,7 +2680,7 @@ function Workspace() {
                                 {t.priority && t.priority !== "Normal" && <span className={"mt-1 inline-flex rounded-full px-2 py-1 text-[10px] font-semibold " + (t.priority === "Urgent" ? "bg-[#FCE8E8] text-[#A53B3B]" : t.priority === "High" ? "bg-[#FFF2DD] text-[#93611B]" : "bg-[#EAF0F8] text-[#62738B]")}>{t.priority} priority</span>}
                                 <div className="mt-1 text-xs text-[#62738B]">
                                   {project?.name || "General task"}
-                                  {t.due ? ` · Due ${t.due}` : " · No due date"}{t.assigneeEmail ? ` · Assigned to ${t.assigneeEmail}` : " · Unassigned"}{t.priority && t.priority !== "Normal" ? ` · ${t.priority} priority` : ""}{t.dependsOnTaskId ? ` · Blocked by ${tasks.find((dependency) => dependency.id === t.dependsOnTaskId)?.title || "another task"}` : ""}
+                                  {t.due ? ` · Due ${t.due}` : " · No due date"}{t.assigneeEmail ? ` · Assigned to ${t.assigneeEmail}` : " · Unassigned"}{t.priority && t.priority !== "Normal" ? ` · ${t.priority} priority` : ""}{t.dependsOnTaskId ? ` · Blocked by ${tasks.find((dependency) => dependency.id === t.dependsOnTaskId)?.title || "another task"}` : ""}{t.recurrence ? ` · Repeats ${t.recurrence.toLowerCase()}` : ""}
                                 </div>
                                 {overdue && (
                                   <div className="mt-1 text-xs font-semibold text-rose-700">
