@@ -1,0 +1,164 @@
+# Core Platform Guide
+
+**Audience:** Product owner, platform administrators and the team maintaining Core  
+**Purpose:** One reliable reference for what Core does today, how its workflows connect, what is deliberately limited, and what the finished platform is intended to become.
+
+## 1. Product definition
+
+Core is a multi-tenant B2B SaaS workspace for individuals, businesses, teams, projects and organizations. It connects customer acquisition, sales commitments, delivery, commerce and business visibility in one place.
+
+The product should feel like one coherent workspace, not a collection of separate apps. Users should be able to follow plain-language next steps without learning the internal module structure.
+
+## 2. How Core works today
+
+### Service-business workflow
+
+**Lead → Client → Proposal / quotation → Accepted → Project → Tasks and milestones → Recorded payments and expenses → Completion → Client activity and reporting**
+
+1. Capture a prospect as a lead and record the next follow-up.
+2. Convert a won lead into a client or link it to an existing client.
+3. Create a proposal or itemized quotation for that client.
+4. Share a secure review link when available; the client can review and record an acceptance or decline.
+5. An accepted proposal can create or open its related project.
+6. Manage delivery through tasks, owners, due dates, priorities, dependencies, milestones, time entries and approved scope changes.
+7. Record payments and expenses against the appropriate project.
+8. Review the client's connected activity history and the project's contribution estimates.
+
+The client record is the shared relationship source of truth. Leads, proposals, projects and orders should link to it rather than creating repeated customer records.
+
+### Commerce workflow
+
+**Product → Public storefront → Order request → Payment confirmation → Fulfilment → Customer history**
+
+1. Create a product and prepare its public listing.
+2. Upload private product files when relevant.
+3. Publish the product to the public storefront.
+4. A customer submits an order request.
+5. A workspace owner/admin reviews the order and records payment confirmation with a reference.
+6. Fulfil the order only after payment is confirmed, or cancel it.
+7. Link the order to an existing CRM client when the email matches, or add the customer to Clients.
+
+The current order flow is a request-and-manual-confirmation workflow. It is not automated card or mobile-money checkout. Private files are not automatically delivered to customers.
+
+### Website enquiry workflow
+
+The intended shared intake path is:
+
+**Existing website / Core-hosted form / CMS or server integration → Website Inbox → Review original enquiry → Link to CRM client → Continue sales workflow**
+
+Every submission remains a separate original enquiry. It does not silently become a lead or client. This avoids duplicate people and preserves the message and source information.
+
+Website Connect's implementation is tracked separately in the release status. Do not describe it as live until the migration and production deployment are verified.
+
+## 3. Main workspace areas
+
+| Area | What it is responsible for |
+|---|---|
+| My Day | Record-derived next actions and priorities |
+| Leads | Potential customers and follow-up pipeline |
+| Clients | Canonical customer and company records |
+| Documents | Proposals, quotations and client decisions |
+| Activity | History across linked customer work |
+| Projects | Delivery commitments, budgets, scope and milestones |
+| Tasks | Assigned work, priorities, dependencies and due dates |
+| Money | Pricing assumptions, recorded payments, expenses and contribution estimates |
+| Commerce | Product catalogue, storefront, orders and fulfilment |
+| More tools | Supporting tools, workspace settings and integrations |
+| Black control room | Owner-only platform operations, product inventory and product guide |
+
+## 4. Workspace and access model
+
+- Each organization is a separate workspace with its own records and members.
+- A personal workspace is distinct from a team organization.
+- Owners and admins manage workspace membership and privileged settings.
+- Members use the capabilities granted by their role.
+- Server-side permission checks remain authoritative; hiding a button is not security.
+- The private Black control room is for platform-owner operations and account/organization metadata. It must not expose customers' private workspace content.
+- Workspace owners manage their own business records inside Core. Platform administrators should not browse or edit customer business data through a global superuser interface.
+
+## 5. What is live, limited or planned
+
+Use these labels consistently in the control room:
+
+- **Live:** merged to the production branch and production deployment verified.
+- **Limited:** available, but depends on configuration or has a documented capability boundary.
+- **Release candidate:** implemented in a branch or pull request, but not yet verified in production.
+- **Planned:** documented future work that is not implemented.
+
+A successful build is not a production release. A production deployment is not proof that every external provider or human acceptance test has passed.
+
+## 6. Important capability boundaries
+
+- Manual payment records are tracking records, not payment processing.
+- Billing and paid checkout remain unavailable until an authorized business owner completes provider eligibility, legal, merchant, payout and end-to-end payment checks.
+- Proposal acceptance is a recorded client decision, not a legally binding electronic signature.
+- Quotation tax and totals use values entered by the user; they do not determine tax obligations or replace a compliant tax invoice.
+- In-app notifications are derived from workspace records; they do not imply scheduled email, SMS or push delivery.
+- Assigning a task identifies responsibility but does not automatically restrict access to every other workspace record.
+- Email delivery and account recovery depend on correctly configured email infrastructure.
+- Private digital files must not be exposed through public object URLs. Customer delivery entitlements require a separate verified-payment and revocable-access design.
+
+## 7. How the finished Core should work
+
+The completed product should keep one consistent customer and organization identity across:
+
+**Website and integrations → Leads and enquiries → CRM clients → Proposals and orders → Projects and fulfilment → Payments and expenses → Reporting and customer history**
+
+The platform should add configurable industry workflows on top of shared records, not build a separate CRM, project manager, finance database or commerce engine for every industry.
+
+### Finished-platform experience
+
+1. A new organization completes a short guided setup and chooses a useful starting workflow.
+2. Core explains the next action in context and provides sensible defaults.
+3. Website enquiries, referrals, storefront orders and manually entered leads enter a consistent intake system.
+4. Customer identity is matched safely and reused across the lifecycle.
+5. Proposals, orders and projects move through explicit statuses with an audit-friendly history.
+6. Team members see the work relevant to their role, while server-side permissions protect every operation.
+7. Payments, provider events, refunds and fulfilment reconcile to the original customer and order/project records.
+8. Management reporting traces every figure back to source records and distinguishes actuals from estimates.
+9. Integrations use documented, permissioned adapters and one canonical data model.
+10. Users can export their data and understand how to cancel, change plans or close an account.
+
+## 8. Product completion roadmap
+
+### Foundation and usability
+- Finish the connected service and commerce workflows.
+- Keep navigation, My Day, search, empty states and contextual actions consistent.
+- Validate core tasks with untrained users and fix observed friction.
+
+### Customer intake and integrations
+- Complete Website Connect release and production verification.
+- Add server-to-server integrations and CMS adapters through the shared submission model.
+- Add safe enquiry-to-lead conversion without overwriting the original submission or duplicating clients.
+
+### Commercial operations
+- Complete provider-approved checkout, signed webhooks, refunds, reconciliation and revocable digital fulfilment.
+- Keep provider onboarding and legal acceptance with the authorized business owner.
+- Separate recorded receipts, provider-confirmed payments, invoices, refunds and estimates.
+
+### Reporting and extensibility
+- Add traceable reports across sales, delivery, commerce and cash flow.
+- Add configurable industry templates using shared records.
+- Add reliable APIs, webhooks and permissioned integration management.
+
+### Trust, reliability and scale
+- Complete multi-tenant isolation, recovery, accessibility, audit and security testing.
+- Establish support, cancellation, export, retention and incident procedures.
+- Scale only after real customer activation, repeat use, retention and unit economics are demonstrated.
+
+## 9. Release management checklist
+
+Before any feature is marked Live:
+
+- Code is merged to the production branch.
+- CI typecheck, tests and production build pass on the merged commit.
+- Database migrations are reviewed for forward safety and backup/restore readiness.
+- Production deployment workflow succeeds.
+- Production endpoint and critical user workflow are verified.
+- Security and permission checks are tested.
+- External services are tested only when the required owner-controlled credentials and approvals exist.
+- Documentation and this feature inventory are updated to match the real release.
+
+## 10. Operating rule
+
+The Black control room tracks platform-level delivery and readiness. Customer organizations manage their own business operations inside their workspaces. Keep those responsibilities separate, preserve customer data isolation, and never label a planned or partially configured capability as live.
