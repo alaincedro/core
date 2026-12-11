@@ -146,7 +146,70 @@ The platform should add configurable industry workflows on top of shared records
 - Establish support, cancellation, export, retention and incident procedures.
 - Scale only after real customer activation, repeat use, retention and unit economics are demonstrated.
 
-## 9. Release management checklist
+
+## 10. Black platform administration manual
+
+Black is the private platform-owner control room at `/black`. It is not a customer workspace and must never link administrators into, or expose the contents of, a customer's workspace. It manages platform-level identity metadata, product readiness and release guidance only.
+
+### Administration sections
+
+- **Overview:** account, verification, organization, workspace and session totals. Metrics that depend on optional services must fail independently and must not block the rest of the console.
+- **Accounts:** search the most recently created account records and inspect email verification, plan, organization count, session count and workspace update metadata. This is not a customer-content viewer.
+- **Organizations:** inspect organization name, type, owner, member count and workspace update metadata. Do not open private workspace records from this directory.
+- **Invitations:** create single-use, email-bound account invitations, copy a link only when email delivery is unavailable, inspect pending invitations and revoke invitations. Invitation errors must remain local to this section.
+- **Product inventory:** review every tracked capability, its release state, its limitations and the workspace area where the customer manages it.
+- **Platform guide:** understand the product lifecycle, present capabilities, planned end state, data boundaries and development sequence.
+- **Operations & releases:** review production boundaries, quality gates, deployment requirements, integration acceptance and operational ownership.
+
+### Safe administrative procedure
+
+1. Sign in using the verified platform-owner account.
+2. Open `/black` directly. If access is denied, verify the owner email configuration and the account's verified email; do not weaken the authorization check.
+3. Review Overview for account and organization trends. Treat unavailable optional metrics as partial service degradation, not as proof that all of Black is unavailable.
+4. Use Accounts and Organizations for metadata-only administration.
+5. Use Invitations only for controlled onboarding. Confirm the recipient address before creating an invitation; revoke links that were sent to the wrong person.
+6. Review Product inventory before describing a capability as available to customers.
+7. Review Operations & releases before deployment or integration announcements.
+8. Record product-state changes in this guide and the in-app inventory in the same release.
+
+### Incident handling
+
+- **Owner authorization failure:** confirm the authenticated account is email-verified and exactly matches the configured platform-owner email. Preserve owner-only checks.
+- **Overview service failure:** inspect Cloudflare Worker logs for the server-side exception. Do not expose SQL, secrets, database identifiers or stack traces in the browser.
+- **Invitation service failure:** keep the remaining control room usable; diagnose and repair the invitation endpoint separately.
+- **Data or migration incident:** stop further writes if integrity is uncertain, preserve the available restore point, assess the migration and use the documented recovery process. Never run an unreviewed destructive query against production.
+- **External integration failure:** mark the relevant capability Limited or Release candidate until a real end-to-end acceptance test passes.
+
+### Administrative security rules
+
+- Black routes and APIs must enforce platform-owner authorization on the server for every request.
+- The configured owner identity must be verified; hiding navigation is not authorization.
+- Do not add global access to private customer records as an administrative convenience.
+- Never display API keys, session tokens, password data, private object keys or secrets.
+- Invitation tokens are single-use, email-bound, short-lived and revocable.
+- Keep error responses useful but generic; retain diagnostic details in protected server logs.
+- Keep account and organization listings paginated or bounded, and avoid exposing unnecessary personal data.
+
+## 11. Product state and release acceptance
+
+Use one definition everywhere:
+
+- **Live:** merged into the production branch, deployed, and production endpoint checks passed.
+- **Limited:** deployed and usable only within the stated configuration or capability boundary.
+- **Release candidate:** implemented but missing production infrastructure, real-environment integration testing or a required acceptance gate.
+- **Planned:** not yet implemented.
+
+Before moving a capability to Live, verify code review, typecheck, tests, production build, migration safety, restore point, deployment, endpoint smoke checks, authorization behavior and any real-world integration acceptance. Update the inventory and documentation only after the evidence exists.
+
+## 12. Finished-platform operating model
+
+The completed Core platform should behave as one connected operating system:
+
+**Organization setup → Intake → Customer relationship → Commercial commitment → Delivery or fulfilment → Payment and cost reconciliation → Reporting and customer history**
+
+The platform should provide guided setup, contextual next actions, reusable customer identity, configurable workflows, auditable status changes, permissioned integrations, traceable reporting, data export and clear account lifecycle controls. Industry templates should configure the shared system rather than fork its underlying customer, project, order and payment records.
+
+## 13. Release management checklist
 
 Before any feature is marked Live:
 
