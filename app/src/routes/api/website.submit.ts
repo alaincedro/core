@@ -13,7 +13,8 @@ const normalizeDomain = (value: string) => value.toLowerCase().replace(/^www\./,
 export const Route = createFileRoute("/api/website/submit")({
   server: {
     handlers: {
-      OPTIONS: async () => new Response(null, { status: 204, headers: {
+      OPTIONS: async ({ request }) => new Response(null, { status: 204, headers: {
+        "Access-Control-Allow-Origin": request.headers.get("origin") || "*",
         "Access-Control-Allow-Methods": "POST, OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type, X-Core-Submission-Key",
         "Access-Control-Max-Age": "600",
