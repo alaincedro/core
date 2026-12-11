@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 type Account = { id: string; email: string; plan: string; isAdmin?: boolean };
 type SystemStatus = {
   accountRegistrationEnabled?: boolean;
+  invitationOnlyAccountCreationEnabled?: boolean;
   passwordLoginEnabled?: boolean;
   passwordResetEnabled?: boolean;
   cloudWorkspaceEnabled?: boolean;
@@ -223,7 +224,7 @@ function AccountPage() {
             {status.passwordLoginEnabled
               ? status.accountRegistrationEnabled
                 ? "Create an account and open your private workspace immediately. Confirm your email later to enable password recovery."
-                : "Sign in to your private workspace. New account registration is currently closed."
+                : "Sign in to your private workspace. New accounts are available by private invitation only."
               : "Account services are temporarily unavailable. Please try again later."}
           </p>
           {account ? (
@@ -345,7 +346,7 @@ function AccountPage() {
                       {status.accountRegistrationEnabled && <button type="button" onClick={() => setAuthMode("register")} className="font-semibold text-[#4968E8]">Create an account</button>}
                     </> : <button type="button" onClick={() => setAuthMode("login")} className="font-semibold text-[#4968E8]">Already have an account? Sign in</button>}
                   </div>
-                  {!status.accountRegistrationEnabled && <p className="mt-4 rounded-xl bg-[#F4F7FB] p-3 text-xs leading-5 text-[#62738B]">New account registration is currently closed. Existing verified Core accounts can join a team through an organization invitation.</p>}
+                  {!status.accountRegistrationEnabled && <p className="mt-4 rounded-xl bg-[#F4F7FB] p-3 text-xs leading-5 text-[#62738B]">Public registration is closed. New customers can activate an account using a private invitation from the Core owner.</p>}
                 </form>
               )}
 

@@ -19,33 +19,30 @@ export const Route = createFileRoute("/api/black/overview")({
           const database = db();
           const now = Math.floor(Date.now() / 1000);
           const [
-            users,
-            verified,
-            unverified,
-            workspaces,
-            sessions,
-            recent,
-            plans,
-            accounts,
+            users, verified, unverified, workspaces, sessions, recent, plans,
+            accounts, organizations, organizationCount, pendingInvitations,
           ] = await Promise.all([
             database.prepare("SELECT COUNT(*) AS count FROM users WHERE plan!='demo'").first<{ count: number }>(),
             database.prepare("SELECT COUNT(*) AS count FROM users WHERE plan!='demo' AND email_verified=1").first<{ count: number }>(),
             database.prepare("SELECT COUNT(*) AS count FROM users WHERE plan!='demo' AND email_verified=0").first<{ count: number }>(),
-            database.prepare("SELECT COUNT(*) AS count FROM workspaces w JOIN users u ON u.id=w.user_id WHERE u.plan!='demo'").first<{ count: number }>(),
+            database.prepare("SELECT COUNT(*) AS count FROM organization_workspaces ow JOIN organizations o ON o.id=ow.organization_id JOIN users u ON u.id=o.created_by WHERE u.plan!='demo'").first<{ count: number }>(),
             database.prepare("SELECT COUNT(*) AS count FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.expires_at>? AND u.plan!='demo'").bind(now).first<{ count: number }>(),
             database.prepare("SELECT COUNT(*) AS count FROM users WHERE created_at >= datetime('now','-7 days') AND plan!='demo'").first<{ count: number }>(),
             database.prepare("SELECT plan, COUNT(*) AS count FROM users WHERE plan!='demo' GROUP BY plan ORDER BY plan").all<{ plan: string; count: number }>(),
             database.prepare(
-              "SELECT u.id, u.email, u.email_verified AS emailVerified, u.plan, u.created_at AS createdAt, w.updated_at AS workspaceUpdatedAt, (SELECT COUNT(*) FROM sessions s WHERE s.user_id=u.id AND s.expires_at>?) AS activeSessions FROM users u LEFT JOIN workspaces w ON w.user_id=u.id WHERE u.plan!='demo' ORDER BY u.created_at DESC LIMIT 50",
+              "SELECT u.id,u.email,u.email_verified AS emailVerified,u.plan,u.created_at AS createdAt,ow.updated_at AS workspaceUpdatedAt,(SELECT COUNT(*) FROM sessions s WHERE s.user_id=u.id AND s.expires_at>?) AS activeSessions,(SELECT COUNT(*) FROM organization_memberships m WHERE m.user_id=u.id) AS organizationCount FROM users u LEFT JOIN organizations o ON o.created_by=u.id AND o.is_personal=1 LEFT JOIN organization_workspaces ow ON ow.organization_id=o.id WHERE u.plan!='demo' ORDER BY u.created_at DESC LIMIT 100",
             ).bind(now).all<{
-              id: string;
-              email: string;
-              emailVerified: number;
-              plan: string;
-              createdAt: string;
-              workspaceUpdatedAt: string | null;
-              activeSessions: number;
+              id: string; email: string; emailVerified: number; plan: string; createdAt: string;
+              workspaceUpdatedAt: string | null; activeSessions: number; organizationCount: number;
             }>(),
+            database.prepare(
+              "SELECT o.id,o.name,o.organization_type AS type,o.created_at AS createdAt,u.email AS ownerEmail,(SELECT COUNT(*) FROM organization_memberships m WHERE m.organization_id=o.id) AS members,ow.updated_at AS workspaceUpdatedAt FROM organizations o JOIN users u ON u.id=o.created_by LEFT JOIN organization_workspaces ow ON ow.organization_id=o.id WHERE u.plan!='demo' ORDER BY o.created_at DESC LIMIT 100",
+            ).all<{
+              id: string; name: string; type: string; createdAt: string; ownerEmail: string;
+              members: number; workspaceUpdatedAt: string | null;
+            }>(),
+            database.prepare("SELECT COUNT(*) AS count FROM organizations o JOIN users u ON u.id=o.created_by WHERE u.plan!='demo'").first<{ count: number }>(),
+            database.prepare("SELECT COUNT(*) AS count FROM account_invitations WHERE accepted_at IS NULL AND revoked_at IS NULL AND expires_at>?").bind(now).first<{ count: number }>(),
           ]);
 
           return json({
@@ -57,9 +54,12 @@ export const Route = createFileRoute("/api/black/overview")({
               privateWorkspaces: workspaces?.count ?? 0,
               activeSessions: sessions?.count ?? 0,
               newAccountsLast7Days: recent?.count ?? 0,
+              totalOrganizations: organizationCount?.count ?? 0,
+              pendingInvitations: pendingInvitations?.count ?? 0,
             },
             plans: plans.results ?? [],
             accounts: accounts.results ?? [],
+            organizations: organizations.results ?? [],
           });
         } catch {
           return json({ error: "Black is temporarily unavailable." }, 503);
