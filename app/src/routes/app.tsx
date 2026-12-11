@@ -214,7 +214,10 @@ function Workspace() {
         const selected = list.find((organization) => organization.id === savedSelection)
           ?? list.find((organization) => organization.isPersonal)
           ?? list[0];
-        if (selected) setActiveOrganizationId(selected.id);
+        if (selected) {
+          setActiveOrganizationId(selected.id);
+          localStorage.setItem(`core-active-organization:${account.id}`, selected.id);
+        }
       }
     }).catch((error) => { if (active) setOrganizationError(error instanceof Error ? error.message : "Organizations could not be loaded."); });
     return () => { active = false; };
@@ -241,7 +244,6 @@ function Workspace() {
       setOrganizationModalOpen(false);
       return;
     }
-    if (!organizations.some((organization) => organization.id === organizationId)) return;
     if (account) localStorage.setItem(`core-active-organization:${account.id}`, organizationId);
     setCloudReady(false);
     setCloudResolved(false);
@@ -258,6 +260,17 @@ function Workspace() {
   useEffect(() => {
     if (!accessChecked || !activeOrganizationId) return;
     try {
+      setLocalDataValid(true);
+      setClients([]);
+      setProjects([]);
+      setExpenses([]);
+      setTasks([]);
+      setTimeEntries([]);
+      setScopeChanges([]);
+      setPaymentRecords([]);
+      setCurrency("USD");
+      setRateInputs({ monthlyPay: "4200", expenses: "650", hours: "90", projectHours: "24", contingency: "15", targetMargin: "20" });
+      setProposal({ client: "", project: "", deliverables: "", timeline: "", amount: "", terms: "" });
       const workspaceKey = workspaceStorageKey();
       const legacyPersonalKey = `core-workspace-v2:${account?.id || ""}`;
       const raw = localStorage.getItem(workspaceKey)
@@ -291,7 +304,7 @@ function Workspace() {
     } finally {
       setReady(true);
     }
-  }, [accessChecked, account?.id, activeOrganizationId, organizations.length]);
+  }, [accessChecked, account?.id, activeOrganizationId]);
 
   useEffect(() => {
     if (!ready || !cloudResolved || !localDataValid || !activeOrganizationId) return;
