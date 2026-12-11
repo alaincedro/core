@@ -27,7 +27,7 @@ type SystemStatus = {
   passwordResetEnabled?: boolean; emailLinksEnabled?: boolean;
   cloudWorkspaceEnabled?: boolean; billingEnabled?: boolean; invitationOnlyAccountCreationEnabled?: boolean;
 };
-type View = "overview" | "accounts" | "organizations" | "invitations" | "product" | "guide";
+type View = "overview" | "accounts" | "organizations" | "invitations" | "product" | "guide" | "operations";
 
 const productGroups = [
   { name: "Customer relationships", description: "The customer and sales record system.", features: [
@@ -195,9 +195,10 @@ function BlackDashboard() {
     { id: "overview", label: "Overview" },
     { id: "accounts", label: "Accounts", count: data?.metrics.totalAccounts },
     { id: "organizations", label: "Organizations", count: data?.metrics.totalOrganizations },
-    { id: "invitations", label: "Invitations", count: data?.metrics.pendingInvitations },
+    { id: "invitations", label: "Invitations", count: data?.metrics.pendingInvitations ?? undefined },
     { id: "product", label: "Product inventory" },
     { id: "guide", label: "Platform guide" },
+    { id: "operations", label: "Operations & releases" },
   ];
 
   return (
@@ -252,7 +253,7 @@ function BlackDashboard() {
               {view === "overview" && <>
                 <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                   {metrics.map(([label, value, note]) => <article key={label} className="rounded-2xl border border-[#E6EAF0] bg-white p-5 shadow-[0_2px_10px_rgba(20,35,60,.025)]">
-                    <p className="text-xs font-medium text-[#7A8699]">{label}</p><p className="mt-3 text-[32px] font-semibold tracking-tight tabular-nums">{value.toLocaleString()}</p><p className="mt-1 text-[11px] text-[#9AA4B3]">{note}</p>
+                    <p className="text-xs font-medium text-[#7A8699]">{label}</p><p className="mt-3 text-[32px] font-semibold tracking-tight tabular-nums">{typeof value === "number" ? value.toLocaleString() : "Unavailable"}</p><p className="mt-1 text-[11px] text-[#9AA4B3]">{note}</p>
                   </article>)}
                 </section>
                 <section className="mt-6 grid gap-5 xl:grid-cols-[1fr_1fr]">
@@ -325,6 +326,35 @@ function BlackDashboard() {
                 </div>
                 <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6"><h3 className="text-lg font-semibold">Rules that protect customer trust</h3><div className="mt-4 grid gap-3 sm:grid-cols-2"><p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]">A recorded payment is not a processed payment. Checkout stays unavailable until the provider lifecycle is approved and tested.</p><p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]">An accepted proposal is a recorded decision, not an electronic signature claim.</p><p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]">Website enquiries remain original submissions until a user deliberately converts or links them.</p><p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]">The platform owner console never exposes private customer workspace content.</p></div></article>
                 <article className="rounded-2xl border border-[#DCE5F3] bg-white p-6"><h3 className="font-semibold">Source documents</h3><div className="mt-3 flex flex-wrap gap-4 text-sm"><a className="font-semibold text-[#4267E8]" href="https://github.com/alaincedro/core/blob/main/docs/CORE_INFORMATION_ARCHITECTURE.md" target="_blank" rel="noreferrer">Workspace information architecture ↗</a><a className="font-semibold text-[#4267E8]" href="https://github.com/alaincedro/core/blob/main/docs/MASTER_EXECUTION_ROADMAP.md" target="_blank" rel="noreferrer">Master execution roadmap ↗</a><a className="font-semibold text-[#4267E8]" href="https://github.com/alaincedro/core/blob/main/docs/CORE_PLATFORM_GUIDE.md" target="_blank" rel="noreferrer">Full platform guide ↗</a></div></article>
+              </section>}
+              {view === "operations" && <section className="mt-8 space-y-6">
+                <div className="max-w-3xl"><h2 className="text-xl font-semibold">Platform operations & release readiness</h2><p className="mt-2 text-sm leading-6 text-[#748096]">A truthful operating view of production capabilities, infrastructure dependencies, release gates and owner responsibilities. A feature is not live merely because its code exists.</p></div>
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Production verified</p><p className="mt-2 text-2xl font-semibold">Core workspace</p><p className="mt-1 text-xs text-[#8A95A8]">CRM, proposals, projects, tasks and organization workspaces.</p></article>
+                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Production verified</p><p className="mt-2 text-2xl font-semibold">Website Connect</p><p className="mt-1 text-xs text-[#8A95A8]">Hosted form, Website Inbox and scoped server API.</p></article>
+                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Release candidate</p><p className="mt-2 text-2xl font-semibold">Private files</p><p className="mt-1 text-xs text-[#8A95A8]">R2 STORAGE bucket and production Worker binding required.</p></article>
+                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Release candidate</p><p className="mt-2 text-2xl font-semibold">WordPress</p><p className="mt-1 text-xs text-[#8A95A8]">Install and test on a real supported WordPress site.</p></article>
+                </div>
+                <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6">
+                  <h3 className="text-lg font-semibold">Release gates — do not bypass</h3>
+                  <div className="mt-4 divide-y divide-[#EDF0F4]">
+                    <div className="py-4"><p className="text-sm font-semibold">1. Code and quality</p><p className="mt-1 text-xs leading-5 text-[#748096]">Changes are reviewed, typecheck passes, domain and workspace tests pass, and a production build succeeds.</p></div>
+                    <div className="py-4"><p className="text-sm font-semibold">2. Data and migrations</p><p className="mt-1 text-xs leading-5 text-[#748096]">Migrations are additive where possible, destructive-migration guard passes, and a production D1 restore point is recorded before applying schema changes.</p></div>
+                    <div className="py-4"><p className="text-sm font-semibold">3. Deployment and endpoints</p><p className="mt-1 text-xs leading-5 text-[#748096]">Cloudflare deployment succeeds; public routes, protected-route behavior, authentication guards, CORS and required API responses are smoke-tested.</p></div>
+                    <div className="py-4"><p className="text-sm font-semibold">4. Real integration acceptance</p><p className="mt-1 text-xs leading-5 text-[#748096]">External services are tested in their real environments. CI cannot certify WordPress runtime behavior, merchant approval, payout setup or customer delivery.</p></div>
+                    <div className="py-4"><p className="text-sm font-semibold">5. Rollout and recordkeeping</p><p className="mt-1 text-xs leading-5 text-[#748096]">Update the product inventory and guide, record limitations, verify rollback/recovery, and communicate what changed to affected users.</p></div>
+                  </div>
+                </article>
+                <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6">
+                  <h3 className="text-lg font-semibold">Operational ownership</h3>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]"><strong>Platform owner:</strong> approve product direction, owner access, provider/legal decisions and production-risk exceptions.</p>
+                    <p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]"><strong>Engineering:</strong> maintain code, migrations, CI, deployments, monitoring, backups and incident fixes.</p>
+                    <p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]"><strong>Support:</strong> reproduce customer-reported issues using account/workspace metadata only; never inspect private customer content without a separately approved support process.</p>
+                    <p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]"><strong>Security:</strong> preserve tenant isolation, least privilege, owner-only routes, secret handling and auditable changes.</p>
+                  </div>
+                </article>
+                <article className="rounded-2xl border border-[#DCE5F3] bg-white p-6"><h3 className="font-semibold">Known production boundaries</h3><ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-[#657187]"><li>Recorded payments are not card or mobile-money processing.</li><li>Private Commerce file uploads and delivery remain unavailable until R2 is provisioned and verified.</li><li>The WordPress adapter requires real installation and submission testing.</li><li>Automated checkout requires merchant approval, signed webhook verification, refunds, reconciliation and end-to-end acceptance.</li><li>Proposal acceptance is a recorded decision, not a legally binding electronic signature.</li></ul></article>
               </section>}
               {view === "invitations" && <section className="mt-8 grid gap-5 xl:grid-cols-[.85fr_1.15fr]">
                 <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6">
