@@ -216,7 +216,7 @@ function Workspace() {
         if (data.rateInputs) setRateInputs(data.rateInputs);
         if (data.proposal) setProposal(data.proposal);
       }
-      setNotice("Saved in this browser. Export a backup to move your workspace to another device.");
+      setNotice("");
     } catch {
       setLocalDataValid(false);
       setNotice(
@@ -246,9 +246,7 @@ function Workspace() {
         }),
       );
     } catch {
-      setNotice(
-        "This browser could not save your latest changes. Check available storage or export your records before leaving.",
-      );
+      setSyncFailed(true);
     }
   }, [
     clients,
@@ -270,7 +268,7 @@ function Workspace() {
   useEffect(() => {
     const handleOffline = () => {
       setNetworkOnline(false);
-      setCloudStatus("Offline. Your changes remain saved in this browser; cloud sync will resume when the connection returns.");
+      setCloudStatus("Connection unavailable.");
     };
     const handleOnline = () => {
       setNetworkOnline(true);
@@ -296,7 +294,7 @@ function Workspace() {
         const system = systemResponse.ok ? await systemResponse.json() : {};
         if (active) setAccountServices(Boolean(system.passwordLoginEnabled));
         if (!system.cloudWorkspaceEnabled) {
-          if (active) setCloudStatus("Your records are saved on this device.");
+          if (active) setCloudStatus("Cloud sync is unavailable.");
           return;
         }
         const response = await fetch("/api/auth/me", { cache: "no-store" });
@@ -586,7 +584,7 @@ function Workspace() {
     if (!newClient.name.trim()) return;
     setClients((v) => [...v, { ...newClient, id: Date.now() }]);
     setNewClient({ name: "", email: "", company: "" });
-    setNotice("Client added to this browser workspace.");
+    setNotice("Client added.");
   }
   function addProject() {
     if (!newProject.name.trim() || !newProject.value || Number(newProject.value) <= 0) {
@@ -620,7 +618,7 @@ function Workspace() {
       scopeSummary: "",
       includedRevisions: "2",
     });
-    setNotice("Project added to this browser workspace.");
+    setNotice("Project created.");
   }
   function addTask() {
     if (!taskInput.title.trim()) {
@@ -677,7 +675,7 @@ function Workspace() {
         hourlyCostRate: hourlyFloor,
       },
     ]);
-    setNotice("Timer started. Your running session is saved with this workspace.");
+    setNotice("Timer started.");
   }
   function stopTimer() {
     if (!activeTimer) return;
@@ -686,7 +684,7 @@ function Workspace() {
         entry.id === activeTimer.id ? { ...entry, endedAt: new Date().toISOString() } : entry,
       ),
     );
-    setNotice("Time session saved to its project.");
+    setNotice("Time entry saved.");
   }
   function addScopeChange() {
     if (!scopeChangeInput.projectId || !scopeChangeInput.title.trim()) {
@@ -1039,10 +1037,7 @@ function Workspace() {
                 {!backupExported && <p className="mt-2 text-[11px] text-[#765B2D]">Download the device backup before loading the cloud version.</p>}
               </section>
             )}
-            <div role="status" aria-live="polite" className="mb-6 flex items-start gap-3 rounded-xl border border-[#DCE4EF] bg-white px-4 py-3 text-xs leading-5 text-[#62738B] shadow-[0_2px_8px_rgba(28,48,82,.025)]">
-              <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#EEF1FF] text-xs font-bold text-[#4968E8]">i</span>
-              <span>{notice}</span>
-            </div>
+            {notice && <div role="status" aria-live="polite" className="mb-5 text-xs leading-5 text-[#62738B]">{notice}</div>}
             {section === "Today" && (() => {
               const today = localDateKey();
               const addDays = (key: string, days: number) => {
