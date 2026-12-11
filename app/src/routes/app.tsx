@@ -216,7 +216,7 @@ function Workspace() {
         if (data.rateInputs) setRateInputs(data.rateInputs);
         if (data.proposal) setProposal(data.proposal);
       }
-      setNotice("Saved in this browser. Export a backup to move your workspace to another device.");
+      setNotice("");
     } catch {
       setLocalDataValid(false);
       setNotice(
@@ -246,9 +246,7 @@ function Workspace() {
         }),
       );
     } catch {
-      setNotice(
-        "This browser could not save your latest changes. Check available storage or export your records before leaving.",
-      );
+      setSyncFailed(true);
     }
   }, [
     clients,
@@ -270,7 +268,7 @@ function Workspace() {
   useEffect(() => {
     const handleOffline = () => {
       setNetworkOnline(false);
-      setCloudStatus("Offline. Your changes remain saved in this browser; cloud sync will resume when the connection returns.");
+      setCloudStatus("Connection unavailable.");
     };
     const handleOnline = () => {
       setNetworkOnline(true);
@@ -296,7 +294,7 @@ function Workspace() {
         const system = systemResponse.ok ? await systemResponse.json() : {};
         if (active) setAccountServices(Boolean(system.passwordLoginEnabled));
         if (!system.cloudWorkspaceEnabled) {
-          if (active) setCloudStatus("Your records are saved on this device.");
+          if (active) setCloudStatus("Cloud sync is unavailable.");
           return;
         }
         const response = await fetch("/api/auth/me", { cache: "no-store" });
@@ -586,7 +584,7 @@ function Workspace() {
     if (!newClient.name.trim()) return;
     setClients((v) => [...v, { ...newClient, id: Date.now() }]);
     setNewClient({ name: "", email: "", company: "" });
-    setNotice("Client added to this browser workspace.");
+    setNotice("Client added.");
   }
   function addProject() {
     if (!newProject.name.trim() || !newProject.value || Number(newProject.value) <= 0) {
@@ -620,7 +618,7 @@ function Workspace() {
       scopeSummary: "",
       includedRevisions: "2",
     });
-    setNotice("Project added to this browser workspace.");
+    setNotice("Project created.");
   }
   function addTask() {
     if (!taskInput.title.trim()) {
@@ -677,7 +675,7 @@ function Workspace() {
         hourlyCostRate: hourlyFloor,
       },
     ]);
-    setNotice("Timer started. Your running session is saved with this workspace.");
+    setNotice("Timer started.");
   }
   function stopTimer() {
     if (!activeTimer) return;
@@ -686,7 +684,7 @@ function Workspace() {
         entry.id === activeTimer.id ? { ...entry, endedAt: new Date().toISOString() } : entry,
       ),
     );
-    setNotice("Time session saved to its project.");
+    setNotice("Time entry saved.");
   }
   function addScopeChange() {
     if (!scopeChangeInput.projectId || !scopeChangeInput.title.trim()) {
@@ -864,7 +862,7 @@ function Workspace() {
       if (data.currency) setCurrency(data.currency);
       if (data.rateInputs && typeof data.rateInputs === "object") setRateInputs(data.rateInputs);
       if (data.proposal && typeof data.proposal === "object") setProposal(data.proposal);
-      setNotice("Backup imported. Your restored workspace is being saved in this browser.");
+      setNotice("Backup imported.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not import this backup.");
     }
@@ -996,10 +994,8 @@ function Workspace() {
             ))}
           </nav>
           <div className="mt-auto rounded-2xl border border-[#DCE4EF] bg-[#F7F9FC] p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#1B2A41]">
-              <span className={`h-2 w-2 rounded-full ${account && cloudReady ? "bg-[#36AFA0]" : "bg-[#D39A3B]"}`} />{account ? cloudReady ? "Cloud workspace" : "Account workspace" : "Saved on this device"}
-            </div>
-            <p className="mt-2 text-xs leading-5 text-[#62738B]">{account ? account.email : "Your records stay in this browser. Export a backup regularly."}</p>
+            <div className="text-xs font-semibold text-[#1B2A41]">Your account</div>
+            {account && <p className="mt-2 break-all text-xs leading-5 text-[#62738B]">{account.email}</p>}
             {accountServices && <a href="/account" className="mt-3 inline-block text-xs font-semibold text-[#4968E8] hover:underline">Account settings ↗</a>}
           </div>
         </aside>
@@ -1011,21 +1007,12 @@ function Workspace() {
               <p className="mt-0.5 hidden text-xs text-[#65758B] sm:block">A clearer view of the business behind your work.</p>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
-              <span className="hidden items-center gap-2 rounded-full border border-[#DCE4EF] bg-[#F7F9FC] px-3 py-2 text-xs font-semibold text-[#62738B] sm:inline-flex">
-                <span className={`h-1.5 w-1.5 rounded-full ${account && cloudReady ? "bg-[#36AFA0]" : "bg-[#D39A3B]"}`} />{account ? cloudReady ? "CLOUD SYNC" : "SYNC CHECK" : "SAVED LOCALLY"}
-              </span>
               <button onClick={() => setSection("Projects")} className="fos-primary-button min-h-10 rounded-xl px-4 text-xs">
                 <span aria-hidden="true" className="text-base leading-none">+</span><span className="hidden sm:inline">New project</span><span className="sm:hidden">New</span>
               </button>
               {accountServices && <a href="/account" aria-label="Account settings" className="grid h-10 w-10 place-items-center rounded-xl border border-[#DCE4EF] bg-white text-xs font-semibold text-[#62738B] hover:bg-[#F4F7FB]">{account ? account.email.slice(0,1).toUpperCase() : "A"}</a>}
             </div>
           </header>
-          <div className="border-b border-[#DCE4EF] bg-[#F8FAFD] px-5 py-2.5 text-xs text-[#62738B] sm:px-8 lg:px-10">
-            <span className="font-semibold text-[#4968E8]">{account ? "Cloud workspace." : "Local workspace."}</span>{" "}{cloudStatus} <span className="text-[#65758B]">Keep a backup of important records.</span>
-            {account && networkOnline && syncFailed && !cloudConflict && (
-              <button onClick={() => cloudReady ? setSyncRetryNonce((value) => value + 1) : setConnectionRetryNonce((value) => value + 1)} className="ml-2 inline-flex min-h-8 items-center rounded-full border border-[#4968E8]/30 bg-white px-3 text-xs font-semibold text-[#4968E8] hover:bg-[#EEF1FF]">Retry sync</button>
-            )}
-          </div>
           <div id="workspace-content" className="mx-auto max-w-[1320px] px-5 py-7 pb-28 sm:px-8 lg:px-10 lg:py-9 lg:pb-12">
             {cloudConflict && (
               <section role="alert" className="mb-6 rounded-2xl border border-[#D8A34A]/50 bg-[#FFF9ED] p-4 sm:p-5">
@@ -1039,10 +1026,7 @@ function Workspace() {
                 {!backupExported && <p className="mt-2 text-[11px] text-[#765B2D]">Download the device backup before loading the cloud version.</p>}
               </section>
             )}
-            <div role="status" aria-live="polite" className="mb-6 flex items-start gap-3 rounded-xl border border-[#DCE4EF] bg-white px-4 py-3 text-xs leading-5 text-[#62738B] shadow-[0_2px_8px_rgba(28,48,82,.025)]">
-              <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#EEF1FF] text-xs font-bold text-[#4968E8]">i</span>
-              <span>{notice}</span>
-            </div>
+            {notice && <div role="status" aria-live="polite" className="mb-5 text-xs leading-5 text-[#62738B]">{notice}</div>}
             {section === "Today" && (() => {
               const today = localDateKey();
               const addDays = (key: string, days: number) => {
