@@ -79,7 +79,7 @@ type ScopeChange = {
 };
 type Expense = { id: number; label: string; amount: number; projectId?: number | null };
 type PaymentRecord = { id: number; projectId: number; amount: number; date: string; method: string; note: string };
-type DigitalProduct = { id: number; name: string; description: string; category: string; kind: "Download" | "Template" | "Course" | "Audio & video" | "Software" | "Other"; price: number; currency: Currency; status: "Draft" | "Active"; createdAt: string };
+type DigitalProduct = { id: number; name: string; description: string; category: string; kind: "Download" | "Template" | "Course" | "Audio & video" | "Software" | "Other"; price: number; currency: Currency; status: "Draft" | "Ready"; createdAt: string };
 type TimeEntry = {
   id: number;
   projectId: number;
@@ -1450,11 +1450,11 @@ function Workspace() {
   function addDigitalProduct() {
     const name = productInput.name.trim();
     const price = Number(productInput.price);
-    if (!name || !Number.isFinite(price) || price < 0) {
+    if (!name || productInput.price.trim() === "" || !Number.isFinite(price) || price < 0) {
       setNotice("Add a product name and a valid price (zero is allowed for free products).");
       return;
     }
-    if (digitalProducts.length >= 500) {
+    if (editingProductId === null && digitalProducts.length >= 500) {
       setNotice("This workspace has reached the 500-product catalog limit.");
       return;
     }
@@ -2291,7 +2291,7 @@ function Workspace() {
                   </div>
                   <div className="flex gap-2 text-xs">
                     <span className="rounded-xl border border-[#DCE4EF] bg-white px-3 py-2 text-[#62738B]">{digitalProducts.length} products</span>
-                    <span className="rounded-xl border border-[#DCE4EF] bg-white px-3 py-2 text-[#62738B]">{digitalProducts.filter((item) => item.status === "Active").length} active</span>
+                    <span className="rounded-xl border border-[#DCE4EF] bg-white px-3 py-2 text-[#62738B]">{digitalProducts.filter((item) => item.status === "Ready").length} ready</span>
                   </div>
                 </div>
                 <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
@@ -2323,7 +2323,7 @@ function Workspace() {
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <h3 className="text-lg font-semibold">Product catalog</h3>
-                        <p className="mt-1 text-xs text-[#62738B]">Drafts stay private. Activate a product to mark it ready for the next storefront stage.</p>
+                        <p className="mt-1 text-xs text-[#62738B]">Drafts stay private. Mark a product ready for the next storefront stage.</p>
                       </div>
                       <span className="rounded-full bg-[#F4F7FB] px-3 py-1.5 text-[10px] font-semibold text-[#62738B]">Internal catalog</span>
                     </div>
@@ -2334,7 +2334,7 @@ function Workspace() {
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-2">
                                 <h4 className="text-sm font-semibold">{product.name}</h4>
-                                <span className={product.status === "Active" ? "rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700" : "rounded-full bg-[#F4F7FB] px-2.5 py-1 text-[10px] font-semibold text-[#62738B]"}>{product.status}</span>
+                                <span className={product.status === "Ready" ? "rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700" : "rounded-full bg-[#F4F7FB] px-2.5 py-1 text-[10px] font-semibold text-[#62738B]"}>{product.status}</span>
                               </div>
                               <p className="mt-1 text-xs text-[#62738B]">{product.kind}{product.category ? " · " + product.category : ""} · Added {new Date(product.createdAt).toLocaleDateString()}</p>
                               {product.description && <p className="mt-3 whitespace-pre-line text-xs leading-5 text-[#62738B]">{product.description}</p>}
@@ -2342,7 +2342,7 @@ function Workspace() {
                             <p className="text-sm font-semibold">{money(product.price, product.currency)}</p>
                           </div>
                           <div className="mt-4 flex flex-wrap gap-2">
-                            <button onClick={() => setDigitalProducts((items) => items.map((item) => item.id === product.id ? { ...item, status: item.status === "Active" ? "Draft" : "Active" } : item))} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">{product.status === "Active" ? "Move to draft" : "Mark active"}</button>
+                            <button onClick={() => setDigitalProducts((items) => items.map((item) => item.id === product.id ? { ...item, status: item.status === "Ready" ? "Draft" : "Ready" } : item))} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">{product.status === "Ready" ? "Move to draft" : "Mark ready"}</button>
                             <button onClick={() => { setProductInput({ name: product.name, description: product.description, category: product.category, kind: product.kind, price: String(product.price) }); setEditingProductId(product.id); }} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Edit</button>
                             <button onClick={() => { if (confirm("Delete this product from the catalog?")) setDigitalProducts((items) => items.filter((item) => item.id !== product.id)); }} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Delete</button>
                           </div>
