@@ -113,7 +113,7 @@ export const Route = createFileRoute("/api/proposals/share")({
             const discountPercent = subtotal > 0 ? discountAmount / subtotal * 100 : 0;
             const taxPercent = taxable > 0 ? taxAmount / taxable * 100 : 0;
             const totals = calculateQuotationTotals(items, discountPercent, taxPercent);
-            if (!totals.valid || totals.subtotal !== subtotal || totals.discountAmount !== discountAmount ||
+            if (!totals.valid || Number(proposal.amount) <= 0 || totals.subtotal !== subtotal || totals.discountAmount !== discountAmount ||
               totals.taxAmount !== taxAmount || totals.total !== Number(proposal.amount) ||
               totals.lineItems.some((item, index) => item.total !== Number((items[index] as { total?: number }).total ?? item.total))) {
               return json({ error: "This quotation's saved totals do not match its line items. Reopen and save the quotation before sharing it." }, 409);
