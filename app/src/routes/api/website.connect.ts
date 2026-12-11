@@ -42,12 +42,13 @@ export const Route = createFileRoute("/api/website/connect")({
           if (!user) return json({ error: "Sign in required." }, 401);
           const organizationId = new URL(request.url).searchParams.get("organizationId") || "";
           const role = await membership(organizationId, user.id);
-          if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !role || !["owner", "admin"].includes(role.role)) {
-            return json({ error: "Only workspace owners and admins can view website connection details." }, 403);
+          if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !role) {
+            return json({ error: "Choose a workspace you belong to." }, 403);
           }
+          const canManage = ["owner", "admin"].includes(role.role);
           const [forms, submissions] = await Promise.all([
-            db().prepare("SELECT id,public_id,organization_id,name,website_domain,verification_token,verified_at,is_active,created_at FROM website_forms WHERE organization_id=? ORDER BY created_at DESC")
-              .bind(organizationId).all<FormRow>(),
+            db().prepare("SELECT id,public_id,organization_id,name,website_domain,CASE WHEN ?=1 THEN verification_token ELSE '' END AS verification_token,verified_at,is_active,created_at FROM website_forms WHERE organization_id=? ORDER BY created_at DESC")
+              .bind(canManage ? 1 : 0, organizationId).all<FormRow>(),
             db().prepare("SELECT s.id,s.form_id,s.contact_name,s.email,s.company,s.phone,s.message,s.source_url,s.consent_given,s.status,s.client_id,s.created_at,f.name AS form_name FROM website_submissions s JOIN website_forms f ON f.id=s.form_id WHERE s.organization_id=? ORDER BY s.created_at DESC LIMIT 200")
               .bind(organizationId).all<SubmissionRow>(),
           ]);
