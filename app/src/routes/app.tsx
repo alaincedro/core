@@ -10,6 +10,7 @@ import { validWorkspaceData } from "@/lib/workspace-validation";
 import { BrandLogo } from "@/components/brand-logo";
 import { buildMyDayActions } from "@/lib/my-day";
 import { toCsv } from "@/lib/csv-export";
+import { calculateQuotationTotals } from "@/lib/quotations";
 
 export const Route = createFileRoute("/app")({
   head: () => ({
@@ -44,7 +45,8 @@ function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
 
 type Client = { id: number; name: string; email: string; company: string; phone?: string; notes?: string };
 type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; assigneeEmail?: string; status: "New" | "Qualified" | "Proposal" | "Won" | "Lost" };
-type SavedProposal = { id: number; leadId: number | null; client: string; clientEmail: string; clientCompany: string; contactName: string; project: string; deliverables: string; timeline: string; amount: number; terms: string; currency: Currency; status: "Draft" | "Sent" | "Accepted" | "Declined"; createdAt: string; sentAt?: string; acceptedAt?: string; projectId?: number };
+type QuoteLineItem = { id: number; description: string; quantity: string; unitPrice: string };
+type SavedProposal = { id: number; leadId: number | null; client: string; clientEmail: string; clientCompany: string; contactName: string; project: string; deliverables: string; timeline: string; amount: number; terms: string; currency: Currency; status: "Draft" | "Sent" | "Accepted" | "Declined"; createdAt: string; sentAt?: string; acceptedAt?: string; projectId?: number; documentType?: "proposal" | "quotation"; quoteNumber?: string; lineItems?: { description: string; quantity: number; unitPrice: number; total: number }[]; subtotal?: number; discountAmount?: number; taxAmount?: number; validUntil?: string };
 type ProjectMilestone = { id: number; title: string; due: string; done: boolean };
 type TaskPriority = "Low" | "Normal" | "High" | "Urgent";
 type Project = {
@@ -202,16 +204,30 @@ function Workspace() {
   });
   const [expenseInput, setExpenseInput] = useState({ label: "", amount: "", projectId: "" });
   const [proposal, setProposal] = useState({
+    documentType: "proposal" as "proposal" | "quotation",
     client: "",
+    clientEmail: "",
     project: "",
     deliverables: "",
     timeline: "",
     amount: "",
     terms: "",
     leadId: "",
+    lineItems: [{ id: 1, description: "", quantity: "1", unitPrice: "" }] as QuoteLineItem[],
+    discountPercent: "0",
+    taxPercent: "0",
+    validUntil: "",
+    quoteNumber: "",
   });
   const [notice, setNotice] = useState("Loading your workspace…");
   const activeOrganization = organizations.find((organization) => organization.id === activeOrganizationId) ?? null;
+  const quotationTotals = calculateQuotationTotals(proposal.lineItems || [], proposal.discountPercent || 0, proposal.taxPercent || 0, ["RWF", "UGX", "TZS"].includes(currency) ? 0 : 2);
+  const quotationSubtotal = quotationTotals.subtotal;
+  const quotationDiscountPercent = quotationTotals.discountPercent;
+  const quotationTaxPercent = quotationTotals.taxPercent;
+  const quotationDiscount = quotationTotals.discountAmount;
+  const quotationTax = quotationTotals.taxAmount;
+  const quotationTotal = quotationTotals.total;
   const workspaceStorageKey = (organizationId = activeOrganizationId) =>
     `core-workspace-v2:${account?.id || ""}:${organizationId}`;
 
@@ -434,7 +450,7 @@ function Workspace() {
       setMutedNotificationCategories([]);
       setCurrency("USD");
       setRateInputs({ monthlyPay: "4200", expenses: "650", hours: "90", projectHours: "24", contingency: "15", targetMargin: "20" });
-      setProposal({ client: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "" });
+      setProposal({ documentType: "proposal", client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", lineItems: [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: "0", taxPercent: "0", validUntil: "", quoteNumber: "" });
       const workspaceKey = workspaceStorageKey();
       const legacyPersonalKey = `core-workspace-v2:${account?.id || ""}`;
       const raw = localStorage.getItem(workspaceKey)
@@ -1469,31 +1485,58 @@ function Workspace() {
   }
 
   function saveProposalRecord() {
-    if (!proposal.client.trim() || !proposal.project.trim() || !proposal.deliverables.trim() || !proposal.amount || !Number.isFinite(Number(proposal.amount)) || Number(proposal.amount) <= 0) {
-      setNotice("Add a client, project title, deliverables and a valid investment before saving.");
+    const isQuotation = proposal.documentType === "quotation";
+    const calculation = calculateQuotationTotals(proposal.lineItems || [], proposal.discountPercent || 0, proposal.taxPercent || 0, ["RWF", "UGX", "TZS"].includes(currency) ? 0 : 2);
+    const lineItems = calculation.lineItems;
+    const subtotal = calculation.subtotal;
+    const discountAmount = calculation.discountAmount;
+    const taxAmount = calculation.taxAmount;
+    const total = calculation.total;
+    const amount = isQuotation ? total : Number(proposal.amount);
+    const validQuoteItems = calculation.valid;
+    if (!proposal.client.trim() || !proposal.project.trim() ||
+      (isQuotation ? !validQuoteItems || amount <= 0 : !proposal.deliverables.trim() || !proposal.amount || !Number.isFinite(amount) || amount <= 0)) {
+      setNotice(isQuotation
+        ? "Add a client, description, quantity and valid unit price for at least one quotation item."
+        : "Add a client, project title, deliverables and a valid investment before saving.");
       setSection("Proposals");
       return;
     }
     const linkedLead = proposal.leadId ? leads.find((lead) => lead.id === Number(proposal.leadId)) : undefined;
+    const id = Math.max(Date.now(), ...savedProposals.map((item) => item.id + 1));
     const record: SavedProposal = {
-      id: Math.max(Date.now(), ...savedProposals.map((item) => item.id + 1)),
+      id,
       leadId: linkedLead?.id ?? null,
       client: proposal.client.trim(),
-      clientEmail: linkedLead?.email ?? "",
+      clientEmail: String(proposal.clientEmail || "").trim() || (linkedLead?.email ?? ""),
       clientCompany: linkedLead?.company ?? "",
       contactName: linkedLead?.name ?? proposal.client.trim(),
       project: proposal.project.trim(),
-      deliverables: proposal.deliverables.trim(),
+      deliverables: isQuotation
+        ? lineItems.map((item) => `${item.description} — ${item.quantity} × ${money(item.unitPrice, currency)}`).join("\n")
+        : proposal.deliverables.trim(),
       timeline: proposal.timeline.trim(),
-      amount: Number(proposal.amount),
+      amount,
       terms: proposal.terms.trim(),
       currency,
       status: "Draft",
       createdAt: new Date().toISOString(),
+      documentType: isQuotation ? "quotation" : "proposal",
+      ...(isQuotation ? {
+        quoteNumber: `QT-${new Date().getFullYear()}-${String(id).slice(-6)}`,
+        lineItems,
+        subtotal,
+        discountAmount,
+        taxAmount,
+        validUntil: proposal.validUntil || undefined,
+      } : {}),
     };
     setSavedProposals((items) => [record, ...items]);
+    if (isQuotation) setProposal((current) => ({ ...current, quoteNumber: record.quoteNumber || "" }));
     if (linkedLead) setLeads((items) => items.map((lead) => lead.id === linkedLead.id ? { ...lead, status: "Proposal" } : lead));
-    setNotice("Proposal saved. You can now track whether it is sent, accepted or declined.");
+    setNotice(isQuotation
+      ? `Quotation ${record.quoteNumber} saved with a total of ${money(amount, currency)}.`
+      : "Proposal saved. You can now track whether it is sent, accepted or declined.");
   }
 
   function updateSavedProposalStatus(id: number, status: SavedProposal["status"]) {
@@ -1553,27 +1596,34 @@ function Workspace() {
     setNotice("Accepted proposal converted into a project. The client record is linked and a kickoff task has been created.");
   }
   function downloadProposal() {
-    if (
-      !proposal.client.trim() ||
-      !proposal.project.trim() ||
-      !proposal.deliverables.trim() ||
-      !proposal.amount ||
-      Number(proposal.amount) <= 0
-    ) {
-      setNotice(
-        "Add the client, project, deliverables and a valid investment before downloading the proposal.",
-      );
+    const isQuotation = proposal.documentType === "quotation";
+    const calculation = calculateQuotationTotals(proposal.lineItems || [], proposal.discountPercent || 0, proposal.taxPercent || 0, ["RWF", "UGX", "TZS"].includes(currency) ? 0 : 2);
+    const items = calculation.lineItems;
+    const subtotal = calculation.subtotal;
+    const discount = calculation.discountAmount;
+    const tax = calculation.taxAmount;
+    const total = calculation.total;
+    if (!proposal.client.trim() || !proposal.project.trim() ||
+      (isQuotation ? (!calculation.valid || total <= 0) :
+        !proposal.deliverables.trim() || !proposal.amount || Number(proposal.amount) <= 0)) {
+      setNotice(isQuotation
+        ? "Add a client, title and at least one valid quotation item before downloading."
+        : "Add the client, project, deliverables and a valid investment before downloading the proposal.");
       setSection("Proposals");
       return;
     }
-    const escapeHtml = (value: string) =>
-      value.replace(
-        /[&<>"']/g,
-        (character) =>
-          ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character] ||
-          character,
-      );
-    const content = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(proposal.project)} — Project proposal</title><style>*{box-sizing:border-box}body{margin:0;padding:48px;background:#f4f4f0;color:#171a18;font:15px/1.65 Arial,sans-serif}.sheet{max-width:780px;margin:0 auto;padding:64px;background:white}header{border-bottom:2px solid #171a18;padding-bottom:28px}.eyebrow{font-size:11px;letter-spacing:.2em;font-weight:700;color:#65733d}h1{font-size:38px;line-height:1.12;letter-spacing:-.04em;margin:22px 0 8px}.muted{color:#70756f}section{margin-top:34px}h2{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#70756f}p{white-space:pre-wrap}.investment{font-size:32px;font-weight:700}.footer{margin-top:56px;padding-top:18px;border-top:1px solid #ddd;color:#777;font-size:11px}@media print{body{padding:0;background:white}.sheet{max-width:none;padding:0;box-shadow:none}@page{margin:18mm}}</style></head><body><main class="sheet"><header><div class="eyebrow">PROJECT PROPOSAL</div><h1>${escapeHtml(proposal.project)}</h1><div class="muted">Prepared for ${escapeHtml(proposal.client)}</div></header><section><h2>Scope & deliverables</h2><p>${escapeHtml(proposal.deliverables)}</p></section><section><h2>Timeline</h2><p>${escapeHtml(proposal.timeline || "To be agreed")}</p></section><section><h2>Project investment</h2><p class="investment">${escapeHtml(money(Number(proposal.amount), currency))}</p></section><section><h2>Terms</h2><p>${escapeHtml(proposal.terms || "To be agreed in writing before work begins.")}</p></section><div class="footer">Prepared with Core · ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div></main></body></html>`;
+    const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character] || character,
+    );
+    const title = isQuotation ? "Quotation" : "Project proposal";
+    const amount = isQuotation ? total : Number(proposal.amount);
+    const quoteNumber = escapeHtml(proposal.quoteNumber || `QT-${new Date().getFullYear()}-${String(Date.now()).slice(-6)}`);
+    const rows = items.map((item) =>
+      `<tr><td>${escapeHtml(item.description)}</td><td class="right">${escapeHtml(String(item.quantity))}</td><td class="right">${escapeHtml(money(item.unitPrice, currency))}</td><td class="right">${escapeHtml(money(item.total, currency))}</td></tr>`,
+    ).join("");
+    const quotationTable = `<table><thead><tr><th>Description</th><th class="right">Qty</th><th class="right">Unit price</th><th class="right">Total</th></tr></thead><tbody>${rows}</tbody></table><div class="totals"><div><span>Subtotal</span><strong>${escapeHtml(money(subtotal, currency))}</strong></div><div><span>Discount</span><strong>−${escapeHtml(money(discount, currency))}</strong></div><div><span>Tax</span><strong>${escapeHtml(money(tax, currency))}</strong></div><div class="grand"><span>Total</span><strong>${escapeHtml(money(total, currency))}</strong></div></div><p class="muted">Quotation number: ${quoteNumber}${proposal.validUntil ? " · Valid until " + escapeHtml(proposal.validUntil) : ""}</p>`;
+    const proposalContent = `<section><h2>Scope & deliverables</h2><p>${escapeHtml(proposal.deliverables)}</p></section><section><h2>Timeline</h2><p>${escapeHtml(proposal.timeline || "To be agreed")}</p></section><section><h2>Project investment</h2><p class="investment">${escapeHtml(money(amount, currency))}</p></section>`;
+    const content = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(proposal.project)} — ${title}</title><style>*{box-sizing:border-box}body{margin:0;padding:48px;background:#f4f4f0;color:#171a18;font:15px/1.65 Arial,sans-serif}.sheet{max-width:780px;margin:0 auto;padding:64px;background:white}header{border-bottom:2px solid #171a18;padding-bottom:28px}.eyebrow{font-size:11px;letter-spacing:.2em;font-weight:700;color:#65733d}h1{font-size:38px;line-height:1.12;letter-spacing:-.04em;margin:22px 0 8px}.muted{color:#70756f}section{margin-top:34px}h2{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#70756f}p{white-space:pre-wrap}.investment{font-size:32px;font-weight:700}table{width:100%;border-collapse:collapse;margin-top:32px}th,td{padding:12px 8px;border-bottom:1px solid #e4e6e2;text-align:left;font-size:13px}.right{text-align:right}.totals{margin:24px 0 0 auto;max-width:320px}.totals div{display:flex;justify-content:space-between;padding:6px 0}.grand{border-top:2px solid #171a18;margin-top:8px;padding-top:14px!important;font-size:18px}.footer{margin-top:56px;padding-top:18px;border-top:1px solid #ddd;color:#777;font-size:11px}@media print{body{padding:0;background:white}.sheet{max-width:none;padding:0;box-shadow:none}@page{margin:18mm}}</style></head><body><main class="sheet"><header><div class="eyebrow">CORE / ${isQuotation ? "QUOTATION" : "PROJECT PROPOSAL"}</div><h1>${escapeHtml(proposal.project)}</h1><div class="muted">Prepared for ${escapeHtml(proposal.client)}</div></header>${isQuotation ? quotationTable : proposalContent}${proposal.terms.trim() ? `<section><h2>Terms & notes</h2><p>${escapeHtml(proposal.terms)}</p></section>` : ""}<div class="footer">Prepared with Core · ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div></main></body></html>`;
     const printWindow = window.open("", "_blank");
     if (printWindow) {
       printWindow.onload = () => printWindow.print();
@@ -1581,16 +1631,16 @@ function Workspace() {
       printWindow.document.write(content);
       printWindow.document.close();
       printWindow.focus();
-      setNotice("Print view opened. Choose Save as PDF in the print dialog to export a PDF copy.");
+      setNotice("Print view opened. Choose Save as PDF in the print dialog.");
       return;
     }
     const url = URL.createObjectURL(new Blob([content], { type: "text/html;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = "project-proposal.html";
+    a.download = isQuotation ? "core-quotation.html" : "project-proposal.html";
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setNotice("Your browser blocked the print window, so a print-ready HTML copy was downloaded instead.");
+    setNotice("Your browser blocked the print window, so a print-ready HTML copy was downloaded.");
   }
 
   function downloadInvoice(project: Project) {
@@ -2275,7 +2325,7 @@ function Workspace() {
                           </div>
                           <div className="mt-4 flex flex-wrap gap-3">
                             <button onClick={() => {
-                              setProposal({ client: lead.company || lead.name, project: "", deliverables: "", timeline: "", amount: lead.value > 0 ? String(lead.value) : "", terms: "", leadId: String(lead.id) });
+                              setProposal((current) => ({ ...current, documentType: "proposal", client: lead.company || lead.name, clientEmail: lead.email, project: "", deliverables: "", timeline: "", amount: lead.value > 0 ? String(lead.value) : "", terms: "", leadId: String(lead.id) }));
                               setSection("Proposals");
                               setNotice("Lead details added to a new proposal draft. Complete the scope and investment, then save it.");
                             }} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Prepare proposal</button>
@@ -3298,11 +3348,13 @@ function Workspace() {
             {section === "Proposals" && (
               <div className="grid gap-5 xl:grid-cols-2">
                 <div className={panelClass}>
-                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#4968E8]">
-                    Proposal builder
+                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#4968E8]">Document builder</div>
+                  <h2 className="mt-3 text-2xl font-semibold">Create a clear client document.</h2>
+                  <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-[#F4F7FB] p-1">
+                    <button type="button" onClick={() => setProposal((current) => ({ ...current, documentType: "proposal", quoteNumber: "" }))} className={"rounded-lg px-3 py-2.5 text-sm font-semibold " + (proposal.documentType !== "quotation" ? "bg-white text-[#1B2A41] shadow-sm" : "text-[#62738B]")}>Project proposal</button>
+                    <button type="button" onClick={() => setProposal((current) => ({ ...current, documentType: "quotation", lineItems: current.lineItems?.length ? current.lineItems : [{ id: Date.now(), description: "", quantity: "1", unitPrice: "" }], discountPercent: current.discountPercent || "0", taxPercent: current.taxPercent || "0", validUntil: current.validUntil || "", quoteNumber: "" }))} className={"rounded-lg px-3 py-2.5 text-sm font-semibold " + (proposal.documentType === "quotation" ? "bg-white text-[#1B2A41] shadow-sm" : "text-[#62738B]")}>Quotation</button>
                   </div>
-                  <h2 className="mt-3 text-2xl font-semibold">Make the next step clear.</h2>
-                  <label className="mt-4 block text-xs text-[#62738B]">Start from a proposal template
+                  {proposal.documentType !== "quotation" && <label className="mt-4 block text-xs text-[#62738B]">Start from a proposal template
                     <select className={inputClass + " mt-2"} defaultValue="" onChange={(event) => {
                       const templates = {
                         creative: { project: "Creative production project", deliverables: "Project objective:\n\nDeliverables:\n\nProduction and review process:\n\nFinal handover:", timeline: "To be agreed after scope confirmation", terms: "Payment schedule:\n\nIncluded revisions:\n\nClient responsibilities:\n\nOut-of-scope work requires written approval." },
@@ -3320,110 +3372,115 @@ function Workspace() {
                       <option value="event">Event media coverage</option>
                       <option value="consulting">Consulting and advisory</option>
                     </select>
-                  </label>
+                  </label>}
                   <div className="mt-5 space-y-3">
-                    <label className="block text-xs text-[#62738B]">
-                      Client
-                      <input
-                        className={`${inputClass} mt-2`}
-                        maxLength={200}
-                        value={proposal.client}
-                        onChange={(e) => setProposal((v) => ({ ...v, client: e.target.value }))}
-                      />
+                    <label className="block text-xs text-[#62738B]">Client
+                      <input className={inputClass + " mt-2"} maxLength={200} value={proposal.client} onChange={(e) => setProposal((v) => ({ ...v, client: e.target.value }))} placeholder="Client or organization name" />
                     </label>
-                    <label className="block text-xs text-[#62738B]">
-                      Project title
-                      <input
-                        className={`${inputClass} mt-2`}
-                        maxLength={200}
-                        value={proposal.project}
-                        onChange={(e) => setProposal((v) => ({ ...v, project: e.target.value }))}
-                      />
+                    <label className="block text-xs text-[#62738B]">Client email · optional
+                      <input className={inputClass + " mt-2"} type="email" maxLength={254} autoComplete="email" value={proposal.clientEmail || ""} onChange={(e) => setProposal((v) => ({ ...v, clientEmail: e.target.value }))} placeholder="client@example.com" />
                     </label>
-                    <label className="block text-xs text-[#62738B]">
-                      Deliverables
-                      <textarea
-                        className={`${inputClass} mt-2 min-h-28`}
-                        maxLength={20000}
-                        value={proposal.deliverables}
-                        onChange={(e) =>
-                          setProposal((v) => ({ ...v, deliverables: e.target.value }))
-                        }
-                      />
+                    <label className="block text-xs text-[#62738B]">{proposal.documentType === "quotation" ? "What is this quotation for?" : "Project title"}
+                      <input className={inputClass + " mt-2"} maxLength={200} value={proposal.project} onChange={(e) => setProposal((v) => ({ ...v, project: e.target.value }))} placeholder="Project or service name" />
                     </label>
+                    {proposal.documentType === "quotation" ? (
+                      <div className="rounded-xl border border-[#DCE4EF] p-3">
+                        <div className="flex items-center justify-between gap-3">
+                          <h3 className="text-sm font-semibold">Items and services</h3>
+                          <button type="button" onClick={() => setProposal((v) => ({ ...v, lineItems: [...(v.lineItems || []), { id: Date.now(), description: "", quantity: "1", unitPrice: "" }] }))} className="text-xs font-semibold text-[#4968E8]">+ Add item</button>
+                        </div>
+                        <div className="mt-3 space-y-3">
+                          {(proposal.lineItems || []).map((item) => (
+                            <div key={item.id} className="grid grid-cols-12 gap-2 rounded-lg bg-[#F7F9FC] p-3">
+                              <label className="col-span-12 text-[11px] text-[#62738B] sm:col-span-6">Description
+                                <input className={inputClass + " mt-1"} maxLength={500} value={item.description} placeholder="Service or product" onChange={(e) => setProposal((v) => ({ ...v, lineItems: (v.lineItems || []).map((row) => row.id === item.id ? { ...row, description: e.target.value } : row) }))} />
+                              </label>
+                              <label className="col-span-4 text-[11px] text-[#62738B] sm:col-span-2">Qty
+                                <input className={inputClass + " mt-1"} type="number" min="0.01" step="any" value={item.quantity} onChange={(e) => setProposal((v) => ({ ...v, lineItems: (v.lineItems || []).map((row) => row.id === item.id ? { ...row, quantity: e.target.value } : row) }))} />
+                              </label>
+                              <label className="col-span-8 text-[11px] text-[#62738B] sm:col-span-3">Unit price ({currency})
+                                <input className={inputClass + " mt-1"} type="number" min="0" step="any" value={item.unitPrice} onChange={(e) => setProposal((v) => ({ ...v, lineItems: (v.lineItems || []).map((row) => row.id === item.id ? { ...row, unitPrice: e.target.value } : row) }))} />
+                              </label>
+                              <div className="col-span-10 flex items-end text-xs font-semibold text-[#1B2A41] sm:col-span-1">{money((Number(item.quantity) || 0) * (Number(item.unitPrice) || 0), currency)}</div>
+                              <div className="col-span-2 flex items-end justify-end"><button type="button" aria-label="Remove item" onClick={() => setProposal((v) => ({ ...v, lineItems: (v.lineItems || []).filter((row) => row.id !== item.id) }))} className="px-2 py-2 text-xs text-[#B54747]">×</button></div>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                          <label className="text-xs text-[#62738B]">Discount (%)
+                            <input className={inputClass + " mt-2"} type="number" min="0" max="100" step="0.01" value={proposal.discountPercent} onChange={(e) => setProposal((v) => ({ ...v, discountPercent: e.target.value }))} />
+                          </label>
+                          <label className="text-xs text-[#62738B]">Tax (%)
+                            <input className={inputClass + " mt-2"} type="number" min="0" max="100" step="0.01" value={proposal.taxPercent} onChange={(e) => setProposal((v) => ({ ...v, taxPercent: e.target.value }))} />
+                          </label>
+                          <label className="text-xs text-[#62738B]">Valid until
+                            <input className={inputClass + " mt-2"} type="date" value={proposal.validUntil} onChange={(e) => setProposal((v) => ({ ...v, validUntil: e.target.value }))} />
+                          </label>
+                        </div>
+                        <div className="mt-4 space-y-2 border-t border-[#DCE4EF] pt-3 text-sm">
+                          <div className="flex justify-between"><span className="text-[#62738B]">Subtotal</span><span>{money(quotationSubtotal, currency)}</span></div>
+                          <div className="flex justify-between"><span className="text-[#62738B]">Discount</span><span>−{money(quotationDiscount, currency)}</span></div>
+                          <div className="flex justify-between"><span className="text-[#62738B]">Tax</span><span>{money(quotationTax, currency)}</span></div>
+                          <div className="flex justify-between border-t border-[#DCE4EF] pt-3 text-base font-bold"><span>Total</span><span>{money(quotationTotal, currency)}</span></div>
+                        </div>
+                        <p className="mt-3 text-[11px] leading-5 text-[#8793A4]">Enter the applicable tax rate for your transaction. Core calculates the figures you provide; it does not determine tax obligations.</p>
+                      </div>
+                    ) : (
+                      <label className="block text-xs text-[#62738B]">Scope and deliverables
+                        <textarea className={inputClass + " mt-2 min-h-28"} maxLength={20000} value={proposal.deliverables} onChange={(e) => setProposal((v) => ({ ...v, deliverables: e.target.value }))} />
+                      </label>
+                    )}
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <label className="text-xs text-[#62738B]">
-                        Timeline
-                        <input
-                          className={`${inputClass} mt-2`}
-                          maxLength={2000}
-                          value={proposal.timeline}
-                          onChange={(e) => setProposal((v) => ({ ...v, timeline: e.target.value }))}
-                        />
+                      <label className="text-xs text-[#62738B]">Timeline
+                        <input className={inputClass + " mt-2"} maxLength={2000} value={proposal.timeline} onChange={(e) => setProposal((v) => ({ ...v, timeline: e.target.value }))} placeholder="Delivery schedule or duration" />
                       </label>
-                      <label className="text-xs text-[#62738B]">
-                        Investment ({currency})
-                        <input
-                          className={`${inputClass} mt-2`}
-                          type="number"
-                          min="0.01"
-                          step="any"
-                          value={proposal.amount}
-                          onChange={(e) => setProposal((v) => ({ ...v, amount: e.target.value }))}
-                        />
-                      </label>
+                      {proposal.documentType !== "quotation" && <label className="text-xs text-[#62738B]">Investment ({currency})
+                        <input className={inputClass + " mt-2"} type="number" min="0.01" step="any" value={proposal.amount} onChange={(e) => setProposal((v) => ({ ...v, amount: e.target.value }))} />
+                      </label>}
                     </div>
-                    <label className="block text-xs text-[#62738B]">
-                      Terms
-                      <textarea
-                        className={`${inputClass} mt-2 min-h-20`}
-                        maxLength={10000}
-                        value={proposal.terms}
-                        onChange={(e) => setProposal((v) => ({ ...v, terms: e.target.value }))}
-                      />
+                    <label className="block text-xs text-[#62738B]">Terms and notes
+                      <textarea className={inputClass + " mt-2 min-h-20"} maxLength={10000} value={proposal.terms} onChange={(e) => setProposal((v) => ({ ...v, terms: e.target.value }))} placeholder="Payment terms, exclusions, assumptions…" />
                     </label>
-                    <button
-                      onClick={saveProposalRecord}
-                      className="w-full rounded-xl border border-[#DCE4EF] px-4 py-3 text-sm font-bold text-[#1B2A41] hover:bg-[#F4F7FB]"
-                    >
-                      Save proposal to pipeline
+                    <button onClick={saveProposalRecord} className="w-full rounded-xl border border-[#DCE4EF] px-4 py-3 text-sm font-bold text-[#1B2A41] hover:bg-[#F4F7FB]">
+                      Save {proposal.documentType === "quotation" ? "quotation" : "proposal"} to documents
                     </button>
-                    <button
-                      onClick={downloadProposal}
-                      className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold"
-                    >
+                    <button onClick={downloadProposal} className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold">
                       Print / Save as PDF
                     </button>
                   </div>
                 </div>
-                <div className={`${panelClass} self-start`}>
-                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#62738B]">
-                    Live preview
-                  </div>
+                <div className={panelClass + " self-start"}>
+                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#62738B]">Live preview</div>
                   <div className="mt-6 border-b border-[#DCE4EF] pb-5">
-                    <div className="text-xs font-bold tracking-[.2em] text-[#4968E8]">
-                      CORE / PROPOSAL
-                    </div>
-                    <h3 className="mt-6 text-2xl font-semibold">
-                      {proposal.project || "Project title"}
-                    </h3>
-                    <p className="mt-2 text-sm text-[#62738B]">
-                      Prepared for {proposal.client || "Client"}
-                    </p>
+                    <div className="text-xs font-bold tracking-[.2em] text-[#4968E8]">CORE / {proposal.documentType === "quotation" ? "QUOTATION" : "PROPOSAL"}</div>
+                    <h3 className="mt-6 text-2xl font-semibold">{proposal.project || "Project title"}</h3>
+                    <p className="mt-2 text-sm text-[#62738B]">Prepared for {proposal.client || "Client"}</p>
+                    {proposal.documentType === "quotation" && <p className="mt-2 text-xs text-[#62738B]">Valid until {proposal.validUntil || "To be agreed"}</p>}
                   </div>
                   <div className="py-5">
-                    <div className="text-xs font-semibold text-[#62738B]">DELIVERABLES</div>
-                    <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#62738B]">
-                      {proposal.deliverables}
-                    </p>
-                    <div className="mt-6 text-xs font-semibold text-[#62738B]">TIMELINE</div>
-                    <p className="mt-2 text-sm">{proposal.timeline}</p>
-                    <div className="mt-6 text-xs font-semibold text-[#62738B]">INVESTMENT</div>
-                    <p className="mt-2 text-3xl font-semibold text-[#4968E8]">
-                      {money(Number(proposal.amount), currency)}
-                    </p>
-                    <div className="mt-6 text-xs font-semibold text-[#62738B]">TERMS</div>
-                    <p className="mt-2 text-sm leading-6 text-[#62738B]">{proposal.terms}</p>
+                    {proposal.documentType === "quotation" ? (
+                      <>
+                        <div className="space-y-3">
+                          {(proposal.lineItems || []).filter((item) => item.description.trim()).map((item) => <div key={item.id} className="flex justify-between gap-4 border-b border-[#EEF1F5] pb-3 text-sm"><div><p className="font-medium">{item.description}</p><p className="mt-1 text-xs text-[#62738B]">{item.quantity || "0"} × {money(Number(item.unitPrice) || 0, currency)}</p></div><p className="font-semibold">{money((Number(item.quantity) || 0) * (Number(item.unitPrice) || 0), currency)}</p></div>)}
+                        </div>
+                        <div className="mt-5 ml-auto max-w-xs space-y-2 text-sm">
+                          <div className="flex justify-between"><span className="text-[#62738B]">Subtotal</span><span>{money(quotationSubtotal, currency)}</span></div>
+                          <div className="flex justify-between"><span className="text-[#62738B]">Discount</span><span>−{money(quotationDiscount, currency)}</span></div>
+                          <div className="flex justify-between"><span className="text-[#62738B]">Tax</span><span>{money(quotationTax, currency)}</span></div>
+                          <div className="flex justify-between border-t border-[#DCE4EF] pt-3 text-lg font-bold"><span>Total</span><span>{money(quotationTotal, currency)}</span></div>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="text-xs font-semibold text-[#62738B]">DELIVERABLES</div>
+                        <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#62738B]">{proposal.deliverables}</p>
+                        <div className="mt-6 text-xs font-semibold text-[#62738B]">TIMELINE</div>
+                        <p className="mt-2 text-sm">{proposal.timeline}</p>
+                        <div className="mt-6 text-xs font-semibold text-[#62738B]">INVESTMENT</div>
+                        <p className="mt-2 text-3xl font-semibold text-[#4968E8]">{money(Number(proposal.amount), currency)}</p>
+                      </>
+                    )}
+                    {proposal.terms && <><div className="mt-6 text-xs font-semibold text-[#62738B]">TERMS</div><p className="mt-2 whitespace-pre-line text-sm leading-6 text-[#62738B]">{proposal.terms}</p></>}
                   </div>
                 </div>
               </div>
@@ -3432,18 +3489,19 @@ function Workspace() {
               <div className={panelClass}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-xl font-semibold">Proposal pipeline</h2>
-                    <p className="mt-1 text-xs text-[#62738B]">Track drafts and decisions. Accepting a proposal creates its project and kickoff task.</p>
+                    <h2 className="text-xl font-semibold">Documents pipeline</h2>
+                    <p className="mt-1 text-xs text-[#62738B]">Track quotations and proposals. Recording acceptance creates the project and kickoff task.</p>
                   </div>
-                  <span className="text-xs text-[#62738B]">{savedProposals.length} saved proposals</span>
+                  <span className="text-xs text-[#62738B]">{savedProposals.length} saved documents</span>
                 </div>
                 <div className="mt-5 space-y-3">
                   {savedProposals.length ? savedProposals.map((record) => (
                     <article key={record.id} className="rounded-xl border border-[#DCE4EF] p-4">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <h3 className="text-sm font-semibold">{record.project}</h3>
-                          <p className="mt-1 text-xs text-[#62738B]">For {record.client} · {new Date(record.createdAt).toLocaleDateString()}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[#4968E8]">{record.documentType === "quotation" ? "Quotation" : "Project proposal"}{record.quoteNumber ? " · " + record.quoteNumber : ""}</p>
+                          <h3 className="mt-1 text-sm font-semibold">{record.project}</h3>
+                          <p className="mt-1 text-xs text-[#62738B]">For {record.client} · {new Date(record.createdAt).toLocaleDateString()}{record.validUntil ? " · Valid until " + record.validUntil : ""}</p>
                           <p className="mt-2 text-sm font-semibold">{money(record.amount, record.currency)}</p>
                           {record.projectId ? <p className="mt-1 text-xs text-[#62738B]">Linked project #{record.projectId}</p> : null}
                         </div>
@@ -3451,13 +3509,13 @@ function Workspace() {
                       </div>
                       <p className="mt-3 whitespace-pre-line text-xs leading-5 text-[#62738B]">{record.deliverables}</p>
                       <div className="mt-4 flex flex-wrap gap-2">
-                        <button onClick={() => { setProposal({ client: record.client, project: record.project, deliverables: record.deliverables, timeline: record.timeline, amount: String(record.amount), terms: record.terms, leadId: record.leadId ? String(record.leadId) : "" }); setNotice("Proposal loaded into the builder."); }} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Load into builder</button>
+                        <button onClick={() => { setProposal((current) => ({ ...current, documentType: record.documentType || "proposal", client: record.client, clientEmail: record.clientEmail || "", project: record.project, deliverables: record.deliverables, timeline: record.timeline, amount: String(record.amount), terms: record.terms, leadId: record.leadId ? String(record.leadId) : "", lineItems: record.lineItems?.map((item, index) => ({ id: index + 1, description: item.description, quantity: String(item.quantity), unitPrice: String(item.unitPrice) })) || [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: record.subtotal ? String(Math.round((record.discountAmount || 0) / record.subtotal * 10000) / 100) : "0", taxPercent: record.subtotal && record.discountAmount !== undefined ? String(Math.round((record.taxAmount || 0) / Math.max(0.01, record.subtotal - record.discountAmount) * 10000) / 100) : "0", validUntil: record.validUntil || "", quoteNumber: record.quoteNumber || "" })); setNotice("Document loaded into the builder."); }} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Load into builder</button>
                         {record.status === "Draft" && <button onClick={() => updateSavedProposalStatus(record.id, "Sent")} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Mark as sent</button>}
                         {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => acceptSavedProposal(record)} className="rounded-lg bg-[#173B2C] px-3 py-2 text-xs font-semibold text-white">Accept & create project</button>}
                         {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => updateSavedProposalStatus(record.id, "Declined")} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Mark declined</button>}
                         {record.status === "Declined" && <button onClick={() => updateSavedProposalStatus(record.id, "Draft")} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Reopen as draft</button>}
                         {(record.status === "Draft" || record.status === "Sent") && <button disabled={proposalShareBusyId === record.id} onClick={() => void createProposalShare(record, false)} className="rounded-lg border border-[#4968E8]/30 px-3 py-2 text-xs font-semibold text-[#4968E8] disabled:opacity-50">{proposalShareBusyId === record.id ? "Creating link…" : "Create client link"}</button>}
-                        {(record.status === "Draft" || record.status === "Sent") && record.clientEmail && <button disabled={proposalShareBusyId === record.id} onClick={() => void createProposalShare(record, true)} className="rounded-lg bg-[#4968E8] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Email proposal</button>}
+                        {(record.status === "Draft" || record.status === "Sent") && record.clientEmail && <button disabled={proposalShareBusyId === record.id} onClick={() => void createProposalShare(record, true)} className="rounded-lg bg-[#4968E8] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Email {record.documentType === "quotation" ? "quotation" : "proposal"}</button>}
                         {record.projectId && <button onClick={() => setSection("Projects")} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Open projects</button>}
                       </div>
                       {proposalShareStatuses[record.id] && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F7F9FC] px-3 py-2">
@@ -3638,15 +3696,7 @@ function Workspace() {
                           targetMargin: "20",
                         });
                         setCurrency("USD");
-                        setProposal({
-                          client: "",
-                          project: "",
-                          deliverables: "",
-                          timeline: "",
-                          amount: "",
-                          terms: "",
-                          leadId: "",
-                        });
+                        setProposal({ documentType: "proposal", client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", lineItems: [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: "0", taxPercent: "0", validUntil: "", quoteNumber: "" });
                         setNotice("Your account workspace has been cleared.");
                       }
                     }}

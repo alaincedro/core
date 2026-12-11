@@ -20,18 +20,10 @@ export const Route = createFileRoute("/api/auth/consume-link")({
           const now = Math.floor(Date.now() / 1000);
           // DELETE ... RETURNING makes the one-time token claim atomic under concurrency.
           const consumed = await db()
-            .prepare("DELETE FROM magic_links WHERE token_hash=? AND expires_at>? RETURNING user_id")
+            .prepare("DELETE FROM magic_links WHERE token_hash=? AND expires_at>? AND EXISTS (SELECT 1 FROM users WHERE users.id=magic_links.user_id AND users.email_verified=1 AND users.plan!='demo') RETURNING user_id")
             .bind(hash, now)
             .first<{ user_id: string }>();
           if (!consumed) return json({ error: "This sign-in link is invalid or expired." }, 400);
-
-          const updated = await db()
-            .prepare("UPDATE users SET email_verified=1 WHERE id=? AND plan!='demo'")
-            .bind(consumed.user_id)
-            .run();
-          if (!updated.meta.changes) {
-            return json({ error: "This sign-in link is invalid or expired." }, 400);
-          }
 
           const session = await createSession(consumed.user_id);
           return json({ ok: true }, 200, { "Set-Cookie": sessionCookie(session) });

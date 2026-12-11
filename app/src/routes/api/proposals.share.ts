@@ -11,6 +11,7 @@ import {
   sha256,
 } from "@/lib/accounts.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
+import { calculateQuotationTotals } from "@/lib/quotations";
 
 type SharedProposalRow = {
   proposal_id: number;
@@ -103,6 +104,21 @@ export const Route = createFileRoute("/api/proposals/share")({
           const proposals = Array.isArray(data.savedProposals) ? data.savedProposals as Record<string, unknown>[] : [];
           const proposal = proposals.find((item) => item.id === proposalId);
           if (!proposal) return json({ error: "This proposal no longer exists in the selected workspace." }, 404);
+          if (proposal.documentType === "quotation") {
+            const items = Array.isArray(proposal.lineItems) ? proposal.lineItems as { description: string; quantity: number; unitPrice: number }[] : [];
+            const subtotal = Number(proposal.subtotal || 0);
+            const discountAmount = Number(proposal.discountAmount || 0);
+            const taxAmount = Number(proposal.taxAmount || 0);
+            const taxable = subtotal - discountAmount;
+            const discountPercent = subtotal > 0 ? discountAmount / subtotal * 100 : 0;
+            const taxPercent = taxable > 0 ? taxAmount / taxable * 100 : 0;
+            const totals = calculateQuotationTotals(items, discountPercent, taxPercent, ["RWF", "UGX", "TZS"].includes(String(proposal.currency)) ? 0 : 2);
+            if (!totals.valid || Number(proposal.amount) <= 0 || totals.subtotal !== subtotal || totals.discountAmount !== discountAmount ||
+              totals.taxAmount !== taxAmount || totals.total !== Number(proposal.amount) ||
+              totals.lineItems.some((item, index) => item.total !== Number((items[index] as { total?: number }).total ?? item.total))) {
+              return json({ error: "This quotation's saved totals do not match its line items. Reopen and save the quotation before sharing it." }, 409);
+            }
+          }
           if (["Accepted", "Declined"].includes(String(proposal.status)) || proposal.projectId) {
             return json({ error: "Only a draft or sent proposal can be shared for a client decision." }, 409);
           }
@@ -126,6 +142,13 @@ export const Route = createFileRoute("/api/proposals/share")({
             amount: Number(proposal.amount),
             currency: String(proposal.currency),
             terms: String(proposal.terms || ""),
+            documentType: proposal.documentType === "quotation" ? "quotation" : "proposal",
+            quoteNumber: typeof proposal.quoteNumber === "string" ? proposal.quoteNumber : "",
+            lineItems: Array.isArray(proposal.lineItems) ? proposal.lineItems : [],
+            subtotal: Number(proposal.subtotal || 0),
+            discountAmount: Number(proposal.discountAmount || 0),
+            taxAmount: Number(proposal.taxAmount || 0),
+            validUntil: typeof proposal.validUntil === "string" ? proposal.validUntil : "",
             createdAt: String(proposal.createdAt || ""),
             organizationName: organization?.name || "Core workspace",
             expiresAt: expiresOn,
@@ -148,13 +171,13 @@ export const Route = createFileRoute("/api/proposals/share")({
           if (sendEmail && clientEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) {
             const html = "<div style=\"font-family:Arial,sans-serif;max-width:620px;margin:0 auto;color:#172033;line-height:1.6\">" +
               "<p>Hello " + escapeHtml(contactName) + ",</p>" +
-              "<p>" + escapeHtml(organization?.name || "Your service provider") + " has shared a project proposal with you.</p>" +
+              "<p>" + escapeHtml(organization?.name || "Your service provider") + " has shared a " + (proposal.documentType === "quotation" ? "quotation" : "project proposal") + " with you.</p>" +
               "<h1 style=\"font-size:22px\">" + escapeHtml(projectName) + "</h1>" +
-              "<p><strong>Investment:</strong> " + escapeHtml(new Intl.NumberFormat("en-US", { style: "currency", currency: String(proposal.currency) }).format(Number(proposal.amount))) + "</p>" +
+              "<p><strong>" + (proposal.documentType === "quotation" ? "Quotation total:" : "Investment:") + "</strong> " + escapeHtml(new Intl.NumberFormat("en-US", { style: "currency", currency: String(proposal.currency) }).format(Number(proposal.amount))) + "</p>" +
               "<p><a href=\"" + shareUrl + "\" style=\"display:inline-block;padding:12px 18px;background:#263f9f;color:#fff;text-decoration:none;border-radius:8px\">Review proposal</a></p>" +
               "<p>This private link expires in 14 days. You can review the proposal and record your decision online.</p>" +
               "<p style=\"font-size:12px;color:#687386\">This link records a proposal response; it is not an electronic signature or payment request.</p></div>";
-            emailSent = await sendAccountEmail(clientEmail, "Project proposal: " + projectName, html);
+            emailSent = await sendAccountEmail(clientEmail, (proposal.documentType === "quotation" ? "Quotation: " : "Project proposal: ") + projectName, html);
             if (emailSent) {
               const latest = await database.prepare(
                 "SELECT data_json,version FROM organization_workspaces WHERE organization_id=?",

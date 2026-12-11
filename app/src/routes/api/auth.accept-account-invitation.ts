@@ -55,7 +55,7 @@ export const Route = createFileRoute("/api/auth/accept-account-invitation")({
             ).bind(membershipId, organizationId, userId, userId),
             database.prepare(
               "INSERT INTO organization_workspaces (organization_id,data_json,version) SELECT ?,?,1 WHERE EXISTS (SELECT 1 FROM users WHERE id=?)",
-            ).bind(organizationId, JSON.stringify({ clients: [], leads: [], savedProposals: [], projects: [], expenses: [], tasks: [], timeEntries: [], scopeChanges: [], paymentRecords: [], notificationReadIds: [], mutedNotificationCategories: [], currency: "USD", rateInputs: { monthlyPay: "4200", expenses: "650", hours: "90", projectHours: "24", contingency: "15", targetMargin: "20" }, proposal: { client: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "" } }), userId),
+            ).bind(organizationId, JSON.stringify({ clients: [], leads: [], savedProposals: [], projects: [], expenses: [], tasks: [], timeEntries: [], scopeChanges: [], paymentRecords: [], notificationReadIds: [], mutedNotificationCategories: [], currency: "USD", rateInputs: { monthlyPay: "4200", expenses: "650", hours: "90", projectHours: "24", contingency: "15", targetMargin: "20" }, proposal: { client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "" } }), userId),
           ]);
           const created = results[1]?.results?.[0] as { id: string } | undefined;
           if (!created) return json({ error: "This invitation is invalid, expired, already used, or the email already has an account." }, 400);

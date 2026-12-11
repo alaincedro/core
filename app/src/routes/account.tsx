@@ -5,6 +5,8 @@ import { useEffect, useState, type FormEvent } from "react";
 type Account = { id: string; email: string; plan: string; isAdmin?: boolean };
 type SystemStatus = {
   accountRegistrationEnabled?: boolean;
+  publicAccountCreationEnabled?: boolean;
+  emailVerificationRequired?: boolean;
   invitationOnlyAccountCreationEnabled?: boolean;
   passwordLoginEnabled?: boolean;
   passwordResetEnabled?: boolean;
@@ -50,6 +52,7 @@ function AccountPage() {
   useEffect(() => {
     let active = true;
     const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "register") setAuthMode("register");
     const magic = params.get("magic");
     const verify = params.get("verify");
     const reset = params.get("reset");
@@ -133,6 +136,13 @@ function AccountPage() {
       const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim().toLowerCase(), password }) });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Account access is unavailable.");
+      if (authMode === "register" && payload.verificationRequired) {
+        setPassword("");
+        setConfirmPassword("");
+        setAuthMode("login");
+        setMessage(payload.message || "Check your inbox to verify your email and activate your workspace.");
+        return;
+      }
       await continueAfterAuth();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Account access is temporarily unavailable.");
@@ -322,7 +332,7 @@ function AccountPage() {
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <h2 className="text-base font-semibold">{authMode === "register" ? "Create your account" : "Welcome back"}</h2>
-                      <p className="mt-1 text-xs leading-5 text-[#62738B]">{authMode === "register" ? "Your private workspace starts with your email address." : "Sign in to continue to your workspace."}</p>
+                      <p className="mt-1 text-xs leading-5 text-[#62738B]">{authMode === "register" ? "Create your free workspace. Verify your email to activate it." : "Sign in to continue to your workspace."}</p>
                     </div>
                     <span className="rounded-full bg-[#EAF0F8] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#4968E8]">{authMode === "register" ? "New account" : "Secure login"}</span>
                   </div>
@@ -346,7 +356,7 @@ function AccountPage() {
                       {status.accountRegistrationEnabled && <button type="button" onClick={() => setAuthMode("register")} className="font-semibold text-[#4968E8]">Create an account</button>}
                     </> : <button type="button" onClick={() => setAuthMode("login")} className="font-semibold text-[#4968E8]">Already have an account? Sign in</button>}
                   </div>
-                  {!status.accountRegistrationEnabled && <p className="mt-4 rounded-xl bg-[#F4F7FB] p-3 text-xs leading-5 text-[#62738B]">Public registration is closed. New customers can activate an account using a private invitation from the Core owner.</p>}
+                  {!status.accountRegistrationEnabled && <p className="mt-4 rounded-xl bg-[#F4F7FB] p-3 text-xs leading-5 text-[#62738B]">Account creation is temporarily unavailable. Core needs its account database and email verification service online.</p>}
                 </form>
               )}
 

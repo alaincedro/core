@@ -102,7 +102,7 @@ function Index() {
         </nav>
         <div className="flex items-center gap-4">
           <a
-            href="/account"
+            href="/account?mode=register"
             className="fos-primary-button rounded-full px-5 text-sm"
           >
             Try it free <span aria-hidden="true">↗</span>
@@ -125,7 +125,7 @@ function Index() {
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-4">
             <a
-              href="/account"
+              href="/account?mode=register"
               className="fos-primary-button rounded-full px-7 py-4 text-sm font-bold"
             >
               Start for free <span aria-hidden="true">↗</span>
@@ -138,7 +138,7 @@ function Index() {
             </a>
           </div>
           <p className="mt-6 text-xs leading-6 text-[#62738B]">
-            Create a secure account to access your private workspace. Your records sync to your account across devices.
+            Create your free account, verify your email and start using your private workspace. Your records sync across devices.
           </p>
         </div>
 
@@ -147,7 +147,7 @@ function Index() {
           <div className="relative rounded-[1.75rem] border border-[#DCE4EF] bg-white p-6 shadow-[0_24px_80px_rgba(35,55,95,.10)] sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#4968E8]">START HERE / FREE TOOL</p>
-              <span className="rounded-full border border-[#DCE4EF] px-3 py-1.5 text-xs text-[#62738B]">Private account · Secure sign-in</span>
+              <span className="rounded-full border border-[#DCE4EF] px-3 py-1.5 text-xs text-[#62738B]">Free account · Email verified</span>
             </div>
             <h2 className="mt-5 text-2xl font-semibold leading-tight tracking-[-.03em] sm:text-3xl">Know your floor before you send the quote.</h2>
             <p className="mt-3 text-sm leading-6 text-[#62738B]">Enter four numbers. Get a planning estimate based on your income target, overhead and available billable time.</p>
@@ -179,7 +179,7 @@ function Index() {
                 <p className="mt-4 border-t border-[#DCE4EF] pt-3 text-xs leading-5 text-[#62738B]">Planning estimate includes 15% contingency and a 20% target gross margin. Adjust assumptions in the full workspace. This is not a market-rate guarantee or accounting advice.</p>
               </> : <p className="text-sm leading-6 text-[#62738B]">Your estimate will appear here. Start with your monthly income target, billable hours and project effort.</p>}
             </div>
-            <a href="/account" className="fos-primary-button mt-5 flex min-h-12 w-full justify-center rounded-full px-5 py-3 text-sm font-bold">Open the full project workspace <span className="ml-2" aria-hidden="true">↗</span></a>
+            <a href="/account?mode=register" className="fos-primary-button mt-5 flex min-h-12 w-full justify-center rounded-full px-5 py-3 text-sm font-bold">Open the full project workspace <span className="ml-2" aria-hidden="true">↗</span></a>
             <p className="mt-3 text-center text-xs text-[#62738B]">Your entries here are only used to calculate this estimate.</p>
           </div>
         </div>
@@ -212,7 +212,7 @@ function Index() {
               </article>
             ))}
             <a
-              href="/account"
+              href="/account?mode=register"
               className="flex min-h-44 flex-col justify-between rounded-none bg-[#4968E8] p-6 text-[#FFFFFF] transition hover:bg-[#3F5EDB] sm:p-7"
             >
               <span className="text-xs font-bold uppercase tracking-[.16em] text-white">
@@ -310,10 +310,10 @@ function Index() {
           Put your next project in order.
         </h2>
         <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#62738B]">
-          Create an account to open your private workspace. Your client, project and business records stay connected to your sign-in.
+          Create your free account, verify your email and open your private workspace. Your client, project and business records stay connected to your sign-in.
         </p>
         <a
-          href="/account"
+          href="/account?mode=register"
           className="mt-8 inline-flex fos-primary-button rounded-full px-7 py-4 text-sm font-bold"
         >
           Try Core free{" "}

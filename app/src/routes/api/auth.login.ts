@@ -15,6 +15,7 @@ export const Route = createFileRoute("/api/auth/login")({ server: { handlers: { 
       return json({ error: "Email or password is incorrect." }, 401);
     }
     if (!(await verifyPassword(password, user.password_hash))) return json({ error: "Email or password is incorrect." }, 401);
+    if (!user.email_verified) return json({ error: "Verify your email address using the link we sent before signing in." }, 403);
     const session = await createSession(user.id);
     return json({ ok: true }, 200, { "Set-Cookie": sessionCookie(session) });
   } catch { return json({ error: "Sign-in is temporarily unavailable." }, 503); }
