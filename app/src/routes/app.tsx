@@ -1662,6 +1662,27 @@ function Workspace() {
     setNotice(status === "Sent" ? "Proposal marked as sent." : "Proposal status updated.");
   }
 
+  function startProposalForClient(client: Client) {
+    setProposal({
+      documentType: "proposal",
+      client: client.company || client.name,
+      clientEmail: client.email,
+      project: "",
+      deliverables: "",
+      timeline: "",
+      amount: "",
+      terms: "",
+      leadId: "",
+      lineItems: [{ id: 1, description: "", quantity: "1", unitPrice: "" }],
+      discountPercent: "0",
+      taxPercent: "0",
+      validUntil: "",
+      quoteNumber: "",
+    });
+    setSection("Proposals");
+    setNotice("Proposal builder opened with " + client.name + "'s details. Complete the scope and price before saving.");
+  }
+
   function acceptSavedProposal(record: SavedProposal) {
     if (record.currency !== currency) {
       setNotice(`This proposal is in ${record.currency}. Change the workspace currency to ${record.currency} before converting it, so the project and invoice values are labelled correctly.`);
@@ -2674,7 +2695,7 @@ function Workspace() {
                               <label className="block text-xs text-[#62738B]">Phone
                                 <input className={inputClass + " mt-2"} maxLength={40} value={c.phone || ""} onChange={(event) => updateClientDetails(c.id, { phone: event.target.value })} />
                               </label>
-                              <div className="rounded-xl bg-white p-3"><p className="text-[10px] font-bold uppercase tracking-[.12em] text-[#8793A4]">Relationship summary</p><p className="mt-2 text-sm font-semibold">{clientProjects.length} projects · {clientProposals.length} proposals</p><p className="mt-1 text-xs text-[#62738B]">{activity.length} dated activity records</p></div>
+                              <div className="rounded-xl bg-white p-3"><p className="text-[10px] font-bold uppercase tracking-[.12em] text-[#8793A4]">Relationship summary</p><p className="mt-2 text-sm font-semibold">{clientProjects.length} projects · {clientProposals.length} proposals</p><p className="mt-1 text-xs text-[#62738B]">{activity.length} dated activity records</p><button type="button" onClick={() => startProposalForClient(c)} className="mt-3 w-full rounded-lg bg-[#EEF1FF] px-3 py-2.5 text-xs font-semibold text-[#3F5EDB]">Create proposal for this client</button></div>
                               <label className="block text-xs text-[#62738B] sm:col-span-2">Customer notes
                                 <textarea className={inputClass + " mt-2 min-h-24"} maxLength={10000} value={c.notes || ""} placeholder="Record preferences, meeting notes, important context or next steps…" onChange={(event) => updateClientDetails(c.id, { notes: event.target.value })} />
                               </label>
