@@ -21,7 +21,7 @@ const organizationTypes = new Set([
   "personal",
 ]);
 
-export const Route = createFileRoute("/api/organizations")({
+export const Route = createFileRoute("/api/organizations" as never)({
   server: {
     handlers: {
       GET: async ({ request }) => {
