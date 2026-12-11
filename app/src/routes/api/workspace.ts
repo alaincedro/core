@@ -12,10 +12,24 @@ export const Route = createFileRoute("/api/workspace")({
           if (user.plan === "demo") {
             return json({ error: "The demo account does not have a private cloud workspace." }, 403);
           }
-          const row = await db()
-            .prepare("SELECT data_json, updated_at, version FROM workspaces WHERE user_id=?")
-            .bind(user.id)
-            .first<{ data_json: string; updated_at: string; version: number }>();
+          const organizationId = new URL(request.url).searchParams.get("organizationId");
+          let row: { data_json: string; updated_at: string; version: number } | null;
+          if (organizationId) {
+            const membership = await db()
+              .prepare("SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?")
+              .bind(organizationId, user.id)
+              .first<{ role: string }>();
+            if (!membership) return json({ error: "You do not have access to this organization." }, 403);
+            row = await db()
+              .prepare("SELECT data_json, updated_at, version FROM organization_workspaces WHERE organization_id=?")
+              .bind(organizationId)
+              .first<{ data_json: string; updated_at: string; version: number }>();
+          } else {
+            row = await db()
+              .prepare("SELECT data_json, updated_at, version FROM workspaces WHERE user_id=?")
+              .bind(user.id)
+              .first<{ data_json: string; updated_at: string; version: number }>();
+          }
           let data: unknown = {};
           try {
             data = row ? JSON.parse(row.data_json) : {};
@@ -61,20 +75,43 @@ export const Route = createFileRoute("/api/workspace")({
             return json({ error: "Invalid workspace version." }, 400);
           }
           const database = db();
-          const saved = expectedVersion === null
-            ? await database
-                .prepare("INSERT INTO workspaces (user_id,data_json,updated_at,version) VALUES (?,?,datetime('now'),1) ON CONFLICT(user_id) DO NOTHING RETURNING version,updated_at")
-                .bind(user.id, serialized)
-                .first<{ version: number; updated_at: string }>()
-            : await database
-                .prepare("UPDATE workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE user_id=? AND version=? RETURNING version,updated_at")
-                .bind(serialized, user.id, expectedVersion)
-                .first<{ version: number; updated_at: string }>();
+          const organizationId = typeof body.organizationId === "string" ? body.organizationId : null;
+          if (organizationId) {
+            const membership = await database
+              .prepare("SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?")
+              .bind(organizationId, user.id)
+              .first<{ role: string }>();
+            if (!membership) return json({ error: "You do not have access to this organization." }, 403);
+          }
+          const saved = organizationId
+            ? expectedVersion === null
+              ? await database
+                  .prepare("INSERT INTO organization_workspaces (organization_id,data_json,updated_at,version) VALUES (?,?,datetime('now'),1) ON CONFLICT(organization_id) DO NOTHING RETURNING version,updated_at")
+                  .bind(organizationId, serialized)
+                  .first<{ version: number; updated_at: string }>()
+              : await database
+                  .prepare("UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=? RETURNING version,updated_at")
+                  .bind(serialized, organizationId, expectedVersion)
+                  .first<{ version: number; updated_at: string }>()
+            : expectedVersion === null
+              ? await database
+                  .prepare("INSERT INTO workspaces (user_id,data_json,updated_at,version) VALUES (?,?,datetime('now'),1) ON CONFLICT(user_id) DO NOTHING RETURNING version,updated_at")
+                  .bind(user.id, serialized)
+                  .first<{ version: number; updated_at: string }>()
+              : await database
+                  .prepare("UPDATE workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE user_id=? AND version=? RETURNING version,updated_at")
+                  .bind(serialized, user.id, expectedVersion)
+                  .first<{ version: number; updated_at: string }>();
           if (!saved) {
-            const current = await database
-              .prepare("SELECT version FROM workspaces WHERE user_id=?")
-              .bind(user.id)
-              .first<{ version: number }>();
+            const current = organizationId
+              ? await database
+                  .prepare("SELECT version FROM organization_workspaces WHERE organization_id=?")
+                  .bind(organizationId)
+                  .first<{ version: number }>()
+              : await database
+                  .prepare("SELECT version FROM workspaces WHERE user_id=?")
+                  .bind(user.id)
+                  .first<{ version: number }>();
             return json({
               error: "This workspace changed elsewhere. Your local copy was not uploaded.",
               currentVersion: current?.version ?? null,
