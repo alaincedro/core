@@ -31,6 +31,11 @@ function AcceptInvitation() {
           return;
         }
         if (!response.ok) throw new Error(result.error || "Invitation could not be accepted.");
+        const accountResponse = await fetch("/api/auth/me", { cache: "no-store" });
+        const accountPayload = accountResponse.ok ? await accountResponse.json() : null;
+        if (accountPayload?.user?.id && result.organization?.id) {
+          localStorage.setItem(`core-active-organization:${accountPayload.user.id}`, result.organization.id);
+        }
         if (active) setMessage(`You have joined ${result.organization?.name || "the organization"}. Opening your workspace…`);
         window.location.replace("/app");
       } catch (cause) {
