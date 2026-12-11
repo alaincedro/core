@@ -80,6 +80,9 @@ type ScopeChange = {
 };
 type Expense = { id: number; label: string; amount: number; projectId?: number | null };
 type PaymentRecord = { id: number; projectId: number; amount: number; date: string; method: string; note: string };
+type WebsiteForm = { id: string; public_id: string; name: string; website_domain: string; verification_token: string; verified_at: string | null; is_active: number; created_at: string };
+type WebsiteSubmission = { id: string; form_id: string; contact_name: string; email: string; company: string; phone: string; message: string; source_url: string; consent_given: number; status: string; client_id: number | null; created_at: string; form_name: string };
+type WebsiteApiKey = { id: string; form_id: string; name: string; token_prefix: string; token_last_four: string; created_at: string; last_used_at: string | null; revoked_at: string | null };
 type CommerceOrder = { id: string; product_id: number; product_name: string; customer_name: string; customer_email: string; customer_note: string; amount: number; currency: string; payment_status: "unpaid" | "confirmed"; payment_reference: string; fulfillment_status: "pending" | "fulfilled" | "cancelled"; created_at: string; client_id: number | null };
 type DigitalProduct = { id: number; name: string; description: string; category: string; kind: "Download" | "Template" | "Course" | "Audio & video" | "Software" | "Other"; price: number; currency: Currency; status: "Draft" | "Ready" | "Published"; createdAt: string; file?: { name: string; contentType: string; sizeBytes: number } };
 type TimeEntry = {
@@ -134,6 +137,14 @@ function Workspace() {
   const [paymentRecords, setPaymentRecords] = useState<PaymentRecord[]>([]);
   const [digitalProducts, setDigitalProducts] = useState<DigitalProduct[]>([]);
   const [commerceOrders, setCommerceOrders] = useState<CommerceOrder[]>([]);
+  const [websiteForms, setWebsiteForms] = useState<WebsiteForm[]>([]);
+  const [websiteSubmissions, setWebsiteSubmissions] = useState<WebsiteSubmission[]>([]);
+  const [websiteApiKeys, setWebsiteApiKeys] = useState<WebsiteApiKey[]>([]);
+  const [websiteIssuedApiKey, setWebsiteIssuedApiKey] = useState<{ formId: string; token: string; name: string } | null>(null);
+  const [websiteConnectionName, setWebsiteConnectionName] = useState("");
+  const [websiteConnectionDomain, setWebsiteConnectionDomain] = useState("");
+  const [websiteConnectBusy, setWebsiteConnectBusy] = useState(false);
+  const [websiteConnectError, setWebsiteConnectError] = useState("");
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [orderActionBusyId, setOrderActionBusyId] = useState("");
   const [productInput, setProductInput] = useState({ name: "", description: "", category: "", kind: "Download" as DigitalProduct["kind"], price: "" });
@@ -826,6 +837,33 @@ function Workspace() {
     syncRetryNonce,
     activeOrganizationId,
   ]);
+
+
+  useEffect(() => {
+    if (!ready || !activeOrganizationId || section !== "Website Connect") return;
+    let active = true;
+    (async () => {
+      try {
+        const response = await fetch("/api/website/connect?organizationId=" + encodeURIComponent(activeOrganizationId));
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Website connections could not be loaded.");
+        if (active) {
+          setWebsiteForms(payload.forms || []);
+          setWebsiteSubmissions(payload.submissions || []);
+          const keyLists = await Promise.all((payload.forms || []).map(async (form: WebsiteForm) => {
+            const keyResponse = await fetch("/api/website/credentials?organizationId=" + encodeURIComponent(activeOrganizationId) + "&formId=" + encodeURIComponent(form.id));
+            const keyPayload = await keyResponse.json();
+            if (!keyResponse.ok) throw new Error(keyPayload.error || "API credentials could not be loaded.");
+            return (keyPayload.keys || []).map((key: Omit<WebsiteApiKey, "form_id">) => ({ ...key, form_id: form.id }));
+          }));
+          if (active) { setWebsiteApiKeys(keyLists.flat()); setWebsiteConnectError(""); }
+        }
+      } catch (error) {
+        if (active) setWebsiteConnectError(error instanceof Error ? error.message : "Website connections could not be loaded.");
+      }
+    })();
+    return () => { active = false; };
+  }, [ready, activeOrganizationId, section]);
 
   const pricing = calculatePricing({
     monthlyIncomeTarget: rateInputs.monthlyPay,
@@ -2571,8 +2609,78 @@ function Workspace() {
                   <p className="mt-3 text-sm leading-6 text-[#62738B]">The main workflow stays focused on projects. Open these supporting tools when a specific job calls for them.</p>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                  {[{title:"Proposals & documents",body:"Prepare client proposals and print-ready project documents.",target:"Proposals"},{title:"Time & project performance",body:"Track work sessions, labour cost and estimated project contribution.",target:"Time & Profit"},{title:"Pricing setup",body:"Set your hourly floor, project estimate and margin assumptions.",target:"Pricing"},{title:"Scope control",body:"Record extra requests and track approval evidence.",target:"Scope Control"},{title:"Business expenses",body:"Record direct project costs and overheads.",target:"Expenses"}].map((item) => <button key={item.target} onClick={() => setSection(item.target)} className="rounded-2xl border border-[#DCE4EF] bg-white p-6 text-left transition hover:border-[#4968E8]/30"><span className="text-base font-semibold">{item.title}</span><span className="mt-2 block text-sm leading-6 text-[#62738B]">{item.body}</span><span className="mt-5 block text-xs font-semibold text-[#4968E8]">Open tool ↗</span></button>)}
+                  {[{title:"Proposals & documents",body:"Prepare client proposals and print-ready project documents.",target:"Proposals"},{title:"Time & project performance",body:"Track work sessions, labour cost and estimated project contribution.",target:"Time & Profit"},{title:"Pricing setup",body:"Set your hourly floor, project estimate and margin assumptions.",target:"Pricing"},{title:"Scope control",body:"Record extra requests and track approval evidence.",target:"Scope Control"},{title:"Business expenses",body:"Record direct project costs and overheads.",target:"Expenses"},{title:"Website Connect",body:"Connect website enquiries to one shared inbox and your CRM.",target:"Website Connect"}].map((item) => <button key={item.target} onClick={() => setSection(item.target)} className="rounded-2xl border border-[#DCE4EF] bg-white p-6 text-left transition hover:border-[#4968E8]/30"><span className="text-base font-semibold">{item.title}</span><span className="mt-2 block text-sm leading-6 text-[#62738B]">{item.body}</span><span className="mt-5 block text-xs font-semibold text-[#4968E8]">Open tool ↗</span></button>)}
                 </div>
+              </div>
+            )}
+
+            {section === "Website Connect" && (
+              <div className="space-y-6">
+                <div className="max-w-3xl">
+                  <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#4968E8]">CONNECTED CUSTOMER INTAKE</p>
+                  <h2 className="mt-2 text-3xl font-semibold tracking-tight">Bring every website enquiry into Core.</h2>
+                  <p className="mt-3 text-sm leading-6 text-[#62738B]">Connect a website once. Its enquiries arrive in this workspace, where your team can review the original message and connect it to the right customer. Existing website forms can send submissions to the same secure endpoint.</p>
+                </div>
+                <div className={panelClass}>
+                  <h3 className="text-lg font-semibold">Connect a website</h3>
+                  <p className="mt-1 text-sm leading-6 text-[#62738B]">Use the domain without a page path, for example example.com. You must be a workspace owner or admin.</p>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+                    <label className="text-xs font-medium text-[#62738B]">Connection name<input className={inputClass + " mt-2"} maxLength={80} placeholder="Main website" value={websiteConnectionName} onChange={(event) => setWebsiteConnectionName(event.target.value)} /></label>
+                    <label className="text-xs font-medium text-[#62738B]">Website domain<input className={inputClass + " mt-2"} maxLength={253} placeholder="example.com" value={websiteConnectionDomain} onChange={(event) => setWebsiteConnectionDomain(event.target.value)} /></label>
+                    <button disabled={websiteConnectBusy} onClick={async () => {
+                      setWebsiteConnectError(""); setWebsiteConnectBusy(true);
+                      try {
+                        const response = await fetch("/api/website/connect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, name: websiteConnectionName, domain: websiteConnectionDomain }) });
+                        const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Website connection could not be created.");
+                        setWebsiteConnectionName(""); setWebsiteConnectionDomain("");
+                        setWebsiteForms((current) => [{ id: payload.form.id, public_id: payload.form.publicId, name: payload.form.name, website_domain: payload.form.domain, verification_token: payload.form.verificationToken, verified_at: null, is_active: 1, created_at: new Date().toISOString() }, ...current]);
+                        setNotice("Website connection created. Add its DNS verification record to activate it.");
+                      } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Website connection could not be created."); }
+                      finally { setWebsiteConnectBusy(false); }
+                    }} className="self-end rounded-xl bg-[#4968E8] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{websiteConnectBusy ? "Connecting…" : "Connect website"}</button>
+                  </div>
+                  {websiteConnectError && <p role="alert" className="mt-3 text-sm text-red-600">{websiteConnectError}</p>}
+                </div>
+                <div className={panelClass}>
+                  <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-semibold">Connected websites</h3><p className="mt-1 text-sm text-[#62738B]">Verify domain ownership before accepting public submissions.</p></div><button onClick={async () => {
+                    setWebsiteConnectError("");
+                    try { const response = await fetch("/api/website/connect?organizationId=" + encodeURIComponent(activeOrganizationId)); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Connections could not be loaded."); setWebsiteForms(payload.forms || []); setWebsiteSubmissions(payload.submissions || []); }
+                    catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Connections could not be loaded."); }
+                  }} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Refresh</button></div>
+                  <div className="mt-4 space-y-4">
+                    {websiteForms.map((form) => <article key={form.id} className="rounded-xl border border-[#DCE4EF] p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3"><div><h4 className="font-semibold">{form.name}</h4><p className="mt-1 text-sm text-[#62738B]">{form.website_domain}</p></div><span className={"rounded-full px-3 py-1 text-xs font-semibold " + (form.verified_at ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700")}>{form.verified_at ? "Verified" : "Verification required"}</span></div>
+                      {!form.verified_at && <div className="mt-4 rounded-lg bg-[#F5F7FB] p-3 text-sm"><p className="font-semibold">Add this DNS TXT record</p><p className="mt-2 text-xs text-[#62738B]">Name / Host</p><code className="block break-all text-xs">_core-verify.{form.website_domain}</code><p className="mt-2 text-xs text-[#62738B]">Value</p><code className="block break-all text-xs">core-verification={form.verification_token}</code><button onClick={async () => { try { await navigator.clipboard.writeText("Name: _core-verify." + form.website_domain + "\nValue: core-verification=" + form.verification_token); setNotice("DNS verification record copied."); } catch { setWebsiteConnectError("Clipboard access was blocked. Copy the DNS values manually."); } }} className="mt-3 rounded-lg border border-[#DCE4EF] bg-white px-3 py-2 text-xs font-semibold">Copy DNS record</button><button onClick={async () => { setWebsiteConnectBusy(true); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: form.id, action: "verify" }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Domain could not be verified."); setWebsiteForms((current) => current.map((item) => item.id === form.id ? { ...item, verified_at: new Date().toISOString() } : item)); setNotice("Website domain verified."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Domain could not be verified."); } finally { setWebsiteConnectBusy(false); } }} className="ml-2 mt-3 rounded-lg bg-[#4968E8] px-3 py-2 text-xs font-semibold text-white">Verify domain</button></div>}
+                      {form.verified_at && <div className="mt-4 rounded-lg bg-[#F5F7FB] p-3"><p className="text-sm font-semibold">Website submission endpoint</p><code className="mt-2 block break-all text-xs">https://core.crt.rw/api/website/submit</code><p className="mt-2 text-xs text-[#62738B]">Public form ID</p><code className="block break-all text-xs">{form.public_id}</code><button onClick={async () => { const snippet = 'fetch("https://core.crt.rw/api/website/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ formId: "' + form.public_id + '", name, email, company, phone, message, sourceUrl: window.location.href, consent: true, website: "" }) });'; try { await navigator.clipboard.writeText(snippet); setNotice("Website integration example copied."); } catch { setWebsiteConnectError("Clipboard access was blocked. Copy the public form ID manually."); } }} className="mt-3 rounded-lg border border-[#DCE4EF] bg-white px-3 py-2 text-xs font-semibold">Copy integration example</button><button onClick={async () => { const snippet = '<iframe src="https://core.crt.rw/website/' + form.public_id + '" title="Contact form" width="100%" height="620" style="border:0;max-width:100%" loading="lazy"></iframe>'; try { await navigator.clipboard.writeText(snippet); setNotice("Hosted enquiry form embed copied."); } catch { setWebsiteConnectError("Clipboard access was blocked. Copy the public form ID manually."); } }} className="ml-2 mt-3 rounded-lg border border-[#DCE4EF] bg-white px-3 py-2 text-xs font-semibold">Copy hosted form embed</button>
+                        {(activeOrganization?.role === "owner" || activeOrganization?.role === "admin") && (<>
+<div className="mt-4 border-t border-[#DCE4EF] pt-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-sm font-semibold">Server API access</p><p className="mt-1 text-xs text-[#62738B]">For WordPress plugins and your own backend. Keep the key on your server only.</p></div><button onClick={async () => {
+                            setWebsiteConnectBusy(true); setWebsiteConnectError("");
+                            try {
+                              const response = await fetch("/api/website/credentials", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: form.id, name: "Website server integration" }) });
+                              const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "API key could not be created.");
+                              setWebsiteIssuedApiKey({ formId: form.id, token: payload.key.token, name: payload.key.name });
+                              setWebsiteApiKeys((current) => [{ id: payload.key.id, form_id: form.id, name: payload.key.name, token_prefix: payload.key.tokenPrefix, token_last_four: payload.key.lastFour, created_at: new Date().toISOString(), last_used_at: null, revoked_at: null }, ...current]);
+                            } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "API key could not be created."); }
+                            finally { setWebsiteConnectBusy(false); }
+                          }} className="rounded-lg bg-[#4968E8] px-3 py-2 text-xs font-semibold text-white">Create server API key</button></div>
+                          {websiteIssuedApiKey?.formId === form.id && <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3"><p className="text-xs font-semibold text-amber-900">Copy this key now. It will not be shown again.</p><code className="mt-2 block break-all text-xs text-amber-950">{websiteIssuedApiKey.token}</code><button onClick={async () => { try { await navigator.clipboard.writeText(websiteIssuedApiKey.token); setNotice("Server API key copied."); } catch { setWebsiteConnectError("Clipboard access was blocked. Copy the key manually."); } }} className="mt-2 rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-semibold">Copy API key</button></div>}
+                          <div className="mt-3 space-y-2">{websiteApiKeys.filter((key) => key.form_id === form.id).map((key) => <div key={key.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#DCE4EF] bg-white p-3"><div><p className="text-xs font-semibold">{key.name}</p><p className="mt-1 text-xs text-[#62738B]">{key.token_prefix}…{key.token_last_four} · {key.revoked_at ? "Revoked" : key.last_used_at ? "Used " + new Date(key.last_used_at.replace(" ", "T") + "Z").toLocaleString() : "Not used yet"}</p></div>{!key.revoked_at && <button onClick={async () => { setWebsiteConnectBusy(true); try { const response = await fetch("/api/website/credentials", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, keyId: key.id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "API key could not be revoked."); setWebsiteApiKeys((current) => current.map((item) => item.id === key.id ? { ...item, revoked_at: new Date().toISOString() } : item)); if (websiteIssuedApiKey?.formId === form.id) setWebsiteIssuedApiKey(null); setNotice("API key revoked."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "API key could not be revoked."); } finally { setWebsiteConnectBusy(false); } }} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700">Revoke</button>}</div>)}</div>
+                        </div>
+                        </>)}
+</div>}
+                    </article>)}
+                    {!websiteForms.length && <p className="py-6 text-center text-sm text-[#8793A4]">No websites connected yet. Add your first domain above.</p>}
+                  </div>
+                </div>
+                <div className={panelClass}>
+                  <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-semibold">Website Inbox</h3><p className="mt-1 text-sm text-[#62738B]">Original enquiries are preserved separately from leads and client profiles.</p></div><span className="text-xs text-[#62738B]">{websiteSubmissions.length} submissions · latest 200</span></div>
+                  <div className="mt-4 divide-y divide-[#E7ECF3]">
+                    {websiteSubmissions.map((item) => <article key={item.id} className="py-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h4 className="font-semibold">{item.contact_name}</h4><p className="mt-1 text-xs text-[#62738B]">{[item.email, item.phone, item.company, item.form_name].filter(Boolean).join(" · ")}</p></div><span className="text-xs text-[#62738B]">{new Date(item.created_at.replace(" ", "T") + (item.created_at.includes("Z") ? "" : "Z")).toLocaleString()}</span></div><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#334155]">{item.message}</p>{item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer" className="mt-2 inline-block break-all text-xs text-[#4968E8] underline">Source page ↗</a>}<p className="mt-2 text-xs text-[#8793A4]">Status: {item.status === "new" ? "New" : item.status}{item.client_id ? " · Linked to client #" + item.client_id : ""}</p>{item.email && !item.client_id && <button onClick={async () => { setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: item.form_id, action: "linkClient", submissionId: item.id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Enquiry could not be linked."); setWebsiteSubmissions((current) => current.map((entry) => entry.id === item.id ? { ...entry, client_id: payload.clientId, status: "linked" } : entry)); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Enquiry could not be linked."); } finally { setWebsiteConnectBusy(false); } }} className="mt-3 rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Link to existing client</button>}</article>)}
+                    {!websiteSubmissions.length && <p className="py-8 text-center text-sm text-[#8793A4]">Website enquiries will appear here after a verified connection receives its first submission.</p>}
+                  </div>
+                </div>
+                <p className="text-xs leading-5 text-[#8793A4]">This connection accepts existing website forms through a shared endpoint. Never place private credentials in website code. Website Connect stores enquiries; it does not automatically create a lead or imply that the visitor has become a customer.</p>
               </div>
             )}
             {section === "Pricing" && (
