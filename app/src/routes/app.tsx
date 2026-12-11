@@ -1753,7 +1753,7 @@ function Workspace() {
       <a href="#workspace-content" className="sr-only z-50 rounded-lg bg-white px-4 py-3 text-sm font-semibold text-[#1B2A41] focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to workspace content</a>
       <div className="flex min-h-dvh">
         <aside className="workspace-sidebar sticky top-0 hidden h-dvh w-[252px] shrink-0 border-r border-[#DCE4EF] bg-white px-4 py-6 lg:flex lg:flex-col">
-          <a href="/" className="mb-10 px-3 transition-opacity hover:opacity-80" aria-label="Core home">
+          <a href="/app" className="mb-10 px-3 transition-opacity hover:opacity-80" aria-label="Go to workspace home">
             <BrandLogo markSize={38} />
           </a>
           <div className="mb-3 px-3 text-xs font-bold uppercase tracking-[.16em] text-[#65758B]">WORKSPACE</div>
@@ -1776,7 +1776,7 @@ function Workspace() {
         <section className="min-w-0 flex-1">
           <header className="sticky top-0 z-20 flex min-h-[76px] items-center justify-between border-b border-[#DCE4EF] bg-white/90 px-5 backdrop-blur-xl sm:px-8 lg:px-10">
             <div className="min-w-0">
-              <a href="/" className="mb-1 inline-flex lg:hidden" aria-label="Core home"><BrandLogo markSize={27} /></a>
+              <a href="/app" className="mb-1 inline-flex lg:hidden" aria-label="Go to workspace home"><BrandLogo markSize={27} /></a>
               <h1 className="fos-type-section">{nav.find((item) => item.target === section)?.label ?? section}</h1>
               <p className="mt-0.5 hidden text-xs text-[#65758B] sm:block">A clearer view of the business behind your work.</p>
             </div>
