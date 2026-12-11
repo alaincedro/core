@@ -340,7 +340,7 @@ test("accepts digital product catalog records", () => {
       kind: "Template",
       price: 29,
       currency: "USD",
-      status: "Draft",
+      status: "Ready",
       createdAt: "2026-12-11T12:00:00.000Z",
     }],
   };
