@@ -1222,7 +1222,7 @@ function Workspace() {
                           <div className="min-w-0"><p className="truncate text-xs font-semibold">{member.email}</p><p className="mt-1 text-[11px] text-[#65758B]">Joined {new Date(member.joinedAt).toLocaleDateString()}</p></div>
                           <div className="flex items-center gap-2">
                             {member.role === "owner" ? <span className="rounded-full bg-[#EEF1FF] px-2.5 py-1 text-[10px] font-semibold text-[#4968E8]">Owner</span>
-                              : ["owner", "admin"].includes(activeOrganization.role) && (activeOrganization.role === "owner" || member.role === "member") ? (
+                              : activeOrganization.role === "owner" ? (
                                 <select aria-label={`Role for ${member.email}`} value={member.role} disabled={memberBusyId === member.userId} onChange={(event) => void updateMemberRole(member, event.target.value as "admin" | "member")} className="fos-field min-h-8 py-1 text-xs">
                                   <option value="member">Member</option>
                                   {activeOrganization.role === "owner" && <option value="admin">Admin</option>}
