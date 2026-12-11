@@ -3127,8 +3127,16 @@ function Workspace() {
                         {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => acceptSavedProposal(record)} className="rounded-lg bg-[#173B2C] px-3 py-2 text-xs font-semibold text-white">Accept & create project</button>}
                         {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => updateSavedProposalStatus(record.id, "Declined")} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Mark declined</button>}
                         {record.status === "Declined" && <button onClick={() => updateSavedProposalStatus(record.id, "Draft")} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Reopen as draft</button>}
+                        {(record.status === "Draft" || record.status === "Sent") && <button disabled={proposalShareBusyId === record.id} onClick={() => void createProposalShare(record, false)} className="rounded-lg border border-[#4968E8]/30 px-3 py-2 text-xs font-semibold text-[#4968E8] disabled:opacity-50">{proposalShareBusyId === record.id ? "Creating link…" : "Create client link"}</button>}
+                        {(record.status === "Draft" || record.status === "Sent") && record.clientEmail && <button disabled={proposalShareBusyId === record.id} onClick={() => void createProposalShare(record, true)} className="rounded-lg bg-[#4968E8] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Email proposal</button>}
                         {record.projectId && <button onClick={() => setSection("Projects")} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Open projects</button>}
                       </div>
+                      {proposalShareInfo[record.id] && <div className="mt-4 rounded-xl bg-[#F4F7FB] p-3">
+                        <p className="text-xs font-semibold">{proposalShareInfo[record.id].emailSent ? "Proposal email delivered" : "Private client link ready"}</p>
+                        <p className="mt-1 text-[11px] text-[#62738B]">Expires {new Date(proposalShareInfo[record.id].expiresAt * 1000).toLocaleDateString()}. The link allows the client to review and record a decision.</p>
+                        <div className="mt-2 flex gap-2"><input readOnly aria-label="Client proposal link" value={proposalShareInfo[record.id].url} className="fos-field min-w-0 flex-1 text-xs" /><button onClick={() => { void navigator.clipboard.writeText(proposalShareInfo[record.id].url).then(() => setNotice("Proposal link copied." )).catch(() => setNotice("Select and copy the proposal link manually.")); }} className="rounded-lg border border-[#DCE4EF] bg-white px-3 text-xs font-semibold">Copy</button></div>
+                      </div>}
+                      {proposalShareError && <p role="alert" className="mt-3 text-xs text-[#B54747]">{proposalShareError}</p>}
                     </article>
                   )) : <p className="rounded-xl bg-[#F4F7FB] p-4 text-sm text-[#62738B]">No saved proposals yet. Build a proposal above and save it to start tracking decisions.</p>}
                 </div>
