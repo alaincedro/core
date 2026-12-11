@@ -1615,7 +1615,7 @@ function Workspace() {
                             </select>
                           </div>
                           <div className="mt-4 flex flex-wrap gap-3">
-                            {lead.status !== "Won" && lead.status !== "Lost" && <button onClick={() => {
+                            {lead.status !== "Lost" && <button onClick={() => {
                               setClients((items) => {
                                 const existing = items.find((client) => (lead.email && client.email.toLowerCase() === lead.email.toLowerCase()) || (client.name.toLowerCase() === lead.name.toLowerCase() && client.company.toLowerCase() === lead.company.toLowerCase()));
                                 if (existing) return items;
