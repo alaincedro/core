@@ -141,7 +141,7 @@ jobs:
           status_json="$(curl --retry 5 --retry-all-errors --retry-delay 3 -fsS "$base/api/system/status")"
           printf '%s' "$status_json" | jq -e '.localWorkspaceEnabled == true and .cloudWorkspaceEnabled == true and .accountRegistrationEnabled == true and .publicAccountCreationEnabled == true and .invitationOnlyAccountCreationEnabled == false and .emailVerificationRequired == true and .emailLinksEnabled == true' >/dev/null
           echo "Public account creation and email verification are enabled."
-          for path in / /account /app; do
+          for path in / /account /app /black; do
             code="$(curl --retry 5 --retry-all-errors --retry-delay 3 -sS -o /dev/null -w '%{http_code}' "$base$path")"
             if [ "$code" != "200" ]; then
               echo "::error::Production route $path returned HTTP $code"
@@ -154,4 +154,21 @@ jobs:
           grep -qi '^strict-transport-security:' "$headers_file"
           grep -qi '^content-security-policy:' "$headers_file"
           grep -qi '^x-content-type-options: nosniff' "$headers_file"
-          echo "Production routes and baseline security headers verified."
+          form_code="$(curl --retry 5 --retry-all-errors --retry-delay 3 -sS -o /dev/null -w '%{http_code}' "$base/api/website/form?formId=invalid")"
+          if [ "$form_code" != "400" ]; then
+            echo "::error::Website form lookup returned unexpected HTTP $form_code"
+            exit 1
+          fi
+          api_code="$(curl --retry 5 --retry-all-errors --retry-delay 3 -sS -o /dev/null -w '%{http_code}' -X POST "$base/api/website/v1/submissions" -H 'Content-Type: application/json' -d '{}')"
+          if [ "$api_code" != "401" ]; then
+            echo "::error::Unauthenticated server submission returned unexpected HTTP $api_code"
+            exit 1
+          fi
+          options_file="$(mktemp)"
+          trap 'rm -f "$headers_file" "$options_file"' EXIT
+          options_code="$(curl --retry 5 --retry-all-errors --retry-delay 3 -sS -X OPTIONS -H 'Origin: https://example.com' -H 'Access-Control-Request-Method: POST' -D "$options_file" -o /dev/null -w '%{http_code}' "$base/api/website/submit")"
+          if [ "$options_code" != "204" ] || ! grep -qi '^access-control-allow-origin: https://example.com' "$options_file"; then
+            echo "::error::Website submission preflight failed (HTTP $options_code)"
+            exit 1
+          fi
+          echo "Production routes, Website Connect API guards, CORS preflight and baseline security headers verified."

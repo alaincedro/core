@@ -24,7 +24,7 @@ The current product is strongest as a client-to-project delivery workspace. The 
 - Follow-ups and notifications are visible in the application; there is no scheduled push/email reminder service.
 - Assignments identify responsibility but do not independently enforce record-level view/edit permissions.
 - Paid checkout remains disabled until merchant approval, legal readiness, provider configuration and end-to-end payment acceptance are complete.
-- Durable file attachments require R2, which is not currently enabled.
+- The app manifest opts into R2, but the current production Worker does not yet bind `STORAGE`; private Commerce file uploads/downloads remain unavailable until an R2 bucket is provisioned and the production binding is verified.
 
 ## Project structure
 
