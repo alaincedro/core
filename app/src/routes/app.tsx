@@ -41,7 +41,7 @@ function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
   );
 }
 
-type Client = { id: number; name: string; email: string; company: string };
+type Client = { id: number; name: string; email: string; company: string; phone?: string; notes?: string };
 type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; assigneeEmail?: string; status: "New" | "Qualified" | "Proposal" | "Won" | "Lost" };
 type SavedProposal = { id: number; leadId: number | null; client: string; clientEmail: string; clientCompany: string; contactName: string; project: string; deliverables: string; timeline: string; amount: number; terms: string; currency: Currency; status: "Draft" | "Sent" | "Accepted" | "Declined"; createdAt: string; sentAt?: string; acceptedAt?: string; projectId?: number };
 type Project = {
@@ -101,6 +101,8 @@ const localDateKey = () => {
 function Workspace() {
   const [section, setSection] = useState("Today");
   const [clients, setClients] = useState<Client[]>([]);
+  const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
+  const [clientSearch, setClientSearch] = useState("");
   const [leads, setLeads] = useState<Lead[]>([]);
   const [savedProposals, setSavedProposals] = useState<SavedProposal[]>([]);
   const [historySearch, setHistorySearch] = useState("");
@@ -171,7 +173,7 @@ function Workspace() {
     contingency: "15",
     targetMargin: "20",
   });
-  const [newClient, setNewClient] = useState({ name: "", email: "", company: "" });
+  const [newClient, setNewClient] = useState({ name: "", email: "", company: "", phone: "" });
   const [newProject, setNewProject] = useState({
     name: "",
     client: "",
@@ -403,6 +405,7 @@ function Workspace() {
     try {
       setLocalDataValid(true);
       setClients([]);
+      setSelectedClientId(null);
       setLeads([]);
       setSavedProposals([]);
       setProjects([]);
@@ -925,10 +928,64 @@ function Workspace() {
   }, [activeTimer]);
 
   function addClient() {
-    if (!newClient.name.trim()) return;
-    setClients((v) => [...v, { ...newClient, id: Date.now() }]);
-    setNewClient({ name: "", email: "", company: "" });
-    setNotice("Client added.");
+    const name = newClient.name.trim();
+    const email = newClient.email.trim();
+    const company = newClient.company.trim();
+    const phone = newClient.phone.trim();
+    if (!name) {
+      setNotice("Add a client name first.");
+      return;
+    }
+    const duplicate = clients.find((client) =>
+      (email && client.email.trim().toLowerCase() === email.toLowerCase()) ||
+      (client.name.trim().toLowerCase() === name.toLowerCase() && client.company.trim().toLowerCase() === company.toLowerCase()),
+    );
+    if (duplicate) {
+      setSelectedClientId(duplicate.id);
+      if (
+        duplicate.name.trim().toLowerCase() === name.toLowerCase() &&
+        duplicate.company.trim().toLowerCase() === company.toLowerCase() &&
+        (!duplicate.email || !email || duplicate.email.trim().toLowerCase() === email.toLowerCase()) &&
+        (!duplicate.phone || !phone || duplicate.phone.trim() === phone)
+      ) {
+        setClients((items) => items.map((item) => item.id === duplicate.id ? { ...item, email: item.email || email, phone: item.phone || phone } : item));
+        setNotice("A matching client already exists. The existing profile was updated instead of creating a duplicate.");
+      } else {
+        setNotice("A possible duplicate was found. Review the existing profile before creating another contact.");
+      }
+      return;
+    }
+    const id = Math.max(Date.now(), ...clients.map((client) => client.id + 1));
+    setClients((items) => [...items, { id, name, email, company, phone, notes: "" }]);
+    setSelectedClientId(id);
+    setNewClient({ name: "", email: "", company: "", phone: "" });
+    setNotice("Client added. Their profile is ready.");
+  }
+
+  function updateClientDetails(id: number, patch: Partial<Pick<Client, "phone" | "notes">>) {
+    setClients((items) => items.map((client) => client.id === id ? { ...client, ...patch } : client));
+  }
+
+  function mergeClientDuplicates(primaryId: number, duplicateId: number) {
+    const primary = clients.find((client) => client.id === primaryId);
+    const duplicate = clients.find((client) => client.id === duplicateId);
+    if (!primary || !duplicate) return;
+    const sameIdentity = primary.name.trim().toLowerCase() === duplicate.name.trim().toLowerCase() &&
+      primary.company.trim().toLowerCase() === duplicate.company.trim().toLowerCase();
+    const emailConflict = primary.email && duplicate.email && primary.email.trim().toLowerCase() !== duplicate.email.trim().toLowerCase();
+    const phoneConflict = primary.phone && duplicate.phone && primary.phone.trim() !== duplicate.phone.trim();
+    if (!sameIdentity || emailConflict || phoneConflict) {
+      setNotice("These contacts have conflicting details and cannot be merged automatically. Review them manually first.");
+      return;
+    }
+    setClients((items) => items.filter((client) => client.id !== duplicateId).map((client) => client.id === primaryId ? {
+      ...client,
+      email: client.email || duplicate.email,
+      phone: client.phone || duplicate.phone,
+      notes: [client.notes, duplicate.notes].filter(Boolean).join("\n\n"),
+    } : client));
+    setSelectedClientId(primaryId);
+    setNotice("Matching client profiles merged. Related project names remain unchanged.");
   }
   function addProject() {
     if (!newProject.name.trim() || !newProject.value || Number(newProject.value) <= 0) {
