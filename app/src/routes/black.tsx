@@ -25,7 +25,7 @@ type Overview = {
 type SystemStatus = {
   accountRegistrationEnabled?: boolean; passwordLoginEnabled?: boolean;
   passwordResetEnabled?: boolean; emailLinksEnabled?: boolean;
-  cloudWorkspaceEnabled?: boolean; billingEnabled?: boolean;
+  cloudWorkspaceEnabled?: boolean; billingEnabled?: boolean; invitationOnlyAccountCreationEnabled?: boolean;
 };
 type View = "overview" | "accounts" | "organizations" | "invitations" | "product" | "guide";
 
