@@ -132,3 +132,25 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: bunx --bun wrangler@4 deploy --config wrangler.production.toml
+
+      - name: Verify production endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://core.crt.rw"
+          status_json="$(curl --retry 5 --retry-all-errors --retry-delay 3 -fsS "$base/api/system/status")"
+          printf '%s' "$status_json" | jq -e '.localWorkspaceEnabled == true and (.accountRegistrationEnabled | type == "boolean")' >/dev/null
+          for path in / /account /app; do
+            code="$(curl --retry 5 --retry-all-errors --retry-delay 3 -sS -o /dev/null -w '%{http_code}' "$base$path")"
+            if [ "$code" != "200" ]; then
+              echo "::error::Production route $path returned HTTP $code"
+              exit 1
+            fi
+          done
+          headers_file="$(mktemp)"
+          trap 'rm -f "$headers_file"' EXIT
+          curl --retry 5 --retry-all-errors --retry-delay 3 -fsS -D "$headers_file" -o /dev/null "$base/account"
+          grep -qi '^strict-transport-security:' "$headers_file"
+          grep -qi '^content-security-policy:' "$headers_file"
+          grep -qi '^x-content-type-options: nosniff' "$headers_file"
+          echo "Production routes and baseline security headers verified."
