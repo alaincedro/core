@@ -112,7 +112,7 @@ export const Route = createFileRoute("/api/proposals/share")({
             const taxable = subtotal - discountAmount;
             const discountPercent = subtotal > 0 ? discountAmount / subtotal * 100 : 0;
             const taxPercent = taxable > 0 ? taxAmount / taxable * 100 : 0;
-            const totals = calculateQuotationTotals(items, discountPercent, taxPercent);
+            const totals = calculateQuotationTotals(items, discountPercent, taxPercent, ["RWF", "UGX", "TZS"].includes(String(proposal.currency)) ? 0 : 2);
             if (!totals.valid || Number(proposal.amount) <= 0 || totals.subtotal !== subtotal || totals.discountAmount !== discountAmount ||
               totals.taxAmount !== taxAmount || totals.total !== Number(proposal.amount) ||
               totals.lineItems.some((item, index) => item.total !== Number((items[index] as { total?: number }).total ?? item.total))) {
