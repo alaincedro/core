@@ -917,6 +917,7 @@ function Workspace() {
               };
               const weekEnd = addDays(today, 7);
               const openTasks = tasks.filter((task) => !task.done);
+              const overdueTasks = openTasks.filter((task) => task.due && task.due < today);
               const proposedChanges = scopeChanges.filter((change) => change.status === "Proposed");
               const unpaidProjects = projects.filter((project) => getProjectValue(project) > project.paid);
               const paymentOverdue = unpaidProjects.filter((project) => project.paymentDue && project.paymentDue < today);
