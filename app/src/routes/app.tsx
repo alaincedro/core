@@ -83,7 +83,7 @@ type TimeEntry = {
   endedAt: string | null;
   hourlyCostRate?: number;
 };
-type Task = { id: number; title: string; projectId: number | null; due: string; done: boolean; assigneeEmail?: string; priority?: TaskPriority; dependsOnTaskId?: number | null };
+type Task = { id: number; title: string; projectId: number | null; due: string; done: boolean; assigneeEmail?: string; priority?: TaskPriority; dependsOnTaskId?: number | null; recurrence?: "Weekly" | "Monthly" };
 type SignedInAccount = { id: string; email: string; plan: string };
 type Organization = { id: string; name: string; type: string; industry: string | null; role: "owner" | "admin" | "member"; isPersonal: boolean; createdAt: string };
 type OrganizationInvitation = { id: string; email: string; role: "admin" | "member"; expires_at: number; created_at: string };
@@ -125,7 +125,7 @@ function Workspace() {
   const [proposalShareStatuses, setProposalShareStatuses] = useState<Record<number, { expiresAt: number; viewCount: number; responseStatus: "accepted" | "declined" | null; revoked: boolean; expired: boolean }>>({});
   const [paymentInputs, setPaymentInputs] = useState<Record<number, { amount: string; date: string; method: string; note: string }>>({});
   const [clockNow, setClockNow] = useState(Date.now());
-  const [taskInput, setTaskInput] = useState({ title: "", projectId: "", due: "", assigneeEmail: "", priority: "Normal" as TaskPriority, dependsOnTaskId: "" });
+  const [taskInput, setTaskInput] = useState({ title: "", projectId: "", due: "", assigneeEmail: "", priority: "Normal" as TaskPriority, dependsOnTaskId: "", recurrence: "" as "" | "Weekly" | "Monthly" });
   const [milestoneInputs, setMilestoneInputs] = useState<Record<number, { title: string; due: string }>>({});
   const [timeInput, setTimeInput] = useState({ projectId: "", description: "" });
   const [scopeChangeInput, setScopeChangeInput] = useState({
@@ -1047,10 +1047,11 @@ function Workspace() {
         done: false,
         priority: taskInput.priority,
         dependsOnTaskId: dependencyId,
+        ...(taskInput.recurrence ? { recurrence: taskInput.recurrence } : {}),
         ...(taskInput.assigneeEmail ? { assigneeEmail: taskInput.assigneeEmail } : {}),
       },
     ]);
-    setTaskInput({ title: "", projectId: "", due: "", assigneeEmail: "", priority: "Normal", dependsOnTaskId: "" });
+    setTaskInput({ title: "", projectId: "", due: "", assigneeEmail: "", priority: "Normal", dependsOnTaskId: "", recurrence: "" });
     setNotice("Task added to your work list.");
   }
 
@@ -1084,7 +1085,21 @@ function Workspace() {
         return;
       }
     }
-    setTasks((items) => items.map((item) => item.id === taskId ? { ...item, done } : item));
+    let nextOccurrence: Task | null = null;
+    if (done && task && !task.done && task.recurrence && task.due) {
+      const nextDue = new Date(task.due + "T12:00:00");
+      if (task.recurrence === "Weekly") nextDue.setDate(nextDue.getDate() + 7);
+      if (task.recurrence === "Monthly") nextDue.setMonth(nextDue.getMonth() + 1);
+      nextOccurrence = {
+        ...task,
+        id: Math.max(Date.now(), ...tasks.map((item) => item.id + 1)),
+        due: localDateKey(nextDue),
+        done: false,
+        dependsOnTaskId: task.dependsOnTaskId ?? null,
+      };
+    }
+    setTasks((items) => [...items.map((item) => item.id === taskId ? { ...item, done } : item), ...(nextOccurrence ? [nextOccurrence] : [])]);
+    if (nextOccurrence) setNotice("Task completed. The next " + task.recurrence?.toLowerCase() + " occurrence was added for " + nextOccurrence.due + ".");
   }
 
   function addExpense() {
