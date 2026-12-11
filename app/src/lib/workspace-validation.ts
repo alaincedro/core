@@ -105,6 +105,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         isStoredAmount(item.value) &&
         isShortText(item.nextFollowUp, 10) &&
         (!item.nextFollowUp || Number.isFinite(Date.parse(item.nextFollowUp))) &&
+        (item.assigneeEmail === undefined || isShortText(item.assigneeEmail, 254)) &&
         ["New", "Qualified", "Proposal", "Won", "Lost"].includes(String(item.status)),
     )
   )
@@ -181,6 +182,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         isShortText(item.title, 500) &&
         typeof item.done === "boolean" &&
         isShortText(item.due, 10) &&
+        (item.assigneeEmail === undefined || isShortText(item.assigneeEmail, 254)) &&
         (item.projectId === null ||
           (typeof item.projectId === "number" && projectIds.has(item.projectId))),
     )
