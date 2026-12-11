@@ -111,6 +111,9 @@ function Workspace() {
   const [timeEntries, setTimeEntries] = useState<TimeEntry[]>([]);
   const [scopeChanges, setScopeChanges] = useState<ScopeChange[]>([]);
   const [paymentRecords, setPaymentRecords] = useState<PaymentRecord[]>([]);
+  const [notificationReadIds, setNotificationReadIds] = useState<string[]>([]);
+  const [mutedNotificationCategories, setMutedNotificationCategories] = useState<string[]>([]);
+  const [notificationCenterOpen, setNotificationCenterOpen] = useState(false);
   const [paymentInputs, setPaymentInputs] = useState<Record<number, { amount: string; date: string; method: string; note: string }>>({});
   const [clockNow, setClockNow] = useState(Date.now());
   const [taskInput, setTaskInput] = useState({ title: "", projectId: "", due: "", assigneeEmail: "" });
@@ -384,6 +387,8 @@ function Workspace() {
       setTimeEntries([]);
       setScopeChanges([]);
       setPaymentRecords([]);
+      setNotificationReadIds([]);
+      setMutedNotificationCategories([]);
       setCurrency("USD");
       setRateInputs({ monthlyPay: "4200", expenses: "650", hours: "90", projectHours: "24", contingency: "15", targetMargin: "20" });
       setProposal({ client: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "" });
@@ -409,6 +414,8 @@ function Workspace() {
         setTimeEntries(Array.isArray(data.timeEntries) ? data.timeEntries : []);
         setScopeChanges(Array.isArray(data.scopeChanges) ? data.scopeChanges : []);
         setPaymentRecords(Array.isArray(data.paymentRecords) ? data.paymentRecords : []);
+        setNotificationReadIds(Array.isArray(data.notificationReadIds) ? data.notificationReadIds : []);
+        setMutedNotificationCategories(Array.isArray(data.mutedNotificationCategories) ? data.mutedNotificationCategories : []);
         if (data.currency) setCurrency(data.currency);
         if (data.rateInputs) setRateInputs(data.rateInputs);
         if (data.proposal) setProposal(data.proposal);
@@ -439,6 +446,8 @@ function Workspace() {
           timeEntries,
           scopeChanges,
           paymentRecords,
+          notificationReadIds,
+          mutedNotificationCategories,
           currency,
           rateInputs,
           proposal,
@@ -457,6 +466,8 @@ function Workspace() {
     timeEntries,
     scopeChanges,
     paymentRecords,
+    notificationReadIds,
+    mutedNotificationCategories,
     currency,
     rateInputs,
     proposal,
@@ -546,6 +557,8 @@ function Workspace() {
           setTimeEntries(Array.isArray(data.timeEntries) ? data.timeEntries : []);
           setScopeChanges(Array.isArray(data.scopeChanges) ? data.scopeChanges : []);
         setPaymentRecords(Array.isArray(data.paymentRecords) ? data.paymentRecords : []);
+        setNotificationReadIds(Array.isArray(data.notificationReadIds) ? data.notificationReadIds : []);
+        setMutedNotificationCategories(Array.isArray(data.mutedNotificationCategories) ? data.mutedNotificationCategories : []);
           if (data.currency) setCurrency(data.currency);
           if (data.rateInputs) setRateInputs(data.rateInputs);
           if (data.proposal) setProposal(data.proposal);
@@ -570,6 +583,8 @@ function Workspace() {
                 timeEntries: [],
                 scopeChanges: [],
                 paymentRecords: [],
+                notificationReadIds: [],
+                mutedNotificationCategories: [],
                 currency: "USD",
                 rateInputs: {
                   monthlyPay: "4200",
@@ -656,6 +671,8 @@ function Workspace() {
               timeEntries,
               scopeChanges,
               paymentRecords,
+              notificationReadIds,
+              mutedNotificationCategories,
               currency,
               rateInputs,
               proposal,
@@ -699,6 +716,8 @@ function Workspace() {
     timeEntries,
     scopeChanges,
     paymentRecords,
+    notificationReadIds,
+    mutedNotificationCategories,
     currency,
     rateInputs,
     proposal,
@@ -792,6 +811,88 @@ function Workspace() {
     };
   };
   const totalTrackedSeconds = timeEntries.reduce((total, entry) => total + entrySeconds(entry), 0);
+
+  const notificationToday = localDateKey();
+  const notificationWeekEndDate = new Date(notificationToday + "T12:00:00");
+  notificationWeekEndDate.setDate(notificationWeekEndDate.getDate() + 7);
+  const notificationWeekEnd = notificationWeekEndDate.getFullYear() + "-" + String(notificationWeekEndDate.getMonth() + 1).padStart(2, "0") + "-" + String(notificationWeekEndDate.getDate()).padStart(2, "0");
+  const notificationItems = [
+    ...tasks.filter((task) => !task.done && task.due && task.due <= notificationWeekEnd).map((task) => ({
+      id: "task-due-" + task.id + "-" + task.due,
+      category: "Tasks",
+      title: task.due < notificationToday ? "Task overdue" : task.due === notificationToday ? "Task due today" : "Task due soon",
+      detail: task.title + (task.assigneeEmail ? " · Assigned to " + task.assigneeEmail : " · Unassigned"),
+      target: "Tasks",
+      date: task.due,
+      priority: task.due < notificationToday ? 0 : 1,
+    })),
+    ...tasks.filter((task) => !task.done && task.assigneeEmail).map((task) => ({
+      id: "task-assigned-" + task.id + "-" + task.assigneeEmail,
+      category: "Tasks",
+      title: "Task assigned",
+      detail: task.title + " · " + task.assigneeEmail,
+      target: "Tasks",
+      date: "",
+      priority: 2,
+    })),
+    ...leads.filter((lead) => !["Won", "Lost"].includes(lead.status) && lead.nextFollowUp && lead.nextFollowUp <= notificationWeekEnd).map((lead) => ({
+      id: "lead-followup-" + lead.id + "-" + lead.nextFollowUp,
+      category: "Sales",
+      title: lead.nextFollowUp < notificationToday ? "Lead follow-up overdue" : lead.nextFollowUp === notificationToday ? "Lead follow-up today" : "Lead follow-up soon",
+      detail: lead.name + (lead.company ? " · " + lead.company : ""),
+      target: "Leads",
+      date: lead.nextFollowUp,
+      priority: lead.nextFollowUp < notificationToday ? 0 : 1,
+    })),
+    ...projects.filter((project) => project.status !== "Completed" && project.due && project.due <= notificationWeekEnd).map((project) => ({
+      id: "project-deadline-" + project.id + "-" + project.due,
+      category: "Projects",
+      title: project.due < notificationToday ? "Project deadline passed" : project.due === notificationToday ? "Project due today" : "Project deadline soon",
+      detail: project.name + " · " + project.client,
+      target: "Projects",
+      date: project.due,
+      priority: project.due < notificationToday ? 0 : 1,
+    })),
+    ...scopeChanges.filter((change) => change.status === "Proposed").map((change) => ({
+      id: "scope-review-" + change.id,
+      category: "Projects",
+      title: "Scope change awaiting review",
+      detail: change.title + " · " + (projects.find((project) => project.id === change.projectId)?.name || "Project"),
+      target: "Scope Control",
+      date: change.createdAt.slice(0, 10),
+      priority: 1,
+    })),
+    ...projects.filter((project) => project.paymentDue && project.paymentDue < notificationToday && getProjectValue(project) > project.paid).map((project) => ({
+      id: "payment-overdue-" + project.id + "-" + project.paymentDue,
+      category: "Finance",
+      title: "Payment follow-up overdue",
+      detail: project.client + " · " + project.name + " · " + money(Math.max(0, getProjectValue(project) - project.paid), currency) + " outstanding",
+      target: "Projects",
+      date: project.paymentDue || "",
+      priority: 0,
+    })),
+    ...savedProposals.filter((proposal) => proposal.status === "Accepted" && proposal.acceptedAt).map((proposal) => ({
+      id: "proposal-accepted-" + proposal.id + "-" + proposal.acceptedAt,
+      category: "Proposals",
+      title: "Proposal accepted",
+      detail: proposal.project + " · " + proposal.client,
+      target: "Proposals",
+      date: proposal.acceptedAt || "",
+      priority: 1,
+    })),
+    ...savedProposals.filter((proposal) => proposal.status === "Sent" && proposal.sentAt).map((proposal) => ({
+      id: "proposal-sent-" + proposal.id + "-" + proposal.sentAt,
+      category: "Proposals",
+      title: "Proposal marked as sent",
+      detail: proposal.project + " · " + proposal.client,
+      target: "Proposals",
+      date: proposal.sentAt || "",
+      priority: 2,
+    })),
+  ].filter((item) => !mutedNotificationCategories.includes(item.category))
+    .sort((a, b) => a.priority - b.priority || (a.date || "").localeCompare(b.date || ""));
+  const unreadNotificationCount = notificationItems.filter((item) => !notificationReadIds.includes(item.id)).length;
+
 
   useEffect(() => {
     if (!activeTimer) return;
@@ -999,6 +1100,8 @@ function Workspace() {
         timeEntries,
         scopeChanges,
         paymentRecords,
+        notificationReadIds,
+        mutedNotificationCategories,
         currency,
         rateInputs,
         proposal,
@@ -1029,7 +1132,7 @@ function Workspace() {
         body: JSON.stringify({
           organizationId: activeOrganizationId,
           expectedVersion: current.version ?? null,
-          data: { clients, leads, savedProposals, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, currency, rateInputs, proposal },
+          data: { clients, leads, savedProposals, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, notificationReadIds, mutedNotificationCategories, currency, rateInputs, proposal },
         }),
       });
       const result = await response.json();
@@ -1084,6 +1187,8 @@ function Workspace() {
       setTimeEntries(Array.isArray(data.timeEntries) ? data.timeEntries : []);
       setScopeChanges(Array.isArray(data.scopeChanges) ? data.scopeChanges : []);
       setPaymentRecords(Array.isArray(data.paymentRecords) ? data.paymentRecords : []);
+      setNotificationReadIds(Array.isArray(data.notificationReadIds) ? data.notificationReadIds : []);
+      setMutedNotificationCategories(Array.isArray(data.mutedNotificationCategories) ? data.mutedNotificationCategories : []);
       if (data.currency) setCurrency(data.currency);
       if (data.rateInputs && typeof data.rateInputs === "object") setRateInputs(data.rateInputs);
       if (data.proposal && typeof data.proposal === "object") setProposal(data.proposal);
@@ -1317,6 +1422,34 @@ function Workspace() {
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
               <button onClick={() => { setOrganizationError(""); setOrganizationModalOpen(true); }} className="min-h-10 rounded-xl border border-[#DCE4EF] bg-white px-3 text-xs font-semibold text-[#40516A] hover:bg-[#F7F9FC]">{activeOrganization?.name || "Organizations"}{organizations.length > 1 ? " · " + organizations.length : ""}</button>
+              <div className="relative">
+                <button type="button" onClick={() => setNotificationCenterOpen((open) => !open)} aria-label={"Notifications, " + unreadNotificationCount + " unread"} aria-expanded={notificationCenterOpen} className="relative grid h-10 w-10 place-items-center rounded-xl border border-[#DCE4EF] bg-white text-[#40516A] hover:bg-[#F7F9FC]">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+                  {unreadNotificationCount > 0 && <span className="absolute -right-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-[#B54747] px-1 text-[10px] font-bold text-white">{unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}</span>}
+                </button>
+                {notificationCenterOpen && <section role="dialog" aria-label="Notifications" className="absolute right-0 top-12 z-50 w-[min(92vw,390px)] rounded-2xl border border-[#DCE4EF] bg-white p-4 shadow-2xl">
+                  <div className="flex items-center justify-between gap-3"><div><h2 className="text-sm font-semibold">Notifications</h2><p className="mt-1 text-xs text-[#62738B]">{unreadNotificationCount} unread · {notificationItems.length} active</p></div><button type="button" onClick={() => setNotificationCenterOpen(false)} aria-label="Close notifications" className="h-8 w-8 rounded-lg border border-[#DCE4EF] text-[#62738B]">×</button></div>
+                  {unreadNotificationCount > 0 && <button type="button" onClick={() => setNotificationReadIds((current) => [...new Set([...current, ...notificationItems.map((item) => item.id)])].slice(-5000))} className="mt-3 text-xs font-semibold text-[#4968E8]">Mark all as read</button>}
+                  <div className="mt-3 max-h-[52vh] space-y-2 overflow-y-auto">
+                    {notificationItems.slice(0, 30).map((item) => {
+                      const isRead = notificationReadIds.includes(item.id);
+                      return <button type="button" key={item.id} onClick={() => { setNotificationReadIds((current) => current.includes(item.id) ? current : [...current, item.id].slice(-5000)); setSection(item.target); setNotificationCenterOpen(false); }} className={"block w-full rounded-xl p-3 text-left transition " + (isRead ? "bg-[#F7F9FC]" : "bg-[#EEF1FF] hover:bg-[#E6EAFF]")}>
+                        <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-bold uppercase tracking-[.12em] text-[#4968E8]">{item.category}</span><span className="text-[10px] text-[#8793A4]">{item.date || "Action needed"}</span></div>
+                        <p className="mt-1 text-xs font-semibold text-[#1B2A41]">{item.title}</p><p className="mt-1 text-xs leading-5 text-[#62738B]">{item.detail}</p>
+                      </button>;
+                    })}
+                    {!notificationItems.length && <p className="rounded-xl bg-[#F7F9FC] p-4 text-xs leading-5 text-[#62738B]">You are all caught up. New reminders will appear here when saved records need attention.</p>}
+                  </div>
+                  <details className="mt-3 border-t border-[#E7ECF3] pt-3">
+                    <summary className="cursor-pointer text-xs font-semibold text-[#62738B]">Notification preferences</summary>
+                    <p className="mt-2 text-[11px] leading-5 text-[#8793A4]">Choose which in-app reminders appear in this workspace.</p>
+                    <div className="mt-2 grid grid-cols-2 gap-2">
+                      {["Tasks", "Sales", "Projects", "Finance", "Proposals"].map((category) => <label key={category} className="flex items-center gap-2 text-xs text-[#40516A]"><input type="checkbox" checked={!mutedNotificationCategories.includes(category)} onChange={(event) => setMutedNotificationCategories((current) => event.target.checked ? current.filter((item) => item !== category) : [...new Set([...current, category])])} />{category}</label>)}
+                    </div>
+                  </details>
+                  <p className="mt-3 text-[10px] leading-4 text-[#8793A4]">In-app reminders update while Core is open. Email and push notifications are not enabled.</p>
+                </section>}
+              </div>
               <button onClick={() => setSection("Projects")} className="fos-primary-button min-h-10 rounded-xl px-4 text-xs">
                 <span aria-hidden="true" className="text-base leading-none">+</span><span className="hidden sm:inline">New project</span><span className="sm:hidden">New</span>
               </button>
@@ -3120,6 +3253,8 @@ function Workspace() {
                         setTimeEntries([]);
                         setScopeChanges([]);
                         setPaymentRecords([]);
+                        setNotificationReadIds([]);
+                        setMutedNotificationCategories([]);
                         setRateInputs({
                           monthlyPay: "4200",
                           expenses: "650",

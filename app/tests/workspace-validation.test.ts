@@ -241,3 +241,20 @@ test("all advertised currency codes are supported by the runtime formatter", () 
     );
   }
 });
+
+
+test("accepts persisted notification read state and category preferences", () => {
+  const data = {
+    ...validWorkspace(),
+    notificationReadIds: ["task-due-4-2026-12-20", "proposal-accepted-10-2026-12-10T09:00:00.000Z"],
+    mutedNotificationCategories: ["Finance", "Sales"],
+  };
+  assert.equal(validWorkspaceData(data), true);
+});
+
+test("rejects malformed notification state and unsupported categories", () => {
+  const malformedIds = { ...validWorkspace(), notificationReadIds: [42] };
+  assert.equal(validWorkspaceData(malformedIds), false);
+  const unsupportedCategory = { ...validWorkspace(), mutedNotificationCategories: ["Security"] };
+  assert.equal(validWorkspaceData(unsupportedCategory), false);
+});

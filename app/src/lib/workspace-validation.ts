@@ -51,6 +51,15 @@ export function validWorkspaceData(data: Record<string, unknown>) {
   const timeEntries = data.timeEntries === undefined ? [] : data.timeEntries;
   const scopeChanges = data.scopeChanges === undefined ? [] : data.scopeChanges;
   const paymentRecords = data.paymentRecords === undefined ? [] : data.paymentRecords;
+  const notificationReadIds = data.notificationReadIds === undefined ? [] : data.notificationReadIds;
+  const mutedNotificationCategories = data.mutedNotificationCategories === undefined ? [] : data.mutedNotificationCategories;
+  if (
+    !Array.isArray(notificationReadIds) || notificationReadIds.length > 5_000 ||
+    !notificationReadIds.every((id) => isShortText(id, 300)) ||
+    !Array.isArray(mutedNotificationCategories) || mutedNotificationCategories.length > 5 ||
+    !mutedNotificationCategories.every((category) => ["Tasks", "Sales", "Projects", "Finance", "Proposals"].includes(String(category)))
+  ) return false;
+
   if (
     clients.length > 500 ||
     !Array.isArray(leads) ||
