@@ -300,7 +300,11 @@ function Workspace() {
           if (localRaw) {
             let localCopy: unknown;
             try { localCopy = JSON.parse(localRaw); } catch { localCopy = null; }
-            if (validWorkspaceData(localCopy as Record<string, unknown>) && JSON.stringify(localCopy) !== JSON.stringify(cloud.data)) {
+            const localIsValid = Boolean(
+              localCopy && typeof localCopy === "object" && !Array.isArray(localCopy) &&
+              validWorkspaceData(localCopy as Record<string, unknown>)
+            );
+            if (!localIsValid || JSON.stringify(localCopy) !== JSON.stringify(cloud.data)) {
               setCloudConflict(true);
               setCloudStatus("This device and cloud have different saved versions. Both copies are preserved; choose which one to keep.");
               return;
