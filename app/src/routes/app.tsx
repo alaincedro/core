@@ -19,7 +19,7 @@ export const Route = createFileRoute("/app")({
       { title: "Core — Workspace" },
       {
         name: "description",
-        content: "A focused workspace for pricing projects, organizing clients and delivery, and understanding project performance.",
+        content: "A connected workspace for managing clients, proposals, projects, tasks, teams and business operations.",
       },
     ],
   }),
@@ -2097,6 +2097,49 @@ function Workspace() {
                       <div className="rounded-full border border-[#DCE4EF] bg-white px-4 py-2 text-xs text-[#62738B]">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</div>
                     </div>
                   </div>
+                  {(() => {
+                    const steps = [
+                      { title: "Add a client", description: "Save the people and organizations you work with.", done: clients.length > 0, target: "Clients", action: "Add client" },
+                      { title: "Create a proposal or quotation", description: "Set out the scope, deliverables and agreed price.", done: savedProposals.length > 0, target: "Proposals", action: "Create document" },
+                      { title: "Start a project", description: "Turn agreed work into a project your team can deliver.", done: projects.length > 0, target: "Projects", action: "Open projects" },
+                      { title: "Assign the next task", description: "Give the work an owner and a clear next action.", done: tasks.length > 0, target: "Tasks", action: "Add task" },
+                      { title: "Record a payment", description: "Keep received payments connected to project value.", done: paymentRecords.length > 0, target: "Projects", action: "Record payment" },
+                    ];
+                    const completed = steps.filter((step) => step.done).length;
+                    if (completed === steps.length) return null;
+                    return (
+                      <section aria-label="Getting started with Core" className="fos-card p-5 sm:p-6">
+                        <div className="flex flex-wrap items-start justify-between gap-4">
+                          <div>
+                            <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#4968E8]">GETTING STARTED</p>
+                            <h3 className="mt-2 text-xl font-semibold">Build your first connected workflow.</h3>
+                            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#62738B]">Start with the records you need. Core keeps the client, agreement, delivery and payment context connected as your work moves forward.</p>
+                          </div>
+                          <div className="min-w-[112px] rounded-xl bg-[#F4F7FB] px-4 py-3 text-right">
+                            <p className="text-2xl font-semibold text-[#1B2A41]">{completed}/{steps.length}</p>
+                            <p className="text-[11px] text-[#62738B]">steps complete</p>
+                          </div>
+                        </div>
+                        <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-[#EAF0F8]" role="progressbar" aria-label="Getting started progress" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={completed}>
+                          <div className="h-full rounded-full bg-[#4968E8] transition-all" style={{ width: (completed / steps.length * 100) + "%" }} />
+                        </div>
+                        <div className="mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
+                          {steps.map((step, index) => (
+                            <div key={step.title} className={`rounded-xl border p-3 ${step.done ? "border-[#CDE4D7] bg-[#F5FAF6]" : "border-[#DCE4EF] bg-white"}`}>
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-bold tracking-[.12em] text-[#8793A4]">0{index + 1}</span>
+                                <span className={`text-[11px] font-semibold ${step.done ? "text-[#287653]" : "text-[#8793A4]"}`}>{step.done ? "Complete" : "Next step"}</span>
+                              </div>
+                              <p className="mt-3 text-sm font-semibold text-[#1B2A41]">{step.title}</p>
+                              <p className="mt-1 min-h-[3.25rem] text-xs leading-5 text-[#62738B]">{step.description}</p>
+                              <button type="button" onClick={() => setSection(step.target)} className={`mt-3 text-xs font-semibold ${step.done ? "text-[#287653]" : "text-[#4968E8]"}`}>{step.done ? "Review" : step.action} ↗</button>
+                            </div>
+                          ))}
+                        </div>
+                        <p className="mt-4 text-[11px] leading-5 text-[#8793A4]">These steps are a guide, not a restriction. You can use any part of Core in the order that suits your organization.</p>
+                      </section>
+                    );
+                  })()}
                   {hasRecords && (
                     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                       {[
@@ -2177,7 +2220,7 @@ function Workspace() {
                       <section className="fos-card p-5 sm:p-6">
                         <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#4968E8]">A HEALTHY DAILY LOOP</p>
                         <div className="mt-4 space-y-3 text-sm">
-                          {[{ label: "Move a client forward", target: "Clients" }, { label: "Deliver the agreed work", target: "Tasks" }, { label: "Protect project value", target: "Time & Profit" }, { label: "Collect what you've earned", target: "Projects" }].map((step, index) => <button key={step.label} onClick={() => setSection(step.target)} className="flex w-full items-center gap-3 text-left text-[#62738B] hover:text-[#1B2A41]"><span className="grid h-6 w-6 place-items-center rounded-full bg-[#EAF0F8] text-xs font-bold text-[#4968E8]">{index + 1}</span>{step.label}<span className="ml-auto text-[#4968E8]">↗</span></button>)}
+                          {[{ label: "Qualify an opportunity", target: "Leads" }, { label: "Agree scope and price", target: "Proposals" }, { label: "Deliver through projects and tasks", target: "Projects" }, { label: "Track time, costs and payments", target: "Time & Profit" }].map((step, index) => <button key={step.label} onClick={() => setSection(step.target)} className="flex w-full items-center gap-3 text-left text-[#62738B] hover:text-[#1B2A41]"><span className="grid h-6 w-6 place-items-center rounded-full bg-[#EAF0F8] text-xs font-bold text-[#4968E8]">{index + 1}</span>{step.label}<span className="ml-auto text-[#4968E8]">↗</span></button>)}
                         </div>
                       </section>
                     </div>
