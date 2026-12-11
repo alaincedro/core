@@ -61,16 +61,16 @@ export const Route = createFileRoute("/api/workspace")({
             return json({ error: "Invalid workspace version." }, 400);
           }
           const database = db();
-          const result = expectedVersion === null
+          const saved = expectedVersion === null
             ? await database
-                .prepare("INSERT INTO workspaces (user_id,data_json,updated_at,version) VALUES (?,?,datetime('now'),1) ON CONFLICT(user_id) DO NOTHING")
+                .prepare("INSERT INTO workspaces (user_id,data_json,updated_at,version) VALUES (?,?,datetime('now'),1) ON CONFLICT(user_id) DO NOTHING RETURNING version,updated_at")
                 .bind(user.id, serialized)
-                .run()
+                .first<{ version: number; updated_at: string }>()
             : await database
-                .prepare("UPDATE workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE user_id=? AND version=?")
+                .prepare("UPDATE workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE user_id=? AND version=? RETURNING version,updated_at")
                 .bind(serialized, user.id, expectedVersion)
-                .run();
-          if (!result.meta.changes) {
+                .first<{ version: number; updated_at: string }>();
+          if (!saved) {
             const current = await database
               .prepare("SELECT version FROM workspaces WHERE user_id=?")
               .bind(user.id)
@@ -80,11 +80,7 @@ export const Route = createFileRoute("/api/workspace")({
               currentVersion: current?.version ?? null,
             }, 409);
           }
-          const saved = await database
-            .prepare("SELECT version,updated_at FROM workspaces WHERE user_id=?")
-            .bind(user.id)
-            .first<{ version: number; updated_at: string }>();
-          return json({ ok: true, version: saved?.version ?? null, updatedAt: saved?.updated_at ?? null });
+          return json({ ok: true, version: saved.version, updatedAt: saved.updated_at });
         } catch {
           return json({ error: "Workspace could not be saved." }, 503);
         }
