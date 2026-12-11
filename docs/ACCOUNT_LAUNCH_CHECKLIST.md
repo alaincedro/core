@@ -1,39 +1,56 @@
 # Core — Account Launch Checklist
 
-## Current production policy
+## Production account policy
 
-- Public email/password registration is closed in accordance with Decision D-010.
-- `/api/auth/register` rejects requests with HTTP 403 and does not create a user or session.
-- `/api/system/status` reports `accountRegistrationEnabled: false`.
-- The account page does not offer public signup.
-- Existing accounts can sign in with email and password.
-- New customer accounts are created only through owner-issued account invitations from the private Black control room. Each invitation is email-bound, single-use, expires after seven days, and is revocable. The recipient creates their own password; the invitation flow creates a verified account and personal organization.\n- Organization invitations remain separate: they add an existing verified account to an organization and do not create a new account.
-- Email verification and magic-link sign-in remain available only for accounts that already exist and have valid tokens.
-- Password recovery is available only for verified accounts and requires configured email delivery.
-- Password reset links are time-limited and single-use; successful reset invalidates prior sessions and creates a new session.
-- Passwords are stored as salted PBKDF2-HMAC-SHA-256 hashes. The configured minimum password length is 14 characters.
-- Sign-in and recovery endpoints apply rate limits.
-- Session cookies are HttpOnly, Secure and SameSite; session tokens are stored hashed in D1.
-- Workspace data is scoped to the authenticated user and organization. Organization workspace reads and writes verify active membership in the same database operation as the data access.
-- The old shared demo credential is not a valid login path.
+- Public email/password registration is closed. `POST /api/auth/register` returns HTTP 403.
+- `/api/system/status` reports public account registration as disabled.
+- New customer accounts are created only through the verified platform owner's private Black control room.
+- Account invitations are bound to one email address, single-use, expire after seven days, and can be revoked. The recipient creates their own password; acceptance provisions a verified account, personal organization, owner membership, initial workspace and session.
+- Organization invitations are separate. They add an existing verified account to an organization; they do not create a new account.
+- Passwords use salted PBKDF2-HMAC-SHA-256 hashes. The configured minimum passphrase length is 14 characters.
+- Sign-in, recovery and invitation acceptance apply rate limits.
+- Session cookies are HttpOnly, Secure and SameSite=Lax. Session tokens are stored hashed in D1.
+- Account invitation links are delivered through the configured email provider when available. If delivery is unavailable, the owner dashboard returns a private invitation URL for manual sharing. A successful API response is not proof that the recipient received or accepted the invitation.
+- Password recovery and email-link flows depend on configured provider credentials and must be verified in production before being represented as operational.
 
-## Account creation decision required
+## Workspace and organization security
 
-Do not reopen public registration or describe invitation links as a way to create a new account until the product owner approves a secure onboarding method. Options require a separate threat model and test plan, such as verified invitation-based enrollment, passkeys or an approved identity provider. Any new method must prevent silent account creation, bind identity to the correct email, rate-limit abuse, and support safe recovery.
+- Workspace data is scoped to the authenticated user or selected organization.
+- Organization workspace reads and writes verify active membership in the same database operation as the data access.
+- Compare-and-swap workspace versions reject stale writes rather than silently overwriting a newer cloud copy.
+- The cloud workspace is canonical for signed-in accounts. Unsynced browser-only changes are not automatically merged into a valid cloud copy; users should export a backup before switching devices or refreshing if a local-only change may exist.
+- The Black control room exposes account and organization metadata only. It must not expose customer workspace contents.
+- Do not add destructive account deletion controls without a separate retention, ownership-transfer, audit and recovery design.
 
-## Email and billing configuration
+## Infrastructure status
 
-`/api/system/status` reports whether database-backed account functions, email links and billing are enabled. Email links require the D1 binding plus the Resend API key and sender configuration. Do not infer that email is working merely because the route exists.
+- Cloudflare D1 is configured for account, session, invitation and workspace records.
+- R2 is not enabled in `app/app.manifest.json`; durable file attachments are not launch-ready.
+- Email delivery requires the D1 binding, Resend API key and sender configuration. Confirm actual provider delivery, not merely the presence of routes.
+- Paddle billing must remain disabled until the authorized adult business owner completes merchant approval, legal/business identity checks, payout setup and a controlled end-to-end payment test.
+- Legal, privacy, terms and refund documents are drafts. Do not publish them as final legal policies without appropriate review.
 
-Paddle billing is a separate gate. Keep paid checkout disabled until merchant approval, correct environment credentials, signed webhook processing, cancellation/refund handling and a controlled transaction have been verified by the authorized adult business owner.
+## Automated checks already in source
 
-## Required release checks
+- CI runs application typechecking, the Core Node test suite, workspace package tests and a production build.
+- The latest main-branch CI run completed successfully after the invitation-only onboarding and Black dashboard changes.
+- The production deployment workflow completed successfully after those changes.
+- These checks do not prove live email delivery, authenticated browser behaviour, or isolation between independently signed-in accounts.
 
-- Confirm production `/api/system/status` values without exposing secrets.
-- Verify public registration returns 403 and creates neither a user nor a session.\n- Verify only the verified platform owner can issue, list and revoke account invitations.\n- Verify an account invitation is email-bound, expires, is single-use, can be revoked, and cannot be accepted twice or used to overwrite an existing account.\n- Verify the recipient can create a password, receives a verified account and personal workspace, and is signed in after acceptance.
-- Verify existing-account sign-in, magic-link verification, sign-out, recovery, session expiry and rate limiting.
-- Test that password reset invalidates old sessions.
-- Confirm service worker does not cache private `/app` or `/account` responses.
-- Confirm workspace GET/PUT uses the authenticated user ID and rejects demo identities.
-- Use two separate test accounts to verify workspace and organization isolation, account invitations, organization invitations, roles, member removal and concurrent-edit recovery.
-- Record browser acceptance evidence. CI passing is not a substitute for these tests.
+## Required human acceptance before opening customer onboarding
+
+- Sign in to the production owner account and confirm the Black dashboard is owner-only.
+- Create an invitation for a controlled test email and confirm actual email delivery, sender identity, link destination and expiry messaging.
+- Accept the invitation in a clean browser session with a separate test account; verify password creation, verified status, personal organization, owner membership, initial workspace and session.
+- Confirm the same invitation cannot be accepted twice, after revocation, after expiry, or for a different email address.
+- Confirm an existing account cannot be overwritten by an invitation.
+- Confirm a non-owner cannot list, create or revoke account invitations or access the Black overview.
+- Verify public registration returns 403 and creates neither a user nor a session.
+- Verify sign-in, sign-out, session expiry, password recovery, email-link verification and rate limiting with controlled test accounts.
+- Use two separate accounts to verify personal workspace isolation, organization membership, role behaviour, member removal and concurrent-edit recovery.
+- Confirm private application responses are not cached by the service worker or CDN.
+- Record browser acceptance evidence. CI passing and a successful deployment are not substitutes for these checks.
+
+## Release decision
+
+Keep customer acquisition limited to controlled, invited testing until the human acceptance checks above are recorded. Keep paid billing and durable file attachments disabled until their separate infrastructure, provider, legal and operational gates pass.
