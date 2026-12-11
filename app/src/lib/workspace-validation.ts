@@ -145,6 +145,10 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         Number.isFinite(Date.parse(item.createdAt)) &&
         (item.leadId === null || (typeof item.leadId === "number" && leads.some((lead) => (lead as Record<string, unknown>).id === item.leadId))) &&
         (item.sentAt === undefined || (typeof item.sentAt === "string" && Number.isFinite(Date.parse(item.sentAt)))) &&
+(item.invoiceNumber === undefined || isShortText(item.invoiceNumber, 40)) &&
+(item.invoiceCreatedAt === undefined || (typeof item.invoiceCreatedAt === "string" && Number.isFinite(Date.parse(item.invoiceCreatedAt)))) &&
+((item.invoiceNumber === undefined) === (item.invoiceCreatedAt === undefined)) &&
+(item.invoiceNumber === undefined || (item.documentType === "quotation" && item.status === "Accepted" && typeof item.projectId === "number")) &&
         (item.status !== "Accepted" || (typeof item.projectId === "number" && projects.some((project) => (project as Record<string, unknown>).id === item.projectId) && typeof item.acceptedAt === "string" && Number.isFinite(Date.parse(item.acceptedAt)))) &&
         (item.status === "Accepted" || (item.projectId === undefined && item.acceptedAt === undefined)),
     )
