@@ -2,7 +2,7 @@
 
 Website Connect is Core's shared inbound-enquiry layer. Website forms, future hosted forms and platform integrations must create the same durable `website_submissions` records.
 
-## Current connection contract
+## Current connection contract\n\nFor a Core-hosted form, copy the iframe embed from the Website Connect panel and place it where the enquiry form should appear. The hosted page uses the same submission endpoint and stores the same submission record as custom website forms. The iframe is a delivery method, not a separate data model.
 
 1. A workspace owner or admin creates a website connection in Core.
 2. Core issues a public form ID and a DNS verification token.
