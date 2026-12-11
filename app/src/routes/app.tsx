@@ -118,6 +118,8 @@ function Workspace() {
   const [notificationReadIds, setNotificationReadIds] = useState<string[]>([]);
   const [mutedNotificationCategories, setMutedNotificationCategories] = useState<string[]>([]);
   const [notificationCenterOpen, setNotificationCenterOpen] = useState(false);
+  const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
+  const [globalSearchQuery, setGlobalSearchQuery] = useState("");
   const [proposalShareInfo, setProposalShareInfo] = useState<Record<number, { url: string; expiresAt: number; emailSent: boolean; statusUpdated: boolean }>>({});
   const [proposalShareBusyId, setProposalShareBusyId] = useState<number | null>(null);
   const [proposalShareError, setProposalShareError] = useState("");
@@ -931,6 +933,17 @@ function Workspace() {
   ].filter((item) => !mutedNotificationCategories.includes(item.category))
     .sort((a, b) => a.priority - b.priority || (a.date || "").localeCompare(b.date || ""));
   const unreadNotificationCount = notificationItems.filter((item) => !notificationReadIds.includes(item.id)).length;
+  const searchTerm = globalSearchQuery.trim().toLowerCase();
+  const globalSearchResults = searchTerm ? [
+    ...clients.map((item) => ({ id: "client-" + item.id, title: item.name, detail: [item.company, item.email, item.phone].filter(Boolean).join(" · "), target: "Clients" as const, clientId: item.id })),
+    ...leads.map((item) => ({ id: "lead-" + item.id, title: item.name, detail: [item.company, item.email, item.status].filter(Boolean).join(" · "), target: "Leads" as const })),
+    ...projects.map((item) => ({ id: "project-" + item.id, title: item.name, detail: [item.client, item.status, item.due ? "Due " + item.due : ""].filter(Boolean).join(" · "), target: "Projects" as const })),
+    ...savedProposals.map((item) => ({ id: "proposal-" + item.id, title: item.project, detail: [item.client, item.clientEmail, item.status].filter(Boolean).join(" · "), target: "Proposals" as const })),
+    ...tasks.map((item) => ({ id: "task-" + item.id, title: item.title, detail: [projects.find((project) => project.id === item.projectId)?.name, item.done ? "Completed" : "Open", item.due ? "Due " + item.due : ""].filter(Boolean).join(" · "), target: "Tasks" as const })),
+    ...paymentRecords.map((item) => ({ id: "payment-" + item.id, title: "Payment · " + (projects.find((project) => project.id === item.projectId)?.name || "Project"), detail: [money(item.amount, currency), item.date, item.method, item.note].filter(Boolean).join(" · "), target: "Projects" as const })),
+    ...expenses.map((item) => ({ id: "expense-" + item.id, title: item.label, detail: [projects.find((project) => project.id === item.projectId)?.name || "Business overhead", money(item.amount, currency)].join(" · "), target: "Expenses" as const })),
+    ...scopeChanges.map((item) => ({ id: "scope-" + item.id, title: item.title, detail: [projects.find((project) => project.id === item.projectId)?.name, item.status, money(item.fee, currency)].filter(Boolean).join(" · "), target: "Scope Control" as const })),
+  ].filter((item) => (item.title + " " + item.detail).toLowerCase().includes(searchTerm)).slice(0, 20) : [];
 
 
   useEffect(() => {
@@ -938,6 +951,18 @@ function Workspace() {
     const interval = window.setInterval(() => setClockNow(Date.now()), 1000);
     return () => window.clearInterval(interval);
   }, [activeTimer]);
+
+  useEffect(() => {
+    function handleSearchShortcut(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setGlobalSearchOpen(true);
+      }
+      if (event.key === "Escape") setGlobalSearchOpen(false);
+    }
+    window.addEventListener("keydown", handleSearchShortcut);
+    return () => window.removeEventListener("keydown", handleSearchShortcut);
+  }, []);
 
   function addClient() {
     const name = newClient.name.trim();
@@ -1642,6 +1667,7 @@ function Workspace() {
               <p className="mt-0.5 hidden text-xs text-[#65758B] sm:block">A clearer view of the business behind your work.</p>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
+              <button type="button" onClick={() => { setGlobalSearchQuery(""); setGlobalSearchOpen(true); }} aria-label="Search workspace" className="flex h-10 items-center gap-2 rounded-xl border border-[#DCE4EF] bg-white px-3 text-xs font-semibold text-[#40516A] hover:bg-[#F7F9FC]"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><span className="hidden sm:inline">Search</span><kbd className="hidden rounded border border-[#E7ECF3] px-1.5 py-0.5 text-[10px] font-normal text-[#8793A4] md:inline">⌘K</kbd></button>
               <button onClick={() => { setOrganizationError(""); setOrganizationModalOpen(true); }} className="min-h-10 rounded-xl border border-[#DCE4EF] bg-white px-3 text-xs font-semibold text-[#40516A] hover:bg-[#F7F9FC]">{activeOrganization?.name || "Organizations"}{organizations.length > 1 ? " · " + organizations.length : ""}</button>
               <div className="relative">
                 <button type="button" onClick={() => setNotificationCenterOpen((open) => !open)} aria-label={"Notifications, " + unreadNotificationCount + " unread"} aria-expanded={notificationCenterOpen} className="relative grid h-10 w-10 place-items-center rounded-xl border border-[#DCE4EF] bg-white text-[#40516A] hover:bg-[#F7F9FC]">
@@ -1773,6 +1799,22 @@ function Workspace() {
                 {!backupExported && <p className="mt-2 text-[11px] text-[#765B2D]">Download the device backup before loading the cloud version.</p>}
               </section>
             )}
+            {globalSearchOpen && <div className="fixed inset-0 z-[80] flex items-start justify-center bg-[#142033]/35 px-4 pt-[12vh] backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) setGlobalSearchOpen(false); }}>
+              <section role="dialog" aria-modal="true" aria-label="Search workspace" className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[#DCE4EF] bg-white shadow-2xl">
+                <div className="flex items-center gap-3 border-b border-[#E7ECF3] px-4">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+                  <input autoFocus value={globalSearchQuery} onChange={(event) => setGlobalSearchQuery(event.target.value.slice(0, 120))} placeholder="Search clients, leads, projects, tasks, proposals…" aria-label="Search all workspace records" className="h-14 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#9AA5B4]" />
+                  <button type="button" onClick={() => setGlobalSearchOpen(false)} className="rounded-lg border border-[#DCE4EF] px-2 py-1 text-[11px] text-[#62738B]">Esc</button>
+                </div>
+                <div className="max-h-[55vh] overflow-y-auto p-2">
+                  {!searchTerm ? <p className="px-3 py-8 text-center text-sm text-[#8793A4]">Search across customers, sales, projects, tasks and financial records.</p> : globalSearchResults.length ? globalSearchResults.map((item) => <button key={item.id} type="button" onClick={() => { if ("clientId" in item) setSelectedClientId(item.clientId); setSection(item.target); setGlobalSearchOpen(false); }} className="flex w-full items-center justify-between gap-4 rounded-xl px-3 py-3 text-left hover:bg-[#F4F7FB] focus:bg-[#F4F7FB]">
+                    <span className="min-w-0"><span className="block truncate text-sm font-semibold text-[#1B2A41]">{item.title}</span><span className="mt-1 block truncate text-xs text-[#62738B]">{item.detail || "No additional details"}</span></span>
+                    <span className="shrink-0 rounded-full bg-[#F0F3F8] px-2 py-1 text-[10px] font-semibold text-[#62738B]">{item.target}</span>
+                  </button>) : <p className="px-3 py-8 text-center text-sm text-[#8793A4]">No matching records found.</p>}
+                </div>
+                <div className="border-t border-[#E7ECF3] px-4 py-2 text-[10px] text-[#8793A4]">Search is limited to records in the currently selected workspace.</div>
+              </section>
+            </div>}
             {notice && <div role="status" aria-live="polite" className="mb-5 text-xs leading-5 text-[#62738B]">{notice}</div>}
 
             {section === "Overview" && (() => {
