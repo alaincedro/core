@@ -14,7 +14,7 @@ type Overview = {
   plans: { plan: string; count: number }[];
 };
 
-export const Route = createFileRoute("/black" as never)({
+export const Route = createFileRoute("/black")({
   head: () => ({ meta: [{ title: "Black — Core control room" }, { name: "robots", content: "noindex,nofollow" }] }),
   component: BlackDashboard,
 });
