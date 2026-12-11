@@ -327,3 +327,53 @@ test("rejects unsupported recurring task frequencies", () => {
   const data = { ...base, tasks: [{ ...base.tasks[0], recurrence: "Daily" }] };
   assert.equal(validWorkspaceData(data), false);
 });
+
+
+test("accepts digital product catalog records", () => {
+  const data = {
+    ...validWorkspace(),
+    digitalProducts: [{
+      id: 20,
+      name: "Brand identity starter kit",
+      description: "A downloadable brand identity resource pack.",
+      category: "Design resources",
+      kind: "Template",
+      price: 29,
+      currency: "USD",
+      status: "Ready",
+      createdAt: "2026-12-11T12:00:00.000Z",
+    }],
+  };
+  assert.equal(validWorkspaceData(data), true);
+});
+
+test("accepts legacy workspaces without a digital product catalog", () => {
+  assert.equal(validWorkspaceData(validWorkspace()), true);
+});
+
+test("rejects malformed digital products and duplicate product identifiers", () => {
+  const malformed = {
+    ...validWorkspace(),
+    digitalProducts: [{
+      id: 20,
+      name: "",
+      description: "A resource",
+      category: "Design",
+      kind: "Unknown",
+      price: -10,
+      currency: "USD",
+      status: "Published",
+      createdAt: "not-a-date",
+    }],
+  };
+  assert.equal(validWorkspaceData(malformed), false);
+
+  const duplicate = {
+    ...validWorkspace(),
+    digitalProducts: [
+      { id: 20, name: "One", description: "", category: "", kind: "Download", price: 0, currency: "USD", status: "Draft", createdAt: "2026-12-11T12:00:00.000Z" },
+      { id: 20, name: "Two", description: "", category: "", kind: "Download", price: 0, currency: "USD", status: "Draft", createdAt: "2026-12-11T12:00:00.000Z" },
+    ],
+  };
+  assert.equal(validWorkspaceData(duplicate), false);
+});

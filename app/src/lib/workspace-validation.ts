@@ -51,6 +51,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
   const timeEntries = data.timeEntries === undefined ? [] : data.timeEntries;
   const scopeChanges = data.scopeChanges === undefined ? [] : data.scopeChanges;
   const paymentRecords = data.paymentRecords === undefined ? [] : data.paymentRecords;
+  const digitalProducts = data.digitalProducts === undefined ? [] : data.digitalProducts;
   const notificationReadIds = data.notificationReadIds === undefined ? [] : data.notificationReadIds;
   const mutedNotificationCategories = data.mutedNotificationCategories === undefined ? [] : data.mutedNotificationCategories;
   if (
@@ -75,7 +76,9 @@ export function validWorkspaceData(data: Record<string, unknown>) {
     !Array.isArray(scopeChanges) ||
     scopeChanges.length > 2_000 ||
     !Array.isArray(paymentRecords) ||
-    paymentRecords.length > 10_000
+    paymentRecords.length > 10_000 ||
+    !Array.isArray(digitalProducts) ||
+    digitalProducts.length > 500
   )
     return false;
   if (
@@ -87,7 +90,8 @@ export function validWorkspaceData(data: Record<string, unknown>) {
     !isUniqueIds(tasks) ||
     !isUniqueIds(timeEntries) ||
     !isUniqueIds(scopeChanges) ||
-    !isUniqueIds(paymentRecords)
+    !isUniqueIds(paymentRecords) ||
+    !isUniqueIds(digitalProducts)
   )
     return false;
 
@@ -292,6 +296,20 @@ export function validWorkspaceData(data: Record<string, unknown>) {
       .reduce((total, change) => total + change.fee, 0);
     if (project.paid > project.value + approvedFees) return false;
   }
+
+  if (
+    !digitalProducts.every((item) =>
+      isRecord(item) &&
+      isShortText(item.name, 200) && item.name.trim().length > 0 &&
+      isShortText(item.description, 3_000) &&
+      isShortText(item.category, 80) &&
+      ["Download", "Template", "Course", "Audio & video", "Software", "Other"].includes(String(item.kind)) &&
+      isStoredAmount(item.price) &&
+      currencies.has(String(item.currency)) &&
+      ["Draft", "Ready"].includes(String(item.status)) &&
+      typeof item.createdAt === "string" && Number.isFinite(Date.parse(item.createdAt)),
+    )
+  ) return false;
 
   if (data.currency !== undefined && !currencies.has(String(data.currency))) return false;
   if (data.rateInputs !== undefined) {

@@ -27,7 +27,7 @@ export const Route = createFileRoute("/app")({
 });
 
 
-type WorkspaceIconName = "home" | "clients" | "projects" | "tasks" | "money" | "documents" | "more";
+type WorkspaceIconName = "home" | "clients" | "projects" | "tasks" | "money" | "documents" | "more" | "commerce";
 
 function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -39,7 +39,7 @@ function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
       {name === "tasks" && <><path d="m4 7 2 2 3-3M12 7h8M4 16l2 2 3-3M12 16h8"/></>}
       {name === "money" && <><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.7-.8-1.8-1.2-3.3-1.2-1.8 0-3 .8-3 2s1 1.8 3 2.2 3 1 3 2.3-1.2 2.2-3.2 2.2c-1.4 0-2.7-.5-3.5-1.4M12 5.5v13"/></>}
       {name === "documents" && <><path d="M7 3.5h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V5a1.5 1.5 0 0 1 1-1.5Z"/><path d="M14 3.5V8h4M9 12h6M9 16h6"/></>}
-      {name === "more" && <><circle cx="5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1" fill="currentColor" stroke="none"/></>}
+      {name === "more" && <><circle cx="5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1" fill="currentColor" stroke="none"/></>}{name === "commerce" && <><path d="M3 8h18l-1.5 12h-15L3 8Z"/><path d="M8 8a4 4 0 0 1 8 0M9 12v.01M15 12v.01"/></>}
     </svg>
   );
 }
@@ -79,6 +79,7 @@ type ScopeChange = {
 };
 type Expense = { id: number; label: string; amount: number; projectId?: number | null };
 type PaymentRecord = { id: number; projectId: number; amount: number; date: string; method: string; note: string };
+type DigitalProduct = { id: number; name: string; description: string; category: string; kind: "Download" | "Template" | "Course" | "Audio & video" | "Software" | "Other"; price: number; currency: Currency; status: "Draft" | "Ready"; createdAt: string };
 type TimeEntry = {
   id: number;
   projectId: number;
@@ -129,6 +130,9 @@ function Workspace() {
   const [timeEntries, setTimeEntries] = useState<TimeEntry[]>([]);
   const [scopeChanges, setScopeChanges] = useState<ScopeChange[]>([]);
   const [paymentRecords, setPaymentRecords] = useState<PaymentRecord[]>([]);
+  const [digitalProducts, setDigitalProducts] = useState<DigitalProduct[]>([]);
+  const [productInput, setProductInput] = useState({ name: "", description: "", category: "", kind: "Download" as DigitalProduct["kind"], price: "" });
+  const [editingProductId, setEditingProductId] = useState<number | null>(null);
   const [notificationReadIds, setNotificationReadIds] = useState<string[]>([]);
   const [mutedNotificationCategories, setMutedNotificationCategories] = useState<string[]>([]);
   const [notificationCenterOpen, setNotificationCenterOpen] = useState(false);
@@ -453,6 +457,9 @@ function Workspace() {
       setTimeEntries([]);
       setScopeChanges([]);
       setPaymentRecords([]);
+      setDigitalProducts([]);
+      setProductInput({ name: "", description: "", category: "", kind: "Download", price: "" });
+      setEditingProductId(null);
       setNotificationReadIds([]);
       setMutedNotificationCategories([]);
       setCurrency("USD");
@@ -480,6 +487,7 @@ function Workspace() {
         setTimeEntries(Array.isArray(data.timeEntries) ? data.timeEntries : []);
         setScopeChanges(Array.isArray(data.scopeChanges) ? data.scopeChanges : []);
         setPaymentRecords(Array.isArray(data.paymentRecords) ? data.paymentRecords : []);
+        setDigitalProducts(Array.isArray(data.digitalProducts) ? data.digitalProducts : []);
         setNotificationReadIds(Array.isArray(data.notificationReadIds) ? data.notificationReadIds : []);
         setMutedNotificationCategories(Array.isArray(data.mutedNotificationCategories) ? data.mutedNotificationCategories : []);
         if (data.currency) setCurrency(data.currency);
@@ -512,6 +520,7 @@ function Workspace() {
           timeEntries,
           scopeChanges,
           paymentRecords,
+          digitalProducts,
           notificationReadIds,
           mutedNotificationCategories,
           currency,
@@ -534,6 +543,7 @@ function Workspace() {
     timeEntries,
     scopeChanges,
     paymentRecords,
+    digitalProducts,
     notificationReadIds,
     mutedNotificationCategories,
     currency,
@@ -617,6 +627,7 @@ function Workspace() {
           setTimeEntries(Array.isArray(data.timeEntries) ? data.timeEntries : []);
           setScopeChanges(Array.isArray(data.scopeChanges) ? data.scopeChanges : []);
         setPaymentRecords(Array.isArray(data.paymentRecords) ? data.paymentRecords : []);
+        setDigitalProducts(Array.isArray(data.digitalProducts) ? data.digitalProducts : []);
         setNotificationReadIds(Array.isArray(data.notificationReadIds) ? data.notificationReadIds : []);
         setMutedNotificationCategories(Array.isArray(data.mutedNotificationCategories) ? data.mutedNotificationCategories : []);
           if (data.currency) setCurrency(data.currency);
@@ -643,6 +654,7 @@ function Workspace() {
                 timeEntries: [],
                 scopeChanges: [],
                 paymentRecords: [],
+                digitalProducts: [],
                 notificationReadIds: [],
                 mutedNotificationCategories: [],
                 currency: "USD",
@@ -738,6 +750,7 @@ function Workspace() {
               timeEntries,
               scopeChanges,
               paymentRecords,
+              digitalProducts,
               notificationReadIds,
               mutedNotificationCategories,
               currency,
@@ -792,6 +805,7 @@ function Workspace() {
     timeEntries,
     scopeChanges,
     paymentRecords,
+    digitalProducts,
     notificationReadIds,
     mutedNotificationCategories,
     currency,
@@ -842,6 +856,7 @@ function Workspace() {
     { label: "Tasks", target: "Tasks", icon: "tasks" },
     { label: "Money", target: "Time & Profit", icon: "money" },
     { label: "Documents", target: "Proposals", icon: "documents" },
+    { label: "Commerce", target: "Commerce", icon: "commerce" },
     { label: "More tools", target: "More", icon: "more" },
   ] as const;
   const activeNavTarget = section === "Today" ? "Today"
@@ -852,8 +867,9 @@ function Workspace() {
     : section === "Tasks" ? "Tasks"
     : section === "Time & Profit" || section === "Pricing" ? "Time & Profit"
     : section === "Proposals" ? "Proposals"
+    : section === "Commerce" ? "Commerce"
     : "More";
-  const mobileNavTarget = ["Today", "Leads", "Clients", "History", "Projects", "Tasks"].includes(section) ? section : "More";
+  const mobileNavTarget = ["Today", "Leads", "Clients", "History", "Projects", "Tasks", "Commerce"].includes(section) ? section : "More";
   const entrySeconds = (entry: TimeEntry) => {
     const start = Date.parse(entry.startedAt);
     const end = entry.endedAt ? Date.parse(entry.endedAt) : clockNow;
@@ -1329,6 +1345,7 @@ function Workspace() {
         timeEntries,
         scopeChanges,
         paymentRecords,
+        digitalProducts,
         notificationReadIds,
         mutedNotificationCategories,
         currency,
@@ -1361,7 +1378,7 @@ function Workspace() {
         body: JSON.stringify({
           organizationId: activeOrganizationId,
           expectedVersion: current.version ?? null,
-          data: { clients, leads, savedProposals, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, notificationReadIds, mutedNotificationCategories, currency, rateInputs, proposal },
+          data: { clients, leads, savedProposals, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, digitalProducts, notificationReadIds, mutedNotificationCategories, currency, rateInputs, proposal },
         }),
       });
       const result = await response.json();
@@ -1418,6 +1435,7 @@ function Workspace() {
       setTimeEntries(Array.isArray(data.timeEntries) ? data.timeEntries : []);
       setScopeChanges(Array.isArray(data.scopeChanges) ? data.scopeChanges : []);
       setPaymentRecords(Array.isArray(data.paymentRecords) ? data.paymentRecords : []);
+      setDigitalProducts(Array.isArray(data.digitalProducts) ? data.digitalProducts : []);
       setNotificationReadIds(Array.isArray(data.notificationReadIds) ? data.notificationReadIds : []);
       setMutedNotificationCategories(Array.isArray(data.mutedNotificationCategories) ? data.mutedNotificationCategories : []);
       if (data.currency) setCurrency(data.currency);
@@ -1427,6 +1445,35 @@ function Workspace() {
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not import this backup.");
     }
+  }
+
+  function addDigitalProduct() {
+    const name = productInput.name.trim();
+    const price = Number(productInput.price);
+    if (!name || productInput.price.trim() === "" || !Number.isFinite(price) || price < 0) {
+      setNotice("Add a product name and a valid price (zero is allowed for free products).");
+      return;
+    }
+    if (editingProductId === null && digitalProducts.length >= 500) {
+      setNotice("This workspace has reached the 500-product catalog limit.");
+      return;
+    }
+    if (editingProductId !== null) {
+      setDigitalProducts((items) => items.map((item) => item.id === editingProductId
+        ? { ...item, name, description: productInput.description.trim(), category: productInput.category.trim(), kind: productInput.kind, price, currency }
+        : item));
+      setNotice("Product details updated.");
+    } else {
+      const product: DigitalProduct = {
+        id: Math.max(Date.now(), ...digitalProducts.map((item) => item.id + 1)),
+        name, description: productInput.description.trim(), category: productInput.category.trim(),
+        kind: productInput.kind, price, currency, status: "Draft", createdAt: new Date().toISOString(),
+      };
+      setDigitalProducts((items) => [...items, product]);
+      setNotice("Product added to your private catalog as a draft.");
+    }
+    setProductInput({ name: "", description: "", category: "", kind: "Download", price: "" });
+    setEditingProductId(null);
   }
 
   function recordPayment(project: Project) {
@@ -2234,6 +2281,83 @@ function Workspace() {
                 </div>
               );
             })()}
+            {section === "Commerce" && (
+              <div className="space-y-5">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <div className="max-w-2xl">
+                    <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#4968E8]">SELL DIGITAL PRODUCTS</p>
+                    <h2 className="mt-2 text-3xl font-semibold tracking-tight">Your product catalog.</h2>
+                    <p className="mt-2 text-sm leading-6 text-[#62738B]">Create and organize the digital products your business plans to sell. Your catalog is saved with this organization’s workspace.</p>
+                  </div>
+                  <div className="flex gap-2 text-xs">
+                    <span className="rounded-xl border border-[#DCE4EF] bg-white px-3 py-2 text-[#62738B]">{digitalProducts.length} products</span>
+                    <span className="rounded-xl border border-[#DCE4EF] bg-white px-3 py-2 text-[#62738B]">{digitalProducts.filter((item) => item.status === "Ready").length} ready</span>
+                  </div>
+                </div>
+                <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
+                  <div className={panelClass}>
+                    <h3 className="text-lg font-semibold">Add a digital product</h3>
+                    <p className="mt-2 text-xs leading-5 text-[#62738B]">Start with the product details and pricing. Keep it as a draft while preparing its content.</p>
+                    <div className="mt-5 space-y-3">
+                      <label className="block text-xs text-[#62738B]">Product name
+                        <input className={inputClass + " mt-2"} maxLength={200} value={productInput.name} onChange={(e) => setProductInput((v) => ({ ...v, name: e.target.value }))} placeholder="e.g. Brand identity starter kit" />
+                      </label>
+                      <label className="block text-xs text-[#62738B]">Product type
+                        <select className={inputClass + " mt-2"} value={productInput.kind} onChange={(e) => setProductInput((v) => ({ ...v, kind: e.target.value as DigitalProduct["kind"] }))}>
+                          {(["Download", "Template", "Course", "Audio & video", "Software", "Other"] as const).map((kind) => <option key={kind}>{kind}</option>)}
+                        </select>
+                      </label>
+                      <label className="block text-xs text-[#62738B]">Category · optional
+                        <input className={inputClass + " mt-2"} maxLength={80} value={productInput.category} onChange={(e) => setProductInput((v) => ({ ...v, category: e.target.value }))} placeholder="e.g. Design resources" />
+                      </label>
+                      <label className="block text-xs text-[#62738B]">Description · optional
+                        <textarea className={inputClass + " mt-2 min-h-24"} maxLength={3000} value={productInput.description} onChange={(e) => setProductInput((v) => ({ ...v, description: e.target.value }))} placeholder="What does the customer receive?" />
+                      </label>
+                      <label className="block text-xs text-[#62738B]">Price ({currency})
+                        <input className={inputClass + " mt-2"} type="number" min="0" step="0.01" value={productInput.price} onChange={(e) => setProductInput((v) => ({ ...v, price: e.target.value }))} placeholder="0.00" />
+                      </label>
+                      <div className="flex gap-2"><button onClick={addDigitalProduct} className="fos-primary-button flex-1 rounded-xl px-4 py-3 text-sm font-bold">{editingProductId !== null ? "Save changes" : "Add product"}</button>{editingProductId !== null && <button onClick={() => { setEditingProductId(null); setProductInput({ name: "", description: "", category: "", kind: "Download", price: "" }); }} className="rounded-xl border border-[#DCE4EF] px-4 py-3 text-xs font-semibold">Cancel</button>}</div>
+                    </div>
+                  </div>
+                  <div className={panelClass}>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-lg font-semibold">Product catalog</h3>
+                        <p className="mt-1 text-xs text-[#62738B]">Drafts stay private. Mark a product ready for the next storefront stage.</p>
+                      </div>
+                      <span className="rounded-full bg-[#F4F7FB] px-3 py-1.5 text-[10px] font-semibold text-[#62738B]">Internal catalog</span>
+                    </div>
+                    <div className="mt-5 space-y-3">
+                      {digitalProducts.length ? [...digitalProducts].sort((a, b) => b.id - a.id).map((product) => (
+                        <article key={product.id} className="rounded-xl border border-[#DCE4EF] p-4">
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h4 className="text-sm font-semibold">{product.name}</h4>
+                                <span className={product.status === "Ready" ? "rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700" : "rounded-full bg-[#F4F7FB] px-2.5 py-1 text-[10px] font-semibold text-[#62738B]"}>{product.status}</span>
+                              </div>
+                              <p className="mt-1 text-xs text-[#62738B]">{product.kind}{product.category ? " · " + product.category : ""} · Added {new Date(product.createdAt).toLocaleDateString()}</p>
+                              {product.description && <p className="mt-3 whitespace-pre-line text-xs leading-5 text-[#62738B]">{product.description}</p>}
+                            </div>
+                            <p className="text-sm font-semibold">{money(product.price, product.currency)}</p>
+                          </div>
+                          <div className="mt-4 flex flex-wrap gap-2">
+                            <button onClick={() => setDigitalProducts((items) => items.map((item) => item.id === product.id ? { ...item, status: item.status === "Ready" ? "Draft" : "Ready" } : item))} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">{product.status === "Ready" ? "Move to draft" : "Mark ready"}</button>
+                            <button onClick={() => { setProductInput({ name: product.name, description: product.description, category: product.category, kind: product.kind, price: String(product.price) }); setEditingProductId(product.id); }} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Edit</button>
+                            <button onClick={() => { if (confirm("Delete this product from the catalog?")) setDigitalProducts((items) => items.filter((item) => item.id !== product.id)); }} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Delete</button>
+                          </div>
+                        </article>
+                      )) : <p className="rounded-xl bg-[#F4F7FB] p-4 text-sm text-[#62738B]">Your catalog is empty. Add your first digital product to begin organizing what your business can sell.</p>}
+                    </div>
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-[#DCE4EF] bg-white p-5 sm:p-6">
+                  <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#4968E8]">What comes next</p>
+                  <h3 className="mt-2 text-lg font-semibold">From catalog to digital storefront</h3>
+                  <p className="mt-2 max-w-3xl text-sm leading-6 text-[#62738B]">This first build stores product records inside Core. Public storefront pages, secure file hosting, checkout, verified payment webhooks and automatic customer delivery are not enabled yet. Products remain private until those parts are ready.</p>
+                </div>
+              </div>
+            )}
             {section === "More" && (
               <div>
                 <div className="mb-7 max-w-2xl">
@@ -3830,6 +3954,9 @@ function Workspace() {
                         setTimeEntries([]);
                         setScopeChanges([]);
                         setPaymentRecords([]);
+                        setDigitalProducts([]);
+                        setProductInput({ name: "", description: "", category: "", kind: "Download", price: "" });
+                        setEditingProductId(null);
                         setNotificationReadIds([]);
                         setMutedNotificationCategories([]);
                         setRateInputs({
@@ -3860,8 +3987,8 @@ function Workspace() {
               </p>
             </div>
           </div>
-          <nav className="mobile-workspace-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t border-[#DCE4EF] bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden" aria-label="Workspace navigation">
-            {nav.filter((item) => ["Today", "Leads", "Clients", "History", "Projects", "Tasks", "More"].includes(item.target)).map((item) => (
+          <nav className="mobile-workspace-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-8 border-t border-[#DCE4EF] bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden" aria-label="Workspace navigation">
+            {nav.filter((item) => ["Today", "Leads", "Clients", "History", "Projects", "Tasks", "Commerce", "More"].includes(item.target)).map((item) => (
               <button key={item.label} onClick={() => setSection(item.target)} aria-current={mobileNavTarget === item.target ? "page" : undefined}
                 className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium transition ${mobileNavTarget === item.target ? "text-[#4968E8]" : "text-[#65758B]"}`}>
                 <span className={`grid h-6 w-8 place-items-center rounded-lg ${mobileNavTarget === item.target ? "bg-[#EEF1FF]" : ""}`}><WorkspaceIcon name={item.icon} /></span>
