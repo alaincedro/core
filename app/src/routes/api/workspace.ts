@@ -86,12 +86,12 @@ export const Route = createFileRoute("/api/workspace")({
           const saved = organizationId
             ? expectedVersion === null
               ? await database
-                  .prepare("INSERT INTO organization_workspaces (organization_id,data_json,updated_at,version) VALUES (?,?,datetime('now'),1) ON CONFLICT(organization_id) DO NOTHING RETURNING version,updated_at")
-                  .bind(organizationId, serialized)
+                  .prepare("INSERT INTO organization_workspaces (organization_id,data_json,updated_at,version) SELECT ?,?,datetime('now'),1 WHERE EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=?) ON CONFLICT(organization_id) DO NOTHING RETURNING version,updated_at")
+                  .bind(organizationId, serialized, organizationId, user.id)
                   .first<{ version: number; updated_at: string }>()
               : await database
-                  .prepare("UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=? RETURNING version,updated_at")
-                  .bind(serialized, organizationId, expectedVersion)
+                  .prepare("UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=?) RETURNING version,updated_at")
+                  .bind(serialized, organizationId, expectedVersion, organizationId, user.id)
                   .first<{ version: number; updated_at: string }>()
             : expectedVersion === null
               ? await database
@@ -103,6 +103,13 @@ export const Route = createFileRoute("/api/workspace")({
                   .bind(serialized, user.id, expectedVersion)
                   .first<{ version: number; updated_at: string }>();
           if (!saved) {
+            if (organizationId) {
+              const stillMember = await database
+                .prepare("SELECT 1 AS allowed FROM organization_memberships WHERE organization_id=? AND user_id=?")
+                .bind(organizationId, user.id)
+                .first<{ allowed: number }>();
+              if (!stillMember) return json({ error: "You do not have access to this organization." }, 403);
+            }
             const current = organizationId
               ? await database
                   .prepare("SELECT version FROM organization_workspaces WHERE organization_id=?")
