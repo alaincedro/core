@@ -47,13 +47,23 @@ export const Route = createFileRoute("/api/website/v1/submissions")({
           if (idempotencyKey) {
             const previous = await db().prepare("SELECT id FROM website_submissions WHERE form_id=? AND idempotency_key=?")
               .bind(key.form_id, idempotencyKey).first<{ id: string }>();
-            if (previous) return json({ accepted: true, duplicate: true }, 200);
+            if (previous) {
+              await db().prepare("UPDATE website_api_keys SET last_used_at=datetime('now') WHERE id=?").bind(key.id).run();
+              return json({ accepted: true, duplicate: true }, 200);
+            }
           }
           const id = "wcs_" + crypto.randomUUID().replace(/-/g, "");
           const inserted = await db().prepare(
-            "INSERT INTO website_submissions (id,organization_id,form_id,contact_name,email,company,phone,message,source_url,consent_given,ip_hash,idempotency_key) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT OR IGNORE INTO website_submissions (id,organization_id,form_id,contact_name,email,company,phone,message,source_url,consent_given,ip_hash,idempotency_key) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
           ).bind(id, key.organization_id, key.form_id, name, email, company, phone, message, sourceUrl, 1, ipHash, idempotencyKey || null).run();
-          if (!inserted.meta.changes) return json({ error: "The enquiry could not be saved." }, 503);
+          if (!inserted.meta.changes) {
+            if (idempotencyKey) {
+              const duplicate = await db().prepare("SELECT id FROM website_submissions WHERE form_id=? AND idempotency_key=?")
+                .bind(key.form_id, idempotencyKey).first<{ id: string }>();
+              if (duplicate) return json({ accepted: true, duplicate: true }, 200);
+            }
+            return json({ error: "The enquiry could not be saved." }, 503);
+          }
           await db().prepare("UPDATE website_api_keys SET last_used_at=datetime('now') WHERE id=?").bind(key.id).run();
           return json({ accepted: true, id }, 201);
         } catch { return json({ error: "The enquiry could not be accepted. Check the request and retry." }, 503); }
