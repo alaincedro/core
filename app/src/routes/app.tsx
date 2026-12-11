@@ -1113,12 +1113,18 @@ function Workspace() {
       setNotice("Enter a project name and a value greater than zero.");
       return;
     }
+    const projectClientName = newProject.client.trim();
+    const linkedClient = clients.find((client) => projectClientName && (
+      client.company.trim().toLowerCase() === projectClientName.toLowerCase() ||
+      client.name.trim().toLowerCase() === projectClientName.toLowerCase()
+    ));
     setProjects((v) => [
       ...v,
       {
         id: Date.now(),
         name: newProject.name,
         client: newProject.client || "Unassigned",
+        ...(linkedClient ? { clientId: linkedClient.id } : {}),
         status: "Discovery",
         value: Number(newProject.value),
         due: newProject.due,
@@ -2849,7 +2855,7 @@ function Workspace() {
                         const projectIds = new Set(clientProjects.map((project) => project.id));
                         const clientProposals = savedProposals.filter((record) => record.clientId === c.id || (!record.clientId && ((c.email && record.clientEmail.toLowerCase() === c.email.toLowerCase()) || (c.company && record.clientCompany.toLowerCase() === c.company.toLowerCase()) || record.client.toLowerCase() === c.name.toLowerCase())));
                         const activity = [
-                          ...leads.filter((lead) => (c.email && lead.email.toLowerCase() === c.email.toLowerCase()) || (c.company && lead.company.toLowerCase() === c.company.toLowerCase())).map((lead) => ({ id: "lead-" + lead.id, kind: "Lead", title: lead.name + " · " + lead.status, date: lead.nextFollowUp, detail: "Follow-up" })),
+                          ...leads.filter((lead) => lead.clientId === c.id || (!lead.clientId && ((c.email && lead.email.toLowerCase() === c.email.toLowerCase()) || (c.company && lead.company.toLowerCase() === c.company.toLowerCase())))).map((lead) => ({ id: "lead-" + lead.id, kind: "Lead", title: lead.name + " · " + lead.status, date: lead.nextFollowUp, detail: "Follow-up" })),
                           ...clientProposals.map((record) => ({ id: "proposal-" + record.id, kind: "Proposal", title: record.project + " · " + record.status, date: record.createdAt.slice(0, 10), detail: money(record.amount, record.currency) })),
                           ...clientProjects.map((project) => ({ id: "project-" + project.id, kind: "Project", title: project.name + " · " + project.status, date: project.due, detail: money(Math.max(0, getProjectValue(project) - project.paid), currency) + " outstanding" })),
                           ...tasks.filter((task) => task.projectId !== null && projectIds.has(task.projectId)).map((task) => ({ id: "task-" + task.id, kind: "Task", title: task.title + (task.done ? " · Completed" : " · Open"), date: task.due, detail: task.assigneeEmail || "Unassigned" })),
