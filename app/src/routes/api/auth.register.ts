@@ -74,7 +74,7 @@ export const Route = createFileRoute("/api/auth/register")({
                 timeEntries: [], scopeChanges: [], paymentRecords: [], notificationReadIds: [],
                 mutedNotificationCategories: [], currency: "USD",
                 rateInputs: { monthlyPay: "4200", expenses: "650", hours: "90", projectHours: "24", contingency: "15", targetMargin: "20" },
-                proposal: { client: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "" },
+                proposal: { client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "" },
               })),
           ]);
 
