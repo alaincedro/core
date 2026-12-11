@@ -41,6 +41,7 @@ export const Route = createFileRoute("/api/system/status")({
         return Response.json(
           {
             accountRegistrationEnabled: false,
+            invitationOnlyAccountCreationEnabled: databaseConfigured,
             passwordLoginEnabled: databaseConfigured,
             passwordResetEnabled: emailLinksEnabled,
             emailLinksEnabled,
