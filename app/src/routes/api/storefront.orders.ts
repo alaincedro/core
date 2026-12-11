@@ -89,6 +89,18 @@ export const Route = createFileRoute("/api/storefront/orders")({
             "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
           ).bind(organizationId, user.id).first<{ role: string }>();
           if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can update orders." }, 403);
+          const currentOrder = await db().prepare(
+            "SELECT payment_status,fulfillment_status FROM commerce_orders WHERE id=? AND organization_id=?",
+          ).bind(orderId, organizationId).first<{ payment_status: string; fulfillment_status: string }>();
+          if (!currentOrder) return json({ error: "This order could not be found." }, 404);
+          const nextPaymentStatus = paymentStatus || currentOrder.payment_status;
+          const nextFulfillmentStatus = fulfillmentStatus || currentOrder.fulfillment_status;
+          if (nextFulfillmentStatus === "fulfilled" && nextPaymentStatus !== "confirmed") {
+            return json({ error: "Confirm payment before marking this order fulfilled." }, 409);
+          }
+          if (nextFulfillmentStatus === "fulfilled" && nextPaymentStatus !== currentOrder.payment_status && paymentStatus === "unpaid") {
+            return json({ error: "A fulfilled order cannot be marked unpaid." }, 409);
+          }
           const result = await db().prepare(
             "UPDATE commerce_orders SET payment_status=COALESCE(?,payment_status),payment_reference=CASE WHEN ? IS NULL THEN payment_reference ELSE ? END,fulfillment_status=COALESCE(?,fulfillment_status),updated_at=datetime('now') WHERE id=? AND organization_id=?",
           ).bind(paymentStatus || null, paymentStatus === "confirmed" ? paymentReference : null, paymentReference, fulfillmentStatus || null, orderId, organizationId).run();
