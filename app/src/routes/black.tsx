@@ -20,6 +20,7 @@ type Overview = {
   plans: { plan: string; count: number }[];
   accounts: AccountRow[];
   organizations: OrganizationRow[];
+  directoryStatus?: { accountsAvailable: boolean; organizationsAvailable: boolean };
 };
 type SystemStatus = {
   accountRegistrationEnabled?: boolean; passwordLoginEnabled?: boolean;
@@ -220,21 +221,27 @@ function BlackDashboard() {
                 </section>
                 <section className="mt-6 rounded-2xl border border-[#E6EAF0] bg-white p-6">
                   <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold">Recent accounts</h2><p className="mt-1 text-xs text-[#8A95A8]">Latest customer accounts. Workspace content is never exposed.</p></div><button onClick={() => setView("accounts")} className="text-xs font-semibold text-[#4267E8]">View accounts →</button></div>
-                  <AccountTable accounts={data.accounts.slice(0, 6)} />
+                  {data.directoryStatus?.accountsAvailable === false
+                    ? <p role="status" className="mt-5 rounded-xl bg-[#FFF4E5] p-4 text-sm text-[#8A5A16]">The account directory could not be loaded. Account totals may still be available. Refresh or check the Worker logs; this is not an empty account list.</p>
+                    : <AccountTable accounts={data.accounts.slice(0, 6)} />}
                 </section>
               </>}
 
               {view === "accounts" && <section className="mt-8 rounded-2xl border border-[#E6EAF0] bg-white p-6">
                 <div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-lg font-semibold">Customer accounts</h2><p className="mt-1 text-xs text-[#8A95A8]">Account status, plan and workspace activity. No customer content is shown.</p></div>
                   <SearchInput value={query} onChange={setQuery} placeholder="Search email or plan…" /></div>
-                <div className="mt-5"><AccountTable accounts={filteredAccounts} /></div>
+                <div className="mt-5">{data.directoryStatus?.accountsAvailable === false
+                  ? <p role="status" className="rounded-xl bg-[#FFF4E5] p-4 text-sm text-[#8A5A16]">Account records are temporarily unavailable. The empty state is intentionally hidden so a database error cannot be mistaken for zero accounts.</p>
+                  : <AccountTable accounts={filteredAccounts} />}</div>
                 <p className="mt-4 text-[11px] text-[#9AA4B3]">Showing the 100 most recently created accounts.</p>
               </section>}
 
               {view === "organizations" && <section className="mt-8 rounded-2xl border border-[#E6EAF0] bg-white p-6">
                 <div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-lg font-semibold">Organizations</h2><p className="mt-1 text-xs text-[#8A95A8]">Workspace directory and membership counts. Private records remain inaccessible.</p></div>
                   <SearchInput value={query} onChange={setQuery} placeholder="Search organization or owner…" /></div>
-                <div className="mt-5"><OrganizationTable organizations={filteredOrganizations} /></div>
+                <div className="mt-5">{data.directoryStatus?.organizationsAvailable === false
+                  ? <p role="status" className="rounded-xl bg-[#FFF4E5] p-4 text-sm text-[#8A5A16]">Organization records are temporarily unavailable. The empty state is intentionally hidden so a database error cannot be mistaken for zero organizations.</p>
+                  : <OrganizationTable organizations={filteredOrganizations} />}</div>
                 <p className="mt-4 text-[11px] text-[#9AA4B3]">Showing the 100 most recently created organizations.</p>
               </section>}
 
