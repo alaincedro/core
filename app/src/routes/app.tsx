@@ -79,6 +79,7 @@ type ScopeChange = {
 };
 type Expense = { id: number; label: string; amount: number; projectId?: number | null };
 type PaymentRecord = { id: number; projectId: number; amount: number; date: string; method: string; note: string };
+type CommerceOrder = { id: string; product_id: number; product_name: string; customer_name: string; customer_email: string; customer_note: string; amount: number; currency: string; payment_status: "unpaid" | "confirmed"; payment_reference: string; fulfillment_status: "pending" | "fulfilled" | "cancelled"; created_at: string };
 type DigitalProduct = { id: number; name: string; description: string; category: string; kind: "Download" | "Template" | "Course" | "Audio & video" | "Software" | "Other"; price: number; currency: Currency; status: "Draft" | "Ready" | "Published"; createdAt: string; file?: { name: string; contentType: string; sizeBytes: number } };
 type TimeEntry = {
   id: number;
@@ -131,6 +132,9 @@ function Workspace() {
   const [scopeChanges, setScopeChanges] = useState<ScopeChange[]>([]);
   const [paymentRecords, setPaymentRecords] = useState<PaymentRecord[]>([]);
   const [digitalProducts, setDigitalProducts] = useState<DigitalProduct[]>([]);
+  const [commerceOrders, setCommerceOrders] = useState<CommerceOrder[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [orderActionBusyId, setOrderActionBusyId] = useState("");
   const [productInput, setProductInput] = useState({ name: "", description: "", category: "", kind: "Download" as DigitalProduct["kind"], price: "" });
   const [editingProductId, setEditingProductId] = useState<number | null>(null);
   const [productFileBusyId, setProductFileBusyId] = useState<number | null>(null);
@@ -1477,6 +1481,46 @@ function Workspace() {
     setEditingProductId(null);
   }
 
+  useEffect(() => {
+    if (section !== "Commerce" || !activeOrganizationId) return;
+    let active = true;
+    setOrdersLoading(true);
+    fetch("/api/storefront/orders?organizationId=" + encodeURIComponent(activeOrganizationId), { cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Orders could not be loaded.");
+        if (active) setCommerceOrders(Array.isArray(payload.orders) ? payload.orders : []);
+      })
+      .catch((error) => { if (active) setNotice(error instanceof Error ? error.message : "Orders could not be loaded."); })
+      .finally(() => { if (active) setOrdersLoading(false); });
+    return () => { active = false; };
+  }, [section, activeOrganizationId]);
+
+  async function updateCommerceOrder(order: CommerceOrder, update: { paymentStatus?: "unpaid" | "confirmed"; fulfillmentStatus?: "pending" | "fulfilled" | "cancelled"; paymentReference?: string }) {
+    if (!activeOrganizationId) return;
+    setOrderActionBusyId(order.id);
+    try {
+      const response = await fetch("/api/storefront/orders", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organizationId: activeOrganizationId, orderId: order.id, ...update }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Order could not be updated.");
+      setCommerceOrders((items) => items.map((item) => item.id === order.id ? {
+        ...item,
+        ...(update.paymentStatus ? { payment_status: update.paymentStatus } : {}),
+        ...(update.paymentReference !== undefined ? { payment_reference: update.paymentReference } : {}),
+        ...(update.fulfillmentStatus ? { fulfillment_status: update.fulfillmentStatus } : {}),
+      } : item));
+      setNotice("Order updated.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Order could not be updated.");
+    } finally {
+      setOrderActionBusyId("");
+    }
+  }
+
   async function uploadDigitalProductFile(product: DigitalProduct, file: File) {
     if (!activeOrganizationId) { setNotice("Select a saved organization workspace before uploading product files."); return; }
     if (!file.size || file.size > 25 * 1024 * 1024) { setNotice("Choose a file between 1 byte and 25 MB."); return; }
@@ -2408,6 +2452,44 @@ function Workspace() {
                         </article>
                       )) : <p className="rounded-xl bg-[#F4F7FB] p-4 text-sm text-[#62738B]">Your catalog is empty. Add your first digital product to begin organizing what your business can sell.</p>}
                     </div>
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-[#DCE4EF] bg-white p-5 sm:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#4968E8]">CUSTOMER REQUESTS</p>
+                      <h3 className="mt-2 text-xl font-semibold">Orders</h3>
+                      <p className="mt-1 text-xs text-[#62738B]">Review customer requests, confirm payment after checking your payment channel, then mark fulfilment.</p>
+                    </div>
+                    <span className="rounded-xl border border-[#DCE4EF] px-3 py-2 text-xs text-[#62738B]">{commerceOrders.length} orders</span>
+                  </div>
+                  <div className="mt-5 space-y-3">
+                    {ordersLoading ? <p className="text-sm text-[#62738B]">Loading orders…</p> : commerceOrders.length ? commerceOrders.map((order) => (
+                      <article key={order.id} className="rounded-xl border border-[#E6EBF2] p-4">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <h4 className="text-sm font-semibold">{order.product_name}</h4>
+                            <p className="mt-1 text-xs text-[#62738B]">{order.customer_name} · <a className="underline" href={"mailto:" + order.customer_email}>{order.customer_email}</a></p>
+                            {order.customer_note && <p className="mt-2 text-xs text-[#62738B]">{order.customer_note}</p>}
+                            <p className="mt-2 text-[10px] text-[#9AA5B5]">{new Date(order.created_at.replace(" ", "T") + (order.created_at.includes("Z") ? "" : "Z")).toLocaleString()}</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-sm font-semibold">{money(order.amount, order.currency as Currency)}</p>
+                            <p className="mt-1 text-[10px] text-[#62738B]">Payment: {order.payment_status}</p>
+                            <p className="text-[10px] text-[#62738B]">Fulfilment: {order.fulfillment_status}</p>
+                          </div>
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {order.payment_status !== "confirmed" && <button disabled={orderActionBusyId === order.id} onClick={() => {
+                            const reference = window.prompt("Enter the payment reference or a short confirmation note. Only confirm after checking the payment in your payment channel.");
+                            if (reference && reference.trim().length >= 2) void updateCommerceOrder(order, { paymentStatus: "confirmed", paymentReference: reference.trim() });
+                          }} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold disabled:opacity-50">Confirm payment</button>}
+                          {order.payment_status === "confirmed" && order.fulfillment_status === "pending" && <button disabled={orderActionBusyId === order.id} onClick={() => void updateCommerceOrder(order, { fulfillmentStatus: "fulfilled" })} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold disabled:opacity-50">Mark fulfilled</button>}
+                          {order.fulfillment_status === "pending" && <button disabled={orderActionBusyId === order.id} onClick={() => void updateCommerceOrder(order, { fulfillmentStatus: "cancelled" })} className="rounded-lg px-3 py-2 text-xs text-[#9B4545] disabled:opacity-50">Cancel order</button>}
+                          {order.payment_reference && <span className="self-center text-[10px] text-[#8491A4]">Reference: {order.payment_reference}</span>}
+                        </div>
+                      </article>
+                    )) : <p className="rounded-xl bg-[#F4F7FB] p-4 text-sm text-[#62738B]">No customer orders yet. Published products can receive order requests from your storefront.</p>}
                   </div>
                 </div>
                 <div className="rounded-2xl border border-[#DCE4EF] bg-white p-5 sm:p-6">
