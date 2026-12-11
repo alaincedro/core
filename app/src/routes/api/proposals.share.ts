@@ -173,7 +173,7 @@ export const Route = createFileRoute("/api/proposals/share")({
               "<p>Hello " + escapeHtml(contactName) + ",</p>" +
               "<p>" + escapeHtml(organization?.name || "Your service provider") + " has shared a " + (proposal.documentType === "quotation" ? "quotation" : "project proposal") + " with you.</p>" +
               "<h1 style=\"font-size:22px\">" + escapeHtml(projectName) + "</h1>" +
-              "<p><strong>Investment:</strong> " + escapeHtml(new Intl.NumberFormat("en-US", { style: "currency", currency: String(proposal.currency) }).format(Number(proposal.amount))) + "</p>" +
+              "<p><strong>" + (proposal.documentType === "quotation" ? "Quotation total:" : "Investment:") + "</strong> " + escapeHtml(new Intl.NumberFormat("en-US", { style: "currency", currency: String(proposal.currency) }).format(Number(proposal.amount))) + "</p>" +
               "<p><a href=\"" + shareUrl + "\" style=\"display:inline-block;padding:12px 18px;background:#263f9f;color:#fff;text-decoration:none;border-radius:8px\">Review proposal</a></p>" +
               "<p>This private link expires in 14 days. You can review the proposal and record your decision online.</p>" +
               "<p style=\"font-size:12px;color:#687386\">This link records a proposal response; it is not an electronic signature or payment request.</p></div>";
