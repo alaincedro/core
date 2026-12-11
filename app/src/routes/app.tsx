@@ -232,6 +232,10 @@ function Workspace() {
   }, [accessChecked, account?.id]);
 
   useEffect(() => {
+    if (activeOrganization?.role !== "owner") setInviteRole("member");
+  }, [activeOrganizationId, activeOrganization?.role]);
+
+  useEffect(() => {
     if (!organizationModalOpen || !activeOrganizationId || !activeOrganization || !["owner", "admin"].includes(activeOrganization.role)) return;
     let active = true;
     fetch(`/api/organizations/invitations?organizationId=${encodeURIComponent(activeOrganizationId)}`, { cache: "no-store" })
