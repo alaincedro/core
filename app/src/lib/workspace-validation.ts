@@ -43,6 +43,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
     return false;
   }
   const clients = data.clients;
+  const leads = data.leads === undefined ? [] : data.leads;
   const projects = data.projects;
   const expenses = data.expenses;
   const tasks = data.tasks === undefined ? [] : data.tasks;
@@ -51,6 +52,8 @@ export function validWorkspaceData(data: Record<string, unknown>) {
   const paymentRecords = data.paymentRecords === undefined ? [] : data.paymentRecords;
   if (
     clients.length > 500 ||
+    !Array.isArray(leads) ||
+    leads.length > 2_000 ||
     projects.length > 500 ||
     expenses.length > 500 ||
     !Array.isArray(tasks) ||
@@ -65,6 +68,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
     return false;
   if (
     !isUniqueIds(clients) ||
+    !isUniqueIds(leads) ||
     !isUniqueIds(projects) ||
     !isUniqueIds(expenses) ||
     !isUniqueIds(tasks) ||
@@ -81,6 +85,23 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         isShortText(item.name, 200) &&
         isShortText(item.email, 254) &&
         isShortText(item.company, 200),
+    )
+  )
+    return false;
+
+  if (
+    !leads.every(
+      (item) =>
+        isRecord(item) &&
+        isShortText(item.name, 200) &&
+        item.name.trim().length > 0 &&
+        isShortText(item.email, 254) &&
+        isShortText(item.company, 200) &&
+        isShortText(item.source, 80) &&
+        isStoredAmount(item.value) &&
+        isShortText(item.nextFollowUp, 10) &&
+        (!item.nextFollowUp || Number.isFinite(Date.parse(item.nextFollowUp))) &&
+        ["New", "Qualified", "Proposal", "Won", "Lost"].includes(String(item.status)),
     )
   )
     return false;
