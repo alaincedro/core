@@ -125,6 +125,10 @@ function Workspace() {
   const [cloudResolved, setCloudResolved] = useState(false);
   const [cloudConflict, setCloudConflict] = useState(false);
   const [backupExported, setBackupExported] = useState(false);
+  const [networkOnline, setNetworkOnline] = useState(true);
+  const [syncFailed, setSyncFailed] = useState(false);
+  const [syncRetryNonce, setSyncRetryNonce] = useState(0);
+  const [connectionRetryNonce, setConnectionRetryNonce] = useState(0);
   const cloudVersionRef = useRef<number | null>(null);
   const [cloudStatus, setCloudStatus] = useState("Checking account and cloud storage…");
   const [rateInputs, setRateInputs] = useState({
@@ -264,6 +268,25 @@ function Workspace() {
   ]);
 
   useEffect(() => {
+    const handleOffline = () => {
+      setNetworkOnline(false);
+      setCloudStatus("Offline. Your changes remain saved in this browser; cloud sync will resume when the connection returns.");
+    };
+    const handleOnline = () => {
+      setNetworkOnline(true);
+      if (cloudReady) setSyncRetryNonce((value) => value + 1);
+      else setConnectionRetryNonce((value) => value + 1);
+    };
+    setNetworkOnline(navigator.onLine);
+    window.addEventListener("offline", handleOffline);
+    window.addEventListener("online", handleOnline);
+    return () => {
+      window.removeEventListener("offline", handleOffline);
+      window.removeEventListener("online", handleOnline);
+    };
+  }, [cloudReady]);
+
+  useEffect(() => {
     if (!ready || !accessChecked) return;
     let active = true;
     let canSync = false;
@@ -382,12 +405,17 @@ function Workspace() {
           cloudVersionRef.current = Number.isSafeInteger(uploaded.version) ? uploaded.version : 1;
         }
         canSync = true;
-        if (active) setCloudStatus("Cloud workspace connected · Changes sync automatically.");
+        if (active) {
+          setSyncFailed(false);
+          setCloudStatus("Cloud workspace connected · Changes sync automatically.");
+        }
       } catch (error) {
-        if (active)
+        if (active) {
+          setSyncFailed(true);
           setCloudStatus(
             error instanceof Error ? error.message : "Cloud sync is temporarily unavailable.",
           );
+        }
       } finally {
         if (active) {
           setCloudReady(canSync);
@@ -399,10 +427,10 @@ function Workspace() {
     return () => {
       active = false;
     };
-  }, [ready, accessChecked]);
+  }, [ready, accessChecked, connectionRetryNonce]);
 
   useEffect(() => {
-    if (!ready || !cloudReady || !account) return;
+    if (!ready || !cloudReady || !account || !networkOnline) return;
     const timer = window.setTimeout(async () => {
       try {
         const response = await fetch("/api/workspace", {
@@ -439,8 +467,10 @@ function Workspace() {
               : saved.error || "Cloud sync failed. Your browser copy is still saved.",
           );
         cloudVersionRef.current = Number.isSafeInteger(saved.version) ? saved.version : cloudVersionRef.current;
+        setSyncFailed(false);
         setCloudStatus("Cloud workspace connected · All changes saved.");
       } catch (error) {
+        setSyncFailed(true);
         setCloudStatus(
           error instanceof Error
             ? error.message
@@ -463,6 +493,8 @@ function Workspace() {
     ready,
     cloudReady,
     account,
+    networkOnline,
+    syncRetryNonce,
   ]);
 
   const pricing = calculatePricing({
@@ -990,6 +1022,9 @@ function Workspace() {
           </header>
           <div className="border-b border-[#DCE4EF] bg-[#F8FAFD] px-5 py-2.5 text-xs text-[#62738B] sm:px-8 lg:px-10">
             <span className="font-semibold text-[#4968E8]">{account ? "Cloud workspace." : "Local workspace."}</span>{" "}{cloudStatus} <span className="text-[#65758B]">Keep a backup of important records.</span>
+            {account && networkOnline && syncFailed && !cloudConflict && (
+              <button onClick={() => cloudReady ? setSyncRetryNonce((value) => value + 1) : setConnectionRetryNonce((value) => value + 1)} className="ml-2 inline-flex min-h-8 items-center rounded-full border border-[#4968E8]/30 bg-white px-3 text-xs font-semibold text-[#4968E8] hover:bg-[#EEF1FF]">Retry sync</button>
+            )}
           </div>
           <div id="workspace-content" className="mx-auto max-w-[1320px] px-5 py-7 pb-28 sm:px-8 lg:px-10 lg:py-9 lg:pb-12">
             {cloudConflict && (
