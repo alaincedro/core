@@ -96,8 +96,7 @@ const money = (n: number, currency: Currency = "USD") =>
   }).format(Number.isFinite(n) ? n : 0);
 const inputClass = "fos-field";
 const panelClass = "fos-card p-5 sm:p-6";
-const localDateKey = () => {
-  const date = new Date();
+const localDateKey = (date = new Date()) => {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 };
 
