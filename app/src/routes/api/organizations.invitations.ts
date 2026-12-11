@@ -10,9 +10,10 @@ type InvitationRow = {
   created_at: string;
 };
 
-const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({
+const htmlEscapes: Record<string, string> = {
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-})[character] || character);
+};
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => htmlEscapes[character] || character);
 
 // @ts-expect-error This file route is registered when the route tree is generated during build.
 export const Route = createFileRoute("/api/organizations/invitations")({
@@ -67,9 +68,13 @@ export const Route = createFileRoute("/api/organizations/invitations")({
             "SELECT u.id FROM users u JOIN organization_memberships m ON m.user_id=u.id WHERE m.organization_id=? AND lower(u.email)=?",
           ).bind(organizationId, email).first<{ id: string }>();
           if (existingUser) return json({ error: "This person is already a member of the organization." }, 409);
+          const now = Math.floor(Date.now() / 1000);
+          await db().prepare(
+            "UPDATE organization_invitations SET revoked_at=datetime('now') WHERE organization_id=? AND email=? AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at<=?",
+          ).bind(organizationId, email, now).run();
           const pending = await db().prepare(
             "SELECT id FROM organization_invitations WHERE organization_id=? AND email=? AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at>?",
-          ).bind(organizationId, email, Math.floor(Date.now() / 1000)).first<{ id: string }>();
+          ).bind(organizationId, email, now).first<{ id: string }>();
           if (pending) return json({ error: "There is already an active invitation for this email address." }, 409);
 
           const token = randomToken();
