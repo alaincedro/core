@@ -35,13 +35,13 @@ export const Route = createFileRoute("/api/website/submit")({
           const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
           const message = typeof body?.message === "string" ? body.message.trim() : "";
           const sourceUrl = typeof body?.sourceUrl === "string" ? body.sourceUrl.trim() : "";
-          const consent = body?.consent === true;
+          const consent = body?.consent === true;\n          const hostedForm = body?.hostedForm === true;
           const honeypot = typeof body?.website === "string" ? body.website.trim() : "";
           const idempotencyKey = request.headers.get("x-core-submission-key") || "";
           if (!/^wcp_[a-f0-9]{32}$/.test(publicId) || honeypot) return json({ error: "This enquiry could not be accepted." }, 400);
           const form = await db().prepare("SELECT id,organization_id,website_domain,is_active,verified_at FROM website_forms WHERE public_id=?")
             .bind(publicId).first<{ id: string; organization_id: string; website_domain: string; is_active: number; verified_at: string | null }>();
-          if (!form || !form.is_active || !form.verified_at || normalizeDomain(originUrl.hostname) !== normalizeDomain(form.website_domain)) {
+          const hostedOnCore = hostedForm && originUrl.hostname === new URL(request.url).hostname;\n          if (!form || !form.is_active || !form.verified_at || (normalizeDomain(originUrl.hostname) !== normalizeDomain(form.website_domain) && !hostedOnCore)) {
             return json({ error: "This website connection is not active or verified." }, 403);
           }
           if (name.length < 2 || name.length > 120 || (email && (!validEmail(email) || email.length > 254)) ||
@@ -53,7 +53,7 @@ export const Route = createFileRoute("/api/website/submit")({
           if (sourceUrl) {
             try {
               const parsed = new URL(sourceUrl);
-              if (parsed.origin !== originUrl.origin) return json({ error: "The source page must belong to the connected website." }, 400);
+              if (normalizeDomain(parsed.hostname) !== normalizeDomain(form.website_domain)) return json({ error: "The source page must belong to the connected website." }, 400);
             } catch { return json({ error: "Enter a valid source page URL." }, 400); }
           }
           const ip = request.headers.get("cf-connecting-ip") || "unknown";
