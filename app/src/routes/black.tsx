@@ -27,7 +27,48 @@ type SystemStatus = {
   passwordResetEnabled?: boolean; emailLinksEnabled?: boolean;
   cloudWorkspaceEnabled?: boolean; billingEnabled?: boolean;
 };
-type View = "overview" | "accounts" | "organizations" | "invitations";
+type View = "overview" | "accounts" | "organizations" | "invitations" | "product" | "guide";
+
+const productGroups = [
+  { name: "Customer relationships", description: "The customer and sales record system.", features: [
+    { name: "Lead pipeline", detail: "Track prospects, value, status, ownership and follow-up dates.", state: "Live", area: "Leads" },
+    { name: "Client CRM", detail: "Maintain canonical people and company records with linked history.", state: "Live", area: "Clients" },
+    { name: "Proposals and quotations", detail: "Build offers, itemized pricing, share review links and record client decisions.", state: "Live", area: "Documents" },
+    { name: "Client activity timeline", detail: "See linked leads, proposals, projects, tasks, milestones, time, scope changes, payments and orders.", state: "Live", area: "Clients" },
+  ]},
+  { name: "Project delivery", description: "Plan, assign and review committed work.", features: [
+    { name: "Projects and budgets", detail: "Track delivery status, project value, due dates, scope and outstanding balance.", state: "Live", area: "Projects" },
+    { name: "Tasks and team ownership", detail: "Assign work, set priorities, due dates, dependencies and recurrence.", state: "Live", area: "Tasks" },
+    { name: "Milestones and time tracking", detail: "Track delivery milestones, work sessions and labour cost estimates.", state: "Live", area: "Projects" },
+    { name: "Scope control", detail: "Record additional requests, fees and approval evidence.", state: "Live", area: "More tools" },
+  ]},
+  { name: "Business visibility", description: "Understand pricing, receipts, costs and estimates.", features: [
+    { name: "Pricing tools", detail: "Calculate pricing floors and project estimates from user-entered assumptions.", state: "Live", area: "More tools" },
+    { name: "Payments and expenses", detail: "Record receipts and costs and trace them to projects.", state: "Live", area: "Money" },
+    { name: "Project contribution", detail: "Review derived estimates; not a replacement for accounting.", state: "Limited", area: "Money" },
+    { name: "CSV exports and management overview", detail: "Review operational records and export supported workspace data.", state: "Live", area: "More tools" },
+  ]},
+  { name: "Commerce", description: "Manage products, storefront requests and fulfilment.", features: [
+    { name: "Product catalogue", detail: "Create and maintain product records and publication status.", state: "Live", area: "Commerce" },
+    { name: "Public storefront and order requests", detail: "Let customers view published products and submit order requests.", state: "Live", area: "Commerce" },
+    { name: "Manual payment confirmation and fulfilment", detail: "Authorized workspace users confirm payment references and manage order fulfilment.", state: "Limited", area: "Commerce" },
+    { name: "Private product files", detail: "Store private files for workspace use; automatic customer downloads are not enabled.", state: "Limited", area: "Commerce" },
+    { name: "Automated card and mobile-money checkout", detail: "Requires approved merchant setup, signed webhooks, refunds and reconciliation.", state: "Planned", area: "Commerce" },
+  ]},
+  { name: "Website intake and integrations", description: "Bring website enquiries into the same customer workflow.", features: [
+    { name: "Website Connect inbox and hosted form", detail: "Domain verification, public submissions and a shared enquiry inbox.", state: "Release candidate", area: "Website Connect" },
+    { name: "Server-to-server API credentials", detail: "Scoped, one-time-visible keys with revocation and a shared submission endpoint.", state: "Release candidate", area: "Website Connect" },
+    { name: "WordPress adapter", detail: "Server-side contact form plugin using the same Core submission API.", state: "Release candidate", area: "Integrations" },
+    { name: "Additional CMS and webhook adapters", detail: "Extend through the canonical submission model after the first release is stable.", state: "Planned", area: "Integrations" },
+  ]},
+  { name: "Workspace and platform", description: "Identity, collaboration and platform operations.", features: [
+    { name: "Personal and organization workspaces", detail: "Separate workspaces with organization membership and roles.", state: "Live", area: "Workspace settings" },
+    { name: "Organization and account invitations", detail: "Invite members and manage secure account onboarding.", state: "Live", area: "Workspace settings" },
+    { name: "My Day, notifications and global search", detail: "Find the next action and navigate workspace records.", state: "Limited", area: "My Day" },
+    { name: "Black owner control room", detail: "Manage account and organization metadata, invitations, product inventory and platform guide.", state: "Live", area: "Black" },
+    { name: "Subscription billing", detail: "Provider integration is not considered operational until merchant and payment acceptance gates pass.", state: "Planned", area: "Account" },
+  ]},
+] as const;
 
 export const Route = createFileRoute("/black")({
   head: () => ({ meta: [{ title: "Black — Core control room" }, { name: "robots", content: "noindex,nofollow" }] }),
@@ -137,6 +178,8 @@ function BlackDashboard() {
     { id: "accounts", label: "Accounts", count: data?.metrics.totalAccounts },
     { id: "organizations", label: "Organizations", count: data?.metrics.totalOrganizations },
     { id: "invitations", label: "Invitations", count: data?.metrics.pendingInvitations },
+    { id: "product", label: "Product inventory" },
+    { id: "guide", label: "Platform guide" },
   ];
 
   return (
@@ -147,7 +190,7 @@ function BlackDashboard() {
         <nav className="mt-3 space-y-1" aria-label="Admin navigation">
           {nav.map((item) => <button key={item.id} onClick={() => setView(item.id)} aria-current={view === item.id ? "page" : undefined}
             className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold ${view === item.id ? "bg-[#EEF3FF] text-[#315FEA]" : "text-[#657187] hover:bg-[#F5F7FA]"}`}>
-            <span>{item.id === "overview" ? "◫" : item.id === "accounts" ? "◎" : item.id === "organizations" ? "▦" : "✉"}</span>
+            <span>{item.id === "overview" ? "◫" : item.id === "accounts" ? "◎" : item.id === "organizations" ? "▦" : item.id === "invitations" ? "✉" : item.id === "product" ? "◈" : "▤"}</span>
             {item.label}{item.count !== undefined && <span className="ml-auto rounded-full bg-[#EEF1F6] px-2 py-0.5 text-[10px]">{item.count}</span>}
           </button>)}
         </nav>
@@ -173,7 +216,7 @@ function BlackDashboard() {
             <div>
               <div className="text-[10px] font-bold uppercase tracking-[.2em] text-[#4267E8]">Core platform · Operations</div>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-[38px]">Black<span className="ml-3 align-middle text-sm font-medium tracking-normal text-[#8A95A8]">Control room</span></h1>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-[#748096]">Manage onboarding and monitor customer accounts, organizations and platform readiness.</p>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-[#748096]">Manage platform operations, track every capability, and keep the product roadmap and operating guide in one place.</p>
             </div>
             {data && <div className="text-xs text-[#8994A6]">Updated {new Date(data.generatedAt).toLocaleString()}</div>}
           </section>
@@ -236,6 +279,35 @@ function BlackDashboard() {
                 <p className="mt-4 text-[11px] text-[#9AA4B3]">Showing the 100 most recently created organizations.</p>
               </section>}
 
+              {view === "product" && <section className="mt-8 space-y-6">
+                <div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-xl font-semibold">Core product inventory</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-[#748096]">A single register of capabilities already built, their actual release state and where an operator can manage them. Release state must reflect production verification, not just code completion.</p></div><div className="flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-[#E8F6EF] px-3 py-1.5 font-semibold text-[#237A4B]">Live</span><span className="rounded-full bg-[#FFF4E5] px-3 py-1.5 font-semibold text-[#A96A13]">Limited</span><span className="rounded-full bg-[#EEF3FF] px-3 py-1.5 font-semibold text-[#315FEA]">Release candidate</span><span className="rounded-full bg-[#F1F3F6] px-3 py-1.5 font-semibold text-[#697589]">Planned</span></div></div>
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Feature areas</p><p className="mt-2 text-3xl font-semibold">{productGroups.length}</p></article>
+                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Tracked capabilities</p><p className="mt-2 text-3xl font-semibold">{productGroups.reduce((n,g)=>n+g.features.length,0)}</p></article>
+                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Live</p><p className="mt-2 text-3xl font-semibold">{productGroups.reduce((n,g)=>n+g.features.filter(f=>f.state==="Live").length,0)}</p></article>
+                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-5"><p className="text-xs text-[#7A8699]">Not yet fully released</p><p className="mt-2 text-3xl font-semibold">{productGroups.reduce((n,g)=>n+g.features.filter(f=>f.state!=="Live").length,0)}</p></article>
+                </div>
+                {productGroups.map((group) => <article key={group.name} className="rounded-2xl border border-[#E6EAF0] bg-white p-6">
+                  <div><h3 className="text-lg font-semibold">{group.name}</h3><p className="mt-1 text-sm text-[#8A95A8]">{group.description}</p></div>
+                  <div className="mt-5 divide-y divide-[#EDF0F4]">{group.features.map((feature) => <div key={feature.name} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0"><p className="text-sm font-semibold text-[#344156]">{feature.name}</p><p className="mt-1 max-w-3xl text-xs leading-5 text-[#748096]">{feature.detail}</p><p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-[#9AA4B3]">Manage in: {feature.area}</p></div>
+                    <span className={`shrink-0 self-start rounded-full px-3 py-1.5 text-[10px] font-bold ${feature.state==="Live"?"bg-[#E8F6EF] text-[#237A4B]":feature.state==="Limited"?"bg-[#FFF4E5] text-[#A96A13]":feature.state==="Release candidate"?"bg-[#EEF3FF] text-[#315FEA]":"bg-[#F1F3F6] text-[#697589]"}`}>{feature.state}</span>
+                  </div>)}</div>
+                </article>)}
+                <article className="rounded-2xl border border-[#DCE5F3] bg-white p-6"><h3 className="font-semibold">Operational management boundaries</h3><p className="mt-2 text-sm leading-6 text-[#748096]">Use this console to manage platform accounts, organizations and invitations, and to track product delivery. Customer business records remain private to their workspaces. Owners and admins manage those records inside the workspace itself.</p><a href="/app" className="mt-4 inline-flex rounded-xl bg-[#172033] px-4 py-2.5 text-xs font-semibold text-white">Open Core workspace</a></article>
+              </section>}
+              {view === "guide" && <section className="mt-8 space-y-6">
+                <div className="max-w-3xl"><h2 className="text-xl font-semibold">How Core works — and where it is going</h2><p className="mt-2 text-sm leading-6 text-[#748096]">Use this as the operating manual for product decisions, onboarding, support and future development. It separates today's working product from the intended completed platform.</p></div>
+                <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6"><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#4267E8]">The product model</p><h3 className="mt-2 text-xl font-semibold">One workspace. One connected business lifecycle.</h3><p className="mt-3 text-sm leading-6 text-[#657187]">Core connects customer intake, sales commitments, delivery, commerce and business visibility. Each concept has one source of truth, and every screen should explain the next useful action.</p>
+                  <div className="mt-5 grid gap-3 md:grid-cols-2"><div className="rounded-xl bg-[#F5F7FA] p-4"><p className="text-xs font-semibold uppercase tracking-wider text-[#7A8699]">Service workflow</p><p className="mt-2 text-sm font-semibold leading-6">Lead → Client → Proposal → Project → Tasks and milestones → Recorded payments → Completion</p></div><div className="rounded-xl bg-[#F5F7FA] p-4"><p className="text-xs font-semibold uppercase tracking-wider text-[#7A8699]">Commerce workflow</p><p className="mt-2 text-sm font-semibold leading-6">Product → Storefront → Order → Payment confirmation → Fulfilment → Customer history</p></div></div>
+                </article>
+                <div className="grid gap-5 xl:grid-cols-2">
+                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6"><h3 className="text-lg font-semibold">How the platform works today</h3><ol className="mt-4 space-y-3 text-sm leading-6 text-[#657187]"><li><strong>1. Start in My Day.</strong> Review the next actions derived from saved work.</li><li><strong>2. Manage customers.</strong> Track leads, maintain client profiles and prepare proposals or quotations.</li><li><strong>3. Deliver work.</strong> Turn accepted proposals into projects, assign tasks, track milestones and time.</li><li><strong>4. Track money honestly.</strong> Record receipts and costs; distinguish recorded amounts from provider-processed payments.</li><li><strong>5. Sell through Commerce.</strong> Publish products, receive order requests and manage payment confirmation and fulfilment.</li><li><strong>6. Manage the team.</strong> Use separate organization workspaces, roles and invitations.</li></ol></article>
+                  <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6"><h3 className="text-lg font-semibold">How the finished platform should work</h3><ol className="mt-4 space-y-3 text-sm leading-6 text-[#657187]"><li><strong>1. Connect every intake source.</strong> Websites, storefronts, referrals and integrations feed a shared intake system.</li><li><strong>2. Reuse customer identity.</strong> One client record follows the customer across sales, projects and orders.</li><li><strong>3. Complete each workflow.</strong> Explicit statuses connect commitments, delivery, payment and fulfilment.</li><li><strong>4. Reconcile actuals.</strong> Provider events, refunds, costs and payouts connect to source records.</li><li><strong>5. Configure by industry.</strong> Templates adapt the same core model without fragmenting the platform.</li><li><strong>6. Report with evidence.</strong> Every metric traces back to its underlying records.</li></ol></article>
+                </div>
+                <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6"><h3 className="text-lg font-semibold">Rules that protect customer trust</h3><div className="mt-4 grid gap-3 sm:grid-cols-2"><p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]">A recorded payment is not a processed payment. Checkout stays unavailable until the provider lifecycle is approved and tested.</p><p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]">An accepted proposal is a recorded decision, not an electronic signature claim.</p><p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]">Website enquiries remain original submissions until a user deliberately converts or links them.</p><p className="rounded-xl bg-[#F5F7FA] p-4 text-sm leading-6 text-[#657187]">The platform owner console never exposes private customer workspace content.</p></div></article>
+                <article className="rounded-2xl border border-[#DCE5F3] bg-white p-6"><h3 className="font-semibold">Source documents</h3><div className="mt-3 flex flex-wrap gap-4 text-sm"><a className="font-semibold text-[#4267E8]" href="https://github.com/alaincedro/core/blob/main/docs/CORE_INFORMATION_ARCHITECTURE.md" target="_blank" rel="noreferrer">Workspace information architecture ↗</a><a className="font-semibold text-[#4267E8]" href="https://github.com/alaincedro/core/blob/main/docs/MASTER_EXECUTION_ROADMAP.md" target="_blank" rel="noreferrer">Master execution roadmap ↗</a><a className="font-semibold text-[#4267E8]" href="https://github.com/alaincedro/core/blob/main/docs/CORE_PLATFORM_GUIDE.md" target="_blank" rel="noreferrer">Full platform guide ↗</a></div></article>
+              </section>}
               {view === "invitations" && <section className="mt-8 grid gap-5 xl:grid-cols-[.85fr_1.15fr]">
                 <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6">
                   <h2 className="text-lg font-semibold">Invite a new account</h2>
