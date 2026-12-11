@@ -183,6 +183,9 @@ function Workspace() {
   const [syncRetryNonce, setSyncRetryNonce] = useState(0);
   const [connectionRetryNonce, setConnectionRetryNonce] = useState(0);
   const cloudVersionRef = useRef<number | null>(null);
+  const cloudSaveInFlightRef = useRef(false);
+  const cloudSavePendingRef = useRef(false);
+  const workspaceSessionRef = useRef(0);
   const [cloudStatus, setCloudStatus] = useState("Checking account and cloud storage…");
   const [rateInputs, setRateInputs] = useState({
     monthlyPay: "4200",
@@ -421,6 +424,7 @@ function Workspace() {
       return;
     }
     if (account) localStorage.setItem(`core-active-organization:${account.id}`, organizationId);
+    workspaceSessionRef.current += 1;
     setCloudReady(false);
     setCloudResolved(false);
     setCloudConflict(false);
@@ -515,6 +519,7 @@ function Workspace() {
       );
     } catch {
       setSyncFailed(true);
+      setCloudStatus("This browser could not save its local recovery copy. Free storage space before continuing.");
     }
   }, [
     clients,
@@ -541,7 +546,8 @@ function Workspace() {
   useEffect(() => {
     const handleOffline = () => {
       setNetworkOnline(false);
-      setCloudStatus("Connection unavailable.");
+      setSyncFailed(true);
+      setCloudStatus("You are offline. Changes are saved on this device and will sync when the connection returns.");
     };
     const handleOnline = () => {
       setNetworkOnline(true);
@@ -703,14 +709,21 @@ function Workspace() {
   }, [ready, accessChecked, connectionRetryNonce, activeOrganizationId]);
 
   useEffect(() => {
-    if (!ready || !cloudReady || !account || !networkOnline) return;
+    if (!ready || !cloudReady || !account || !networkOnline || cloudConflict) return;
     const timer = window.setTimeout(async () => {
+      if (cloudSaveInFlightRef.current) {
+        cloudSavePendingRef.current = true;
+        return;
+      }
+      cloudSaveInFlightRef.current = true;
+      const saveSession = workspaceSessionRef.current;
+      const saveOrganizationId = activeOrganizationId;
       try {
         const response = await fetch("/api/workspace", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            organizationId: activeOrganizationId,
+            organizationId: saveOrganizationId,
             expectedVersion: cloudVersionRef.current,
             data: {
               clients,
@@ -731,6 +744,7 @@ function Workspace() {
           }),
         });
         const saved = await response.json();
+        if (saveSession !== workspaceSessionRef.current) return;
         if (response.status === 409) {
           setCloudReady(false);
           setBackupExported(false);
@@ -748,12 +762,20 @@ function Workspace() {
         setSyncFailed(false);
         setCloudStatus("Cloud workspace connected · All changes saved.");
       } catch (error) {
-        setSyncFailed(true);
-        setCloudStatus(
-          error instanceof Error
-            ? error.message
-            : "Cloud sync failed. Your browser copy is still saved.",
-        );
+        if (saveSession === workspaceSessionRef.current) {
+          setSyncFailed(true);
+          setCloudStatus(
+            error instanceof Error
+              ? error.message
+              : "Cloud sync failed. Your browser copy is still saved.",
+          );
+        }
+      } finally {
+        cloudSaveInFlightRef.current = false;
+        if (cloudSavePendingRef.current) {
+          cloudSavePendingRef.current = false;
+          setSyncRetryNonce((value) => value + 1);
+        }
       }
     }, 900);
     return () => window.clearTimeout(timer);
@@ -774,6 +796,7 @@ function Workspace() {
     proposal,
     ready,
     cloudReady,
+    cloudConflict,
     account,
     networkOnline,
     syncRetryNonce,
@@ -1323,7 +1346,7 @@ function Workspace() {
   }
 
   async function keepDeviceWorkspace() {
-    if (!cloudConflict || !account) return;
+    if (!cloudConflict || !backupExported || !localDataValid || !account) return;
     if (!confirm("Replace the cloud workspace with the copy saved on this device? Other device changes may be overwritten. Download a backup first.")) return;
     try {
       const latest = await fetch(`/api/workspace?organizationId=${encodeURIComponent(activeOrganizationId)}`, { cache: "no-store" });
@@ -1881,12 +1904,19 @@ function Workspace() {
                 <p className="mt-1 max-w-3xl text-xs leading-5 text-[#765B2D]">{localDataValid ? "Your changes on this device have not been uploaded because a newer cloud version exists. Download a backup before choosing which copy to keep." : "The local copy could not be validated. Download a recovery copy before restoring the latest cloud version."}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <button onClick={exportWorkspace} className="min-h-10 rounded-xl border border-[#D8A34A]/60 bg-white px-4 text-xs font-semibold text-[#68450C]">Download device backup</button>
-                  <button onClick={() => void keepDeviceWorkspace()} disabled={!localDataValid} className="min-h-10 rounded-xl bg-[#68450C] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45">Keep this device's changes</button>
+                  <button onClick={() => void keepDeviceWorkspace()} disabled={!localDataValid || !backupExported} className="min-h-10 rounded-xl bg-[#68450C] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45">Keep this device's changes</button>
                   <button onClick={useCloudWorkspace} disabled={!backupExported} className="min-h-10 rounded-xl border border-[#D8A34A]/60 bg-white px-4 text-xs font-semibold text-[#68450C] disabled:cursor-not-allowed disabled:opacity-45">Restore latest cloud version</button>
                 </div>
                 {!backupExported && <p className="mt-2 text-[11px] text-[#765B2D]">Download the device backup before loading the cloud version.</p>}
               </section>
             )}
+            <section role="status" aria-live="polite" className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${!networkOnline || syncFailed ? "border-[#E6C7A1] bg-[#FFF9ED] text-[#765B2D]" : cloudReady ? "border-[#CDE4D7] bg-[#F1F8F3] text-[#315E43]" : "border-[#DCE4EF] bg-white text-[#62738B]"}`}>
+              <div className="min-w-0">
+                <p className="font-semibold">{!networkOnline ? "Offline" : syncFailed ? "Sync needs attention" : cloudReady ? "Cloud sync active" : "Connecting to cloud"}</p>
+                <p className="mt-1 leading-5">{cloudStatus}</p>
+              </div>
+              <button type="button" onClick={() => { if (cloudReady) setSyncRetryNonce((value) => value + 1); else setConnectionRetryNonce((value) => value + 1); }} disabled={!networkOnline || cloudConflict} className="min-h-9 shrink-0 rounded-lg border border-current/25 bg-white/70 px-3 font-semibold disabled:cursor-not-allowed disabled:opacity-45">Retry sync</button>
+            </section>
             {globalSearchOpen && <div className="fixed inset-0 z-[80] flex items-start justify-center bg-[#142033]/35 px-4 pt-[12vh] backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) setGlobalSearchOpen(false); }}>
               <section role="dialog" aria-modal="true" aria-label="Search workspace" className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[#DCE4EF] bg-white shadow-2xl">
                 <div className="flex items-center gap-3 border-b border-[#E7ECF3] px-4">
