@@ -180,6 +180,7 @@ function Workspace() {
     timeline: "",
     amount: "",
     terms: "",
+    leadId: "",
   });
   const [notice, setNotice] = useState("Loading your workspace…");
   const activeOrganization = organizations.find((organization) => organization.id === activeOrganizationId) ?? null;
@@ -382,7 +383,7 @@ function Workspace() {
       setPaymentRecords([]);
       setCurrency("USD");
       setRateInputs({ monthlyPay: "4200", expenses: "650", hours: "90", projectHours: "24", contingency: "15", targetMargin: "20" });
-      setProposal({ client: "", project: "", deliverables: "", timeline: "", amount: "", terms: "" });
+      setProposal({ client: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "" });
       const workspaceKey = workspaceStorageKey();
       const legacyPersonalKey = `core-workspace-v2:${account?.id || ""}`;
       const raw = localStorage.getItem(workspaceKey)
@@ -582,6 +583,7 @@ function Workspace() {
                   timeline: "",
                   amount: "",
                   terms: "",
+                  leadId: "",
                 },
               };
           if (!validWorkspaceData(local)) {
