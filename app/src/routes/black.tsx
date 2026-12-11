@@ -20,7 +20,7 @@ type Overview = {
   plans: { plan: string; count: number }[];
   accounts: AccountRow[];
   organizations: OrganizationRow[];
-  directoryStatus?: { accountsAvailable: boolean; organizationsAvailable: boolean };
+  directoryStatus?: { accountsAvailable: boolean; organizationsAvailable: boolean; plansAvailable: boolean };
 };
 type SystemStatus = {
   accountRegistrationEnabled?: boolean; passwordLoginEnabled?: boolean;
@@ -200,7 +200,9 @@ function BlackDashboard() {
                 <section className="mt-6 grid gap-5 xl:grid-cols-[1fr_1fr]">
                   <article className="rounded-2xl border border-[#E6EAF0] bg-white p-6">
                     <div className="flex items-center justify-between gap-4"><h2 className="text-sm font-semibold">Account distribution</h2><span className="text-[10px] font-semibold uppercase tracking-wider text-[#9AA4B3]">By plan</span></div>
-                    {data.plans.length ? <div className="mt-5 space-y-4">{data.plans.map((plan) => {
+                    {data.directoryStatus?.plansAvailable === false
+                      ? <p role="status" className="mt-5 rounded-xl bg-[#FFF4E5] p-4 text-sm text-[#8A5A16]">Plan distribution is temporarily unavailable. Account totals are shown separately.</p>
+                      : data.plans.length ? <div className="mt-5 space-y-4">{data.plans.map((plan) => {
                       const percent = Math.round((plan.count / Math.max(data.metrics.totalAccounts ?? 0, 1)) * 100);
                       return <div key={plan.plan}><div className="flex items-center justify-between text-xs"><span className="font-medium capitalize text-[#4D5B70]">{plan.plan}</span><span className="tabular-nums text-[#7A8699]">{plan.count.toLocaleString()} · {percent}%</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-[#EEF1F6]"><div className="h-full rounded-full bg-[#4267E8]" style={{ width: `${percent}%` }} /></div></div>;
                     })}</div> : <p className="mt-5 text-sm text-[#8A95A8]">No account records yet.</p>}
