@@ -10,6 +10,7 @@ import { validWorkspaceData } from "@/lib/workspace-validation";
 import { BrandLogo } from "@/components/brand-logo";
 import { buildMyDayActions } from "@/lib/my-day";
 import { toCsv } from "@/lib/csv-export";
+import { calculateQuotationTotals } from "@/lib/quotations";
 
 export const Route = createFileRoute("/app")({
   head: () => ({
@@ -218,16 +219,13 @@ function Workspace() {
   });
   const [notice, setNotice] = useState("Loading your workspace…");
   const activeOrganization = organizations.find((organization) => organization.id === activeOrganizationId) ?? null;
-  const quotationSubtotal = (proposal.lineItems || []).reduce((sum, item) => {
-    const quantity = Number(item.quantity);
-    const unitPrice = Number(item.unitPrice);
-    return sum + (Number.isFinite(quantity) && quantity > 0 && Number.isFinite(unitPrice) && unitPrice >= 0 ? quantity * unitPrice : 0);
-  }, 0);
-  const quotationDiscountPercent = Math.min(100, Math.max(0, Number(proposal.discountPercent) || 0));
-  const quotationTaxPercent = Math.min(100, Math.max(0, Number(proposal.taxPercent) || 0));
-  const quotationDiscount = quotationSubtotal * quotationDiscountPercent / 100;
-  const quotationTax = (quotationSubtotal - quotationDiscount) * quotationTaxPercent / 100;
-  const quotationTotal = Math.round((quotationSubtotal - quotationDiscount + quotationTax + Number.EPSILON) * 100) / 100;
+  const quotationTotals = calculateQuotationTotals(proposal.lineItems || [], proposal.discountPercent || 0, proposal.taxPercent || 0);
+  const quotationSubtotal = quotationTotals.subtotal;
+  const quotationDiscountPercent = quotationTotals.discountPercent;
+  const quotationTaxPercent = quotationTotals.taxPercent;
+  const quotationDiscount = quotationTotals.discountAmount;
+  const quotationTax = quotationTotals.taxAmount;
+  const quotationTotal = quotationTotals.total;
   const workspaceStorageKey = (organizationId = activeOrganizationId) =>
     `core-workspace-v2:${account?.id || ""}:${organizationId}`;
 
@@ -1486,22 +1484,14 @@ function Workspace() {
 
   function saveProposalRecord() {
     const isQuotation = proposal.documentType === "quotation";
-    const lineItems = (proposal.lineItems || []).filter((item) => item.description.trim()).map((item) => ({
-      description: item.description.trim(),
-      quantity: Number(item.quantity),
-      unitPrice: Number(item.unitPrice),
-      total: Number(item.quantity) * Number(item.unitPrice),
-    }));
-    const subtotal = lineItems.reduce((sum, item) => sum + item.total, 0);
-    const discountAmount = subtotal * quotationDiscountPercent / 100;
-    const taxAmount = (subtotal - discountAmount) * quotationTaxPercent / 100;
-    const total = Math.round((subtotal - discountAmount + taxAmount + Number.EPSILON) * 100) / 100;
+    const calculation = calculateQuotationTotals(proposal.lineItems || [], proposal.discountPercent || 0, proposal.taxPercent || 0);
+    const lineItems = calculation.lineItems;
+    const subtotal = calculation.subtotal;
+    const discountAmount = calculation.discountAmount;
+    const taxAmount = calculation.taxAmount;
+    const total = calculation.total;
     const amount = isQuotation ? total : Number(proposal.amount);
-    const validQuoteItems = lineItems.length > 0 && lineItems.every((item) =>
-      Number.isFinite(item.quantity) && item.quantity > 0 &&
-      Number.isFinite(item.unitPrice) && item.unitPrice >= 0 &&
-      Number.isFinite(item.total),
-    );
+    const validQuoteItems = calculation.valid;
     if (!proposal.client.trim() || !proposal.project.trim() ||
       (isQuotation ? !validQuoteItems || amount <= 0 : !proposal.deliverables.trim() || !proposal.amount || !Number.isFinite(amount) || amount <= 0)) {
       setNotice(isQuotation
@@ -1604,18 +1594,14 @@ function Workspace() {
   }
   function downloadProposal() {
     const isQuotation = proposal.documentType === "quotation";
-    const items = (proposal.lineItems || []).filter((item) => item.description.trim()).map((item) => ({
-      description: item.description.trim(),
-      quantity: Number(item.quantity),
-      unitPrice: Number(item.unitPrice),
-      total: Number(item.quantity) * Number(item.unitPrice),
-    }));
-    const subtotal = items.reduce((sum, item) => sum + item.total, 0);
-    const discount = subtotal * quotationDiscountPercent / 100;
-    const tax = (subtotal - discount) * quotationTaxPercent / 100;
-    const total = Math.round((subtotal - discount + tax + Number.EPSILON) * 100) / 100;
+    const calculation = calculateQuotationTotals(proposal.lineItems || [], proposal.discountPercent || 0, proposal.taxPercent || 0);
+    const items = calculation.lineItems;
+    const subtotal = calculation.subtotal;
+    const discount = calculation.discountAmount;
+    const tax = calculation.taxAmount;
+    const total = calculation.total;
     if (!proposal.client.trim() || !proposal.project.trim() ||
-      (isQuotation ? !items.length || items.some((item) => !Number.isFinite(item.quantity) || item.quantity <= 0 || !Number.isFinite(item.unitPrice) || item.unitPrice < 0) :
+      (isQuotation ? !calculation.valid :
         !proposal.deliverables.trim() || !proposal.amount || Number(proposal.amount) <= 0)) {
       setNotice(isQuotation
         ? "Add a client, title and at least one valid quotation item before downloading."
