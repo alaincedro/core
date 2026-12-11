@@ -46,7 +46,7 @@ final class Core_Website_Connect {
     public function sanitize_api_key($value): string {
         $value = trim((string) $value);
         if ($value === '') {
-            return '';
+            return (string) get_option(self::OPTION_KEY, '');
         }
         return preg_match('/^core_live_[a-f0-9]{64}$/', $value) ? $value : '';
     }
