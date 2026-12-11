@@ -119,7 +119,7 @@ Use the user's language, not internal software terminology. Prefer “Request pa
 Every record should show relevant relationships and offer the next valid action.
 
 - Lead: convert to client, create proposal, record follow-up.
-- Client: view history, create proposal, start project, view orders when linked.
+- Client: view a dated activity timeline across linked leads, proposals, projects, tasks, milestones, time entries, scope changes, recorded payments and commerce orders; create a proposal or start a project.
 - Proposal: open client, record decision, create or open resulting project.
 - Project: open client, manage tasks and milestones, record payment, review costs.
 - Task: open its project, see owner and due date, complete or reschedule.
