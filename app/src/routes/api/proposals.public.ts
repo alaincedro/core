@@ -97,7 +97,14 @@ export const Route = createFileRoute("/api/proposals/public")({
             String(proposal.terms || "") !== String(snapshot.terms || "") ||
             Number(proposal.amount) !== Number(snapshot.amount) ||
             String(proposal.currency) !== String(snapshot.currency) ||
-            String(proposal.client) !== String(snapshot.client)
+            String(proposal.client) !== String(snapshot.client) ||
+            String(proposal.documentType || "proposal") !== String(snapshot.documentType || "proposal") ||
+            String(proposal.quoteNumber || "") !== String(snapshot.quoteNumber || "") ||
+            JSON.stringify(proposal.lineItems || []) !== JSON.stringify(snapshot.lineItems || []) ||
+            Number(proposal.subtotal || 0) !== Number(snapshot.subtotal || 0) ||
+            Number(proposal.discountAmount || 0) !== Number(snapshot.discountAmount || 0) ||
+            Number(proposal.taxAmount || 0) !== Number(snapshot.taxAmount || 0) ||
+            String(proposal.validUntil || "") !== String(snapshot.validUntil || "")
           ) {
             return json({ error: "The sender has changed this proposal. Ask them for an updated link before responding." }, 409);
           }
