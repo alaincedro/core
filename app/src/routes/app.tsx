@@ -218,7 +218,7 @@ function Workspace() {
   });
   const [notice, setNotice] = useState("Loading your workspace…");
   const activeOrganization = organizations.find((organization) => organization.id === activeOrganizationId) ?? null;
-  const quotationSubtotal = proposal.lineItems.reduce((sum, item) => {
+  const quotationSubtotal = (proposal.lineItems || []).reduce((sum, item) => {
     const quantity = Number(item.quantity);
     const unitPrice = Number(item.unitPrice);
     return sum + (Number.isFinite(quantity) && quantity > 0 && Number.isFinite(unitPrice) && unitPrice >= 0 ? quantity * unitPrice : 0);
@@ -3348,11 +3348,13 @@ function Workspace() {
             {section === "Proposals" && (
               <div className="grid gap-5 xl:grid-cols-2">
                 <div className={panelClass}>
-                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#4968E8]">
-                    Proposal builder
+                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#4968E8]">Document builder</div>
+                  <h2 className="mt-3 text-2xl font-semibold">Create a clear client document.</h2>
+                  <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-[#F4F7FB] p-1">
+                    <button type="button" onClick={() => setProposal((current) => ({ ...current, documentType: "proposal" }))} className={"rounded-lg px-3 py-2.5 text-sm font-semibold " + (proposal.documentType !== "quotation" ? "bg-white text-[#1B2A41] shadow-sm" : "text-[#62738B]")}>Project proposal</button>
+                    <button type="button" onClick={() => setProposal((current) => ({ ...current, documentType: "quotation" }))} className={"rounded-lg px-3 py-2.5 text-sm font-semibold " + (proposal.documentType === "quotation" ? "bg-white text-[#1B2A41] shadow-sm" : "text-[#62738B]")}>Quotation</button>
                   </div>
-                  <h2 className="mt-3 text-2xl font-semibold">Make the next step clear.</h2>
-                  <label className="mt-4 block text-xs text-[#62738B]">Start from a proposal template
+                  {proposal.documentType !== "quotation" && <label className="mt-4 block text-xs text-[#62738B]">Start from a proposal template
                     <select className={inputClass + " mt-2"} defaultValue="" onChange={(event) => {
                       const templates = {
                         creative: { project: "Creative production project", deliverables: "Project objective:\n\nDeliverables:\n\nProduction and review process:\n\nFinal handover:", timeline: "To be agreed after scope confirmation", terms: "Payment schedule:\n\nIncluded revisions:\n\nClient responsibilities:\n\nOut-of-scope work requires written approval." },
@@ -3370,110 +3372,112 @@ function Workspace() {
                       <option value="event">Event media coverage</option>
                       <option value="consulting">Consulting and advisory</option>
                     </select>
-                  </label>
+                  </label>}
                   <div className="mt-5 space-y-3">
-                    <label className="block text-xs text-[#62738B]">
-                      Client
-                      <input
-                        className={`${inputClass} mt-2`}
-                        maxLength={200}
-                        value={proposal.client}
-                        onChange={(e) => setProposal((v) => ({ ...v, client: e.target.value }))}
-                      />
+                    <label className="block text-xs text-[#62738B]">Client
+                      <input className={inputClass + " mt-2"} maxLength={200} value={proposal.client} onChange={(e) => setProposal((v) => ({ ...v, client: e.target.value }))} placeholder="Client or organization name" />
                     </label>
-                    <label className="block text-xs text-[#62738B]">
-                      Project title
-                      <input
-                        className={`${inputClass} mt-2`}
-                        maxLength={200}
-                        value={proposal.project}
-                        onChange={(e) => setProposal((v) => ({ ...v, project: e.target.value }))}
-                      />
+                    <label className="block text-xs text-[#62738B]">{proposal.documentType === "quotation" ? "What is this quotation for?" : "Project title"}
+                      <input className={inputClass + " mt-2"} maxLength={200} value={proposal.project} onChange={(e) => setProposal((v) => ({ ...v, project: e.target.value }))} placeholder="Project or service name" />
                     </label>
-                    <label className="block text-xs text-[#62738B]">
-                      Deliverables
-                      <textarea
-                        className={`${inputClass} mt-2 min-h-28`}
-                        maxLength={20000}
-                        value={proposal.deliverables}
-                        onChange={(e) =>
-                          setProposal((v) => ({ ...v, deliverables: e.target.value }))
-                        }
-                      />
-                    </label>
+                    {proposal.documentType === "quotation" ? (
+                      <div className="rounded-xl border border-[#DCE4EF] p-3">
+                        <div className="flex items-center justify-between gap-3">
+                          <h3 className="text-sm font-semibold">Items and services</h3>
+                          <button type="button" onClick={() => setProposal((v) => ({ ...v, lineItems: [...(v.lineItems || []), { id: Date.now(), description: "", quantity: "1", unitPrice: "" }] }))} className="text-xs font-semibold text-[#4968E8]">+ Add item</button>
+                        </div>
+                        <div className="mt-3 space-y-3">
+                          {(proposal.lineItems || []).map((item) => (
+                            <div key={item.id} className="grid grid-cols-12 gap-2 rounded-lg bg-[#F7F9FC] p-3">
+                              <label className="col-span-12 text-[11px] text-[#62738B] sm:col-span-6">Description
+                                <input className={inputClass + " mt-1"} maxLength={500} value={item.description} placeholder="Service or product" onChange={(e) => setProposal((v) => ({ ...v, lineItems: (v.lineItems || []).map((row) => row.id === item.id ? { ...row, description: e.target.value } : row) }))} />
+                              </label>
+                              <label className="col-span-4 text-[11px] text-[#62738B] sm:col-span-2">Qty
+                                <input className={inputClass + " mt-1"} type="number" min="0.01" step="any" value={item.quantity} onChange={(e) => setProposal((v) => ({ ...v, lineItems: (v.lineItems || []).map((row) => row.id === item.id ? { ...row, quantity: e.target.value } : row) }))} />
+                              </label>
+                              <label className="col-span-8 text-[11px] text-[#62738B] sm:col-span-3">Unit price ({currency})
+                                <input className={inputClass + " mt-1"} type="number" min="0" step="any" value={item.unitPrice} onChange={(e) => setProposal((v) => ({ ...v, lineItems: (v.lineItems || []).map((row) => row.id === item.id ? { ...row, unitPrice: e.target.value } : row) }))} />
+                              </label>
+                              <div className="col-span-10 flex items-end text-xs font-semibold text-[#1B2A41] sm:col-span-1">{money((Number(item.quantity) || 0) * (Number(item.unitPrice) || 0), currency)}</div>
+                              <div className="col-span-2 flex items-end justify-end"><button type="button" aria-label="Remove item" onClick={() => setProposal((v) => ({ ...v, lineItems: (v.lineItems || []).filter((row) => row.id !== item.id) }))} className="px-2 py-2 text-xs text-[#B54747]">×</button></div>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                          <label className="text-xs text-[#62738B]">Discount (%)
+                            <input className={inputClass + " mt-2"} type="number" min="0" max="100" step="0.01" value={proposal.discountPercent} onChange={(e) => setProposal((v) => ({ ...v, discountPercent: e.target.value }))} />
+                          </label>
+                          <label className="text-xs text-[#62738B]">Tax (%)
+                            <input className={inputClass + " mt-2"} type="number" min="0" max="100" step="0.01" value={proposal.taxPercent} onChange={(e) => setProposal((v) => ({ ...v, taxPercent: e.target.value }))} />
+                          </label>
+                          <label className="text-xs text-[#62738B]">Valid until
+                            <input className={inputClass + " mt-2"} type="date" value={proposal.validUntil} onChange={(e) => setProposal((v) => ({ ...v, validUntil: e.target.value }))} />
+                          </label>
+                        </div>
+                        <div className="mt-4 space-y-2 border-t border-[#DCE4EF] pt-3 text-sm">
+                          <div className="flex justify-between"><span className="text-[#62738B]">Subtotal</span><span>{money(quotationSubtotal, currency)}</span></div>
+                          <div className="flex justify-between"><span className="text-[#62738B]">Discount</span><span>−{money(quotationDiscount, currency)}</span></div>
+                          <div className="flex justify-between"><span className="text-[#62738B]">Tax</span><span>{money(quotationTax, currency)}</span></div>
+                          <div className="flex justify-between border-t border-[#DCE4EF] pt-3 text-base font-bold"><span>Total</span><span>{money(quotationTotal, currency)}</span></div>
+                        </div>
+                        <p className="mt-3 text-[11px] leading-5 text-[#8793A4]">Enter the applicable tax rate for your transaction. Core calculates the figures you provide; it does not determine tax obligations.</p>
+                      </div>
+                    ) : (
+                      <label className="block text-xs text-[#62738B]">Scope and deliverables
+                        <textarea className={inputClass + " mt-2 min-h-28"} maxLength={20000} value={proposal.deliverables} onChange={(e) => setProposal((v) => ({ ...v, deliverables: e.target.value }))} />
+                      </label>
+                    )}
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <label className="text-xs text-[#62738B]">
-                        Timeline
-                        <input
-                          className={`${inputClass} mt-2`}
-                          maxLength={2000}
-                          value={proposal.timeline}
-                          onChange={(e) => setProposal((v) => ({ ...v, timeline: e.target.value }))}
-                        />
+                      <label className="text-xs text-[#62738B]">Timeline
+                        <input className={inputClass + " mt-2"} maxLength={2000} value={proposal.timeline} onChange={(e) => setProposal((v) => ({ ...v, timeline: e.target.value }))} placeholder="Delivery schedule or duration" />
                       </label>
-                      <label className="text-xs text-[#62738B]">
-                        Investment ({currency})
-                        <input
-                          className={`${inputClass} mt-2`}
-                          type="number"
-                          min="0.01"
-                          step="any"
-                          value={proposal.amount}
-                          onChange={(e) => setProposal((v) => ({ ...v, amount: e.target.value }))}
-                        />
-                      </label>
+                      {proposal.documentType !== "quotation" && <label className="text-xs text-[#62738B]">Investment ({currency})
+                        <input className={inputClass + " mt-2"} type="number" min="0.01" step="any" value={proposal.amount} onChange={(e) => setProposal((v) => ({ ...v, amount: e.target.value }))} />
+                      </label>}
                     </div>
-                    <label className="block text-xs text-[#62738B]">
-                      Terms
-                      <textarea
-                        className={`${inputClass} mt-2 min-h-20`}
-                        maxLength={10000}
-                        value={proposal.terms}
-                        onChange={(e) => setProposal((v) => ({ ...v, terms: e.target.value }))}
-                      />
+                    <label className="block text-xs text-[#62738B]">Terms and notes
+                      <textarea className={inputClass + " mt-2 min-h-20"} maxLength={10000} value={proposal.terms} onChange={(e) => setProposal((v) => ({ ...v, terms: e.target.value }))} placeholder="Payment terms, exclusions, assumptions…" />
                     </label>
-                    <button
-                      onClick={saveProposalRecord}
-                      className="w-full rounded-xl border border-[#DCE4EF] px-4 py-3 text-sm font-bold text-[#1B2A41] hover:bg-[#F4F7FB]"
-                    >
-                      Save proposal to pipeline
+                    <button onClick={saveProposalRecord} className="w-full rounded-xl border border-[#DCE4EF] px-4 py-3 text-sm font-bold text-[#1B2A41] hover:bg-[#F4F7FB]">
+                      Save {proposal.documentType === "quotation" ? "quotation" : "proposal"} to documents
                     </button>
-                    <button
-                      onClick={downloadProposal}
-                      className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold"
-                    >
+                    <button onClick={downloadProposal} className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold">
                       Print / Save as PDF
                     </button>
                   </div>
                 </div>
-                <div className={`${panelClass} self-start`}>
-                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#62738B]">
-                    Live preview
-                  </div>
+                <div className={panelClass + " self-start"}>
+                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#62738B]">Live preview</div>
                   <div className="mt-6 border-b border-[#DCE4EF] pb-5">
-                    <div className="text-xs font-bold tracking-[.2em] text-[#4968E8]">
-                      CORE / PROPOSAL
-                    </div>
-                    <h3 className="mt-6 text-2xl font-semibold">
-                      {proposal.project || "Project title"}
-                    </h3>
-                    <p className="mt-2 text-sm text-[#62738B]">
-                      Prepared for {proposal.client || "Client"}
-                    </p>
+                    <div className="text-xs font-bold tracking-[.2em] text-[#4968E8]">CORE / {proposal.documentType === "quotation" ? "QUOTATION" : "PROPOSAL"}</div>
+                    <h3 className="mt-6 text-2xl font-semibold">{proposal.project || "Project title"}</h3>
+                    <p className="mt-2 text-sm text-[#62738B]">Prepared for {proposal.client || "Client"}</p>
+                    {proposal.documentType === "quotation" && <p className="mt-2 text-xs text-[#62738B]">Valid until {proposal.validUntil || "To be agreed"}</p>}
                   </div>
                   <div className="py-5">
-                    <div className="text-xs font-semibold text-[#62738B]">DELIVERABLES</div>
-                    <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#62738B]">
-                      {proposal.deliverables}
-                    </p>
-                    <div className="mt-6 text-xs font-semibold text-[#62738B]">TIMELINE</div>
-                    <p className="mt-2 text-sm">{proposal.timeline}</p>
-                    <div className="mt-6 text-xs font-semibold text-[#62738B]">INVESTMENT</div>
-                    <p className="mt-2 text-3xl font-semibold text-[#4968E8]">
-                      {money(Number(proposal.amount), currency)}
-                    </p>
-                    <div className="mt-6 text-xs font-semibold text-[#62738B]">TERMS</div>
-                    <p className="mt-2 text-sm leading-6 text-[#62738B]">{proposal.terms}</p>
+                    {proposal.documentType === "quotation" ? (
+                      <>
+                        <div className="space-y-3">
+                          {(proposal.lineItems || []).filter((item) => item.description.trim()).map((item) => <div key={item.id} className="flex justify-between gap-4 border-b border-[#EEF1F5] pb-3 text-sm"><div><p className="font-medium">{item.description}</p><p className="mt-1 text-xs text-[#62738B]">{item.quantity || "0"} × {money(Number(item.unitPrice) || 0, currency)}</p></div><p className="font-semibold">{money((Number(item.quantity) || 0) * (Number(item.unitPrice) || 0), currency)}</p></div>)}
+                        </div>
+                        <div className="mt-5 ml-auto max-w-xs space-y-2 text-sm">
+                          <div className="flex justify-between"><span className="text-[#62738B]">Subtotal</span><span>{money(quotationSubtotal, currency)}</span></div>
+                          <div className="flex justify-between"><span className="text-[#62738B]">Discount</span><span>−{money(quotationDiscount, currency)}</span></div>
+                          <div className="flex justify-between"><span className="text-[#62738B]">Tax</span><span>{money(quotationTax, currency)}</span></div>
+                          <div className="flex justify-between border-t border-[#DCE4EF] pt-3 text-lg font-bold"><span>Total</span><span>{money(quotationTotal, currency)}</span></div>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="text-xs font-semibold text-[#62738B]">DELIVERABLES</div>
+                        <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#62738B]">{proposal.deliverables}</p>
+                        <div className="mt-6 text-xs font-semibold text-[#62738B]">TIMELINE</div>
+                        <p className="mt-2 text-sm">{proposal.timeline}</p>
+                        <div className="mt-6 text-xs font-semibold text-[#62738B]">INVESTMENT</div>
+                        <p className="mt-2 text-3xl font-semibold text-[#4968E8]">{money(Number(proposal.amount), currency)}</p>
+                      </>
+                    )}
+                    {proposal.terms && <><div className="mt-6 text-xs font-semibold text-[#62738B]">TERMS</div><p className="mt-2 whitespace-pre-line text-sm leading-6 text-[#62738B]">{proposal.terms}</p></>}
                   </div>
                 </div>
               </div>
