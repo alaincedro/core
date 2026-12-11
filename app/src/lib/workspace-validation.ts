@@ -44,6 +44,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
   }
   const clients = data.clients;
   const leads = data.leads === undefined ? [] : data.leads;
+  const savedProposals = data.savedProposals === undefined ? [] : data.savedProposals;
   const projects = data.projects;
   const expenses = data.expenses;
   const tasks = data.tasks === undefined ? [] : data.tasks;
@@ -54,6 +55,8 @@ export function validWorkspaceData(data: Record<string, unknown>) {
     clients.length > 500 ||
     !Array.isArray(leads) ||
     leads.length > 2_000 ||
+    !Array.isArray(savedProposals) ||
+    savedProposals.length > 2_000 ||
     projects.length > 500 ||
     expenses.length > 500 ||
     !Array.isArray(tasks) ||
@@ -69,6 +72,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
   if (
     !isUniqueIds(clients) ||
     !isUniqueIds(leads) ||
+    !isUniqueIds(savedProposals) ||
     !isUniqueIds(projects) ||
     !isUniqueIds(expenses) ||
     !isUniqueIds(tasks) ||
@@ -102,6 +106,35 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         isShortText(item.nextFollowUp, 10) &&
         (!item.nextFollowUp || Number.isFinite(Date.parse(item.nextFollowUp))) &&
         ["New", "Qualified", "Proposal", "Won", "Lost"].includes(String(item.status)),
+    )
+  )
+    return false;
+
+  if (
+    !savedProposals.every(
+      (item) =>
+        isRecord(item) &&
+        isShortText(item.client, 200) &&
+        item.client.trim().length > 0 &&
+        isShortText(item.clientEmail, 254) &&
+        isShortText(item.clientCompany, 200) &&
+        isShortText(item.contactName, 200) &&
+        isShortText(item.project, 200) &&
+        item.project.trim().length > 0 &&
+        isShortText(item.deliverables, 20_000) &&
+        item.deliverables.trim().length > 0 &&
+        isShortText(item.timeline, 2_000) &&
+        isStoredAmount(item.amount) &&
+        item.amount > 0 &&
+        isShortText(item.terms, 10_000) &&
+        currencies.has(String(item.currency)) &&
+        ["Draft", "Sent", "Accepted", "Declined"].includes(String(item.status)) &&
+        typeof item.createdAt === "string" &&
+        Number.isFinite(Date.parse(item.createdAt)) &&
+        (item.leadId === null || (typeof item.leadId === "number" && leads.some((lead) => (lead as Record<string, unknown>).id === item.leadId))) &&
+        (item.sentAt === undefined || (typeof item.sentAt === "string" && Number.isFinite(Date.parse(item.sentAt)))) &&
+        (item.status !== "Accepted" || (typeof item.projectId === "number" && projects.some((project) => (project as Record<string, unknown>).id === item.projectId) && typeof item.acceptedAt === "string" && Number.isFinite(Date.parse(item.acceptedAt)))) &&
+        (item.status === "Accepted" || (item.projectId === undefined && item.acceptedAt === undefined)),
     )
   )
     return false;
