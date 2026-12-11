@@ -41,7 +41,8 @@ export const Route = createFileRoute("/api/proposals/public")({
           await database.prepare(
             "UPDATE shared_proposals SET viewed_at=COALESCE(viewed_at,datetime('now')),view_count=view_count+1 WHERE token_hash=? AND revoked_at IS NULL AND expires_at>?",
           ).bind(tokenHash, Math.floor(Date.now() / 1000)).run();
-          return json({ proposal, status: share.response_status || "pending", expiresAt: share.expires_at });
+          const { clientEmail: _privateClientEmail, ...publicProposal } = proposal;
+          return json({ proposal: publicProposal, status: share.response_status || "pending", expiresAt: share.expires_at });
         } catch {
           return json({ error: "The proposal service is temporarily unavailable." }, 503);
         }
@@ -112,7 +113,7 @@ export const Route = createFileRoute("/api/proposals/public")({
             const leads = Array.isArray(data.leads) ? data.leads as Record<string, unknown>[] : [];
             const clientName = String(snapshot.contactName || snapshot.client || "Client");
             const clientCompany = String(snapshot.clientCompany || snapshot.client || "");
-            const clientEmail = "";
+            const clientEmail = String(snapshot.clientEmail || "");
             const existingClient = clients.find((client) =>
               (clientEmail && String(client.email || "").toLowerCase() === clientEmail.toLowerCase()) ||
               (String(client.name || "").toLowerCase() === clientName.toLowerCase() && String(client.company || "").toLowerCase() === clientCompany.toLowerCase()),
