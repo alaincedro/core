@@ -147,7 +147,7 @@ The platform should add configurable industry workflows on top of shared records
 - Scale only after real customer activation, repeat use, retention and unit economics are demonstrated.
 
 
-## 10. Black platform administration manual
+## 9. Black platform administration manual
 
 Black is the private platform-owner control room at `/black`. It is not a customer workspace and must never link administrators into, or expose the contents of, a customer's workspace. It manages platform-level identity metadata, product readiness and release guidance only.
 
@@ -190,7 +190,7 @@ Black is the private platform-owner control room at `/black`. It is not a custom
 - Keep error responses useful but generic; retain diagnostic details in protected server logs.
 - Keep account and organization listings paginated or bounded, and avoid exposing unnecessary personal data.
 
-## 11. Product state and release acceptance
+## 10. Product state and release acceptance
 
 Use one definition everywhere:
 
@@ -201,7 +201,7 @@ Use one definition everywhere:
 
 Before moving a capability to Live, verify code review, typecheck, tests, production build, migration safety, restore point, deployment, endpoint smoke checks, authorization behavior and any real-world integration acceptance. Update the inventory and documentation only after the evidence exists.
 
-## 12. Finished-platform operating model
+## 11. Finished-platform operating model
 
 The completed Core platform should behave as one connected operating system:
 
@@ -209,7 +209,7 @@ The completed Core platform should behave as one connected operating system:
 
 The platform should provide guided setup, contextual next actions, reusable customer identity, configurable workflows, auditable status changes, permissioned integrations, traceable reporting, data export and clear account lifecycle controls. Industry templates should configure the shared system rather than fork its underlying customer, project, order and payment records.
 
-## 13. Release management checklist
+## 12. Release management checklist
 
 Before any feature is marked Live:
 
@@ -222,6 +222,6 @@ Before any feature is marked Live:
 - External services are tested only when the required owner-controlled credentials and approvals exist.
 - Documentation and this feature inventory are updated to match the real release.
 
-## 10. Operating rule
+## 13. Operating rule
 
 The Black control room tracks platform-level delivery and readiness. Customer organizations manage their own business operations inside their workspaces. Keep those responsibilities separate, preserve customer data isolation, and never label a planned or partially configured capability as live.
