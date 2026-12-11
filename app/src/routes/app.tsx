@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CURRENCIES, type Currency } from "@/lib/currencies";
 import {
   calculatePricing,
@@ -123,6 +123,9 @@ function Workspace() {
   const [accountServices, setAccountServices] = useState(false);
   const [cloudReady, setCloudReady] = useState(false);
   const [cloudResolved, setCloudResolved] = useState(false);
+  const [cloudConflict, setCloudConflict] = useState(false);
+  const [backupExported, setBackupExported] = useState(false);
+  const cloudVersionRef = useRef<number | null>(null);
   const [cloudStatus, setCloudStatus] = useState("Checking account and cloud storage…");
   const [rateInputs, setRateInputs] = useState({
     monthlyPay: "4200",
@@ -292,6 +295,17 @@ function Workspace() {
             );
             return;
           }
+          cloudVersionRef.current = Number.isSafeInteger(cloud.version) ? cloud.version : 1;
+          const localRaw = localStorage.getItem(`core-workspace-v2:${payload.user.id}`);
+          if (localRaw) {
+            let localCopy: unknown;
+            try { localCopy = JSON.parse(localRaw); } catch { localCopy = null; }
+            if (validWorkspaceData(localCopy as Record<string, unknown>) && JSON.stringify(localCopy) !== JSON.stringify(cloud.data)) {
+              setCloudConflict(true);
+              setCloudStatus("This device and cloud have different saved versions. Both copies are preserved; choose which one to keep.");
+              return;
+            }
+          }
           const data = cloud.data;
           setLocalDataValid(true);
           setClients(data.clients);
@@ -347,10 +361,19 @@ function Workspace() {
           const upload = await fetch("/api/workspace", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ data: local }),
+            body: JSON.stringify({ data: local, expectedVersion: null }),
           });
-          if (!upload.ok)
-            throw new Error("Could not move this browser's workspace to your cloud account.");
+          const uploaded = await upload.json();
+          if (!upload.ok) {
+            if (upload.status === 409) {
+              cloudVersionRef.current = Number.isSafeInteger(uploaded.currentVersion) ? uploaded.currentVersion : null;
+              setCloudConflict(true);
+              setCloudStatus("A cloud workspace appeared while this device was connecting. Your device copy was preserved.");
+              return;
+            }
+            throw new Error(uploaded.error || "Could not move this browser's workspace to your cloud account.");
+          }
+          cloudVersionRef.current = Number.isSafeInteger(uploaded.version) ? uploaded.version : 1;
         }
         canSync = true;
         if (active) setCloudStatus("Cloud workspace connected · Changes sync automatically.");
@@ -380,6 +403,7 @@ function Workspace() {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            expectedVersion: cloudVersionRef.current,
             data: {
               clients,
               projects,
@@ -394,12 +418,20 @@ function Workspace() {
             },
           }),
         });
+        const saved = await response.json();
+        if (response.status === 409) {
+          setCloudReady(false);
+          setCloudConflict(true);
+          setCloudStatus("A newer workspace was saved on another device. This device's copy is safe locally; choose which version to keep.");
+          return;
+        }
         if (!response.ok)
           throw new Error(
             response.status === 413
               ? "Cloud workspace limit reached. Export a backup before removing older records."
-              : "Cloud sync failed. Your browser copy is still saved.",
+              : saved.error || "Cloud sync failed. Your browser copy is still saved.",
           );
+        cloudVersionRef.current = Number.isSafeInteger(saved.version) ? saved.version : cloudVersionRef.current;
         setCloudStatus("Cloud workspace connected · All changes saved.");
       } catch (error) {
         setCloudStatus(
@@ -707,7 +739,41 @@ function Workspace() {
     link.download = `core-backup-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(url);
+    setBackupExported(true);
     setNotice("Workspace backup downloaded. Keep it somewhere private and secure.");
+  }
+
+  async function keepDeviceWorkspace() {
+    if (!cloudConflict || !account) return;
+    if (!confirm("Replace the cloud workspace with the copy saved on this device? Other device changes may be overwritten. Download a backup first.")) return;
+    try {
+      const latest = await fetch("/api/workspace", { cache: "no-store" });
+      if (!latest.ok) throw new Error("Could not check the latest cloud version.");
+      const current = await latest.json();
+      const response = await fetch("/api/workspace", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          expectedVersion: current.version ?? null,
+          data: { clients, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, currency, rateInputs, proposal },
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not save this device's copy.");
+      cloudVersionRef.current = result.version;
+      setCloudConflict(false);
+      setCloudReady(true);
+      setCloudStatus("Cloud workspace connected · This device's copy is now saved.");
+      setNotice("Your device copy replaced the previous cloud version.");
+    } catch (error) {
+      setCloudStatus(error instanceof Error ? error.message : "Could not resolve the workspace conflict.");
+    }
+  }
+
+  function useCloudWorkspace() {
+    if (!cloudConflict || !backupExported || !account) return;
+    localStorage.removeItem(`core-workspace-v2:${account.id}`);
+    window.location.reload();
   }
 
   async function importWorkspace(file?: File) {
@@ -904,6 +970,18 @@ function Workspace() {
             <span className="font-semibold text-[#4968E8]">{account ? "Cloud workspace." : "Local workspace."}</span>{" "}{cloudStatus} <span className="text-[#65758B]">Keep a backup of important records.</span>
           </div>
           <div id="workspace-content" className="mx-auto max-w-[1320px] px-5 py-7 pb-28 sm:px-8 lg:px-10 lg:py-9 lg:pb-12">
+            {cloudConflict && (
+              <section role="alert" className="mb-6 rounded-2xl border border-[#D8A34A]/50 bg-[#FFF9ED] p-4 sm:p-5">
+                <h2 className="text-sm font-semibold text-[#68450C]">Two versions of this workspace were found</h2>
+                <p className="mt-1 max-w-3xl text-xs leading-5 text-[#765B2D]">Core has kept the copy on this device and the cloud copy separate. Download a backup before choosing. You can then keep this device's version or load the latest cloud version.</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button onClick={exportWorkspace} className="min-h-10 rounded-xl border border-[#D8A34A]/60 bg-white px-4 text-xs font-semibold text-[#68450C]">Download device backup</button>
+                  <button onClick={() => void keepDeviceWorkspace()} className="min-h-10 rounded-xl bg-[#68450C] px-4 text-xs font-semibold text-white">Keep this device's version</button>
+                  <button onClick={useCloudWorkspace} disabled={!backupExported} className="min-h-10 rounded-xl border border-[#D8A34A]/60 bg-white px-4 text-xs font-semibold text-[#68450C] disabled:cursor-not-allowed disabled:opacity-45">Use cloud version</button>
+                </div>
+                {!backupExported && <p className="mt-2 text-[11px] text-[#765B2D]">Download the device backup before loading the cloud version.</p>}
+              </section>
+            )}
             <div role="status" aria-live="polite" className="mb-6 flex items-start gap-3 rounded-xl border border-[#DCE4EF] bg-white px-4 py-3 text-xs leading-5 text-[#62738B] shadow-[0_2px_8px_rgba(28,48,82,.025)]">
               <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#EEF1FF] text-xs font-bold text-[#4968E8]">i</span>
               <span>{notice}</span>
