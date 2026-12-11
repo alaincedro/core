@@ -3255,8 +3255,6 @@ function Workspace() {
                         setPaymentRecords([]);
                         setNotificationReadIds([]);
                         setMutedNotificationCategories([]);
-       setNotificationReadIds([]);
-       setMutedNotificationCategories([]);
                         setRateInputs({
                           monthlyPay: "4200",
                           expenses: "650",
