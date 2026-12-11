@@ -123,6 +123,7 @@ function Workspace() {
   const [account, setAccount] = useState<SignedInAccount | null>(null);
   const [accountServices, setAccountServices] = useState(false);
   const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [activeOrganizationId, setActiveOrganizationId] = useState("");
   const [organizationModalOpen, setOrganizationModalOpen] = useState(false);
   const [organizationSaving, setOrganizationSaving] = useState(false);
   const [organizationError, setOrganizationError] = useState("");
@@ -166,6 +167,9 @@ function Workspace() {
     terms: "",
   });
   const [notice, setNotice] = useState("Loading your workspace…");
+  const activeOrganization = organizations.find((organization) => organization.id === activeOrganizationId) ?? null;
+  const workspaceStorageKey = (organizationId = activeOrganizationId) =>
+    `core-workspace-v2:${account?.id || ""}:${organizationId}`;
 
   useEffect(() => {
     let active = true;
@@ -203,7 +207,15 @@ function Workspace() {
     fetch("/api/organizations", { cache: "no-store" }).then(async (response) => {
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Organizations could not be loaded.");
-      if (active) setOrganizations(Array.isArray(payload.organizations) ? payload.organizations : []);
+      if (active) {
+        const list = Array.isArray(payload.organizations) ? payload.organizations as Organization[] : [];
+        setOrganizations(list);
+        const savedSelection = localStorage.getItem(`core-active-organization:${account.id}`);
+        const selected = list.find((organization) => organization.id === savedSelection)
+          ?? list.find((organization) => organization.isPersonal)
+          ?? list[0];
+        if (selected) setActiveOrganizationId(selected.id);
+      }
     }).catch((error) => { if (active) setOrganizationError(error instanceof Error ? error.message : "Organizations could not be loaded."); });
     return () => { active = false; };
   }, [accessChecked, account?.id]);
@@ -216,16 +228,40 @@ function Workspace() {
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Organization could not be created.");
       setOrganizations((current) => [...current, payload.organization].sort((a, b) => Number(b.isPersonal) - Number(a.isPersonal) || a.name.localeCompare(b.name)));
-      setNewOrganization({ name: "", type: "business", industry: "" }); setOrganizationModalOpen(false); setNotice("Organization created.");
+      setNewOrganization({ name: "", type: "business", industry: "" });
+      setOrganizationModalOpen(false);
+      switchOrganization(payload.organization.id);
+      setNotice("Organization created.");
     } catch (error) { setOrganizationError(error instanceof Error ? error.message : "Organization could not be created."); }
     finally { setOrganizationSaving(false); }
   }
 
+  function switchOrganization(organizationId: string) {
+    if (!organizationId || organizationId === activeOrganizationId) {
+      setOrganizationModalOpen(false);
+      return;
+    }
+    if (!organizations.some((organization) => organization.id === organizationId)) return;
+    if (account) localStorage.setItem(`core-active-organization:${account.id}`, organizationId);
+    setCloudReady(false);
+    setCloudResolved(false);
+    setCloudConflict(false);
+    setSyncFailed(false);
+    setLocalDataValid(true);
+    cloudVersionRef.current = null;
+    setReady(false);
+    setActiveOrganizationId(organizationId);
+    setOrganizationModalOpen(false);
+    setNotice("Switching workspace…");
+  }
+
   useEffect(() => {
-    if (!accessChecked) return;
+    if (!accessChecked || !activeOrganizationId) return;
     try {
-      const workspaceKey = `core-workspace-v2:${account?.id || ""}`;
-      const raw = localStorage.getItem(workspaceKey);
+      const workspaceKey = workspaceStorageKey();
+      const legacyPersonalKey = `core-workspace-v2:${account?.id || ""}`;
+      const raw = localStorage.getItem(workspaceKey)
+        ?? (activeOrganization?.isPersonal ? localStorage.getItem(legacyPersonalKey) : null);
       if (raw) {
         const data = JSON.parse(raw);
         if (!validWorkspaceData(data)) {
@@ -255,13 +291,13 @@ function Workspace() {
     } finally {
       setReady(true);
     }
-  }, [accessChecked, account?.id]);
+  }, [accessChecked, account?.id, activeOrganizationId, organizations.length]);
 
   useEffect(() => {
-    if (!ready || !cloudResolved || !localDataValid) return;
+    if (!ready || !cloudResolved || !localDataValid || !activeOrganizationId) return;
     try {
       localStorage.setItem(
-        `core-workspace-v2:${account?.id || ""}`,
+        `core-workspace-v2:${account?.id || ""}:${activeOrganizationId}`,
         JSON.stringify({
           clients,
           projects,
@@ -293,6 +329,7 @@ function Workspace() {
     localDataValid,
     cloudResolved,
     account?.id,
+    activeOrganizationId,
   ]);
 
   useEffect(() => {
@@ -315,7 +352,7 @@ function Workspace() {
   }, [cloudReady]);
 
   useEffect(() => {
-    if (!ready || !accessChecked) return;
+    if (!ready || !accessChecked || !activeOrganizationId) return;
     let active = true;
     let canSync = false;
     async function connectCloud() {
@@ -335,7 +372,7 @@ function Workspace() {
         const payload = await response.json();
         if (!payload.user || !active) return;
         setAccount(payload.user);
-        const cloudResponse = await fetch("/api/workspace", { cache: "no-store" });
+        const cloudResponse = await fetch(`/api/workspace?organizationId=${encodeURIComponent(activeOrganizationId)}`, { cache: "no-store" });
         if (!cloudResponse.ok)
           throw new Error("Your account is signed in, but cloud storage is unavailable.");
         const cloud = await cloudResponse.json();
@@ -347,7 +384,8 @@ function Workspace() {
             return;
           }
           cloudVersionRef.current = Number.isSafeInteger(cloud.version) ? cloud.version : 1;
-          const localRaw = localStorage.getItem(`core-workspace-v2:${payload.user.id}`);
+          const localRaw = localStorage.getItem(workspaceStorageKey(activeOrganizationId))
+            ?? (activeOrganization?.isPersonal ? localStorage.getItem(`core-workspace-v2:${payload.user.id}`) : null);
           if (localRaw) {
             let localCopy: unknown;
             try { localCopy = JSON.parse(localRaw); } catch { localCopy = null; }
@@ -375,7 +413,8 @@ function Workspace() {
           if (data.rateInputs) setRateInputs(data.rateInputs);
           if (data.proposal) setProposal(data.proposal);
         } else {
-          let rawLocal = localStorage.getItem(`core-workspace-v2:${payload.user.id}`);
+          let rawLocal = localStorage.getItem(workspaceStorageKey(activeOrganizationId))
+            ?? (activeOrganization?.isPersonal ? localStorage.getItem(`core-workspace-v2:${payload.user.id}`) : null);
           if (!rawLocal) {
             const legacyLocal = localStorage.getItem("core-workspace-v2");
             if (legacyLocal && confirm("A workspace from before account sign-in was found on this device. Does this data belong to you? Choose OK to import it into your private account, or Cancel to keep it separate.")) {
@@ -417,7 +456,7 @@ function Workspace() {
           const upload = await fetch("/api/workspace", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ data: local, expectedVersion: null }),
+            body: JSON.stringify({ data: local, expectedVersion: null, organizationId: activeOrganizationId }),
           });
           const uploaded = await upload.json();
           if (!upload.ok) {
@@ -455,7 +494,7 @@ function Workspace() {
     return () => {
       active = false;
     };
-  }, [ready, accessChecked, connectionRetryNonce]);
+  }, [ready, accessChecked, connectionRetryNonce, activeOrganizationId]);
 
   useEffect(() => {
     if (!ready || !cloudReady || !account || !networkOnline) return;
@@ -465,6 +504,7 @@ function Workspace() {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            organizationId: activeOrganizationId,
             expectedVersion: cloudVersionRef.current,
             data: {
               clients,
@@ -523,6 +563,7 @@ function Workspace() {
     account,
     networkOnline,
     syncRetryNonce,
+    activeOrganizationId,
   ]);
 
   const pricing = calculatePricing({
@@ -782,7 +823,7 @@ function Workspace() {
   }
   function exportWorkspace() {
     if (!localDataValid && account) {
-      const raw = localStorage.getItem(`core-workspace-v2:${account.id}`);
+      const raw = localStorage.getItem(workspaceStorageKey());
       if (raw) {
         const url = URL.createObjectURL(new Blob([raw], { type: "application/json" }));
         const link = document.createElement("a");
@@ -828,13 +869,14 @@ function Workspace() {
     if (!cloudConflict || !account) return;
     if (!confirm("Replace the cloud workspace with the copy saved on this device? Other device changes may be overwritten. Download a backup first.")) return;
     try {
-      const latest = await fetch("/api/workspace", { cache: "no-store" });
+      const latest = await fetch(`/api/workspace?organizationId=${encodeURIComponent(activeOrganizationId)}`, { cache: "no-store" });
       if (!latest.ok) throw new Error("Could not check the latest cloud version.");
       const current = await latest.json();
       const response = await fetch("/api/workspace", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          organizationId: activeOrganizationId,
           expectedVersion: current.version ?? null,
           data: { clients, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, currency, rateInputs, proposal },
         }),
@@ -853,7 +895,7 @@ function Workspace() {
 
   function useCloudWorkspace() {
     if (!cloudConflict || !backupExported || !account) return;
-    localStorage.removeItem(`core-workspace-v2:${account.id}`);
+    localStorage.removeItem(workspaceStorageKey());
     window.location.reload();
   }
 
@@ -1037,7 +1079,7 @@ function Workspace() {
               <p className="mt-0.5 hidden text-xs text-[#65758B] sm:block">A clearer view of the business behind your work.</p>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
-              <button onClick={() => { setOrganizationError(""); setOrganizationModalOpen(true); }} className="min-h-10 rounded-xl border border-[#DCE4EF] bg-white px-3 text-xs font-semibold text-[#40516A] hover:bg-[#F7F9FC]">Organizations{organizations.length > 1 ? " · " + organizations.length : ""}</button>
+              <button onClick={() => { setOrganizationError(""); setOrganizationModalOpen(true); }} className="min-h-10 rounded-xl border border-[#DCE4EF] bg-white px-3 text-xs font-semibold text-[#40516A] hover:bg-[#F7F9FC]">{activeOrganization?.name || "Organizations"}{organizations.length > 1 ? " · " + organizations.length : ""}</button>
               <button onClick={() => setSection("Projects")} className="fos-primary-button min-h-10 rounded-xl px-4 text-xs">
                 <span aria-hidden="true" className="text-base leading-none">+</span><span className="hidden sm:inline">New project</span><span className="sm:hidden">New</span>
               </button>
@@ -1048,7 +1090,7 @@ function Workspace() {
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#142238]/45 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setOrganizationModalOpen(false); }}>
               <section role="dialog" aria-modal="true" aria-labelledby="organization-dialog-title" className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
                 <div className="flex items-start justify-between gap-4"><div><h2 id="organization-dialog-title" className="text-lg font-semibold">Organizations</h2><p className="mt-1 text-xs text-[#65758B]">Separate spaces for the businesses and teams you manage.</p></div><button onClick={() => setOrganizationModalOpen(false)} className="h-9 w-9 rounded-lg border border-[#DCE4EF]" aria-label="Close">×</button></div>
-                <div className="mt-5 space-y-2">{organizations.map((org) => <div key={org.id} className="flex items-center justify-between rounded-xl border border-[#E4EAF2] px-4 py-3"><div><p className="text-sm font-semibold">{org.name}</p><p className="mt-0.5 text-xs capitalize text-[#65758B]">{org.isPersonal ? "Personal workspace" : org.type.replace("-", " ")} · {org.role}</p></div>{org.isPersonal && <span className="rounded-full bg-[#EEF1FF] px-2.5 py-1 text-[10px] font-semibold text-[#4968E8]">Personal</span>}</div>)}</div>
+                <div className="mt-5 space-y-2">{organizations.map((org) => <button type="button" key={org.id} onClick={() => switchOrganization(org.id)} aria-pressed={activeOrganizationId === org.id} className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition ${activeOrganizationId === org.id ? "border-[#4968E8] bg-[#F2F4FF]" : "border-[#E4EAF2] hover:bg-[#F7F9FC]"}`}><div><p className="text-sm font-semibold">{org.name}</p><p className="mt-0.5 text-xs capitalize text-[#65758B]">{org.isPersonal ? "Personal workspace" : org.type.replace("-", " ")} · {org.role}</p></div><span className="flex items-center gap-2">{activeOrganizationId === org.id && <span className="text-[10px] font-semibold text-[#4968E8]">Active</span>}{org.isPersonal && <span className="rounded-full bg-[#EEF1FF] px-2.5 py-1 text-[10px] font-semibold text-[#4968E8]">Personal</span>}</span></button>)}</div>
                 <div className="mt-6 border-t border-[#E4EAF2] pt-5"><h3 className="text-sm font-semibold">Create an organization</h3>
                   <label className="mt-3 block text-xs font-medium text-[#52627A]">Name<input value={newOrganization.name} onChange={(event) => setNewOrganization((v) => ({ ...v, name: event.target.value }))} maxLength={80} placeholder="e.g. Acme Studio" className="fos-field mt-1 w-full" /></label>
                   <div className="mt-3 grid grid-cols-2 gap-3"><label className="text-xs font-medium text-[#52627A]">Type<select value={newOrganization.type} onChange={(event) => setNewOrganization((v) => ({ ...v, type: event.target.value }))} className="fos-field mt-1 w-full"><option value="business">Business</option><option value="agency">Agency</option><option value="nonprofit">Nonprofit</option><option value="education">Education</option><option value="public-sector">Public sector</option><option value="team">Team</option></select></label><label className="text-xs font-medium text-[#52627A]">Industry<input value={newOrganization.industry} onChange={(event) => setNewOrganization((v) => ({ ...v, industry: event.target.value }))} maxLength={80} placeholder="Optional" className="fos-field mt-1 w-full" /></label></div>
@@ -2479,7 +2521,7 @@ function Workspace() {
                       if (
                         confirm("Clear all records in this account workspace? This cannot be undone. Export a backup first if you may need these records.")
                       ) {
-                        localStorage.removeItem(`core-workspace-v2:${account?.id || ""}`);
+                        localStorage.removeItem(workspaceStorageKey());
                         localStorage.removeItem("core-demo-v1");
                         setLocalDataValid(true);
                         setClients([]);
