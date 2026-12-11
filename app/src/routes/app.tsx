@@ -180,6 +180,7 @@ function Workspace() {
   const [backupExported, setBackupExported] = useState(false);
   const [networkOnline, setNetworkOnline] = useState(true);
   const [syncFailed, setSyncFailed] = useState(false);
+  const [localRecoveryFailed, setLocalRecoveryFailed] = useState(false);
   const [syncRetryNonce, setSyncRetryNonce] = useState(0);
   const [connectionRetryNonce, setConnectionRetryNonce] = useState(0);
   const cloudVersionRef = useRef<number | null>(null);
@@ -429,6 +430,7 @@ function Workspace() {
     setCloudResolved(false);
     setCloudConflict(false);
     setSyncFailed(false);
+    setLocalRecoveryFailed(false);
     setLocalDataValid(true);
     cloudVersionRef.current = null;
     setReady(false);
@@ -517,8 +519,9 @@ function Workspace() {
           proposal,
         }),
       );
+      setLocalRecoveryFailed(false);
     } catch {
-      setSyncFailed(true);
+      setLocalRecoveryFailed(true);
       setCloudStatus("This browser could not save its local recovery copy. Free storage space before continuing.");
     }
   }, [
@@ -1910,10 +1913,11 @@ function Workspace() {
                 {!backupExported && <p className="mt-2 text-[11px] text-[#765B2D]">Download the device backup before loading the cloud version.</p>}
               </section>
             )}
-            <section role="status" aria-live="polite" className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${!networkOnline || syncFailed ? "border-[#E6C7A1] bg-[#FFF9ED] text-[#765B2D]" : cloudReady ? "border-[#CDE4D7] bg-[#F1F8F3] text-[#315E43]" : "border-[#DCE4EF] bg-white text-[#62738B]"}`}>
+            <section role="status" aria-live="polite" className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${!networkOnline || syncFailed || localRecoveryFailed ? "border-[#E6C7A1] bg-[#FFF9ED] text-[#765B2D]" : cloudReady ? "border-[#CDE4D7] bg-[#F1F8F3] text-[#315E43]" : "border-[#DCE4EF] bg-white text-[#62738B]"}`}>
               <div className="min-w-0">
-                <p className="font-semibold">{!networkOnline ? "Offline" : syncFailed ? "Sync needs attention" : cloudReady ? "Cloud sync active" : "Connecting to cloud"}</p>
+                <p className="font-semibold">{!networkOnline ? "Offline" : syncFailed || localRecoveryFailed ? "Sync needs attention" : cloudReady ? "Cloud sync active" : "Connecting to cloud"}</p>
                 <p className="mt-1 leading-5">{cloudStatus}</p>
+                {localRecoveryFailed && <p className="mt-1 font-semibold">Local recovery copy unavailable. Cloud sync status does not change this warning.</p>}
               </div>
               <button type="button" onClick={() => { if (cloudReady) setSyncRetryNonce((value) => value + 1); else setConnectionRetryNonce((value) => value + 1); }} disabled={!networkOnline || cloudConflict} className="min-h-9 shrink-0 rounded-lg border border-current/25 bg-white/70 px-3 font-semibold disabled:cursor-not-allowed disabled:opacity-45">Retry sync</button>
             </section>
