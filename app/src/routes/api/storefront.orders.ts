@@ -90,6 +90,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
           const paymentStatus = body?.paymentStatus === "confirmed" || body?.paymentStatus === "unpaid" ? body.paymentStatus : "";
           const fulfillmentStatus = ["pending", "fulfilled", "cancelled"].includes(String(body?.fulfillmentStatus)) ? String(body?.fulfillmentStatus) : "";
           const paymentReference = typeof body?.paymentReference === "string" ? body.paymentReference.trim() : "";
+          const linkCustomer = body?.linkCustomer === true;
           if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !/^ord_[a-f0-9-]{36}$/.test(orderId) || (!paymentStatus && !fulfillmentStatus && !linkCustomer)) return json({ error: "Choose a valid order update." }, 400);
           if (linkCustomer) {
             const membership = await db().prepare(
