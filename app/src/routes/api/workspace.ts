@@ -83,7 +83,6 @@ export const Route = createFileRoute("/api/workspace")({
               .first<{ role: string }>();
             if (!membership) return json({ error: "You do not have access to this organization." }, 403);
           }
-          const workspaceTable = organizationId ? "organization_workspaces" : "workspaces";
           const saved = organizationId
             ? expectedVersion === null
               ? await database
