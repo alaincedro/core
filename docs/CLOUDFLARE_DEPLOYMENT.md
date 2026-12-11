@@ -27,15 +27,22 @@ Never commit these values or place them in client-side code.
 
 ## Deploy
 
-After the D1 database and the three Cloudflare environment secrets are configured, open Actions → Deploy Core to Cloudflare → Run workflow. The current workflow is manually triggered (`workflow_dispatch`); changes under `app/` do not automatically deploy unless the workflow is run.
+The `Deploy Core to Cloudflare` workflow supports both manual `workflow_dispatch` and automatic deployment on pushes to `main` that change `app/**` or the deployment workflow. It builds the app, typechecks it, guards against destructive SQL, records a D1 restore point, applies migrations and deploys the Worker.
 
-The current workflow applies the checked-in additive D1 migrations before deploying the Worker. Account email goes through Resend from `Core <no-reply@crt.rw>` (`MAIL_FROM`, set by the workflow). `RESEND_API_KEY` is a Worker secret on `core-crt`, added in the Cloudflare dashboard and kept across deploys; sign-up, magic links and password reset stay off until it is set.
+The workflow sets `MAIL_FROM` to `Core <no-reply@crt.rw>`. `RESEND_API_KEY` is a Worker secret managed separately in Cloudflare. The actual email-link state should be checked through `/api/system/status`; do not assume delivery is configured or verified from source code alone.
 
-## Data migration and cutover
+## Current storage bindings
 
-This workflow provisions a fresh D1 database and applies the schema. It does not copy production user records from the previous host. Before switching users to `core.crt.rw`, export and securely migrate any records that must be retained, verify authentication/email delivery, and test the production workspace. Keep the old site available until the new deployment is verified.
+- D1 is configured as `DB`.
+- R2 is currently disabled in `app/app.manifest.json`; the production workflow does not add an R2 bucket binding. Durable project/customer file attachments must wait until the bucket is provisioned and the deploy workflow has a verified binding.
+- KV and Durable Objects are not enabled.
+
+## Data migration and recovery
+
+The workflow applies checked-in additive D1 migrations. Before any schema change, review migration safety and preserve the pre-deploy D1 restore point. Do not assume data from a previous host has been migrated. Keep backups and verify recovery procedures before production cutover.
 
 ## Current limitations
 
-- Paddle credentials and webhook configuration are not yet included in the deployment workflow. Billing must remain disabled until those are migrated and tested.
-- Do not add the previous host's database credentials to GitHub unless they are confirmed valid and a controlled export is available.
+- Paddle credentials and webhook configuration are not yet part of the deployment workflow. Billing must remain disabled until provider and owner readiness gates pass.
+- The full two-account browser acceptance flow has not yet been verified.
+- Do not add previous-host database credentials to GitHub unless they are confirmed valid and a controlled export is available.
