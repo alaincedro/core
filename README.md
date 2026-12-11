@@ -29,7 +29,7 @@ The current product is strongest as a client-to-project delivery workspace. The 
 ## Project structure
 
 - `app/` — application source, routes, UI, migrations and workspace packages.
-- `docs/` — product strategy, experience standards, research and execution.
+- `docs/` — product strategy, experience standards, research, execution and the workspace information architecture (`CORE_INFORMATION_ARCHITECTURE.md`).
 - `.github/workflows/` — source validation and Cloudflare deployment automation.
 
 ## Local development

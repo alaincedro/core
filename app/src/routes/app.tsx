@@ -853,17 +853,30 @@ function Workspace() {
   const activeProjects = projects.filter((p) => p.status !== "Completed").length;
   const activeTimer = timeEntries.find((entry) => !entry.endedAt) ?? null;
   const nav = [
-    { label: "My Day", target: "Today", icon: "home" },
-    { label: "Leads", target: "Leads", icon: "clients" },
-    { label: "Clients", target: "Clients", icon: "clients" },
-    { label: "History", target: "History", icon: "documents" },
-    { label: "Projects", target: "Projects", icon: "projects" },
-    { label: "Tasks", target: "Tasks", icon: "tasks" },
-    { label: "Money", target: "Time & Profit", icon: "money" },
-    { label: "Documents", target: "Proposals", icon: "documents" },
-    { label: "Commerce", target: "Commerce", icon: "commerce" },
-    { label: "More tools", target: "More", icon: "more" },
+    { group: "OVERVIEW", label: "My Day", target: "Today", icon: "home" },
+    { group: "CUSTOMERS", label: "Leads", target: "Leads", icon: "clients" },
+    { group: "CUSTOMERS", label: "Clients", target: "Clients", icon: "clients" },
+    { group: "CUSTOMERS", label: "Documents", target: "Proposals", icon: "documents" },
+    { group: "CUSTOMERS", label: "Activity", target: "History", icon: "documents" },
+    { group: "DELIVERY", label: "Projects", target: "Projects", icon: "projects" },
+    { group: "DELIVERY", label: "Tasks", target: "Tasks", icon: "tasks" },
+    { group: "BUSINESS", label: "Money", target: "Time & Profit", icon: "money" },
+    { group: "BUSINESS", label: "Commerce", target: "Commerce", icon: "commerce" },
+    { group: "SETUP", label: "More tools", target: "More", icon: "more" },
   ] as const;
+  const sectionDescriptions: Record<string, string> = {
+    Today: "Your next actions, follow-ups and work that needs attention.",
+    Leads: "Track potential customers and move the right opportunities forward.",
+    Clients: "Keep customer details, relationships and work history together.",
+    History: "See the activity and decisions recorded across this workspace.",
+    Projects: "Plan delivery, budgets, milestones and client commitments.",
+    Tasks: "Know what needs doing, who owns it and when it is due.",
+    "Time & Profit": "Understand time, costs, payments and project contribution.",
+    Pricing: "Set a sustainable rate and estimate project pricing.",
+    Proposals: "Prepare proposals and quotations, then track client decisions.",
+    Commerce: "Manage products, storefront orders, payment records and fulfilment.",
+    More: "Manage the tools and settings that support your workspace.",
+  };
   const activeNavTarget = section === "Today" ? "Today"
     : section === "Leads" ? "Leads"
     : section === "Clients" ? "Clients"
@@ -1902,14 +1915,19 @@ function Workspace() {
             <BrandLogo markSize={38} />
           </a>
           <div className="mb-3 px-3 text-xs font-bold uppercase tracking-[.16em] text-[#65758B]">WORKSPACE</div>
-          <nav className="space-y-1" aria-label="Workspace navigation">
-            {nav.map((item) => (
-              <button key={item.label} onClick={() => setSection(item.target)} aria-current={activeNavTarget === item.target ? "page" : undefined}
-                className={`group flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm transition-colors ${activeNavTarget === item.target ? "bg-[#EEF1FF] font-semibold text-[#3F5EDB]" : "text-[#62738B] hover:bg-[#F4F7FB] hover:text-[#1B2A41]"}`}>
-                <span className={`grid h-8 w-8 place-items-center rounded-lg ${activeNavTarget === item.target ? "bg-white text-[#4968E8] shadow-sm" : "bg-[#F4F7FB] text-[#62738B] group-hover:bg-white"}`}><WorkspaceIcon name={item.icon} /></span>
-                {item.label}
-                {activeNavTarget === item.target && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#4968E8]" />}
-              </button>
+          <nav className="space-y-3" aria-label="Workspace navigation">
+            {nav.map((item, index) => (
+              <div key={item.target}>
+                {(index === 0 || nav[index - 1].group !== item.group) && (
+                  <div className={`px-3 pb-1.5 text-[10px] font-bold tracking-[.14em] text-[#9AA5B5] ${index === 0 ? "" : "pt-2"}`}>{item.group}</div>
+                )}
+                <button onClick={() => setSection(item.target)} aria-current={activeNavTarget === item.target ? "page" : undefined}
+                  className={`group flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm transition-colors ${activeNavTarget === item.target ? "bg-[#EEF1FF] font-semibold text-[#3F5EDB]" : "text-[#62738B] hover:bg-[#F4F7FB] hover:text-[#1B2A41]"}`}>
+                  <span className={`grid h-8 w-8 place-items-center rounded-lg ${activeNavTarget === item.target ? "bg-white text-[#4968E8] shadow-sm" : "bg-[#F4F7FB] text-[#62738B] group-hover:bg-white"}`}><WorkspaceIcon name={item.icon} /></span>
+                  {item.label}
+                  {activeNavTarget === item.target && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#4968E8]" />}
+                </button>
+              </div>
             ))}
           </nav>
           <div className="mt-auto rounded-2xl border border-[#DCE4EF] bg-[#F7F9FC] p-4">
@@ -1923,7 +1941,7 @@ function Workspace() {
             <div className="min-w-0">
               <a href="/app" className="mb-1 inline-flex lg:hidden" aria-label="Go to workspace home"><BrandLogo markSize={27} /></a>
               <h1 className="fos-type-section">{nav.find((item) => item.target === section)?.label ?? section}</h1>
-              <p className="mt-0.5 hidden text-xs text-[#65758B] sm:block">A clearer view of the business behind your work.</p>
+              <p className="mt-0.5 hidden text-xs text-[#65758B] sm:block">{sectionDescriptions[section] || "A connected view of your business workspace."}</p>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
               <button type="button" onClick={() => { setGlobalSearchQuery(""); setGlobalSearchOpen(true); }} aria-label="Search workspace" className="flex h-10 items-center gap-2 rounded-xl border border-[#DCE4EF] bg-white px-3 text-xs font-semibold text-[#40516A] hover:bg-[#F7F9FC]"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><span className="hidden sm:inline">Search</span><kbd className="hidden rounded border border-[#E7ECF3] px-1.5 py-0.5 text-[10px] font-normal text-[#8793A4] md:inline">⌘K</kbd></button>
