@@ -10,9 +10,9 @@ export const Route = createFileRoute("/api/auth/login")({ server: { handlers: { 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || !password || password.length > 128) return json({ error: "Email or password is incorrect." }, 401);
   try {
     const user = await db().prepare("SELECT id,password_hash,email_verified,plan FROM users WHERE email=? AND plan!='demo'").bind(email).first<{ id: string; password_hash: string; email_verified: number; plan: string }>();
-    if (!user || !user.email_verified) {
+    if (!user) {
       await hashPassword(password);
-      return json({ error: "Email or password is incorrect. If you just registered, verify your email first." }, 401);
+      return json({ error: "Email or password is incorrect." }, 401);
     }
     if (!(await verifyPassword(password, user.password_hash))) return json({ error: "Email or password is incorrect." }, 401);
     const session = await createSession(user.id);
