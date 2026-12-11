@@ -338,7 +338,7 @@ function AccountPage() {
                     <p className="mt-3 text-xs leading-5 text-[#62738B]">Make it strong and easy to remember: use four unrelated words, with spaces or separators. At least 14 characters. Never reuse a password from another service.</p>
                   </>}
                   <button disabled={busy || (authMode === "register" && !status.accountRegistrationEnabled)} className="mt-5 w-full fos-primary-button rounded-full px-5 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-45">{busy ? "Please wait…" : authMode === "register" ? "Create secure account" : "Sign in"}</button>
-                  {authMode === "register" && !status.accountRegistrationEnabled && <p className="mt-3 text-xs leading-5 text-[#62738B]">Account creation is available. Email confirmation is optional for workspace access.</p>}
+                  {authMode === "register" && !status.accountRegistrationEnabled && <p className="mt-3 text-xs leading-5 text-[#62738B]">Account storage is temporarily unavailable. Please try again shortly.</p>}
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm">
                           {authMode === "login" ? <>
                       {status.passwordResetEnabled && <button type="button" onClick={() => setAuthMode("reset-request")} className="font-medium text-[#4968E8]">Forgot password?</button>}
