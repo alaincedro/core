@@ -139,7 +139,8 @@ jobs:
           set -euo pipefail
           base="https://core.crt.rw"
           status_json="$(curl --retry 5 --retry-all-errors --retry-delay 3 -fsS "$base/api/system/status")"
-          printf '%s' "$status_json" | jq -e '.localWorkspaceEnabled == true and .cloudWorkspaceEnabled == true and .accountRegistrationEnabled == false' >/dev/null
+          printf '%s' "$status_json" | jq -e '.localWorkspaceEnabled == true and .cloudWorkspaceEnabled == true and .accountRegistrationEnabled == true and .publicAccountCreationEnabled == true and .invitationOnlyAccountCreationEnabled == false and .emailVerificationRequired == true and .emailLinksEnabled == true' >/dev/null
+          echo "Public account creation and email verification are enabled."
           for path in / /account /app; do
             code="$(curl --retry 5 --retry-all-errors --retry-delay 3 -sS -o /dev/null -w '%{http_code}' "$base$path")"
             if [ "$code" != "200" ]; then
