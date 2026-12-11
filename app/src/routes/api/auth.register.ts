@@ -3,6 +3,7 @@ import { consumeRateLimit, createSession, db, hashPassword, json, readJson, same
 
 export const Route = createFileRoute("/api/auth/register")({ server: { handlers: { POST: async ({ request }) => {
   if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
+  return json({ error: "New account registration is currently closed. Ask an organization administrator for an invitation." }, 403);
   if (!(await consumeRateLimit(request, "register", 4))) return json({ error: "Too many registration attempts. Try again later." }, 429);
   const body = await readJson(request, 4_000);
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
