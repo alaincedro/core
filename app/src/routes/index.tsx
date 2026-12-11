@@ -1,341 +1,288 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { CURRENCIES, type Currency } from "@/lib/currencies";
-import { calculatePricing } from "@/lib/project-economics";
 import { BrandLogo } from "@/components/brand-logo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     links: [{ rel: "canonical", href: "https://core.crt.rw/" }],
     meta: [
-      { title: "Core — Your client work, under control" },
+      { title: "Core — One workspace for work that moves business forward" },
       {
         name: "description",
         content:
-          "A daily workspace for independent creative professionals to keep client projects, delivery commitments, scope changes and outstanding payments under control.",
+          "Core connects clients, proposals, projects, tasks, teams and financial tracking in one flexible workspace for businesses and organizations.",
       },
     ],
   }),
   component: Index,
 });
 
-const tools = [
+const capabilities = [
   {
     number: "01",
-    title: "Pricing calculator",
+    title: "Client relationships",
     description:
-      "Work out your hourly floor and a project estimate from your income target, costs, available hours and contingency.",
+      "Keep client and prospect records together with contact details, ownership, pipeline context and a shared history of activity.",
+    detail: "CRM · Profiles · Activity history",
   },
   {
     number: "02",
-    title: "Client directory",
+    title: "Proposals and quotations",
     description:
-      "Keep client names, companies and contact details together. Reuse those records when you set up projects.",
+      "Prepare clear proposals and itemized quotations, share secure review links, and keep client decisions connected to the work.",
+    detail: "Documents · Pricing · Client review",
   },
   {
     number: "03",
-    title: "Project tracker",
+    title: "Projects and delivery",
     description:
-      "Record project value, deadlines, delivery status and payments received. See what is still outstanding.",
+      "Turn approved work into projects with budgets, milestones, priorities, dependencies, timelines and scope changes.",
+    detail: "Projects · Milestones · Time tracking",
   },
   {
     number: "04",
-    title: "Proposal builder",
+    title: "Tasks and accountability",
     description:
-      "Set out the scope, deliverables, timeline, investment and terms, then download a shareable proposal.",
+      "Give work an owner, a due date and a clear next step. Keep daily priorities and follow-ups visible across the team.",
+    detail: "My Day · Assignments · Notifications",
   },
   {
     number: "05",
-    title: "Tasks & deadlines",
+    title: "Financial visibility",
     description:
-      "Turn project work into a clear queue. Link tasks to projects, set due dates and see what is overdue.",
+      "Track project value, recorded payments and expenses. Review project economics and export your records when needed.",
+    detail: "Budgets · Payments recorded · Expenses",
   },
   {
     number: "06",
-    title: "Invoice documents",
+    title: "Teams and organizations",
     description:
-      "Create a print-ready invoice from a project, showing the agreed value, payments recorded and remaining balance.",
+      "Work in a private personal space or a shared organization workspace with invitations, memberships and roles.",
+    detail: "Workspaces · Memberships · Roles",
+  },
+];
+
+const steps = [
+  {
+    number: "01",
+    title: "Bring the work together",
+    description:
+      "Create a client record, keep the relationship history close and make the next opportunity visible.",
   },
   {
-    number: "07",
-    title: "Expense tracker",
+    number: "02",
+    title: "Agree on what comes next",
     description:
-      "Record business costs and review them alongside project value and money collected.",
+      "Build a proposal or quotation, share it with your client and record their response.",
+  },
+  {
+    number: "03",
+    title: "Deliver with clarity",
+    description:
+      "Move approved work into a project, organize tasks and milestones, and give every responsibility an owner.",
+  },
+  {
+    number: "04",
+    title: "See the business clearly",
+    description:
+      "Keep project costs, expenses and recorded payments in view, then use the information to make better decisions.",
   },
 ];
 
 function Index() {
-  const [currency, setCurrency] = useState<Currency>("USD");
-  const [inputs, setInputs] = useState({ income: "", overhead: "", hours: "", projectHours: "" });
-  const pricing = useMemo(() => calculatePricing({
-    monthlyIncomeTarget: inputs.income,
-    monthlyOverhead: inputs.overhead,
-    billableHours: inputs.hours,
-    projectHours: inputs.projectHours,
-    contingencyPercent: 15,
-    targetMarginPercent: 20,
-  }), [inputs]);
-  const readyToEstimate = Number(inputs.income) > 0 && Number(inputs.hours) > 0 && Number(inputs.projectHours) > 0;
-  const formatMoney = (value: number) => new Intl.NumberFormat(undefined, {
-    style: "currency", currency, maximumFractionDigits: ["RWF", "UGX", "TZS"].includes(currency) ? 0 : 2,
-  }).format(Number.isFinite(value) ? value : 0);
-  const fieldClass = "fos-field mt-2";
   return (
-    <main className="min-h-dvh overflow-hidden bg-[#F4F7FB] text-[#1B2A41]">
-      <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
-        <a href="/" className="rounded-xl transition-opacity hover:opacity-80" aria-label="Core home">
+    <main className="min-h-dvh overflow-hidden bg-[#F7F9FC] text-[#17243A]">
+      <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-10">
+        <a href="/" className="rounded-xl transition-opacity hover:opacity-80" aria-label="Core public home">
           <BrandLogo markSize={40} />
         </a>
-        <nav
-          className="hidden items-center gap-8 text-sm font-medium text-[#62738B] md:flex"
-          aria-label="Main navigation"
-        >
-          <a href="#workflow" className="transition hover:text-[#1B2A41]">
-            How it works
-          </a>
-          <a href="#features" className="transition hover:text-[#1B2A41]">
-            Features
-          </a>
-          <a href="/resources" className="transition hover:text-[#1B2A41]">
-            Free guides
-          </a>
+        <nav className="hidden items-center gap-8 text-sm font-medium text-[#64748B] md:flex" aria-label="Main navigation">
+          <a href="#platform" className="transition hover:text-[#17243A]">Platform</a>
+          <a href="#workflow" className="transition hover:text-[#17243A]">How it works</a>
+          <a href="#teams" className="transition hover:text-[#17243A]">Who it is for</a>
         </nav>
-        <div className="flex items-center gap-4">
-          <a
-            href="/account?mode=register"
-            className="fos-primary-button rounded-full px-5 text-sm"
-          >
-            Try it free <span aria-hidden="true">↗</span>
+        <div className="flex items-center gap-3 sm:gap-5">
+          <a href="/account" className="hidden text-sm font-semibold text-[#52627A] transition hover:text-[#17243A] sm:inline-flex">Sign in</a>
+          <a href="/account?mode=register" className="fos-primary-button rounded-full px-5 py-3 text-sm font-bold">
+            Get started <span aria-hidden="true">↗</span>
           </a>
         </div>
       </header>
 
-      <section className="mx-auto grid max-w-7xl items-center gap-14 px-6 pb-24 pt-16 lg:grid-cols-[1.08fr_.92fr] lg:px-10 lg:pb-32 lg:pt-24">
+      <section className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-24 pt-14 sm:px-8 lg:grid-cols-[1.04fr_.96fr] lg:px-10 lg:pb-32 lg:pt-24">
         <div>
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#4968E8]/20 bg-[#EEF1FF] px-3.5 py-2 text-xs font-bold uppercase tracking-[.16em] text-[#4968E8]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#4968E8]" /> Built for independent work
+          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#4968E8]/20 bg-[#EEF1FF] px-3.5 py-2 text-xs font-bold uppercase tracking-[.15em] text-[#4968E8]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#4968E8]" />
+            One workspace. Connected work.
           </div>
           <h1 className="fos-type-display max-w-3xl">
-            Know what needs attention.
+            Bring your work together.
             <br />
-            <span className="text-[#4968E8]">Move your business forward.</span>
+            <span className="text-[#4968E8]">Move forward with clarity.</span>
           </h1>
-          <p className="mt-7 max-w-xl text-base leading-8 text-[#62738B] sm:text-lg">
-            One connected workspace for your client work: keep projects moving, stay ahead of deadlines and scope changes, and see what money is still outstanding.
+          <p className="mt-7 max-w-xl text-base leading-8 text-[#64748B] sm:text-lg">
+            Core brings clients, proposals, projects, tasks, teams and financial tracking into one connected workspace. See what is happening, what needs attention and what comes next.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-4">
-            <a
-              href="/account?mode=register"
-              className="fos-primary-button rounded-full px-7 py-4 text-sm font-bold"
-            >
-              Start for free <span aria-hidden="true">↗</span>
+            <a href="/account?mode=register" className="fos-primary-button rounded-full px-7 py-4 text-sm font-bold">
+              Create your free account <span aria-hidden="true">↗</span>
             </a>
-            <a
-              href="/resources"
-              className="px-2 py-4 text-sm font-medium text-[#62738B] transition hover:text-[#1B2A41]"
-            >
-              Explore the workflow
+            <a href="#platform" className="rounded-full px-3 py-4 text-sm font-semibold text-[#64748B] transition hover:text-[#17243A]">
+              Explore the platform
             </a>
           </div>
-          <p className="mt-6 text-xs leading-6 text-[#62738B]">
-            Create your free account, verify your email and start using your private workspace. Your records sync across devices.
+          <p className="mt-6 max-w-lg text-xs leading-6 text-[#718096]">
+            Start with a private workspace. Add your team and organize more of your operation as you grow.
           </p>
         </div>
 
         <div className="relative">
-          <div className="absolute -inset-5 rounded-[2.5rem] bg-[#4968E8]/[.07] blur-2xl" aria-hidden="true" />
-          <div className="relative rounded-[1.75rem] border border-[#DCE4EF] bg-white p-6 shadow-[0_24px_80px_rgba(35,55,95,.10)] sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#4968E8]">START HERE / FREE TOOL</p>
-              <span className="rounded-full border border-[#DCE4EF] px-3 py-1.5 text-xs text-[#62738B]">Free account · Email verified</span>
+          <div className="absolute -inset-5 rounded-[2.5rem] bg-[#4968E8]/[.08] blur-2xl" aria-hidden="true" />
+          <div className="relative overflow-hidden rounded-[1.8rem] border border-[#DCE4EF] bg-white p-5 shadow-[0_28px_90px_rgba(35,55,95,.12)] sm:p-7">
+            <div className="flex items-center justify-between border-b border-[#E8EDF4] pb-5">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[.16em] text-[#4968E8]">The Core workspace</p>
+                <p className="mt-1 text-sm font-semibold text-[#17243A]">A connected view of your operation</p>
+              </div>
+              <span className="rounded-full bg-[#EDF7F2] px-3 py-1.5 text-[11px] font-semibold text-[#287653]">Your workspace</span>
             </div>
-            <h2 className="mt-5 text-2xl font-semibold leading-tight tracking-[-.03em] sm:text-3xl">Know your floor before you send the quote.</h2>
-            <p className="mt-3 text-sm leading-6 text-[#62738B]">Enter four numbers. Get a planning estimate based on your income target, overhead and available billable time.</p>
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              <label className="col-span-2 text-xs text-[#62738B] sm:col-span-1">Currency
-                <select className={fieldClass} value={currency} onChange={(e) => setCurrency(e.target.value as Currency)}>
-                  {CURRENCIES.map((code) => <option key={code} value={code}>{code}</option>)}
-                </select>
-              </label>
-              <label className="text-xs text-[#62738B]">Monthly income target
-                <input className={fieldClass} type="number" min="0" inputMode="decimal" placeholder="e.g. 3,000" value={inputs.income} onChange={(e) => setInputs(v => ({...v, income:e.target.value}))} />
-              </label>
-              <label className="text-xs text-[#62738B]">Monthly business overhead
-                <input className={fieldClass} type="number" min="0" inputMode="decimal" placeholder="e.g. 500" value={inputs.overhead} onChange={(e) => setInputs(v => ({...v, overhead:e.target.value}))} />
-              </label>
-              <label className="text-xs text-[#62738B]">Billable hours / month
-                <input className={fieldClass} type="number" min="0" inputMode="decimal" placeholder="e.g. 80" value={inputs.hours} onChange={(e) => setInputs(v => ({...v, hours:e.target.value}))} />
-              </label>
-              <label className="text-xs text-[#62738B]">Hours for this project
-                <input className={fieldClass} type="number" min="0" inputMode="decimal" placeholder="e.g. 20" value={inputs.projectHours} onChange={(e) => setInputs(v => ({...v, projectHours:e.target.value}))} />
-              </label>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <div className="rounded-2xl bg-[#F4F7FB] p-4">
+                <p className="text-xs text-[#718096]">Client relationships</p>
+                <p className="mt-2 text-lg font-semibold text-[#17243A]">Connected</p>
+                <p className="mt-1 text-xs text-[#718096]">Profiles and activity</p>
+              </div>
+              <div className="rounded-2xl bg-[#F4F7FB] p-4">
+                <p className="text-xs text-[#718096]">Projects and delivery</p>
+                <p className="mt-2 text-lg font-semibold text-[#17243A]">In view</p>
+                <p className="mt-1 text-xs text-[#718096]">Tasks and milestones</p>
+              </div>
             </div>
-            <div className="mt-5 rounded-xl border border-[#DCE4EF] bg-[#F7F9FC] p-4 sm:p-5" aria-live="polite">
-              {readyToEstimate ? <>
-                <div className="grid grid-cols-2 gap-4">
-                  <div><p className="text-xs uppercase tracking-[.14em] text-[#62738B]">Hourly cost floor</p><p className="mt-2 text-xl font-semibold text-[#1B2A41] sm:text-2xl">{formatMoney(pricing.loadedHourlyCost)}<span className="text-xs font-normal text-[#62738B]"> / hr</span></p></div>
-                  <div><p className="text-xs uppercase tracking-[.14em] text-[#62738B]">Suggested project quote</p><p className="mt-2 text-xl font-semibold text-[#4968E8] sm:text-2xl">{formatMoney(pricing.suggestedQuote)}</p></div>
-                </div>
-                <p className="mt-4 border-t border-[#DCE4EF] pt-3 text-xs leading-5 text-[#62738B]">Planning estimate includes 15% contingency and a 20% target gross margin. Adjust assumptions in the full workspace. This is not a market-rate guarantee or accounting advice.</p>
-              </> : <p className="text-sm leading-6 text-[#62738B]">Your estimate will appear here. Start with your monthly income target, billable hours and project effort.</p>}
+            <div className="mt-4 rounded-2xl border border-[#E1E8F1] p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-semibold text-[#17243A]">From first contact to completed work</p>
+                <span className="text-[10px] font-semibold uppercase tracking-[.12em] text-[#8A97A9]">Workflow</span>
+              </div>
+              <div className="mt-5 space-y-3">
+                {[
+                  ["01", "Client", "Relationship and opportunity"],
+                  ["02", "Proposal", "Scope, price and client response"],
+                  ["03", "Project", "Plan, milestones and delivery"],
+                  ["04", "Business view", "Expenses and recorded payments"],
+                ].map(([number, title, description], index) => (
+                  <div key={number} className="flex items-center gap-3">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#EEF1FF] text-xs font-bold text-[#4968E8]">{number}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-[#25344B]">{title}</p>
+                      <p className="mt-0.5 text-xs text-[#718096]">{description}</p>
+                    </div>
+                    {index < 3 && <span className="text-[#A3AEC0]" aria-hidden="true">↗</span>}
+                  </div>
+                ))}
+              </div>
             </div>
-            <a href="/account?mode=register" className="fos-primary-button mt-5 flex min-h-12 w-full justify-center rounded-full px-5 py-3 text-sm font-bold">Open the full project workspace <span className="ml-2" aria-hidden="true">↗</span></a>
-            <p className="mt-3 text-center text-xs text-[#62738B]">Your entries here are only used to calculate this estimate.</p>
+            <div className="mt-4 flex items-center justify-between rounded-xl bg-[#17243A] px-4 py-3 text-white">
+              <span className="text-xs font-medium text-white/75">One place to see what comes next</span>
+              <span className="text-xs font-bold">Core <span aria-hidden="true">↗</span></span>
+            </div>
           </div>
         </div>
       </section>
 
-      <section id="workflow" className="border-y border-[#DCE4EF] bg-[#EDF2F8] px-6 py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl lg:px-4">
+      <section id="platform" className="scroll-mt-8 border-y border-[#E1E8F1] bg-white px-5 py-20 sm:px-8 lg:py-24">
+        <div className="mx-auto max-w-7xl">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[.2em] text-[#4968E8]">
-              The workspace
-            </p>
-            <h2 className="mt-4 text-3xl font-semibold tracking-[-.04em] sm:text-5xl">
-              The essentials, connected in one place.
-            </h2>
-            <p className="mt-5 text-sm leading-7 text-[#62738B]">
-              Use only what you need today. Add more structure as your freelance business grows.
+            <p className="text-xs font-bold uppercase tracking-[.2em] text-[#4968E8]">The platform</p>
+            <h2 className="mt-4 text-3xl font-semibold tracking-[-.04em] sm:text-5xl">The parts of work should work together.</h2>
+            <p className="mt-5 text-sm leading-7 text-[#64748B] sm:text-base">
+              Stop scattering essential information across disconnected tools. Core connects the records and everyday workflows that help a team move from an idea to delivered work.
             </p>
           </div>
-          <div
-            id="features"
-            className="mt-12 grid scroll-mt-8 gap-px overflow-hidden rounded-2xl border border-[#DCE4EF] bg-[#DCE4EF] sm:grid-cols-2 lg:grid-cols-3"
-          >
-            {tools.map((tool) => (
-              <article key={tool.number} className="bg-white p-6 sm:p-7">
-                <span className="text-xs font-semibold tracking-[.16em] text-[#4968E8]">
-                  {tool.number}
-                </span>
-                <h3 className="mt-8 text-lg font-semibold">{tool.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-[#62738B]">{tool.description}</p>
+          <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-[#E1E8F1] bg-[#E1E8F1] sm:grid-cols-2 lg:grid-cols-3">
+            {capabilities.map((item) => (
+              <article key={item.number} className="bg-white p-6 sm:p-8">
+                <span className="text-xs font-bold tracking-[.16em] text-[#4968E8]">{item.number}</span>
+                <h3 className="mt-7 text-lg font-semibold tracking-[-.02em]">{item.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-[#64748B]">{item.description}</p>
+                <p className="mt-5 border-t border-[#EDF1F6] pt-4 text-[11px] font-semibold uppercase tracking-[.08em] text-[#8A97A9]">{item.detail}</p>
               </article>
             ))}
-            <a
-              href="/account?mode=register"
-              className="flex min-h-44 flex-col justify-between rounded-none bg-[#4968E8] p-6 text-[#FFFFFF] transition hover:bg-[#3F5EDB] sm:p-7"
-            >
-              <span className="text-xs font-bold uppercase tracking-[.16em] text-white">
-                Put it to work
-              </span>
-              <span>
-                <span className="block text-xl font-semibold">Open your workspace</span>
-                <span className="mt-2 block text-sm text-white">
-                  Start with your own numbers and records. <span aria-hidden="true">↗</span>
-                </span>
-              </span>
-            </a>
           </div>
         </div>
       </section>
 
-      <section id="trust" className="mx-auto max-w-7xl px-6 py-20 lg:px-10 lg:py-24">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[.2em] text-[#4968E8]">
-            Simple, transparent and in your control
-          </p>
-          <h2 className="mt-4 text-3xl font-semibold tracking-[-.04em] sm:text-5xl">
-            Start without handing over your data.
-          </h2>
-        </div>
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {[
-            {
-              title: "Your own private workspace",
-              body: "Create an account, sign in securely and keep your clients, projects and business records together across devices.",
-            },
-            {
-              title: "Your account, your records",
-              body: "Your workspace is stored against your account and stays available when you sign in on another device. Export a backup whenever you need one.",
-            },
-            {
-              title: "Start without a subscription",
-              body: "Create an account and begin organizing your client work without a paid subscription.",
-            },
-          ].map((item) => (
-            <article key={item.title} className="border-t border-[#DCE4EF] pt-5">
-              <h3 className="text-base font-semibold">{item.title}</h3>
-              <p className="mt-3 text-sm leading-6 text-[#62738B]">{item.body}</p>
-            </article>
-          ))}
+      <section id="workflow" className="scroll-mt-8 bg-[#F0F4FA] px-5 py-20 sm:px-8 lg:py-24">
+        <div className="mx-auto max-w-7xl">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[.2em] text-[#4968E8]">How it works</p>
+            <h2 className="mt-4 text-3xl font-semibold tracking-[-.04em] sm:text-5xl">One clear path through the work.</h2>
+            <p className="mt-5 text-sm leading-7 text-[#64748B] sm:text-base">
+              Keep the important context attached as work moves between people, decisions and delivery.
+            </p>
+          </div>
+          <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+            {steps.map((step) => (
+              <article key={step.number} className="border-t border-[#CCD7E5] pt-5">
+                <span className="text-xs font-bold tracking-[.16em] text-[#4968E8]">{step.number}</span>
+                <h3 className="mt-6 text-lg font-semibold">{step.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-[#64748B]">{step.description}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section
-        id="details"
-        className="mx-auto grid max-w-7xl gap-12 px-6 py-20 lg:grid-cols-[.8fr_1.2fr] lg:px-10 lg:py-24"
-      >
+      <section id="teams" className="scroll-mt-8 mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:px-10 lg:py-24">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[.2em] text-[#4968E8]">
-            Designed around your work
+          <p className="text-xs font-bold uppercase tracking-[.2em] text-[#4968E8]">Made to adapt</p>
+          <h2 className="mt-4 text-3xl font-semibold tracking-[-.04em] sm:text-5xl">For the way your organization works.</h2>
+        </div>
+        <div>
+          <p className="text-base leading-8 text-[#64748B]">
+            Core is being built as a flexible B2B workspace for businesses, teams, projects and organizations. Start with the workflows you need now, then bring more of your operation into one place. It is not locked to one industry or one type of project.
           </p>
-          <h2 className="mt-4 text-3xl font-semibold tracking-[-.04em] sm:text-5xl">
-            Your workflow.
-            <br />
-            Your information.
-          </h2>
-        </div>
-        <div className="grid gap-8 sm:grid-cols-3">
-          {[
-            [
-              "01",
-              "Start with your own account",
-              "Create a secure account and keep your business records in a private workspace.",
-            ],
-            [
-              "02",
-              "Keep work connected",
-              "Organize client details, project scope, proposals, time and business costs.",
-            ],
-            [
-              "03",
-              "Stay in control",
-              "Your changes sync to your private account workspace. Export a backup whenever you need a portable copy.",
-            ],
-          ].map(([number, title, body]) => (
-            <article key={number} className="border-t border-[#DCE4EF] pt-5">
-              <span className="text-xs font-semibold text-[#4968E8]">{number}</span>
-              <h3 className="mt-5 text-base font-semibold">{title}</h3>
-              <p className="mt-3 text-sm leading-6 text-[#62738B]">{body}</p>
-            </article>
-          ))}
+          <div className="mt-8 grid gap-5 sm:grid-cols-2">
+            <div className="border-t border-[#DCE4EF] pt-4">
+              <h3 className="text-sm font-semibold">For independent operators</h3>
+              <p className="mt-2 text-sm leading-6 text-[#64748B]">Keep clients, commitments, tasks and business records organized in your own workspace.</p>
+            </div>
+            <div className="border-t border-[#DCE4EF] pt-4">
+              <h3 className="text-sm font-semibold">For growing teams</h3>
+              <p className="mt-2 text-sm leading-6 text-[#64748B]">Coordinate responsibilities, share an organization workspace and keep delivery visible.</p>
+            </div>
+            <div className="border-t border-[#DCE4EF] pt-4">
+              <h3 className="text-sm font-semibold">For project-based work</h3>
+              <p className="mt-2 text-sm leading-6 text-[#64748B]">Connect the client agreement, project plan, tasks and financial tracking.</p>
+            </div>
+            <div className="border-t border-[#DCE4EF] pt-4">
+              <h3 className="text-sm font-semibold">For organizations</h3>
+              <p className="mt-2 text-sm leading-6 text-[#64748B]">Bring teams and operational records into a structured, shared environment.</p>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="border-t border-[#DCE4EF] px-6 py-20 text-center">
-        <p className="text-xs font-semibold uppercase tracking-[.2em] text-[#4968E8]">
-          Try the workspace
+      <section className="border-y border-[#DCE4EF] bg-white px-5 py-20 text-center sm:px-8 lg:py-24">
+        <p className="text-xs font-bold uppercase tracking-[.2em] text-[#4968E8]">Start with Core</p>
+        <h2 className="mx-auto mt-4 max-w-3xl text-3xl font-semibold tracking-[-.04em] sm:text-5xl">A clearer way to run the work behind your business.</h2>
+        <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#64748B] sm:text-base">
+          Create your account, verify your email and open your private workspace. Bring your work together one step at a time.
         </p>
-        <h2 className="mx-auto mt-4 max-w-2xl text-3xl font-semibold tracking-[-.04em] sm:text-5xl">
-          Put your next project in order.
-        </h2>
-        <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#62738B]">
-          Create your free account, verify your email and open your private workspace. Your client, project and business records stay connected to your sign-in.
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <a href="/account?mode=register" className="fos-primary-button inline-flex rounded-full px-7 py-4 text-sm font-bold">Create your free account <span className="ml-2" aria-hidden="true">↗</span></a>
+          <a href="/account" className="inline-flex items-center rounded-full border border-[#DCE4EF] px-7 py-4 text-sm font-semibold text-[#52627A] transition hover:bg-[#F7F9FC]">Sign in</a>
+        </div>
+        <p className="mx-auto mt-5 max-w-2xl text-xs leading-5 text-[#8A97A9]">
+          Core records payments and expenses for business visibility; it does not currently process card payments. Quotation calculations use the tax rate entered by the user and do not certify a tax invoice.
         </p>
-        <a
-          href="/account?mode=register"
-          className="mt-8 inline-flex fos-primary-button rounded-full px-7 py-4 text-sm font-bold"
-        >
-          Try Core free{" "}
-          <span className="ml-2" aria-hidden="true">
-            ↗
-          </span>
-        </a>
       </section>
 
-      <footer className="border-t border-[#DCE4EF] px-6 py-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 text-xs text-[#62738B] sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3"><BrandLogo markSize={30} /><span>© {new Date().getFullYear()} Core</span></div>
+      <footer className="px-5 py-8 sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 text-xs text-[#718096] sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3"><BrandLogo markSize={30} /><span>© {new Date().getFullYear()} Core. Work, connected.</span></div>
           <div className="flex gap-5">
-            <a href="/resources" className="transition hover:text-[#1B2A41]">
-              Guides
-            </a>
-            <a href="/account" className="transition hover:text-[#1B2A41]">
-              Free workspace
-            </a>
-            <a href="/account" className="transition hover:text-[#1B2A41]">
-              Account
-            </a>
+            <a href="/resources" className="transition hover:text-[#17243A]">Resources</a>
+            <a href="/account" className="transition hover:text-[#17243A]">Sign in</a>
+            <a href="/account?mode=register" className="transition hover:text-[#17243A]">Create account</a>
           </div>
         </div>
       </footer>
