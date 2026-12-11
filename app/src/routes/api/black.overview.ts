@@ -4,7 +4,7 @@ import { currentUser, db, json } from "@/lib/accounts.server";
 
 type BlackEnv = { BLACK_OWNER_EMAIL?: string };
 
-export const Route = createFileRoute("/api/black/overview" as never)({
+export const Route = createFileRoute("/api/black/overview")({
   server: { handlers: { GET: async ({ request }) => {
     try {
       const user = await currentUser(request);
