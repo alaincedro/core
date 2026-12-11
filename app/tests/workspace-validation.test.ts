@@ -65,6 +65,53 @@ const validWorkspace = () => ({
   },
 });
 
+
+test("accepts a valid lead pipeline alongside existing workspace records", () => {
+  const data = {
+    ...validWorkspace(),
+    leads: [{
+      id: 9,
+      name: "Prospective client",
+      email: "prospect@example.com",
+      company: "New Studio",
+      source: "Referral",
+      value: 2_500,
+      nextFollowUp: "2026-12-18",
+      status: "Qualified",
+    }],
+  };
+  assert.equal(validWorkspaceData(data), true);
+});
+
+test("accepts legacy workspaces without a lead collection", () => {
+  assert.equal(validWorkspaceData(validWorkspace()), true);
+});
+
+test("rejects malformed lead records and duplicate lead identifiers", () => {
+  const malformed = {
+    ...validWorkspace(),
+    leads: [{
+      id: 9,
+      name: "",
+      email: "prospect@example.com",
+      company: "",
+      source: "Referral",
+      value: 2_500,
+      nextFollowUp: "",
+      status: "Qualified",
+    }],
+  };
+  assert.equal(validWorkspaceData(malformed), false);
+  const duplicate = {
+    ...validWorkspace(),
+    leads: [
+      { id: 9, name: "One", email: "", company: "", source: "Website", value: 0, nextFollowUp: "", status: "New" },
+      { id: 9, name: "Two", email: "", company: "", source: "Event", value: 0, nextFollowUp: "", status: "New" },
+    ],
+  };
+  assert.equal(validWorkspaceData(duplicate), false);
+});
+
 test("accepts a valid workspace with project, time and approved scope records", () => {
   assert.equal(validWorkspaceData(validWorkspace()), true);
 });
