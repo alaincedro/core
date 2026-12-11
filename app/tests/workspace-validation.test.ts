@@ -87,6 +87,21 @@ test("accepts legacy workspaces without a lead collection", () => {
   assert.equal(validWorkspaceData(validWorkspace()), true);
 });
 
+test("accepts website-origin leads with a stable source reference and original contact details", () => {
+  const data = {
+    ...validWorkspace(),
+    leads: [{ id: 11, name: "Website prospect", email: "prospect@example.com", company: "Prospect Studio", source: "Website", value: 0, nextFollowUp: "", status: "New", sourceSubmissionId: "wcs_1234567890abcdef", phone: "+250700000000", sourceMessage: "Please contact us about a project." }],
+  };
+  assert.equal(validWorkspaceData(data), true);
+});
+
+test("rejects malformed website-origin lead references and oversized source messages", () => {
+  const invalidReference = { ...validWorkspace(), leads: [{ id: 11, name: "Prospect", email: "", company: "", source: "Website", value: 0, nextFollowUp: "", status: "New", sourceSubmissionId: "submission-123" }] };
+  assert.equal(validWorkspaceData(invalidReference), false);
+  const oversizedMessage = { ...validWorkspace(), leads: [{ id: 11, name: "Prospect", email: "", company: "", source: "Website", value: 0, nextFollowUp: "", status: "New", sourceSubmissionId: "wcs_1234567890abcdef", sourceMessage: "x".repeat(4_001) }] };
+  assert.equal(validWorkspaceData(oversizedMessage), false);
+});
+
 test("rejects malformed lead records and duplicate lead identifiers", () => {
   const malformed = {
     ...validWorkspace(),
