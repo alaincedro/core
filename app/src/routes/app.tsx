@@ -2429,6 +2429,13 @@ function Workspace() {
                                 {p.usedRevisions ?? 0} / {p.includedRevisions ?? 2} included
                                 revisions used
                               </div>
+                              <div className="mt-3 max-w-sm">
+                                <div className="flex items-center justify-between gap-2 text-[10px] text-[#62738B]">
+                                  <span>{tasks.filter((task) => task.projectId === p.id && task.done).length} / {tasks.filter((task) => task.projectId === p.id).length} tasks complete</span>
+                                  <span className={p.status === "Completed" ? "font-semibold text-[#26734D]" : p.due && p.due < localDateKey() ? "font-semibold text-[#B54747]" : "font-semibold text-[#62738B]"}>{p.status === "Completed" ? "Complete" : p.due && p.due < localDateKey() ? "Overdue" : "Active"}</span>
+                                </div>
+                                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#EAF0F8]"><div className="h-full rounded-full bg-[#4968E8]" style={{ width: (tasks.filter((task) => task.projectId === p.id).length ? Math.round(tasks.filter((task) => task.projectId === p.id && task.done).length / tasks.filter((task) => task.projectId === p.id).length * 100) : 0) + "%" }} /></div>
+                              </div>
                             </div>
                             <div className="text-sm font-semibold">
                               {money(getProjectValue(p), currency)}
@@ -2460,6 +2467,7 @@ function Workspace() {
                             >
                               Invoice ↓
                             </button>
+                            <button onClick={() => { setNewProject({ name: p.name + " (copy)", client: p.client, value: String(getProjectValue(p)), due: "", paymentDue: "", estimatedHours: String(p.estimatedHours || ""), scopeSummary: p.scopeSummary || "", includedRevisions: String(p.includedRevisions ?? 2) }); setNotice("Project details loaded as a starting template. Review the fee, client and dates before creating it."); }} className="text-xs font-semibold text-[#4968E8]">Use as template</button>
                             <button
                               onClick={() => {
                                 if (
@@ -2510,6 +2518,23 @@ function Workspace() {
                             {paymentRecords.filter((record) => record.projectId === p.id).length > 0 && <div className="mt-4 space-y-2 border-t border-[#DCE4EF] pt-3">{paymentRecords.filter((record) => record.projectId === p.id).sort((a,b) => b.date.localeCompare(a.date)).map((record) => <div key={record.id} className="flex flex-wrap justify-between gap-2 text-xs"><span className="text-[#62738B]">{record.date} · {record.method}{record.note ? ` · ${record.note}` : ""}</span><strong>{money(record.amount, currency)}</strong></div>)}</div>}
                             {getProjectValue(p) > p.paid && <button onClick={() => void copyPaymentFollowUp(p)} className="mt-4 text-xs font-semibold text-[#4968E8]">Copy payment follow-up message ↗</button>}
                             <p className="mt-2 text-xs leading-4 text-[#62738B]">Records payments you have already received. It does not collect money or verify bank transactions.</p>
+                          </details>
+                          <details className="mt-3 rounded-xl border border-[#DCE4EF] px-3 py-3">
+                            <summary className="cursor-pointer text-xs font-semibold text-[#62738B]">Milestones · {(p.milestones || []).filter((milestone) => milestone.done).length}/{(p.milestones || []).length} complete</summary>
+                            <div className="mt-3 space-y-2">
+                              {(p.milestones || []).map((milestone) => <div key={milestone.id} className="flex items-center gap-2 rounded-lg bg-[#F7F9FC] p-2">
+                                <input type="checkbox" checked={milestone.done} onChange={(event) => toggleProjectMilestone(p.id, milestone.id, event.target.checked)} aria-label={"Mark milestone " + milestone.title + " complete"} />
+                                <span className={"min-w-0 flex-1 text-xs " + (milestone.done ? "text-[#8793A4] line-through" : "text-[#40516A]")}>{milestone.title}</span>
+                                <span className="shrink-0 text-[10px] text-[#8793A4]">{milestone.due || "No date"}</span>
+                                <button onClick={() => setProjects((items) => items.map((project) => project.id === p.id ? { ...project, milestones: (project.milestones || []).filter((item) => item.id !== milestone.id) } : project))} aria-label={"Remove milestone " + milestone.title} className="text-xs text-[#8793A4]">×</button>
+                              </div>)}
+                              {!p.milestones?.length && <p className="text-xs text-[#8793A4]">Break the project into clear delivery checkpoints.</p>}
+                            </div>
+                            <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_140px]">
+                              <input className={inputClass} maxLength={200} placeholder="Milestone name" value={milestoneInputs[p.id]?.title || ""} onChange={(event) => setMilestoneInputs((items) => ({ ...items, [p.id]: { title: event.target.value, due: items[p.id]?.due || "" } }))} />
+                              <input className={inputClass} type="date" value={milestoneInputs[p.id]?.due || ""} onChange={(event) => setMilestoneInputs((items) => ({ ...items, [p.id]: { title: items[p.id]?.title || "", due: event.target.value } }))} />
+                            </div>
+                            <button onClick={() => addProjectMilestone(p.id)} className="fos-secondary-button mt-2 rounded-lg px-3 py-2 text-xs font-semibold">Add milestone</button>
                           </details>
                         </div>
                       ))
