@@ -148,6 +148,14 @@ jobs:
               exit 1
             fi
           done
+          # The Black page is public shell markup; its owner data API must remain
+          # inaccessible without a verified owner session.
+          black_api_code="$(curl --retry 5 --retry-all-errors --retry-delay 3 -sS -o /dev/null -w '%{http_code}' "$base/api/black/overview")"
+          if [ "$black_api_code" != "404" ]; then
+            echo "::error::Unauthenticated Black overview returned HTTP $black_api_code; expected 404."
+            exit 1
+          fi
+          echo "Black owner-data endpoint rejects unauthenticated requests."
           headers_file="$(mktemp)"
           trap 'rm -f "$headers_file"' EXIT
           curl --retry 5 --retry-all-errors --retry-delay 3 -fsS -D "$headers_file" -o /dev/null "$base/account"
