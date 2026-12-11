@@ -42,6 +42,7 @@ function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
 }
 
 type Client = { id: number; name: string; email: string; company: string };
+type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; status: "New" | "Qualified" | "Proposal" | "Won" | "Lost" };
 type Project = {
   id: number;
   name: string;
@@ -99,6 +100,8 @@ const localDateKey = () => {
 function Workspace() {
   const [section, setSection] = useState("Today");
   const [clients, setClients] = useState<Client[]>([]);
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [newLead, setNewLead] = useState({ name: "", email: "", company: "", source: "Website", value: "", nextFollowUp: "" });
   const [projects, setProjects] = useState<Project[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -369,6 +372,7 @@ function Workspace() {
     try {
       setLocalDataValid(true);
       setClients([]);
+      setLeads([]);
       setProjects([]);
       setExpenses([]);
       setTasks([]);
@@ -392,6 +396,7 @@ function Workspace() {
           return;
         }
         setClients(data.clients);
+        setLeads(Array.isArray(data.leads) ? data.leads : []);
         setProjects(data.projects);
         setExpenses(data.expenses);
         setTasks(Array.isArray(data.tasks) ? data.tasks : []);
@@ -420,6 +425,7 @@ function Workspace() {
         `core-workspace-v2:${account?.id || ""}:${activeOrganizationId}`,
         JSON.stringify({
           clients,
+          leads,
           projects,
           expenses,
           tasks,
@@ -436,6 +442,7 @@ function Workspace() {
     }
   }, [
     clients,
+    leads,
     projects,
     expenses,
     tasks,
@@ -523,6 +530,7 @@ function Workspace() {
           const data = cloud.data;
           setLocalDataValid(true);
           setClients(data.clients);
+          setLeads(Array.isArray(data.leads) ? data.leads : []);
           setProjects(data.projects);
           setExpenses(data.expenses);
           setTasks(Array.isArray(data.tasks) ? data.tasks : []);
@@ -545,6 +553,7 @@ function Workspace() {
             ? JSON.parse(rawLocal)
             : {
                 clients: [],
+                leads: [],
                 projects: [],
                 expenses: [],
                 tasks: [],
@@ -715,6 +724,7 @@ function Workspace() {
   const activeTimer = timeEntries.find((entry) => !entry.endedAt) ?? null;
   const nav = [
     { label: "My Day", target: "Today", icon: "home" },
+    { label: "Leads", target: "Leads", icon: "clients" },
     { label: "Clients", target: "Clients", icon: "clients" },
     { label: "Projects", target: "Projects", icon: "projects" },
     { label: "Tasks", target: "Tasks", icon: "tasks" },
@@ -723,13 +733,14 @@ function Workspace() {
     { label: "More tools", target: "More", icon: "more" },
   ] as const;
   const activeNavTarget = section === "Today" ? "Today"
+    : section === "Leads" ? "Leads"
     : section === "Clients" ? "Clients"
     : section === "Projects" ? "Projects"
     : section === "Tasks" ? "Tasks"
     : section === "Time & Profit" || section === "Pricing" ? "Time & Profit"
     : section === "Proposals" ? "Proposals"
     : "More";
-  const mobileNavTarget = ["Today", "Clients", "Projects", "Tasks"].includes(section) ? section : "More";
+  const mobileNavTarget = ["Today", "Leads", "Clients", "Projects", "Tasks"].includes(section) ? section : "More";
   const entrySeconds = (entry: TimeEntry) => {
     const start = Date.parse(entry.startedAt);
     const end = entry.endedAt ? Date.parse(entry.endedAt) : clockNow;
@@ -962,6 +973,7 @@ function Workspace() {
       exportedAt: new Date().toISOString(),
       data: {
         clients,
+        leads,
         projects,
         expenses,
         tasks,
@@ -998,7 +1010,7 @@ function Workspace() {
         body: JSON.stringify({
           organizationId: activeOrganizationId,
           expectedVersion: current.version ?? null,
-          data: { clients, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, currency, rateInputs, proposal },
+          data: { clients, leads, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, currency, rateInputs, proposal },
         }),
       });
       const result = await response.json();
@@ -1045,6 +1057,7 @@ function Workspace() {
       setCloudConflict(false);
       if (account) setCloudReady(true);
       setClients(data.clients);
+      setLeads(Array.isArray(data.leads) ? data.leads : []);
       setProjects(data.projects);
       setExpenses(data.expenses);
       setTasks(Array.isArray(data.tasks) ? data.tasks : []);
@@ -1533,6 +1546,88 @@ function Workspace() {
                     >
                       Use this quote in a proposal →
                     </button>
+                  </div>
+                </div>
+              </div>
+            )}
+            {section === "Leads" && (
+              <div className="space-y-5">
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                  {(["New", "Qualified", "Proposal", "Won", "Lost"] as const).map((stage) => (
+                    <div key={stage} className={panelClass}>
+                      <div className="text-xs text-[#62738B]">{stage}</div>
+                      <div className="mt-2 text-2xl font-semibold">{leads.filter((lead) => lead.status === stage).length}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
+                  <div className={panelClass}>
+                    <h2 className="text-xl font-semibold">Capture an enquiry</h2>
+                    <p className="mt-2 text-xs leading-5 text-[#62738B]">Record the opportunity once. Move it through the pipeline, then convert it into a client when the work is real.</p>
+                    <div className="mt-5 space-y-3">
+                      <label className="block fos-type-label text-[#62738B]">Contact name
+                        <input className={`${inputClass} mt-2`} maxLength={200} autoComplete="name" placeholder="Name or contact person" value={newLead.name} onChange={(e) => setNewLead((current) => ({ ...current, name: e.target.value }))} />
+                      </label>
+                      <label className="block fos-type-label text-[#62738B]">Company · optional
+                        <input className={`${inputClass} mt-2`} maxLength={200} autoComplete="organization" placeholder="Business or organization" value={newLead.company} onChange={(e) => setNewLead((current) => ({ ...current, company: e.target.value }))} />
+                      </label>
+                      <label className="block fos-type-label text-[#62738B]">Email · optional
+                        <input className={`${inputClass} mt-2`} maxLength={254} type="email" autoComplete="email" placeholder="name@example.com" value={newLead.email} onChange={(e) => setNewLead((current) => ({ ...current, email: e.target.value }))} />
+                      </label>
+                      <label className="block fos-type-label text-[#62738B]">Lead source
+                        <select className={`${inputClass} mt-2`} value={newLead.source} onChange={(e) => setNewLead((current) => ({ ...current, source: e.target.value }))}>
+                          {["Website", "Referral", "Social media", "Outbound", "Event", "Other"].map((source) => <option key={source}>{source}</option>)}
+                        </select>
+                      </label>
+                      <label className="block fos-type-label text-[#62738B]">Potential value · optional ({currency})
+                        <input className={`${inputClass} mt-2`} type="number" min="0" step="0.01" placeholder="0" value={newLead.value} onChange={(e) => setNewLead((current) => ({ ...current, value: e.target.value }))} />
+                      </label>
+                      <label className="block fos-type-label text-[#62738B]">Next follow-up · optional
+                        <input className={`${inputClass} mt-2`} type="date" value={newLead.nextFollowUp} onChange={(e) => setNewLead((current) => ({ ...current, nextFollowUp: e.target.value }))} />
+                      </label>
+                      <button onClick={() => {
+                        if (!newLead.name.trim()) { setNotice("Add a contact name before saving this enquiry."); return; }
+                        const value = Number(newLead.value || 0);
+                        if (!Number.isFinite(value) || value < 0) { setNotice("Enter a valid potential value."); return; }
+                        setLeads((items) => [{ id: Date.now(), name: newLead.name.trim(), email: newLead.email.trim(), company: newLead.company.trim(), source: newLead.source, value, nextFollowUp: newLead.nextFollowUp, status: "New" }, ...items]);
+                        setNewLead({ name: "", email: "", company: "", source: "Website", value: "", nextFollowUp: "" });
+                        setNotice("Enquiry added to your lead pipeline.");
+                      }} className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold">Save enquiry</button>
+                    </div>
+                  </div>
+                  <div className={panelClass}>
+                    <div className="flex items-center justify-between gap-3">
+                      <h2 className="text-xl font-semibold">Lead pipeline</h2>
+                      <span className="text-xs text-[#62738B]">{leads.length} opportunities</span>
+                    </div>
+                    <div className="mt-5 space-y-3">
+                      {leads.length ? leads.map((lead) => (
+                        <article key={lead.id} className="rounded-xl border border-[#DCE4EF] p-4">
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <h3 className="text-sm font-semibold">{lead.name}</h3>
+                              <p className="mt-1 text-xs text-[#62738B]">{lead.company || "No company"}{lead.email ? ` · ${lead.email}` : ""} · {lead.source}</p>
+                              <p className="mt-2 text-xs text-[#62738B]">{lead.value > 0 ? `Potential ${money(lead.value, currency)}` : "Value not estimated"}{lead.nextFollowUp ? ` · Follow up ${lead.nextFollowUp}` : ""}</p>
+                            </div>
+                            <select aria-label={`Stage for ${lead.name}`} className="fos-field max-w-36 text-xs" value={lead.status} onChange={(e) => setLeads((items) => items.map((item) => item.id === lead.id ? { ...item, status: e.target.value as Lead["status"] } : item))}>
+                              {(["New", "Qualified", "Proposal", "Won", "Lost"] as const).map((stage) => <option key={stage}>{stage}</option>)}
+                            </select>
+                          </div>
+                          <div className="mt-4 flex flex-wrap gap-3">
+                            {lead.status !== "Won" && lead.status !== "Lost" && <button onClick={() => {
+                              setClients((items) => {
+                                const existing = items.find((client) => (lead.email && client.email.toLowerCase() === lead.email.toLowerCase()) || (client.name.toLowerCase() === lead.name.toLowerCase() && client.company.toLowerCase() === lead.company.toLowerCase()));
+                                if (existing) return items;
+                                return [...items, { id: Date.now(), name: lead.name, email: lead.email, company: lead.company }];
+                              });
+                              setLeads((items) => items.map((item) => item.id === lead.id ? { ...item, status: "Won" } : item));
+                              setNotice("Lead marked as won and linked to your client directory. Existing matching clients are not duplicated.");
+                            }} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Convert to client</button>}
+                            <button onClick={() => setLeads((items) => items.filter((item) => item.id !== lead.id))} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Remove</button>
+                          </div>
+                        </article>
+                      )) : <p className="rounded-xl bg-[#F4F7FB] p-4 text-sm text-[#62738B]">No enquiries yet. Add your first lead to start tracking opportunities and follow-ups.</p>}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2714,6 +2809,7 @@ function Workspace() {
                         localStorage.removeItem("core-demo-v1");
                         setLocalDataValid(true);
                         setClients([]);
+                        setLeads([]);
                         setProjects([]);
                         setExpenses([]);
                         setTasks([]);
@@ -2755,8 +2851,8 @@ function Workspace() {
               </p>
             </div>
           </div>
-          <nav className="mobile-workspace-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[#DCE4EF] bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden" aria-label="Workspace navigation">
-            {nav.filter((item) => ["Today", "Clients", "Projects", "Tasks", "More"].includes(item.target)).map((item) => (
+          <nav className="mobile-workspace-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-[#DCE4EF] bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden" aria-label="Workspace navigation">
+            {nav.filter((item) => ["Today", "Leads", "Clients", "Projects", "Tasks", "More"].includes(item.target)).map((item) => (
               <button key={item.label} onClick={() => setSection(item.target)} aria-current={mobileNavTarget === item.target ? "page" : undefined}
                 className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium transition ${mobileNavTarget === item.target ? "text-[#4968E8]" : "text-[#65758B]"}`}>
                 <span className={`grid h-6 w-8 place-items-center rounded-lg ${mobileNavTarget === item.target ? "bg-[#EEF1FF]" : ""}`}><WorkspaceIcon name={item.icon} /></span>
