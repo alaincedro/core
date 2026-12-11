@@ -79,7 +79,7 @@ type ScopeChange = {
 };
 type Expense = { id: number; label: string; amount: number; projectId?: number | null };
 type PaymentRecord = { id: number; projectId: number; amount: number; date: string; method: string; note: string };
-type CommerceOrder = { id: string; product_id: number; product_name: string; customer_name: string; customer_email: string; customer_note: string; amount: number; currency: string; payment_status: "unpaid" | "confirmed"; payment_reference: string; fulfillment_status: "pending" | "fulfilled" | "cancelled"; created_at: string };
+type CommerceOrder = { id: string; product_id: number; product_name: string; customer_name: string; customer_email: string; customer_note: string; amount: number; currency: string; payment_status: "unpaid" | "confirmed"; payment_reference: string; fulfillment_status: "pending" | "fulfilled" | "cancelled"; created_at: string; client_id: number | null };
 type DigitalProduct = { id: number; name: string; description: string; category: string; kind: "Download" | "Template" | "Course" | "Audio & video" | "Software" | "Other"; price: number; currency: Currency; status: "Draft" | "Ready" | "Published"; createdAt: string; file?: { name: string; contentType: string; sizeBytes: number } };
 type TimeEntry = {
   id: number;
@@ -1509,7 +1509,7 @@ function Workspace() {
     return () => { active = false; };
   }, [section, activeOrganizationId]);
 
-  async function updateCommerceOrder(order: CommerceOrder, update: { paymentStatus?: "unpaid" | "confirmed"; fulfillmentStatus?: "pending" | "fulfilled" | "cancelled"; paymentReference?: string }) {
+  async function updateCommerceOrder(order: CommerceOrder, update: { paymentStatus?: "unpaid" | "confirmed"; fulfillmentStatus?: "pending" | "fulfilled" | "cancelled"; paymentReference?: string; linkCustomer?: boolean }) {
     if (!activeOrganizationId) return;
     setOrderActionBusyId(order.id);
     try {
@@ -1525,8 +1525,9 @@ function Workspace() {
         ...(update.paymentStatus ? { payment_status: update.paymentStatus } : {}),
         ...(update.paymentReference !== undefined ? { payment_reference: update.paymentReference } : {}),
         ...(update.fulfillmentStatus ? { fulfillment_status: update.fulfillmentStatus } : {}),
+        ...(typeof payload.clientId === "number" ? { client_id: payload.clientId } : {}),
       } : item));
-      setNotice("Order updated.");
+      setNotice(update.linkCustomer ? (payload.clientCreated ? "Customer added to Clients and linked to this order." : "Order linked to the existing client record.") : "Order updated.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Order could not be updated.");
     } finally {
@@ -2526,6 +2527,7 @@ function Workspace() {
                           </div>
                         </div>
                         <div className="mt-3 flex flex-wrap gap-2">
+                          {order.client_id ? <button onClick={() => { setSelectedClientId(order.client_id); setSection("Clients"); }} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Open linked client</button> : <button disabled={orderActionBusyId === order.id} onClick={() => void updateCommerceOrder(order, { linkCustomer: true })} className="rounded-lg border border-[#4968E8]/30 px-3 py-2 text-xs font-semibold text-[#4968E8] disabled:opacity-50">{orderActionBusyId === order.id ? "Linking…" : "Add to Clients"}</button>}
                           {order.payment_status !== "confirmed" && <button disabled={orderActionBusyId === order.id} onClick={() => {
                             const reference = window.prompt("Enter the payment reference or a short confirmation note. Only confirm after checking the payment in your payment channel.");
                             if (reference && reference.trim().length >= 2) void updateCommerceOrder(order, { paymentStatus: "confirmed", paymentReference: reference.trim() });
