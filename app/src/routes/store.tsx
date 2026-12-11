@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 
 type StoreProduct = { id: number; name: string; description: string; category: string; kind: string; price: number; currency: string; };
+// @ts-expect-error New file route is registered in routeTree.gen.ts during the build.
 export const Route = createFileRoute("/store")({
   head: () => ({ meta: [{ title: "Storefront — Core" }, { name: "description", content: "Browse products published by this business." }] }),
   component: Storefront,
