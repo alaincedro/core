@@ -373,6 +373,7 @@ function Workspace() {
       setLocalDataValid(true);
       setClients([]);
       setLeads([]);
+      setSavedProposals([]);
       setProjects([]);
       setExpenses([]);
       setTasks([]);
@@ -397,6 +398,7 @@ function Workspace() {
         }
         setClients(data.clients);
         setLeads(Array.isArray(data.leads) ? data.leads : []);
+        setSavedProposals(Array.isArray(data.savedProposals) ? data.savedProposals : []);
         setProjects(data.projects);
         setExpenses(data.expenses);
         setTasks(Array.isArray(data.tasks) ? data.tasks : []);
@@ -426,6 +428,7 @@ function Workspace() {
         JSON.stringify({
           clients,
           leads,
+          savedProposals,
           projects,
           expenses,
           tasks,
@@ -443,6 +446,7 @@ function Workspace() {
   }, [
     clients,
     leads,
+    savedProposals,
     projects,
     expenses,
     tasks,
@@ -531,6 +535,7 @@ function Workspace() {
           setLocalDataValid(true);
           setClients(data.clients);
           setLeads(Array.isArray(data.leads) ? data.leads : []);
+        setSavedProposals(Array.isArray(data.savedProposals) ? data.savedProposals : []);
           setProjects(data.projects);
           setExpenses(data.expenses);
           setTasks(Array.isArray(data.tasks) ? data.tasks : []);
@@ -554,6 +559,7 @@ function Workspace() {
             : {
                 clients: [],
                 leads: [],
+                savedProposals: [],
                 projects: [],
                 expenses: [],
                 tasks: [],
@@ -638,6 +644,7 @@ function Workspace() {
             data: {
               clients,
               leads,
+              savedProposals,
               projects,
               expenses,
               tasks,
@@ -680,6 +687,7 @@ function Workspace() {
   }, [
     clients,
     leads,
+    savedProposals,
     projects,
     expenses,
     tasks,
@@ -976,6 +984,7 @@ function Workspace() {
       data: {
         clients,
         leads,
+        savedProposals,
         projects,
         expenses,
         tasks,
@@ -1012,7 +1021,7 @@ function Workspace() {
         body: JSON.stringify({
           organizationId: activeOrganizationId,
           expectedVersion: current.version ?? null,
-          data: { clients, leads, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, currency, rateInputs, proposal },
+          data: { clients, leads, savedProposals, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, currency, rateInputs, proposal },
         }),
       });
       const result = await response.json();
@@ -1060,6 +1069,7 @@ function Workspace() {
       if (account) setCloudReady(true);
       setClients(data.clients);
       setLeads(Array.isArray(data.leads) ? data.leads : []);
+        setSavedProposals(Array.isArray(data.savedProposals) ? data.savedProposals : []);
       setProjects(data.projects);
       setExpenses(data.expenses);
       setTasks(Array.isArray(data.tasks) ? data.tasks : []);
@@ -2812,6 +2822,7 @@ function Workspace() {
                         setLocalDataValid(true);
                         setClients([]);
                         setLeads([]);
+      setSavedProposals([]);
                         setProjects([]);
                         setExpenses([]);
                         setTasks([]);
