@@ -453,7 +453,7 @@ function Workspace() {
   const activeProjects = projects.filter((p) => p.status !== "Completed").length;
   const activeTimer = timeEntries.find((entry) => !entry.endedAt) ?? null;
   const nav = [
-    { label: "Overview", target: "Today", icon: "home" },
+    { label: "My Day", target: "Today", icon: "home" },
     { label: "Clients", target: "Clients", icon: "clients" },
     { label: "Projects", target: "Projects", icon: "projects" },
     { label: "Tasks", target: "Tasks", icon: "tasks" },
@@ -2361,7 +2361,7 @@ function Workspace() {
               <button key={item.label} onClick={() => setSection(item.target)} aria-current={mobileNavTarget === item.target ? "page" : undefined}
                 className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium transition ${mobileNavTarget === item.target ? "text-[#4968E8]" : "text-[#65758B]"}`}>
                 <span className={`grid h-6 w-8 place-items-center rounded-lg ${mobileNavTarget === item.target ? "bg-[#EEF1FF]" : ""}`}><WorkspaceIcon name={item.icon} /></span>
-                {item.target === "Today" ? "Home" : item.target === "More" ? "More" : item.label}
+                {item.target === "Today" ? "My Day" : item.target === "More" ? "More" : item.label}
               </button>
             ))}
           </nav>
