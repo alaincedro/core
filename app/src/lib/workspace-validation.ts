@@ -267,7 +267,11 @@ export function validWorkspaceData(data: Record<string, unknown>) {
       !isRecord(proposal) ||
       !["client", "project", "deliverables", "timeline", "amount", "terms"].every((key) =>
         isShortText(proposal[key], 20_000),
-      )
+      ) ||
+      (proposal.leadId !== undefined &&
+        proposal.leadId !== "" &&
+        (!isShortText(proposal.leadId, 20) ||
+          !leads.some((lead) => (lead as Record<string, unknown>).id === Number(proposal.leadId))))
     )
       return false;
   }
