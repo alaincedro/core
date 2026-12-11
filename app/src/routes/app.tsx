@@ -3352,7 +3352,7 @@ function Workspace() {
                   <h2 className="mt-3 text-2xl font-semibold">Create a clear client document.</h2>
                   <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-[#F4F7FB] p-1">
                     <button type="button" onClick={() => setProposal((current) => ({ ...current, documentType: "proposal", quoteNumber: "" }))} className={"rounded-lg px-3 py-2.5 text-sm font-semibold " + (proposal.documentType !== "quotation" ? "bg-white text-[#1B2A41] shadow-sm" : "text-[#62738B]")}>Project proposal</button>
-                    <button type="button" onClick={() => setProposal((current) => ({ ...current, documentType: "quotation", quoteNumber: "" }))} className={"rounded-lg px-3 py-2.5 text-sm font-semibold " + (proposal.documentType === "quotation" ? "bg-white text-[#1B2A41] shadow-sm" : "text-[#62738B]")}>Quotation</button>
+                    <button type="button" onClick={() => setProposal((current) => ({ ...current, documentType: "quotation", lineItems: current.lineItems?.length ? current.lineItems : [{ id: Date.now(), description: "", quantity: "1", unitPrice: "" }], discountPercent: current.discountPercent || "0", taxPercent: current.taxPercent || "0", validUntil: current.validUntil || "", quoteNumber: "" }))} className={"rounded-lg px-3 py-2.5 text-sm font-semibold " + (proposal.documentType === "quotation" ? "bg-white text-[#1B2A41] shadow-sm" : "text-[#62738B]")}>Quotation</button>
                   </div>
                   {proposal.documentType !== "quotation" && <label className="mt-4 block text-xs text-[#62738B]">Start from a proposal template
                     <select className={inputClass + " mt-2"} defaultValue="" onChange={(event) => {
