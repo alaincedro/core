@@ -81,7 +81,8 @@ type ScopeChange = {
 type Expense = { id: number; label: string; amount: number; projectId?: number | null };
 type PaymentRecord = { id: number; projectId: number; amount: number; date: string; method: string; note: string };
 type WebsiteForm = { id: string; public_id: string; name: string; website_domain: string; verification_token: string; verified_at: string | null; is_active: number; created_at: string };
-type WebsiteSubmission = { id: string; form_id: string; contact_name: string; email: string; company: string; phone: string; message: string; source_url: string; consent_given: number; status: string; client_id: number | null; created_at: string; form_name: string };\ntype WebsiteApiKey = { id: string; form_id: string; name: string; token_prefix: string; token_last_four: string; created_at: string; last_used_at: string | null; revoked_at: string | null };
+type WebsiteSubmission = { id: string; form_id: string; contact_name: string; email: string; company: string; phone: string; message: string; source_url: string; consent_given: number; status: string; client_id: number | null; created_at: string; form_name: string };
+type WebsiteApiKey = { id: string; form_id: string; name: string; token_prefix: string; token_last_four: string; created_at: string; last_used_at: string | null; revoked_at: string | null };
 type CommerceOrder = { id: string; product_id: number; product_name: string; customer_name: string; customer_email: string; customer_note: string; amount: number; currency: string; payment_status: "unpaid" | "confirmed"; payment_reference: string; fulfillment_status: "pending" | "fulfilled" | "cancelled"; created_at: string; client_id: number | null };
 type DigitalProduct = { id: number; name: string; description: string; category: string; kind: "Download" | "Template" | "Course" | "Audio & video" | "Software" | "Other"; price: number; currency: Currency; status: "Draft" | "Ready" | "Published"; createdAt: string; file?: { name: string; contentType: string; sizeBytes: number } };
 type TimeEntry = {
@@ -137,7 +138,9 @@ function Workspace() {
   const [digitalProducts, setDigitalProducts] = useState<DigitalProduct[]>([]);
   const [commerceOrders, setCommerceOrders] = useState<CommerceOrder[]>([]);
   const [websiteForms, setWebsiteForms] = useState<WebsiteForm[]>([]);
-  const [websiteSubmissions, setWebsiteSubmissions] = useState<WebsiteSubmission[]>([]);\n  const [websiteApiKeys, setWebsiteApiKeys] = useState<WebsiteApiKey[]>([]);\n  const [websiteIssuedApiKey, setWebsiteIssuedApiKey] = useState<{ formId: string; token: string; name: string } | null>(null);
+  const [websiteSubmissions, setWebsiteSubmissions] = useState<WebsiteSubmission[]>([]);
+  const [websiteApiKeys, setWebsiteApiKeys] = useState<WebsiteApiKey[]>([]);
+  const [websiteIssuedApiKey, setWebsiteIssuedApiKey] = useState<{ formId: string; token: string; name: string } | null>(null);
   const [websiteConnectionName, setWebsiteConnectionName] = useState("");
   const [websiteConnectionDomain, setWebsiteConnectionDomain] = useState("");
   const [websiteConnectBusy, setWebsiteConnectBusy] = useState(false);
