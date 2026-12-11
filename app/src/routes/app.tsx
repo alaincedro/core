@@ -305,6 +305,7 @@ function Workspace() {
               validWorkspaceData(localCopy as Record<string, unknown>)
             );
             if (!localIsValid || JSON.stringify(localCopy) !== JSON.stringify(cloud.data)) {
+              setBackupExported(false);
               setCloudConflict(true);
               setCloudStatus("This device and cloud have different saved versions. Both copies are preserved; choose which one to keep.");
               return;
@@ -371,6 +372,7 @@ function Workspace() {
           if (!upload.ok) {
             if (upload.status === 409) {
               cloudVersionRef.current = Number.isSafeInteger(uploaded.currentVersion) ? uploaded.currentVersion : null;
+              setBackupExported(false);
               setCloudConflict(true);
               setCloudStatus("A cloud workspace appeared while this device was connecting. Your device copy was preserved.");
               return;
@@ -425,6 +427,7 @@ function Workspace() {
         const saved = await response.json();
         if (response.status === 409) {
           setCloudReady(false);
+          setBackupExported(false);
           setCloudConflict(true);
           setCloudStatus("A newer workspace was saved on another device. This device's copy is safe locally; choose which version to keep.");
           return;
@@ -803,6 +806,7 @@ function Workspace() {
       )
         return;
       setLocalDataValid(true);
+      setCloudConflict(false);
       if (account) setCloudReady(true);
       setClients(data.clients);
       setProjects(data.projects);
@@ -1025,19 +1029,21 @@ function Workspace() {
                     </div>
                     <div className="rounded-full border border-[#DCE4EF] bg-white px-4 py-2 text-xs text-[#62738B]">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</div>
                   </div>
-                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                    {[
-                      { label: "Active projects", value: String(active.length), target: "Projects" },
-                      { label: "Open tasks", value: String(openTasks.length), target: "Tasks" },
-                      { label: "Needs attention", value: String(proposedChanges.length + overdueTasks.length + paymentOverdue.length), target: proposedChanges.length ? "Scope Control" : overdueTasks.length ? "Tasks" : "Projects" },
-                      { label: "Outstanding", value: money(totalOutstanding, currency), target: "Projects" },
-                    ].map((item) => (
-                      <button key={item.label} onClick={() => setSection(item.target)} className="fos-card p-5 text-left transition hover:border-[#4968E8]/40">
-                        <span className="block text-xs text-[#62738B]">{item.label}</span>
-                        <span className="mt-2 block text-2xl font-semibold tracking-tight text-[#1B2A41]">{item.value}</span>
-                      </button>
-                    ))}
-                  </div>
+                  {hasRecords && (
+                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                      {[
+                        { label: "Active projects", value: String(active.length), target: "Projects" },
+                        { label: "Open tasks", value: String(openTasks.length), target: "Tasks" },
+                        { label: "Needs attention", value: String(proposedChanges.length + overdueTasks.length + paymentOverdue.length), target: proposedChanges.length ? "Scope Control" : overdueTasks.length ? "Tasks" : "Projects" },
+                        { label: "Outstanding", value: money(totalOutstanding, currency), target: "Projects" },
+                      ].map((item) => (
+                        <button key={item.label} onClick={() => setSection(item.target)} className="fos-card p-5 text-left transition hover:border-[#4968E8]/40">
+                          <span className="block text-xs text-[#62738B]">{item.label}</span>
+                          <span className="mt-2 block text-2xl font-semibold tracking-tight text-[#1B2A41]">{item.value}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <div className="grid items-start gap-5 xl:grid-cols-[1.45fr_.75fr]">
                     <section className="fos-card p-5 sm:p-6">
                       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1065,9 +1071,12 @@ function Workspace() {
                         </div>
                       ) : (
                         <div className="mt-5 rounded-2xl bg-[#F4F7FB] p-6">
-                          <div className="text-lg font-semibold">{hasRecords ? "You're clear for now." : "Start with one real client project."}</div>
-                          <p className="mt-2 max-w-lg text-sm leading-6 text-[#62738B]">{hasRecords ? "There are no overdue tasks, proposed scope changes, near-term deadlines or outstanding balances in your current records. Add the next commitment as it comes in." : "Add a project with its agreed fee and delivery date. Then keep its tasks, time, scope and payments together here."}</p>
-                          <button onClick={() => setSection(hasRecords ? "Tasks" : "Projects")} className="fos-primary-button mt-4 rounded-full px-5 py-3 text-sm font-semibold">{hasRecords ? "Plan the next task" : "Create a project"} ↗</button>
+                          <div className="text-lg font-semibold">{hasRecords ? "You're clear for now." : clients.length === 0 ? "Start with your first client." : projects.length === 0 ? "Turn a client into your first project." : "Your workspace is ready for its next commitment."}</div>
+                          <p className="mt-2 max-w-lg text-sm leading-6 text-[#62738B]">{hasRecords ? "There are no overdue tasks, proposed scope changes, near-term deadlines or outstanding balances in your current records. Add the next commitment as it comes in." : clients.length === 0 ? "Save a client once. Core will keep their projects, proposals, delivery and payment records connected." : projects.length === 0 ? "Create a project with its agreed fee and delivery date. Then manage tasks, time, scope and payments in one place." : "Add a task, deadline or payment date to make your next important action visible here."}</p>
+                          <div className="mt-4 flex flex-wrap gap-2">
+                            <button onClick={() => setSection(hasRecords ? "Tasks" : clients.length === 0 ? "Clients" : "Projects")} className="fos-primary-button rounded-full px-5 py-3 text-sm font-semibold">{hasRecords ? "Plan the next task" : clients.length === 0 ? "Add your first client" : "Create your first project"} ↗</button>
+                            {!hasRecords && clients.length === 0 && <button onClick={() => setSection("Projects")} className="fos-secondary-button rounded-full px-5 py-3 text-sm font-semibold">Start with a project</button>}
+                          </div>
                         </div>
                       )}
                       {actions.length > 0 && <button onClick={() => setSection("Tasks")} className="mt-5 text-xs font-semibold text-[#4968E8]">Open full work queue ↗</button>}
