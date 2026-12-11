@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 
 type StoreProduct = { id: number; name: string; description: string; category: string; kind: string; price: number; currency: string; };
+type OrderForm = { customerName: string; customerEmail: string; customerNote: string };
 // @ts-expect-error New file route is registered in routeTree.gen.ts during the build.
 export const Route = createFileRoute("/store")({
   head: () => ({ meta: [{ title: "Storefront — Core" }, { name: "description", content: "Browse products published by this business." }] }),
@@ -13,6 +14,9 @@ function Storefront() {
   const [products, setProducts] = useState<StoreProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [orderForms, setOrderForms] = useState<Record<number, OrderForm>>({});
+  const [submittingProductId, setSubmittingProductId] = useState<number | null>(null);
+  const [orderMessage, setOrderMessage] = useState<Record<number, string>>({});
   useEffect(() => {
     const organizationId = new URLSearchParams(window.location.search).get("organizationId") || "";
     if (!organizationId) { setError("This storefront link is incomplete."); setLoading(false); return; }
@@ -29,6 +33,27 @@ function Storefront() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
+  async function submitOrder(product: StoreProduct) {
+    const form = orderForms[product.id] || { customerName: "", customerEmail: "", customerNote: "" };
+    setSubmittingProductId(product.id);
+    setOrderMessage((messages) => ({ ...messages, [product.id]: "" }));
+    try {
+      const organizationId = new URLSearchParams(window.location.search).get("organizationId") || "";
+      const response = await fetch("/api/storefront/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organizationId, productId: product.id, ...form }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Your order request could not be submitted.");
+      setOrderForms((forms) => ({ ...forms, [product.id]: { customerName: "", customerEmail: "", customerNote: "" } }));
+      setOrderMessage((messages) => ({ ...messages, [product.id]: "Request received. The seller will contact you to confirm payment and fulfilment." }));
+    } catch (reason) {
+      setOrderMessage((messages) => ({ ...messages, [product.id]: reason instanceof Error ? reason.message : "Your order request could not be submitted." }));
+    } finally {
+      setSubmittingProductId(null);
+    }
+  }
   const money = (amount: number, currency: string) => {
     try { return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount); }
     catch { return currency + " " + amount.toLocaleString(); }
@@ -53,7 +78,15 @@ function Storefront() {
               <h2 className="mt-3 text-lg font-semibold tracking-[-.02em]">{product.name}</h2>
               {product.description && <p className="mt-3 whitespace-pre-line text-sm leading-6 text-[#62738B]">{product.description}</p>}
               <p className="mt-6 text-lg font-semibold">{money(product.price, product.currency)}</p>
-              <p className="mt-1 text-[11px] text-[#9AA5B5]">Purchasing is not available yet.</p>
+              <form className="mt-5 space-y-2 border-t border-[#E6EBF2] pt-4" onSubmit={(event) => { event.preventDefault(); void submitOrder(product); }}>
+                <p className="text-xs font-semibold">Request this product</p>
+                <input required maxLength={120} value={orderForms[product.id]?.customerName || ""} onChange={(event) => setOrderForms((forms) => ({ ...forms, [product.id]: { customerName: event.target.value, customerEmail: forms[product.id]?.customerEmail || "", customerNote: forms[product.id]?.customerNote || "" } }))} placeholder="Your name" className="w-full rounded-lg border border-[#DCE4EF] px-3 py-2.5 text-sm outline-none focus:border-[#4968E8]" />
+                <input required type="email" maxLength={254} value={orderForms[product.id]?.customerEmail || ""} onChange={(event) => setOrderForms((forms) => ({ ...forms, [product.id]: { customerName: forms[product.id]?.customerName || "", customerEmail: event.target.value, customerNote: forms[product.id]?.customerNote || "" } }))} placeholder="Email address" className="w-full rounded-lg border border-[#DCE4EF] px-3 py-2.5 text-sm outline-none focus:border-[#4968E8]" />
+                <textarea maxLength={500} value={orderForms[product.id]?.customerNote || ""} onChange={(event) => setOrderForms((forms) => ({ ...forms, [product.id]: { customerName: forms[product.id]?.customerName || "", customerEmail: forms[product.id]?.customerEmail || "", customerNote: event.target.value } }))} placeholder="Note · optional" className="w-full rounded-lg border border-[#DCE4EF] px-3 py-2.5 text-sm outline-none focus:border-[#4968E8]" rows={2} />
+                <button type="submit" disabled={submittingProductId === product.id} className="w-full rounded-lg bg-[#17243A] px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">{submittingProductId === product.id ? "Submitting…" : "Request order"}</button>
+                {orderMessage[product.id] && <p role="status" className="text-xs leading-5 text-[#52627A]">{orderMessage[product.id]}</p>}
+                <p className="text-[10px] leading-4 text-[#9AA5B5]">This sends an order request only. Payment is arranged and confirmed directly with the seller.</p>
+              </form>
             </article>)}
           </div> : <div className="mt-12 rounded-2xl border border-dashed border-[#D7E0EC] bg-white p-10 text-center">
             <h2 className="text-lg font-semibold">No products published yet</h2>
