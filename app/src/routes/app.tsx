@@ -1160,6 +1160,48 @@ function Workspace() {
               <section role="dialog" aria-modal="true" aria-labelledby="organization-dialog-title" className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
                 <div className="flex items-start justify-between gap-4"><div><h2 id="organization-dialog-title" className="text-lg font-semibold">Organizations</h2><p className="mt-1 text-xs text-[#65758B]">Separate spaces for the businesses and teams you manage.</p></div><button onClick={() => setOrganizationModalOpen(false)} className="h-9 w-9 rounded-lg border border-[#DCE4EF]" aria-label="Close">×</button></div>
                 <div className="mt-5 space-y-2">{organizations.map((org) => <button type="button" key={org.id} onClick={() => switchOrganization(org.id)} aria-pressed={activeOrganizationId === org.id} className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition ${activeOrganizationId === org.id ? "border-[#4968E8] bg-[#F2F4FF]" : "border-[#E4EAF2] hover:bg-[#F7F9FC]"}`}><div><p className="text-sm font-semibold">{org.name}</p><p className="mt-0.5 text-xs capitalize text-[#65758B]">{org.isPersonal ? "Personal workspace" : org.type.replace("-", " ")} · {org.role}</p></div><span className="flex items-center gap-2">{activeOrganizationId === org.id && <span className="text-[10px] font-semibold text-[#4968E8]">Active</span>}{org.isPersonal && <span className="rounded-full bg-[#EEF1FF] px-2.5 py-1 text-[10px] font-semibold text-[#4968E8]">Personal</span>}</span></button>)}</div>
+                {activeOrganization && !activeOrganization.isPersonal && ["owner", "admin"].includes(activeOrganization.role) && (
+                  <section className="mt-6 border-t border-[#E4EAF2] pt-5">
+                    <h3 className="text-sm font-semibold">Team access</h3>
+                    <p className="mt-1 text-xs leading-5 text-[#65758B]">Invite people to this organization. Invitations are tied to the invited email address and expire after seven days.</p>
+                    <form className="mt-4 space-y-3" onSubmit={(event) => { event.preventDefault(); void inviteMember(); }}>
+                      <label className="block text-xs font-medium text-[#52627A]">Email address
+                        <input type="email" required value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)} maxLength={254} placeholder="name@company.com" className="fos-field mt-1 w-full" />
+                      </label>
+                      <div className="flex flex-wrap items-end gap-3">
+                        <label className="min-w-0 flex-1 text-xs font-medium text-[#52627A]">Role
+                          <select value={inviteRole} onChange={(event) => setInviteRole(event.target.value as "admin" | "member")} className="fos-field mt-1 w-full">
+                            <option value="member">Member</option>
+                            {activeOrganization.role === "owner" && <option value="admin">Admin</option>}
+                          </select>
+                        </label>
+                        <button type="submit" disabled={inviteSaving || !inviteEmail.trim()} className="fos-primary-button min-h-10 rounded-xl px-4 text-xs disabled:opacity-50">{inviteSaving ? "Sending…" : "Invite member"}</button>
+                      </div>
+                    </form>
+                    {inviteError && <p role="alert" className="mt-3 text-xs text-[#B54747]">{inviteError}</p>}
+                    {inviteLink && (
+                      <div className="mt-4 rounded-xl bg-[#F2F5FA] p-3">
+                        <p className="text-xs font-semibold">{inviteEmailSent ? "Invitation email sent" : "Email could not be sent automatically"}</p>
+                        <p className="mt-1 text-xs text-[#65758B]">You can share this single-use invitation link directly.</p>
+                        <div className="mt-2 flex gap-2">
+                          <input readOnly value={inviteLink} aria-label="Invitation link" className="fos-field min-w-0 flex-1 text-xs" />
+                          <button type="button" onClick={() => void inviteMemberCopyLink()} className="min-h-10 rounded-xl border border-[#DCE4EF] bg-white px-3 text-xs font-semibold">Copy</button>
+                        </div>
+                      </div>
+                    )}
+                    {invitations.length > 0 && (
+                      <div className="mt-5 space-y-2">
+                        <p className="text-xs font-semibold text-[#52627A]">Pending invitations</p>
+                        {invitations.map((invitation) => (
+                          <div key={invitation.id} className="flex items-center justify-between gap-3 rounded-xl border border-[#E4EAF2] px-3 py-3">
+                            <div className="min-w-0"><p className="truncate text-xs font-semibold">{invitation.email}</p><p className="mt-1 text-[11px] capitalize text-[#65758B]">{invitation.role} · Expires {new Date(invitation.expires_at * 1000).toLocaleDateString()}</p></div>
+                            <button type="button" onClick={() => void revokeInvitation(invitation.id)} className="shrink-0 text-xs font-semibold text-[#9F4545]">Revoke</button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                )}
                 <div className="mt-6 border-t border-[#E4EAF2] pt-5"><h3 className="text-sm font-semibold">Create an organization</h3>
                   <label className="mt-3 block text-xs font-medium text-[#52627A]">Name<input value={newOrganization.name} onChange={(event) => setNewOrganization((v) => ({ ...v, name: event.target.value }))} maxLength={80} placeholder="e.g. Acme Studio" className="fos-field mt-1 w-full" /></label>
                   <div className="mt-3 grid grid-cols-2 gap-3"><label className="text-xs font-medium text-[#52627A]">Type<select value={newOrganization.type} onChange={(event) => setNewOrganization((v) => ({ ...v, type: event.target.value }))} className="fos-field mt-1 w-full"><option value="business">Business</option><option value="agency">Agency</option><option value="nonprofit">Nonprofit</option><option value="education">Education</option><option value="public-sector">Public sector</option><option value="team">Team</option></select></label><label className="text-xs font-medium text-[#52627A]">Industry<input value={newOrganization.industry} onChange={(event) => setNewOrganization((v) => ({ ...v, industry: event.target.value }))} maxLength={80} placeholder="Optional" className="fos-field mt-1 w-full" /></label></div>
