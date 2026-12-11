@@ -206,6 +206,7 @@ function Workspace() {
   const [proposal, setProposal] = useState({
     documentType: "proposal" as "proposal" | "quotation",
     client: "",
+    clientEmail: "",
     project: "",
     deliverables: "",
     timeline: "",
@@ -448,7 +449,7 @@ function Workspace() {
       setMutedNotificationCategories([]);
       setCurrency("USD");
       setRateInputs({ monthlyPay: "4200", expenses: "650", hours: "90", projectHours: "24", contingency: "15", targetMargin: "20" });
-      setProposal({ documentType: "proposal", client: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", lineItems: [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: "0", taxPercent: "0", validUntil: "" });
+      setProposal({ documentType: "proposal", client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", lineItems: [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: "0", taxPercent: "0", validUntil: "" });
       const workspaceKey = workspaceStorageKey();
       const legacyPersonalKey = `core-workspace-v2:${account?.id || ""}`;
       const raw = localStorage.getItem(workspaceKey)
@@ -1506,7 +1507,7 @@ function Workspace() {
       id,
       leadId: linkedLead?.id ?? null,
       client: proposal.client.trim(),
-      clientEmail: linkedLead?.email ?? "",
+      clientEmail: proposal.clientEmail.trim() || (linkedLead?.email ?? ""),
       clientCompany: linkedLead?.company ?? "",
       contactName: linkedLead?.name ?? proposal.client.trim(),
       project: proposal.project.trim(),
@@ -2322,7 +2323,7 @@ function Workspace() {
                           </div>
                           <div className="mt-4 flex flex-wrap gap-3">
                             <button onClick={() => {
-                              setProposal((current) => ({ ...current, documentType: "proposal", client: lead.company || lead.name, project: "", deliverables: "", timeline: "", amount: lead.value > 0 ? String(lead.value) : "", terms: "", leadId: String(lead.id) }));
+                              setProposal((current) => ({ ...current, documentType: "proposal", client: lead.company || lead.name, clientEmail: lead.email, project: "", deliverables: "", timeline: "", amount: lead.value > 0 ? String(lead.value) : "", terms: "", leadId: String(lead.id) }));
                               setSection("Proposals");
                               setNotice("Lead details added to a new proposal draft. Complete the scope and investment, then save it.");
                             }} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Prepare proposal</button>
@@ -3374,6 +3375,9 @@ function Workspace() {
                     <label className="block text-xs text-[#62738B]">Client
                       <input className={inputClass + " mt-2"} maxLength={200} value={proposal.client} onChange={(e) => setProposal((v) => ({ ...v, client: e.target.value }))} placeholder="Client or organization name" />
                     </label>
+                    <label className="block text-xs text-[#62738B]">Client email · optional
+                      <input className={inputClass + " mt-2"} type="email" maxLength={254} autoComplete="email" value={proposal.clientEmail || ""} onChange={(e) => setProposal((v) => ({ ...v, clientEmail: e.target.value }))} placeholder="client@example.com" />
+                    </label>
                     <label className="block text-xs text-[#62738B]">{proposal.documentType === "quotation" ? "What is this quotation for?" : "Project title"}
                       <input className={inputClass + " mt-2"} maxLength={200} value={proposal.project} onChange={(e) => setProposal((v) => ({ ...v, project: e.target.value }))} placeholder="Project or service name" />
                     </label>
@@ -3503,7 +3507,7 @@ function Workspace() {
                       </div>
                       <p className="mt-3 whitespace-pre-line text-xs leading-5 text-[#62738B]">{record.deliverables}</p>
                       <div className="mt-4 flex flex-wrap gap-2">
-                        <button onClick={() => { setProposal((current) => ({ ...current, documentType: record.documentType || "proposal", client: record.client, project: record.project, deliverables: record.deliverables, timeline: record.timeline, amount: String(record.amount), terms: record.terms, leadId: record.leadId ? String(record.leadId) : "", lineItems: record.lineItems?.map((item, index) => ({ id: index + 1, description: item.description, quantity: String(item.quantity), unitPrice: String(item.unitPrice) })) || [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: record.subtotal ? String(Math.round((record.discountAmount || 0) / record.subtotal * 10000) / 100) : "0", taxPercent: record.subtotal && record.discountAmount !== undefined ? String(Math.round((record.taxAmount || 0) / Math.max(0.01, record.subtotal - record.discountAmount) * 10000) / 100) : "0", validUntil: record.validUntil || "" })); setNotice("Document loaded into the builder."); }} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Load into builder</button>
+                        <button onClick={() => { setProposal((current) => ({ ...current, documentType: record.documentType || "proposal", client: record.client, clientEmail: record.clientEmail || "", project: record.project, deliverables: record.deliverables, timeline: record.timeline, amount: String(record.amount), terms: record.terms, leadId: record.leadId ? String(record.leadId) : "", lineItems: record.lineItems?.map((item, index) => ({ id: index + 1, description: item.description, quantity: String(item.quantity), unitPrice: String(item.unitPrice) })) || [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: record.subtotal ? String(Math.round((record.discountAmount || 0) / record.subtotal * 10000) / 100) : "0", taxPercent: record.subtotal && record.discountAmount !== undefined ? String(Math.round((record.taxAmount || 0) / Math.max(0.01, record.subtotal - record.discountAmount) * 10000) / 100) : "0", validUntil: record.validUntil || "" })); setNotice("Document loaded into the builder."); }} className="rounded-lg border border-[#DCE4EF] px-3 py-2 text-xs font-semibold">Load into builder</button>
                         {record.status === "Draft" && <button onClick={() => updateSavedProposalStatus(record.id, "Sent")} className="rounded-lg bg-[#EEF1FF] px-3 py-2 text-xs font-semibold text-[#3F5EDB]">Mark as sent</button>}
                         {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => acceptSavedProposal(record)} className="rounded-lg bg-[#173B2C] px-3 py-2 text-xs font-semibold text-white">Accept & create project</button>}
                         {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => updateSavedProposalStatus(record.id, "Declined")} className="rounded-lg px-3 py-2 text-xs text-[#62738B] hover:text-red-700">Mark declined</button>}
@@ -3690,7 +3694,7 @@ function Workspace() {
                           targetMargin: "20",
                         });
                         setCurrency("USD");
-                        setProposal({ documentType: "proposal", client: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", lineItems: [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: "0", taxPercent: "0", validUntil: "" });
+                        setProposal({ documentType: "proposal", client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", lineItems: [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: "0", taxPercent: "0", validUntil: "" });
                         setNotice("Your account workspace has been cleared.");
                       }
                     }}
