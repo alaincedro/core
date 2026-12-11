@@ -113,9 +113,9 @@ export const Route = createFileRoute("/api/organizations")({
               .bind(membershipId, organizationId, user.id),
             db()
               .prepare(
-                "INSERT INTO organization_workspaces (organization_id,data_json,version) VALUES (?,'{}',1)",
+                "INSERT INTO organization_workspaces (organization_id,data_json,version) VALUES (?,?,1)",
               )
-              .bind(organizationId),
+              .bind(organizationId, JSON.stringify({ clients: [], projects: [], expenses: [], tasks: [], timeEntries: [], scopeChanges: [], paymentRecords: [], currency: "USD", rateInputs: { monthlyPay: "4200", expenses: "650", hours: "90", projectHours: "24", contingency: "15", targetMargin: "20" }, proposal: { client: "", project: "", deliverables: "", timeline: "", amount: "", terms: "" } })),
           ]);
 
           return json({
