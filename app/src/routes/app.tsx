@@ -679,6 +679,7 @@ function Workspace() {
     return () => window.clearTimeout(timer);
   }, [
     clients,
+    leads,
     projects,
     expenses,
     tasks,
