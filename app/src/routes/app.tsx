@@ -80,6 +80,7 @@ type TimeEntry = {
 };
 type Task = { id: number; title: string; projectId: number | null; due: string; done: boolean };
 type SignedInAccount = { id: string; email: string; plan: string };
+type Organization = { id: string; name: string; type: string; industry: string | null; role: "owner" | "admin" | "member"; isPersonal: boolean; createdAt: string };
 const money = (n: number, currency: Currency = "USD") =>
   new Intl.NumberFormat(undefined, {
     style: "currency",
@@ -121,6 +122,11 @@ function Workspace() {
   const [localDataValid, setLocalDataValid] = useState(true);
   const [account, setAccount] = useState<SignedInAccount | null>(null);
   const [accountServices, setAccountServices] = useState(false);
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [organizationModalOpen, setOrganizationModalOpen] = useState(false);
+  const [organizationSaving, setOrganizationSaving] = useState(false);
+  const [organizationError, setOrganizationError] = useState("");
+  const [newOrganization, setNewOrganization] = useState({ name: "", type: "business", industry: "" });
   const [cloudReady, setCloudReady] = useState(false);
   const [cloudResolved, setCloudResolved] = useState(false);
   const [cloudConflict, setCloudConflict] = useState(false);
@@ -190,6 +196,30 @@ function Workspace() {
     void checkAccess();
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (!accessChecked || !account) return;
+    let active = true;
+    fetch("/api/organizations", { cache: "no-store" }).then(async (response) => {
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Organizations could not be loaded.");
+      if (active) setOrganizations(Array.isArray(payload.organizations) ? payload.organizations : []);
+    }).catch((error) => { if (active) setOrganizationError(error instanceof Error ? error.message : "Organizations could not be loaded."); });
+    return () => { active = false; };
+  }, [accessChecked, account?.id]);
+
+  async function createOrganization() {
+    if (organizationSaving || newOrganization.name.trim().length < 2) return;
+    setOrganizationError(""); setOrganizationSaving(true);
+    try {
+      const response = await fetch("/api/organizations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(newOrganization) });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Organization could not be created.");
+      setOrganizations((current) => [...current, payload.organization].sort((a, b) => Number(b.isPersonal) - Number(a.isPersonal) || a.name.localeCompare(b.name)));
+      setNewOrganization({ name: "", type: "business", industry: "" }); setOrganizationModalOpen(false); setNotice("Organization created.");
+    } catch (error) { setOrganizationError(error instanceof Error ? error.message : "Organization could not be created."); }
+    finally { setOrganizationSaving(false); }
+  }
 
   useEffect(() => {
     if (!accessChecked) return;
@@ -1007,12 +1037,27 @@ function Workspace() {
               <p className="mt-0.5 hidden text-xs text-[#65758B] sm:block">A clearer view of the business behind your work.</p>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
+              <button onClick={() => { setOrganizationError(""); setOrganizationModalOpen(true); }} className="min-h-10 rounded-xl border border-[#DCE4EF] bg-white px-3 text-xs font-semibold text-[#40516A] hover:bg-[#F7F9FC]">Organizations{organizations.length > 1 ? " · " + organizations.length : ""}</button>
               <button onClick={() => setSection("Projects")} className="fos-primary-button min-h-10 rounded-xl px-4 text-xs">
                 <span aria-hidden="true" className="text-base leading-none">+</span><span className="hidden sm:inline">New project</span><span className="sm:hidden">New</span>
               </button>
               {accountServices && <a href="/account" aria-label="Account settings" className="grid h-10 w-10 place-items-center rounded-xl border border-[#DCE4EF] bg-white text-xs font-semibold text-[#62738B] hover:bg-[#F4F7FB]">{account ? account.email.slice(0,1).toUpperCase() : "A"}</a>}
             </div>
           </header>
+          {organizationModalOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#142238]/45 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setOrganizationModalOpen(false); }}>
+              <section role="dialog" aria-modal="true" aria-labelledby="organization-dialog-title" className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+                <div className="flex items-start justify-between gap-4"><div><h2 id="organization-dialog-title" className="text-lg font-semibold">Organizations</h2><p className="mt-1 text-xs text-[#65758B]">Separate spaces for the businesses and teams you manage.</p></div><button onClick={() => setOrganizationModalOpen(false)} className="h-9 w-9 rounded-lg border border-[#DCE4EF]" aria-label="Close">×</button></div>
+                <div className="mt-5 space-y-2">{organizations.map((org) => <div key={org.id} className="flex items-center justify-between rounded-xl border border-[#E4EAF2] px-4 py-3"><div><p className="text-sm font-semibold">{org.name}</p><p className="mt-0.5 text-xs capitalize text-[#65758B]">{org.isPersonal ? "Personal workspace" : org.type.replace("-", " ")} · {org.role}</p></div>{org.isPersonal && <span className="rounded-full bg-[#EEF1FF] px-2.5 py-1 text-[10px] font-semibold text-[#4968E8]">Personal</span>}</div>)}</div>
+                <div className="mt-6 border-t border-[#E4EAF2] pt-5"><h3 className="text-sm font-semibold">Create an organization</h3>
+                  <label className="mt-3 block text-xs font-medium text-[#52627A]">Name<input value={newOrganization.name} onChange={(event) => setNewOrganization((v) => ({ ...v, name: event.target.value }))} maxLength={80} placeholder="e.g. Acme Studio" className="fos-field mt-1 w-full" /></label>
+                  <div className="mt-3 grid grid-cols-2 gap-3"><label className="text-xs font-medium text-[#52627A]">Type<select value={newOrganization.type} onChange={(event) => setNewOrganization((v) => ({ ...v, type: event.target.value }))} className="fos-field mt-1 w-full"><option value="business">Business</option><option value="agency">Agency</option><option value="nonprofit">Nonprofit</option><option value="education">Education</option><option value="public-sector">Public sector</option><option value="team">Team</option></select></label><label className="text-xs font-medium text-[#52627A]">Industry<input value={newOrganization.industry} onChange={(event) => setNewOrganization((v) => ({ ...v, industry: event.target.value }))} maxLength={80} placeholder="Optional" className="fos-field mt-1 w-full" /></label></div>
+                  {organizationError && <p role="alert" className="mt-3 text-xs text-[#B54747]">{organizationError}</p>}
+                  <div className="mt-4 flex justify-end"><button onClick={() => void createOrganization()} disabled={organizationSaving || newOrganization.name.trim().length < 2} className="fos-primary-button min-h-10 rounded-xl px-4 text-xs disabled:opacity-50">{organizationSaving ? "Creating…" : "Create organization"}</button></div>
+                </div>
+              </section>
+            </div>
+          )}
           <div id="workspace-content" className="mx-auto max-w-[1320px] px-5 py-7 pb-28 sm:px-8 lg:px-10 lg:py-9 lg:pb-12">
             {cloudConflict && (
               <section role="alert" className="mb-6 rounded-2xl border border-[#D8A34A]/50 bg-[#FFF9ED] p-4 sm:p-5">
