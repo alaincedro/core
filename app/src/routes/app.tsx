@@ -8,6 +8,7 @@ import {
 } from "@/lib/project-economics";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 import { BrandLogo } from "@/components/brand-logo";
+import { buildMyDayActions } from "@/lib/my-day";
 
 export const Route = createFileRoute("/app")({
   head: () => ({
@@ -916,21 +917,18 @@ function Workspace() {
               };
               const weekEnd = addDays(today, 7);
               const openTasks = tasks.filter((task) => !task.done);
-              const overdueTasks = openTasks.filter((task) => task.due && task.due < today);
-              const todayTasks = openTasks.filter((task) => task.due === today);
               const proposedChanges = scopeChanges.filter((change) => change.status === "Proposed");
               const unpaidProjects = projects.filter((project) => getProjectValue(project) > project.paid);
               const paymentOverdue = unpaidProjects.filter((project) => project.paymentDue && project.paymentDue < today);
-              const upcomingProjects = projects.filter((project) => project.status !== "Completed" && project.due && project.due >= today && project.due <= weekEnd);
-              const actions = [
-                ...proposedChanges.map((change) => ({ key: `scope-${change.id}`, eyebrow: "CLIENT APPROVAL", title: `Resolve “${change.title}”`, detail: "A proposed scope change is waiting. Confirm the fee, time and approval evidence before doing the extra work.", target: "Scope Control", label: "Review change", tone: "attention" as const })),
-                ...overdueTasks.map((task) => ({ key: `task-${task.id}`, eyebrow: "OVERDUE TASK", title: task.title, detail: `${projects.find((project) => project.id === task.projectId)?.name || "Unlinked task"} · Due ${task.due}`, target: "Tasks", label: "Open task", tone: "attention" as const, taskId: task.id })),
-                ...todayTasks.map((task) => ({ key: `today-${task.id}`, eyebrow: "DUE TODAY", title: task.title, detail: projects.find((project) => project.id === task.projectId)?.name || "Unlinked task", target: "Tasks", label: "Open task", tone: "today" as const, taskId: task.id })),
-                ...paymentOverdue.map((project) => ({ key: `payment-${project.id}`, eyebrow: "PAYMENT FOLLOW-UP", title: `${money(getProjectValue(project) - project.paid, currency)} outstanding`, detail: `${project.client} · ${project.name} · Payment due ${project.paymentDue}`, target: "Projects", label: "Review balance", tone: "attention" as const })),
-                ...upcomingProjects.map((project) => ({ key: `deadline-${project.id}`, eyebrow: "UPCOMING DEADLINE", title: project.name, detail: `${project.client} · Due ${project.due}`, target: "Projects", label: "Review project", tone: "today" as const })),
-                ...unpaidProjects.filter((project) => !paymentOverdue.some((item) => item.id === project.id)).map((project) => ({ key: `balance-${project.id}`, eyebrow: "OPEN BALANCE", title: `${money(getProjectValue(project) - project.paid, currency)} to collect`, detail: `${project.client} · ${project.name}${project.paymentDue ? ` · Due ${project.paymentDue}` : " · No payment due date recorded"}`, target: "Projects", label: "Review balance", tone: "normal" as const })),
-                ...openTasks.filter((task) => !task.due || task.due > today).filter((task) => !todayTasks.some((item) => item.id === task.id)).map((task) => ({ key: `later-${task.id}`, eyebrow: "NEXT TASK", title: task.title, detail: `${projects.find((project) => project.id === task.projectId)?.name || "Unlinked task"}${task.due ? ` · Due ${task.due}` : " · No due date"}`, target: "Tasks", label: "Open task", tone: "normal" as const, taskId: task.id })),
-              ].slice(0, 8);
+              const actions = buildMyDayActions({
+                today,
+                weekEnd,
+                tasks,
+                projects,
+                scopeChanges,
+                getProjectValue,
+                formatMoney: (amount) => money(amount, currency),
+              });
               const active = projects.filter((project) => project.status !== "Completed");
               const totalOutstanding = unpaidProjects.reduce((sum, project) => sum + getProjectValue(project) - project.paid, 0);
               const hasRecords = clients.length > 0 || projects.length > 0 || tasks.length > 0 || scopeChanges.length > 0 || expenses.length > 0 || timeEntries.length > 0 || paymentRecords.length > 0;
