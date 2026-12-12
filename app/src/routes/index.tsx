@@ -299,7 +299,7 @@ function Index() {
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
               <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">The work behind a healthy client business</p>
-              <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">From first enquiry<br />to work well delivered.</h2>
+              <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">From first conversation<br />to work well delivered.</h2>
             </div>
             <p className="max-w-md text-sm leading-7 text-[var(--core-color-text-secondary)]">
               Keep the original agreement, approved changes, delivery progress, time and costs close together—so you can understand the work and make the next decision with context.
