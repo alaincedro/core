@@ -2868,7 +2868,7 @@ function Workspace() {
                     {leadView === "table" ? (
                       <DataTable
                         ariaLabel="Lead pipeline records"
-                        preferenceKey="lead-pipeline"
+                        preferenceKey={"lead-pipeline-" + activeOrganizationId}
                         searchPlaceholder="Search name, company, email, owner or stage…"
                         emptyMessage={leads.length ? "No leads match your search." : "No enquiries yet. Add your first lead to start tracking opportunities and follow-ups."}
                         getRowKey={(row) => row.id}
