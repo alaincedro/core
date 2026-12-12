@@ -1,6 +1,6 @@
 # CORE — Commercial and Pricing Release Specification
 
-**Status:** Implementation in progress; paid release remains gated by merchant, legal and owner acceptance.  
+**Status:** Public product and pricing experiences implemented; paid release remains gated by entitlement, merchant, legal and owner acceptance.  
 **Product model:** Free + Pro at initial release.  
 **Scope:** Public pricing experience, account upgrade flow, subscription lifecycle and billing administration.
 
@@ -25,7 +25,7 @@
 ### Later packages
 Enterprise and Business are the two named future package previews. Do not introduce separate Studio or Team subscriptions without a deliberate product decision. Neither future package may be advertised as purchasable yet. Shared-workspace memberships exist, but package entitlements, role-specific restrictions, administration, support commitments and customer willingness to pay require further implementation and validation. Do not advertise seat counts or feature limits until the server enforces them.
 
-## 2. Billing intervals
+## Public pricing experience\n\n- The homepage provides a concise Free/Pro summary and links to the dedicated `/pricing` page.\n- `/pricing` is the canonical public plan comparison and explains the current release status, future packages and billing terms.\n- `/product`, `/solutions` and `/resources` use the same locked Core identity, shared navigation pattern and account entry points.\n- Public Pro amounts are read only from verified live billing display configuration. Proposed discovery prices remain internal and are never presented as live charges.\n- Enterprise and Business remain clearly marked as future packages and cannot be selected for checkout.\n\n## 2. Billing intervals
 
 - Monthly Pro: supported by the current checkout API when its live Paddle price ID is configured.
 - Annual Pro: supported by the current checkout API when its live Paddle price ID is configured.
