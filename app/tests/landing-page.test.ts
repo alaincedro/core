@@ -1,8 +1,21 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { test } from "node:test";
 
 const landing = readFileSync(new URL("../src/routes/index.tsx", import.meta.url), "utf8");
+const styles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+
+function luminance(hex: string) {
+  const channels = [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255);
+  const linear = channels.map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrast(foreground: string, background: string) {
+  const [lighter, darker] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
+}
 
 test("Core landing page explains its value in concrete customer language", () => {
   assert.match(landing, /Run your work/);
@@ -11,6 +24,8 @@ test("Core landing page explains its value in concrete customer language", () =>
   assert.match(landing, /Create your workspace/);
   assert.ok(landing.includes("var(--core-color-accent)"));
   assert.ok(landing.includes("var(--core-color-text-primary)"));
+  assert.equal((landing.match(/text-\\[var\\(--core-color-accent\\)\\]/g) || []).length, 1);
+  assert.ok(landing.includes("text-[var(--core-color-accent-hover)]"));
   assert.match(landing, /From first conversation/);
 });
 
@@ -20,4 +35,11 @@ test("Core landing page provides responsive product discovery and clear capabili
   assert.match(landing, /href="\/resources"/);
   assert.match(landing, /Does Core process card payments\?/);
   assert.match(landing, /They do not certify a tax invoice/);
+});
+
+test("landing page accent text meets WCAG AA contrast on light and dark surfaces", () => {
+  assert.match(styles, /--core-color-accent-hover:\\s*#047857/);
+  assert.ok(contrast("047857", "FFFFFF") >= 4.5);
+  assert.ok(contrast("047857", "E6F4EF") >= 4.5);
+  assert.ok(contrast("059669", "090A0C") >= 4.5);
 });
