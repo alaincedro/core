@@ -1,5 +1,19 @@
 # BIG C — Live Project Handoff
 
+## Operating mode — updated 13 December 2026
+
+- **Execution mode:** Chat-led. The assistant works directly in the active ChatGPT conversation and uses connected tools to inspect, implement and verify project changes.
+- **External BIG C execution:** Paused. The GitHub Actions autonomous runner and scheduled checkpoint coordinator were removed from `main` on 13 December 2026. They must not be re-enabled unless the project owner explicitly requests it.
+- **Capabilities retained:** BIG C's in-chat project-management profile, queue, roadmap, handoff, planning/policy scripts, tests and MAIL C reporting remain available. MAIL C is not being disabled by this change.
+- **Important limitation:** No work continues in the background after the active ChatGPT conversation ends, and BIG C cannot create or transfer ChatGPT conversations.
+- **Open implementation PRs:** #114 (planner and product specifications), #115 (Lead Pipeline table) and #116 (Guided Setup). All remain open and not deployed. PR #115 and #116 passed their latest recorded full CI runs; re-check each current head before further acceptance decisions.
+- **Current work:** Landing page refinement and refresh-safe workspace navigation are being prepared in branch `feat/landing-and-refresh-preservation`. The changes are not yet merged or deployed.
+
+## Historical runner checkpoint
+
+The checkpoint below records the former external-runner setup and is retained for audit/history only. It is superseded by the chat-led operating mode above. Do not follow its old instructions to configure secrets or resume scheduled execution.
+
+
 **Purpose:** Make Core work resumable across ChatGPT conversations, context limits and assistant/session changes. This file is a working-state snapshot, not a substitute for checking live systems.
 
 ## Current state
@@ -11,7 +25,7 @@
 - **Operating queue:** `docs/AGENT_WORK_QUEUE.md`
 - **Last verified snapshot:** 12 December 2026, 15:12 UTC. Revalidate checks and production before relying on this snapshot.
 
-## Active task checkpoint — BIGC-RUNNER-003
+## Superseded external task checkpoint — BIGC-RUNNER-003
 
 - **Task ID:** `BIGC-RUNNER-003`.
 - **Status:** `BLOCKED` — the restricted parallel autonomous executor is merged and its workflow is active, but live AI execution is paused until dedicated Workers AI secrets are configured.
@@ -58,7 +72,7 @@
 - Allowed statuses: `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - A task is `DONE` only when its acceptance criteria and required evidence are satisfied. A PR being opened or code being committed is not enough.
 - If a conversation ends while the task is not `DONE`, the next conversation must resume that same task first. Do not select a new task, redo completed steps, or treat the previous chat ending as task completion.
-- The scheduled GitHub Actions runner continues eligible repository-only tasks independently. A new ChatGPT conversation is optional for routine repository execution; if one is used, it must resume the recorded active checkpoint. BIG C cannot create or transfer ChatGPT conversations.
+- Repository work is performed in the active ChatGPT conversation. A new conversation must resume the recorded incomplete checkpoint. BIG C cannot create or transfer ChatGPT conversations and does not run independently in the background.
 - After the active task reaches `DONE`, record its evidence, close its checkpoint, and select the next highest-priority task. That next task belongs in the next conversation under the one-task-per-chat convention.
 
 ## Resume protocol
@@ -67,7 +81,7 @@
 3. Inspect the active PR and its latest workflow run; do not assume a previous check result still applies to the latest head SHA.
 4. Read the roadmap and work queue, then continue the single highest-priority incomplete action. Do not restart completed work.
 5. At each task boundary, update this handoff with exact evidence and the next action.
-6. If the current conversation is near its context limit, update this file before doing anything else and give the next conversation the resume instruction below.
+6. If the current conversation is near its context limit, update this file before doing anything else and provide the next conversation with the resume instruction below.
 
 ## Active engineering work at snapshot time
 
