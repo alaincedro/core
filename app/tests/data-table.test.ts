@@ -77,6 +77,8 @@ test("DataTable persists view preferences per named view and tolerates unavailab
   assert.match(component, /localStorage\.setItem/);
   assert.match(component, /loadedPreferenceKey !== preferenceKey/);
   assert.match(component, /setHidden\(\[\]\)/);
+  assert.match(component, /setQuery\(" "\)/);
+  assert.match(component, /setPage\(0\)/);
   assert.match(component, /setDensity\("comfortable"\)/);
   assert.match(component, /A malformed or unavailable local setting must not block the table/);
   const workspace = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
