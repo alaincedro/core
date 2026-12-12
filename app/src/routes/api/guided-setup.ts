@@ -222,7 +222,7 @@ export const Route = createFileRoute("/api/guided-setup")({
           }
           const events = await database.prepare(
             "SELECT event_type AS eventType,recommendation_key AS recommendationKey,progress_version AS progressVersion,created_at AS createdAt FROM guided_setup_events WHERE scope='personal' AND actor_user_id=? AND organization_id=? ORDER BY created_at DESC,id DESC LIMIT 10",
-          ).bind(user.id, organizationId).all<{ eventType: string; recommendationKey: string | null; createdAt: string }>();
+          ).bind(user.id, organizationId).all<{ eventType: string; recommendationKey: string | null; progressVersion: number; createdAt: string }>();
           return json({
             scope,
             progress: row ? { ...row, state: JSON.parse(row.state) } : null,
