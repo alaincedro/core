@@ -28,3 +28,44 @@ test("Lead Pipeline table distinguishes empty workspaces and stages visually", (
   assert.match(workspace, /row\.stage === "Won"/);
   assert.match(workspace, /row\.stage === "Lost"/);
 });
+
+test("table model filters records case-insensitively across searchable columns", async () => {
+  const { filterAndSortRows } = await import("../src/lib/data-table-model.ts");
+  const rows = [
+    { id: 1, name: "Acme Studio", amount: 200, internal: "secret" },
+    { id: 2, name: "Northstar", amount: 100, internal: "Acme hidden" },
+    { id: 3, name: "ACME Works", amount: 300, internal: "private" },
+  ];
+  const columns = [
+    { key: "name", label: "Name", getValue: (row: typeof rows[number]) => row.name },
+    { key: "amount", label: "Amount", getValue: (row: typeof rows[number]) => row.amount },
+    { key: "internal", label: "Internal", getValue: (row: typeof rows[number]) => row.internal, searchable: false },
+  ];
+  const result = filterAndSortRows(rows, columns, " acme ", { key: "name", direction: "asc" });
+  assert.deepEqual(result.map((row: typeof rows[number]) => row.id), [1, 3]);
+});
+
+test("table model sorts numeric values and preserves stable order for ties", async () => {
+  const { filterAndSortRows } = await import("../src/lib/data-table-model.ts");
+  const rows = [
+    { id: "first", amount: 10 },
+    { id: "second", amount: 5 },
+    { id: "third", amount: 10 },
+  ];
+  const columns = [{ key: "amount", label: "Amount", getValue: (row: typeof rows[number]) => row.amount }];
+  assert.deepEqual(
+    filterAndSortRows(rows, columns, "", { key: "amount", direction: "asc" }).map((row: typeof rows[number]) => row.id),
+    ["second", "first", "third"],
+  );
+  assert.deepEqual(
+    filterAndSortRows(rows, columns, "", { key: "amount", direction: "desc" }).map((row: typeof rows[number]) => row.id),
+    ["first", "third", "second"],
+  );
+});
+
+test("table model leaves row order unchanged when the selected column is not sortable", async () => {
+  const { filterAndSortRows } = await import("../src/lib/data-table-model.ts");
+  const rows = [{ id: 1, label: "Z" }, { id: 2, label: "A" }];
+  const columns = [{ key: "label", label: "Label", getValue: (row: typeof rows[number]) => row.label, sortable: false }];
+  assert.deepEqual(filterAndSortRows(rows, columns, "", { key: "label", direction: "asc" }), rows);
+});
