@@ -137,7 +137,7 @@ function Index() {
                 <a key={item.title} href={`#audience-${index + 1}`} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">{item.title}</a>
               ))}
               <a href="/resources" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Resources</a>
-              <a href="#pricing" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Pricing</a>
+              <a href="/pricing" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Pricing</a>
               <a href="/account" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Sign in</a>
             </nav>
           </details>
@@ -200,11 +200,11 @@ function Index() {
                   </div>
                   <aside className="flex flex-col justify-between bg-[var(--core-color-canvas)] p-7 xl:p-9">
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">Start with what you need</p>
-                      <h3 className="mt-4 text-2xl font-semibold leading-tight tracking-[-.04em]">Start focused. Expand when your work does.</h3>
-                      <p className="mt-4 text-xs leading-6 text-[var(--core-color-text-secondary)]">Begin with a private workspace, then bring your team into a shared way of working when you are ready.</p>
+                      <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">Designed around client work</p>
+                      <h3 className="mt-4 text-2xl font-semibold leading-tight tracking-[-.04em]">A clearer day starts with a connected client journey.</h3>
+                      <p className="mt-4 text-xs leading-6 text-[var(--core-color-text-secondary)]">Explore the workflows Core is designed to support for independent creative professionals.</p>
                     </div>
-                    <a href={accountActionHref} onClick={() => setActiveMenu(null)} className="mt-8 inline-flex items-center gap-2 text-xs font-bold text-[var(--core-color-accent-hover)]"> {accountActionLabel} <span aria-hidden="true">↗</span></a>
+                    <a href="/solutions" onClick={() => setActiveMenu(null)} className="mt-8 inline-flex items-center gap-2 text-xs font-bold text-[var(--core-color-accent-hover)]">Explore solutions <span aria-hidden="true">↗</span></a>
                   </aside>
                 </div>
               )}
@@ -431,88 +431,29 @@ function Index() {
       </section>
 
 
-      <section id="pricing" className="scroll-mt-24 bg-[var(--core-color-canvas)] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
-        <div className="mx-auto max-w-7xl">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Simple plans. Clear boundaries.</p>
-            <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">Start free.<br />Upgrade when it earns its place.</h2>
-            <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">Start with the tools available today. Pro will be introduced only when its paid capabilities, limits and checkout are ready.</p>
+      <section id="pricing" className="scroll-mt-24 bg-[var(--core-color-canvas)] px-5 py-20 sm:px-8 lg:px-10 lg:py-24">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
+          <div className="max-w-xl">
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Plans that stay clear</p>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.05em] sm:text-5xl">Start free. Upgrade when it makes sense.</h2>
+            <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)]">Use the available workspace at no subscription cost. Pro will be offered only when its paid capabilities, limits and checkout are ready.</p>
+            <a href="/pricing" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[var(--core-color-accent-hover)]">See plans and pricing details <span>↗</span></a>
           </div>
-          <div className="mx-auto mt-12 grid max-w-5xl gap-5 lg:grid-cols-2">
-            <article className="flex flex-col rounded-3xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-7 sm:p-9">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <article className="rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-6">
               <p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--core-color-text-secondary)]">Free</p>
-              <h3 className="mt-4 text-3xl font-semibold tracking-tight">A practical workspace, at no subscription cost.</h3>
-              <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">Manage clients, proposals, quotations, projects, tasks, time and pricing in your private workspace.</p>
-              <p className="mt-7 text-4xl font-semibold tracking-tight">RWF 0</p>
-              <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">Always free</p>
-              <ul className="mt-8 flex-1 space-y-3 text-sm text-[var(--core-color-text-primary)]">
-                <li>✓ Customer, client and project records</li>
-                <li>✓ Proposals, quotations, tasks and milestones</li>
-                <li>✓ Pricing, time and project-cost tools</li>
-                <li>✓ Personal workspace with export and restore</li>
-              </ul>
-              <a href={accountActionHref} className="core-cta-button mt-9 inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm font-bold">{registrationEnabled ? "Start for free" : "Sign in to Core"} ↗</a>
+              <p className="mt-4 text-4xl font-semibold tracking-[-.05em]">RWF 0</p>
+              <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">Client records, quotes, projects, tasks and essential business tools.</p>
             </article>
-            <article className="relative flex flex-col rounded-3xl border border-[var(--core-color-accent-hover)] bg-[var(--core-color-surface)] p-7 shadow-[0_20px_70px_rgba(10,35,28,.08)] sm:p-9">
-              <span className="absolute right-7 top-7 rounded-full bg-[var(--core-color-accent)]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-[var(--core-color-accent-hover)]">In preparation</span>
-              <p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">Pro</p>
-              <h3 className="mt-4 text-3xl font-semibold tracking-tight">More capacity for the work you do.</h3>
-              <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">Pro is being prepared for independent professionals who need more from their daily client-work system. Its included capabilities, limits and price will be shown clearly before subscriptions open.</p>
-              <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl bg-[var(--core-color-canvas)] p-4">
-                  <p className="text-xs text-[var(--core-color-text-secondary)]">Monthly</p>
-                  <p className="mt-1 text-lg font-semibold">{billing.proMonthlyPrice || (monthlyEnabled ? "Price at checkout" : "Not yet available")}</p>
-                  <p className="mt-1 text-[10px] text-[var(--core-color-text-secondary)]">{monthlyEnabled ? "Billed monthly" : "Awaiting launch approval"}</p>
-                </div>
-                <div className="rounded-2xl bg-[var(--core-color-canvas)] p-4">
-                  <p className="text-xs text-[var(--core-color-text-secondary)]">Annual</p>
-                  <p className="mt-1 text-lg font-semibold">{billing.proYearlyPrice || (yearlyEnabled ? "Price at checkout" : "Not yet available")}</p>
-                  <p className="mt-1 text-[10px] text-[var(--core-color-text-secondary)]">{yearlyEnabled ? "Billed annually" : "Awaiting launch approval"}</p>
-                </div>
+            <article className="rounded-2xl border border-[var(--core-color-accent-hover)] bg-[var(--core-color-surface)] p-6">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">Pro</p>
+                <span className="rounded-full bg-[var(--core-color-surface-muted)] px-3 py-1 text-[10px] font-semibold text-[var(--core-color-text-secondary)]">{paidCheckoutEnabled ? "Checkout enabled" : "In preparation"}</span>
               </div>
-              <ul className="mt-7 flex-1 space-y-3 text-sm text-[var(--core-color-text-primary)]">
-                <li>Plan features and limits will be published before sale</li>
-                <li>Monthly and annual billing options are being prepared</li>
-                <li>No charge until checkout is officially enabled</li>
-              </ul>
-              <a href="/account" className="mt-9 inline-flex min-h-12 items-center justify-center rounded-full border border-[var(--core-color-border-strong)] px-6 py-3 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:bg-[var(--core-color-canvas)]">{paidCheckoutEnabled ? "Sign in to choose Pro ↗" : "Explore account options ↗"}</a>
-              <p className="mt-3 text-xs leading-5 text-[var(--core-color-text-secondary)]">{paidCheckoutEnabled ? "Checkout availability depends on the selected billing interval." : "Paid checkout is not enabled yet. No payment will be requested until the provider and account are approved."}</p>
+              <p className="mt-4 text-2xl font-semibold">{monthlyEnabled ? billing.proMonthlyPrice || "Price at checkout" : "Not available yet"}</p>
+              <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">Final features and limits will be published before subscriptions open.</p>
             </article>
           </div>
-          <div className="mx-auto mt-12 max-w-5xl">
-            <div className="mb-5 text-center">
-              <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[var(--core-color-accent-hover)]">As your organization grows</p>
-              <h3 className="mt-2 text-xl font-semibold tracking-tight">For teams and organizations</h3>
-              <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-[var(--core-color-text-secondary)]">Enterprise and Business are future packages, not subscriptions available today. Their scope, administration, seat limits and pricing will be published only when they are implemented and ready.</p>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <article className="rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-6">
-                <div className="flex items-center justify-between gap-3">
-                  <h4 className="text-base font-semibold">Enterprise</h4>
-                  <span className="rounded-full bg-[var(--core-color-surface-muted)] px-3 py-1 text-[10px] font-semibold text-[var(--core-color-text-secondary)]">Planned</span>
-                </div>
-                <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">For large organizations with tailored operating requirements.</p>
-                <ul className="mt-4 space-y-2 text-sm text-[var(--core-color-text-primary)]">
-                  <li>Shared organizational workspace</li>
-                  <li>Team invitations and coordinated work</li>
-                  <li>Shared client and project visibility</li>
-                </ul>
-              </article>
-              <article className="rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-6">
-                <div className="flex items-center justify-between gap-3">
-                  <h4 className="text-base font-semibold">Business</h4>
-                  <span className="rounded-full bg-[var(--core-color-surface-muted)] px-3 py-1.5 text-[10px] font-semibold text-[var(--core-color-text-secondary)]">Planned</span>
-                </div>
-                <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">For established businesses that need more coordinated operations.</p>
-                <ul className="mt-4 space-y-2 text-sm text-[var(--core-color-text-primary)]">
-                  <li>Advanced organization administration</li>
-                  <li>More detailed reporting and controls</li>
-                  <li>Integration and onboarding options as released</li>
-                </ul>
-              </article>
-            </div>
-          </div>
-          <p className="mx-auto mt-7 max-w-3xl text-center text-xs leading-6 text-[var(--core-color-text-secondary)]">Core records payments; it does not process payments from your customers. No future package is available to purchase today.</p>
         </div>
       </section>
 
