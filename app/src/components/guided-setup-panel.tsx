@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type Scope = "personal" | "platform";
 type Decision = "approved" | "rejected" | "deferred";
@@ -250,6 +250,10 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const loadRequestRef = useRef(0);
+  const contextKey = scope + ":" + (organizationId || "");
+  const activeContextRef = useRef(contextKey);
+  activeContextRef.current = contextKey;
 
   const questions = useMemo(() => buildQuestions(scope, progress.answers, assessment), [scope, progress.answers, assessment]);
   const recommendations = useMemo(() => buildRecommendations(scope, progress.answers, assessment), [scope, progress.answers, assessment]);
@@ -261,12 +265,15 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
     : `/api/guided-setup?scope=personal&organizationId=${encodeURIComponent(organizationId || "")}`;
 
   async function loadProgress() {
+    const requestId = ++loadRequestRef.current;
+    const requestContext = contextKey;
     setLoading(true);
     setError("");
     try {
       const response = await fetch(endpoint, { credentials: "same-origin" });
       const result = await response.json() as { error?: string; progress?: { state: ProgressState; version: number } | null; assessment?: Record<string, number>; events?: SetupEvent[] };
       if (!response.ok) throw new Error(result.error || "Guided Setup could not be loaded.");
+      if (requestId !== loadRequestRef.current || activeContextRef.current !== requestContext) return;
       setAssessment(result.assessment || {});
       setEvents(Array.isArray(result.events) ? result.events : []);
       if (result.progress) {
@@ -282,24 +289,38 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
         setVersion(null);
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Guided Setup could not be loaded.");
+      if (requestId === loadRequestRef.current && activeContextRef.current === requestContext) {
+        setError(cause instanceof Error ? cause.message : "Guided Setup could not be loaded.");
+      }
     } finally {
-      setLoading(false);
+      if (requestId === loadRequestRef.current && activeContextRef.current === requestContext) setLoading(false);
     }
   }
 
   useEffect(() => {
     if (scope === "personal" && !organizationId) {
+      loadRequestRef.current += 1;
+      setProgress({ answers: {}, decisions: {}, step: 0 });
+      setVersion(null);
+      setAssessment({});
+      setEvents([]);
       setLoading(false);
       setError("Choose an organization before starting Personal Onboarding.");
       return;
     }
+    setProgress({ answers: {}, decisions: {}, step: 0 });
+    setVersion(null);
+    setAssessment({});
+    setEvents([]);
+    setError("");
     void loadProgress();
     // Progress is scoped to this component's selected user experience and organization.
+    return () => { loadRequestRef.current += 1; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scope, organizationId]);
 
   async function save(next: ProgressState, eventType: string, recommendationKey?: string) {
+    const saveContext = contextKey;
     setSaving(true);
     setError("");
     setNotice("");
@@ -323,14 +344,17 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
       });
       const result = await response.json() as { error?: string; version?: number };
       if (!response.ok) throw new Error(result.error || "Guided Setup could not be saved.");
+      if (activeContextRef.current !== saveContext) return;
       setProgress(next);
       setVersion(result.version ?? version);
       setNotice("Progress saved.");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Guided Setup could not be saved.");
-      if (cause instanceof Error && cause.message.includes("changed elsewhere")) void loadProgress();
+      if (activeContextRef.current === saveContext) {
+        setError(cause instanceof Error ? cause.message : "Guided Setup could not be saved.");
+        if (cause instanceof Error && cause.message.includes("changed elsewhere")) void loadProgress();
+      }
     } finally {
-      setSaving(false);
+      if (activeContextRef.current === saveContext) setSaving(false);
     }
   }
 
