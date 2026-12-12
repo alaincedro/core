@@ -2869,7 +2869,7 @@ function Workspace() {
                       <DataTable
                         ariaLabel="Lead pipeline records"
                         searchPlaceholder="Search name, company, email, owner or stage…"
-                        emptyMessage="No leads match your search."
+                        emptyMessage={leads.length ? "No leads match your search." : "No enquiries yet. Add your first lead to start tracking opportunities and follow-ups."}
                         getRowKey={(row) => row.id}
                         rows={leads.map((lead) => ({
                           id: lead.id,
@@ -2890,7 +2890,7 @@ function Workspace() {
                           { key: "value", label: `Potential value (${currency})`, getValue: (row) => row.value, render: (row) => row.value > 0 ? money(row.value, currency) : "Not estimated" },
                           { key: "followUp", label: "Next follow-up", getValue: (row) => row.followUp },
                           { key: "owner", label: "Owner", getValue: (row) => row.owner },
-                          { key: "stage", label: "Stage", getValue: (row) => row.stage },
+                          { key: "stage", label: "Stage", getValue: (row) => row.stage, render: (row) => <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${row.stage === "Won" ? "border-[#B7DCC6] bg-[#F0F8F3] text-[#176B4A]" : row.stage === "Lost" ? "border-[#E2E1DC] bg-[#F5F5F3] text-[#62635F]" : row.stage === "Proposal" ? "border-[#D8D3F0] bg-[#F5F3FC] text-[#5B4A91]" : row.stage === "Qualified" ? "border-[#E9D8B5] bg-[#FBF7EF] text-[#8A641D]" : "border-[#D8E3F2] bg-[#F3F7FC] text-[#3F5F88]"}`}>{row.stage}</span> },
                         ]}
                       />
                     ) : <div className="mt-5 space-y-3">
