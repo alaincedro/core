@@ -43,7 +43,7 @@ function About() {
       <section className="bg-[var(--core-obsidian-void)] px-5 py-20 text-white sm:px-8 sm:py-28">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[.55fr_1.45fr]">
           <p className="text-[11px] font-semibold uppercase tracking-[.2em] text-white/55">Our mission</p>
-          <div><h2 className="max-w-5xl text-4xl font-semibold leading-[1.12] tracking-[-.05em] sm:text-5xl lg:text-6xl">To make running a business feel less like managing moving parts—and more like making progress.</h2><p className="mt-8 max-w-2xl text-base leading-8 text-white/65">We believe people do their best work when the details support the work, not distract from it. CORE connects the everyday operations behind client work, giving people a clearer view of what is happening and what comes next.</p></div>
+          <div><h2 className="max-w-5xl text-4xl font-semibold leading-[1.12] tracking-[-.05em] sm:text-5xl lg:text-6xl">To connect the people, plans, and work that move businesses forward.</h2><p className="mt-8 max-w-2xl text-base leading-8 text-white/65">We believe people do their best work when the details support the work, not distract from it. CORE brings client relationships, agreements, delivery and business records into one connected workspace, making it easier to see what is happening and act on what comes next.</p></div>
         </div>
       </section>
 
