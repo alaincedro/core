@@ -556,34 +556,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBlackVerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/black/consume-link': {
-      id: '/api/black/consume-link'
-      path: '/api/black/consume-link'
-      fullPath: '/api/black/consume-link'
-      preLoaderRoute: typeof ApiBlackConsumeLinkRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/black/logout': {
-      id: '/api/black/logout'
-      path: '/api/black/logout'
-      fullPath: '/api/black/logout'
-      preLoaderRoute: typeof ApiBlackLogoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/black/magic-link': {
-      id: '/api/black/magic-link'
-      path: '/api/black/magic-link'
-      fullPath: '/api/black/magic-link'
-      preLoaderRoute: typeof ApiBlackMagicLinkRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/black/verify-email': {
-      id: '/api/black/verify-email'
-      path: '/api/black/verify-email'
-      fullPath: '/api/black/verify-email'
-      preLoaderRoute: typeof ApiBlackVerifyEmailRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/account': {
       id: '/account'
       path: '/account'
