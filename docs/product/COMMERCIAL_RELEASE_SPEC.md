@@ -87,3 +87,38 @@ An assistant or automated workflow must not complete merchant identity verificat
 - Cancellation and payment failure remove or restrict paid access according to provider state.
 - Customer portal opens only for an authenticated account with a valid subscription.
 - Existing Free/local work remains accessible when billing or account services are unavailable.
+
+## 8. Commercial package roadmap and pricing hypotheses
+
+The Founder-approved commercial concept uses a simple progression. These figures are internal hypotheses for customer discovery and price testing; they are not live prices, commitments or checkout configuration.
+
+| Package | Intended customer | International hypothesis | Rwanda hypothesis | Release status |
+|---|---|---:|---:|---|
+| Free | Individual getting started | $0 | RWF 0 | Initial offer; exact local/cloud boundary must remain explicit |
+| Pro | Independent professional or owner-operator | $15/month; $150/year | RWF 12,000/month; RWF 120,000/year | Proposed; entitlement matrix and price validation required |
+| Enterprise | Small business or growing team | $39/month; $390/year | RWF 35,000/month; RWF 350,000/year | Future package; do not sell or imply fixed seat limits yet |
+| Business | Established organization | From $99/month; $990/year | From RWF 90,000/month; RWF 900,000/year | Future package; scope and support model not yet implemented |
+
+The Enterprise label is the current proposed name for the growing-team package. Do not introduce a separate Studio package without a deliberate product decision.
+
+### Payment-plan policy
+
+- Monthly subscription: month-to-month, with cancellation and access-period rules disclosed before checkout.
+- Annual subscription: paid upfront; the proposed price points above represent approximately two months free versus twelve monthly payments.
+- No quarterly or installment option is currently offered.
+- A 14-day no-card Pro trial is a future experiment only. Do not advertise or implement it until trial entitlement, expiry, downgrade, abuse prevention and customer messaging are tested.
+- The founding-customer proposal ($10/month or $100/year for the first 25 eligible workspaces, price protected for 12 months) is not active. It requires an approved cohort definition, real availability cap, end date and provider price configuration.
+- Do not display proposed prices on the public site. Public price labels must come from verified live Paddle configuration and remain hidden while checkout is disabled.
+
+### Pricing validation
+
+Before fixing the prices, test the problem and offer with qualified prospects. Record the buyer, current alternative, budget/spend, buying trigger, objections, preferred billing interval and willingness to commit. Do not treat compliments or hypothetical survey answers as purchase evidence.
+
+### Package implementation gates
+
+- Define a server-enforced entitlement matrix before Pro checkout is enabled.
+- Confirm which current capabilities are genuinely Pro-exclusive; do not sell cloud sync as a Pro-only benefit while verified Free accounts can access it.
+- Enforce usage limits on the server, not only in the interface.
+- Build and test organization seats, role permissions, administration and support commitments before Enterprise is sold.
+- Build and test advanced organization controls, audit, integrations and onboarding operations before Business is sold.
+- Keep the public website's future-package section explicitly marked as planned and non-purchasable.
