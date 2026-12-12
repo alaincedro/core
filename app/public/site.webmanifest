@@ -1,15 +1,15 @@
 {
   "name": "Core",
   "short_name": "Core",
-  "description": "A clear workspace to run independent work and creative businesses.",
+  "description": "Unified Revenue & Operations OS — Everything runs from the Core.",
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F4F7FB",
-  "theme_color": "#F4F7FB",
+  "background_color": "#F8F8F6",
+  "theme_color": "#090A0C",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "/core-app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
