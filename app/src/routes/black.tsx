@@ -277,7 +277,7 @@ function BlackConsole() {
             <p className="mt-5 text-[11px] leading-5 text-[#8A95A8]">No password required. The link is sent only to the verified platform-owner email address. If the address still needs verification, the email will contain a verification link first.</p>
             <p className="mt-5 text-[11px] leading-5 text-[#8A95A8]">Use the password for the verified owner account. If you need to change it, use the secure password recovery process.</p>
           </div>
-          <p className="mt-6 text-center text-[10px] tracking-wide text-[#738198]">CORE PLATFORM · PRIVATE ADMINISTRATION</p>
+          <p className="mt-6 text-center text-[10px] tracking-wide text-[#738198]">Core platform · private administration</p>
         </div>
       </main>
     );
