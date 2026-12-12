@@ -2313,7 +2313,7 @@ function Workspace() {
               };
               const weekEnd = addDays(today, 7);
               const openTasks = tasks.filter((task) => !task.done);
-              const leadsDue = leads.filter((lead) => lead.status !== "Won" && lead.status !== "Lost" && lead.nextFollowUp && lead.nextFollowUp <= weekEnd);
+              const leadsDue = leads.filter((lead) => lead.status !== "Won" && lead.status !== "Lost" && lead.nextFollowUp && lead.nextFollowUp <= weekEnd).sort((a, b) => a.nextFollowUp.localeCompare(b.nextFollowUp) || a.name.localeCompare(b.name) || a.id - b.id);
               const overdueTasks = openTasks.filter((task) => task.due && task.due < today);
               const proposedChanges = scopeChanges.filter((change) => change.status === "Proposed");
               const unpaidProjects = projects.filter((project) => getProjectValue(project) > project.paid);
