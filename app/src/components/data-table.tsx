@@ -25,6 +25,8 @@ export function DataTable<T>({
   exportFilename = "records.csv",
 }: DataTableProps<T>) {
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(25);
   const [sort, setSort] = useState<{ key: string; direction: "asc" | "desc" }>({
     key: columns[0]?.key || "",
     direction: "asc",
@@ -87,6 +89,9 @@ export function DataTable<T>({
     () => filterAndSortRows(rows, columns, query, sort),
     [columns, query, rows, sort],
   );
+  const pageCount = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+  const currentPage = Math.min(page, pageCount - 1);
+  const pageRows = filteredRows.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
 
   return (
     <section className="min-w-0" aria-label={ariaLabel}>
@@ -95,7 +100,7 @@ export function DataTable<T>({
           <span className="sr-only">Search {ariaLabel.toLocaleLowerCase()}</span>
           <input
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => { setQuery(event.target.value); setPage(0); }}
             placeholder={searchPlaceholder}
             className="fos-field"
             type="search"
@@ -173,10 +178,10 @@ export function DataTable<T>({
                   <button
                     type="button"
                     disabled={column.sortable === false}
-                    onClick={() => setSort((current) => ({
+                    onClick={() => { setPage(0); setSort((current) => ({
                       key: column.key,
                       direction: current.key === column.key && current.direction === "asc" ? "desc" : "asc",
-                    }))}
+                    })); }}
                     className="inline-flex items-center gap-1 text-left hover:text-[#047857] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default disabled:hover:text-inherit"
                     aria-label={column.sortable === false ? column.label : `Sort by ${column.label}`}
                   >
@@ -188,7 +193,7 @@ export function DataTable<T>({
             </tr>
           </thead>
           <tbody>
-            {filteredRows.map((row) => (
+            {pageRows.map((row) => (
               <tr key={getRowKey(row)} className="border-b border-[#EEEDE9] last:border-0 hover:bg-[#FAFAF8]">
                 {visibleColumns.map((column) => (
                   <td key={column.key} className={`align-middle px-3 ${density === "compact" ? "py-2" : "py-3"} text-[#30332F]`}>
@@ -207,6 +212,29 @@ export function DataTable<T>({
           </tbody>
         </table>
       </div>
+      {filteredRows.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[#62635F]">
+          <p aria-live="polite">
+            Showing {currentPage * pageSize + 1}–{Math.min((currentPage + 1) * pageSize, filteredRows.length)} of {filteredRows.length} matching records
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2">
+              Rows per page
+              <select
+                value={pageSize}
+                onChange={(event) => { setPageSize(Number(event.target.value)); setPage(0); }}
+                className="rounded-lg border border-[#E2E1DC] bg-white px-2 py-2 text-xs text-[#30332F]"
+                aria-label="Rows per page"
+              >
+                {[25, 50, 100].map((size) => <option key={size} value={size}>{size}</option>)}
+              </select>
+            </label>
+            <button type="button" disabled={currentPage === 0} onClick={() => setPage((value) => Math.max(0, value - 1))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 font-semibold disabled:opacity-40">Previous</button>
+            <span>Page {currentPage + 1} of {pageCount}</span>
+            <button type="button" disabled={currentPage + 1 >= pageCount} onClick={() => setPage((value) => Math.min(pageCount - 1, value + 1))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 font-semibold disabled:opacity-40">Next</button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
