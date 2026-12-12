@@ -233,7 +233,7 @@ function AccountPage() {
           <p className="mt-5 text-sm leading-7 text-[#62738B]">
             {status.passwordLoginEnabled
               ? status.accountRegistrationEnabled
-                ? "Create an account and open your private workspace immediately. Confirm your email later to enable password recovery."
+                ? "Create your account and verify your email before signing in to your private workspace."
                 : "Sign in to your private workspace. New accounts are available by private invitation only."
               : "Account services are temporarily unavailable. Please try again later."}
           </p>
