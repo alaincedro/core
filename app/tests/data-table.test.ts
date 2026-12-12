@@ -21,3 +21,10 @@ test("DataTable keeps search, result counts, row density and horizontal overflow
   assert.match(component, /setDensity/);
   assert.match(component, /overflow-x-auto/);
 });
+
+test("Lead Pipeline table distinguishes empty workspaces and stages visually", () => {
+  const workspace = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.match(workspace, /No enquiries yet\. Add your first lead/);
+  assert.match(workspace, /row\.stage === "Won"/);
+  assert.match(workspace, /row\.stage === "Lost"/);
+});
