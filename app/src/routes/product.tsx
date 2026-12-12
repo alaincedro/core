@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { MarketingFooter } from "@/components/marketing-footer";
+
+type PublicStatus = { accountRegistrationEnabled?: boolean };
 
 export const Route = createFileRoute("/product")({
   head: () => ({
@@ -21,6 +24,20 @@ const stages = [
 ];
 
 function Product() {
+  const [registrationEnabled, setRegistrationEnabled] = useState(false);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/system/status", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Account status unavailable");
+        return (await response.json()) as PublicStatus;
+      })
+      .then((value) => { if (active) setRegistrationEnabled(Boolean(value.accountRegistrationEnabled)); })
+      .catch(() => { if (active) setRegistrationEnabled(false); });
+    return () => { active = false; };
+  }, []);
+  const accountHref = registrationEnabled ? "/account?mode=register" : "/account";
+  const accountLabel = registrationEnabled ? "Create workspace" : "Open CORE";
   return (
     <main className="min-h-dvh bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]">
       <header className="sticky top-0 z-30 border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)]/95 backdrop-blur-xl">
@@ -46,7 +63,7 @@ function Product() {
           </details>
           <div className="flex items-center gap-3">
             <a href="/account" className="hidden text-[13px] font-semibold text-[var(--core-color-text-secondary)] hover:text-[var(--core-color-text-primary)] sm:inline-flex">Sign in</a>
-            <a href="/account?mode=register" className="core-cta-button inline-flex min-h-10 items-center rounded-full px-5 text-[13px] font-bold">Create workspace <span className="ml-2">↗</span></a>
+            <a href={accountHref} className="core-cta-button inline-flex min-h-10 items-center rounded-full px-5 text-[13px] font-bold">{accountLabel} <span className="ml-2">↗</span></a>
           </div>
         </div>
       </header>
