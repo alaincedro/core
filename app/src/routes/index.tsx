@@ -192,10 +192,10 @@ function Index() {
             <BrandLogo markSize={38} />
           </a>
           <nav className="hidden items-center gap-1 text-[13px] font-semibold text-[var(--core-color-text-secondary)] lg:flex" aria-label="Main navigation">
-            <button type="button" aria-expanded={activeMenu === "product"} aria-controls="core-product-menu" onMouseEnter={() => setActiveMenu("product")} onFocus={() => setActiveMenu("product")} onClick={() => setActiveMenu(activeMenu === "product" ? null : "product")} className={`rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)] ${activeMenu === "product" ? "bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]" : ""}`}>
+            <button type="button" aria-expanded={activeMenu === "product"} aria-haspopup="true" aria-controls="core-product-menu" onMouseEnter={() => setActiveMenu("product")} onFocus={() => setActiveMenu("product")} onClick={() => setActiveMenu(activeMenu === "product" ? null : "product")} className={`rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)] ${activeMenu === "product" ? "bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]" : ""}`}>
               Product <span className="ml-1 text-[10px]">⌄</span>
             </button>
-            <button type="button" aria-expanded={activeMenu === "solutions"} aria-controls="core-solutions-menu" onMouseEnter={() => setActiveMenu("solutions")} onFocus={() => setActiveMenu("solutions")} onClick={() => setActiveMenu(activeMenu === "solutions" ? null : "solutions")} className={`rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)] ${activeMenu === "solutions" ? "bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]" : ""}`}>
+            <button type="button" aria-expanded={activeMenu === "solutions"} aria-haspopup="true" aria-controls="core-solutions-menu" onMouseEnter={() => setActiveMenu("solutions")} onFocus={() => setActiveMenu("solutions")} onClick={() => setActiveMenu(activeMenu === "solutions" ? null : "solutions")} className={`rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)] ${activeMenu === "solutions" ? "bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]" : ""}`}>
               Solutions <span className="ml-1 text-[10px]">⌄</span>
             </button>
             <a href="/resources" onMouseEnter={() => setActiveMenu(null)} onFocus={() => setActiveMenu(null)} className="rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)]">Resources</a>
@@ -216,7 +216,7 @@ function Index() {
               <div className="my-1 border-t border-[var(--core-color-border-default)]" />
               <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-secondary)]">Solutions</p>
               {audiences.map((item) => (
-                <a key={item.title} href="#who-its-for" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">{item.title}</a>
+                <a key={item.title} href={`#audience-${index + 1}`} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">{item.title}</a>
               ))}
               <a href="/resources" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Resources</a>
               <a href="#pricing" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Pricing</a>
@@ -272,7 +272,7 @@ function Index() {
                     <h2 className="mt-2 text-xl font-semibold tracking-[-.035em]">A clearer operating picture for every kind of team.</h2>
                     <div className="mt-6 grid grid-cols-2 gap-3">
                       {audiences.map((item, index) => (
-                        <a key={item.title} href="#who-its-for" onClick={() => setActiveMenu(null)} className="group rounded-xl border border-[var(--core-color-border-default)] p-4 transition hover:border-[var(--core-color-accent)] hover:bg-[var(--core-color-canvas)]">
+                        <a key={item.title} href={`#audience-${index + 1}`} onClick={() => setActiveMenu(null)} className="group rounded-xl border border-[var(--core-color-border-default)] p-4 transition hover:border-[var(--core-color-accent)] hover:bg-[var(--core-color-canvas)]">
                           <span className="text-[10px] font-bold text-[var(--core-color-accent-hover)]">0{index + 1}</span>
                           <h3 className="mt-2 text-sm font-semibold group-hover:text-[var(--core-color-accent-hover)]">{item.title}</h3>
                           <p className="mt-1.5 text-[11px] leading-5 text-[var(--core-color-text-secondary)]">{item.description}</p>
@@ -491,7 +491,7 @@ function Index() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {audiences.map((item, index) => (
-              <article key={item.title} className="rounded-2xl border border-[var(--core-color-border-default)] p-6 sm:p-7">
+              <article id={`audience-${index + 1}`} key={item.title} className="scroll-mt-24 rounded-2xl border border-[var(--core-color-border-default)] p-6 sm:p-7">
                 <span className="text-[10px] font-bold tracking-[.16em] text-[var(--core-color-accent-hover)]">0{index + 1}</span>
                 <h3 className="mt-5 text-lg font-semibold">{item.title}</h3>
                 <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">{item.description}</p>
