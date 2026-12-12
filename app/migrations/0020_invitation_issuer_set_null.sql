@@ -1,3 +1,4 @@
+-- allow-destructive
 -- Preserve invitation audit history without permanently blocking account deletion.
 -- Outstanding links issued by a deleted account are revoked by the deletion flow;
 -- inviter references on historical rows become NULL rather than restricting deletion.

@@ -36,6 +36,7 @@ test("account deletion revokes pending invitations before deleting the issuer", 
 });
 
 test("invitation history survives issuer deletion with a nullable issuer reference", () => {
+  assert.ok(migration.startsWith("-- allow-destructive"), "Reviewed table rebuild must remain explicitly approved");
   assert.equal((migration.match(/invited_by TEXT REFERENCES users\(id\) ON DELETE SET NULL/g) || []).length, 2);
   assert.match(migration, /INSERT INTO account_invitations_new[\s\S]*FROM account_invitations/);
   assert.match(migration, /INSERT INTO organization_invitations_new[\s\S]*FROM organization_invitations/);
