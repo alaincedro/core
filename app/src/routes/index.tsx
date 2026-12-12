@@ -478,7 +478,7 @@ function Index() {
             <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">{accountActionLabel} <span aria-hidden="true">↗</span></a>
             <a href="/account" className="inline-flex items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-7 py-4 text-sm font-semibold text-[var(--core-color-text-secondary)] transition hover:bg-[var(--core-color-canvas)]">Sign in</a>
           </div>
-          <p className="mx-auto mt-6 max-w-2xl text-[11px] leading-5 text-[#8995A7]">
+          <p className="mx-auto mt-6 max-w-2xl text-[11px] leading-5 text-[#62635F]">
             Core records payment and expense information for visibility. It does not process payments from your customers or replace accounting, tax or legal advice.
           </p>
         </div>
