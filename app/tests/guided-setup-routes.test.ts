@@ -74,3 +74,13 @@ test("Guided Setup requires explicit recommendation decisions and does not apply
   assert.match(component, /Skip for now/);
   assert.match(component, /decisions: \{\}, step: 0/);
 });
+
+test("Personal Onboarding is discoverable from the main workspace dashboard", () => {
+  const workspace = source("../src/routes/app.lazy.tsx");
+  const today = workspace.slice(workspace.indexOf('{section === "Today"'), workspace.indexOf('{section === "Leads"'));
+  assert.match(today, /aria-label="Workspace setup and recommendations"/);
+  assert.match(today, /Make CORE work around your business/);
+  assert.match(today, /Open Personal Onboarding/);
+  assert.match(today, /setSection\("More"\)/);
+  assert.match(workspace, /<GuidedSetupPanel scope="personal" organizationId=\{activeOrganizationId\}/);
+});
