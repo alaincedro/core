@@ -440,7 +440,7 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
                   </button>
                 </div>
               </div>
-            </div>
+            </fieldset>
           )}
 
           {isReview && (
