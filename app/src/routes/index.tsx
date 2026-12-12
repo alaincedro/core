@@ -454,7 +454,7 @@ function Index() {
               <a href="/account?mode=register" className="core-cta-button mt-9 inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm font-bold">Start for free ↗</a>
             </article>
             <article className="relative flex flex-col rounded-3xl border border-[var(--core-color-accent-hover)] bg-[var(--core-color-surface)] p-7 shadow-[0_20px_70px_rgba(10,35,28,.08)] sm:p-9">
-              <span className="absolute right-7 top-7 rounded-full bg-[var(--core-color-accent)]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-[var(--core-color-accent-hover)]">For ongoing work</span>
+              <span className="absolute right-7 top-7 rounded-full bg-[var(--core-color-accent)]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-[var(--core-color-accent-hover)]">In preparation</span>
               <p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">Pro</p>
               <h3 className="mt-4 text-3xl font-semibold tracking-tight">Keep your work connected.</h3>
               <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">A paid plan is being prepared. Its included capabilities, limits and exact prices will be published before subscriptions open.</p>
