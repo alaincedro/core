@@ -35,7 +35,9 @@ type SystemStatus = {
   monthlyPlanEnabled?: boolean;
   yearlyPlanEnabled?: boolean;
 };
-type AuditEvent = { id: string; occurredAt: number; actorEmail: string; eventType: string; entityType: string | null; entityId: string | null; metadataJson: string };\ntype AuditPage = { events: AuditEvent[]; page: number; pageSize: number; total: number; totalPages: number };\ntype Section = "overview" | "accounts" | "organizations" | "capabilities" | "guide" | "operations";
+type AuditEvent = { id: string; occurredAt: number; actorEmail: string; eventType: string; entityType: string | null; entityId: string | null; metadataJson: string };
+type AuditPage = { events: AuditEvent[]; page: number; pageSize: number; total: number; totalPages: number };
+type Section = "overview" | "accounts" | "organizations" | "capabilities" | "guide" | "operations";
 
 const capabilities = [
   { group: "Customer relationships", items: [
@@ -95,7 +97,10 @@ export const Route = createFileRoute("/black")({
 
 function BlackConsole() {
   const [data, setData] = useState<Overview | null>(null);
-  const [system, setSystem] = useState<SystemStatus | null>(null);\n  const [audit, setAudit] = useState<AuditPage | null>(null);\n  const [auditLoading, setAuditLoading] = useState(false);\n  const [auditError, setAuditError] = useState("");
+  const [system, setSystem] = useState<SystemStatus | null>(null);
+  const [audit, setAudit] = useState<AuditPage | null>(null);
+  const [auditLoading, setAuditLoading] = useState(false);
+  const [auditError, setAuditError] = useState("");
   const [section, setSection] = useState<Section>("overview");
   const [search, setSearch] = useState("");
   const [accountPage, setAccountPage] = useState(1);
@@ -147,7 +152,20 @@ function BlackConsole() {
     }
   }
 
-  useEffect(() => { void loadOverview(); }, []);\n\n  useEffect(() => {\n    if (section !== "operations" || !authenticated) return;\n    let active = true;\n    setAuditLoading(true);\n    setAuditError("");\n    fetch(`/api/black/audit?page=${audit?.page ?? 1}`, { cache: "no-store", credentials: "same-origin" })\n      .then(async (response) => { const payload = await response.json().catch(() => ({})); if (!response.ok) throw new Error(payload.error || "Audit history is unavailable."); return payload as AuditPage; })\n      .then((payload) => { if (active) setAudit(payload); })\n      .catch((reason) => { if (active) setAuditError(reason instanceof Error ? reason.message : "Audit history is unavailable."); })\n      .finally(() => { if (active) setAuditLoading(false); });\n    return () => { active = false; };\n  }, [section, authenticated, audit?.page]);
+  useEffect(() => { void loadOverview(); }, []);
+
+  useEffect(() => {
+    if (section !== "operations" || !authenticated) return;
+    let active = true;
+    setAuditLoading(true);
+    setAuditError("");
+    fetch(`/api/black/audit?page=${audit?.page ?? 1}`, { cache: "no-store", credentials: "same-origin" })
+      .then(async (response) => { const payload = await response.json().catch(() => ({})); if (!response.ok) throw new Error(payload.error || "Audit history is unavailable."); return payload as AuditPage; })
+      .then((payload) => { if (active) setAudit(payload); })
+      .catch((reason) => { if (active) setAuditError(reason instanceof Error ? reason.message : "Audit history is unavailable."); })
+      .finally(() => { if (active) setAuditLoading(false); });
+    return () => { active = false; };
+  }, [section, authenticated, audit?.page]);
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
