@@ -28,8 +28,17 @@ function hexToBytes(value: string): Uint8Array | null {
 async function validSignature(secret: string, timestamp: string, rawBody: string, signature: string) {
   const supplied = hexToBytes(signature.replace(/^sha256=/, ""));
   if (!supplied) return false;
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
-  return crypto.subtle.verify("HMAC", key, supplied, new TextEncoder().encode(`${timestamp}.${rawBody}`));
+  const encoder = new TextEncoder();
+  const secretBytes = encoder.encode(secret);
+  const secretBuffer = new ArrayBuffer(secretBytes.byteLength);
+  new Uint8Array(secretBuffer).set(secretBytes);
+  const signatureBuffer = new ArrayBuffer(supplied.byteLength);
+  new Uint8Array(signatureBuffer).set(supplied);
+  const messageBytes = encoder.encode(`${timestamp}.${rawBody}`);
+  const messageBuffer = new ArrayBuffer(messageBytes.byteLength);
+  new Uint8Array(messageBuffer).set(messageBytes);
+  const key = await crypto.subtle.importKey("raw", secretBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+  return crypto.subtle.verify("HMAC", key, signatureBuffer, messageBuffer);
 }
 
 async function readBodyLimited(request: Request): Promise<string | null> {
