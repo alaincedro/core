@@ -92,3 +92,13 @@ test("DataTable exports the current filtered rows and visible columns through th
   const workspace = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
   assert.match(workspace, /exportFilename="leads\.csv"/);
 });
+
+test("DataTable paginates large result sets and resets to the first page after search or sorting", () => {
+  assert.match(component, /const \[pageSize, setPageSize\] = useState\(25\)/);
+  assert.match(component, /const pageRows = filteredRows\.slice/);
+  assert.match(component, /setPage\(0\)/);
+  assert.match(component, /Rows per page/);
+  assert.match(component, /Page \{currentPage \+ 1\} of \{pageCount\}/);
+  assert.match(component, /disabled=\{currentPage === 0\}/);
+  assert.match(component, /disabled=\{currentPage \+ 1 >= pageCount\}/);
+});
