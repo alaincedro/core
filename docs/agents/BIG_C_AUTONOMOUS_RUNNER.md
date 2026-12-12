@@ -1,10 +1,14 @@
 # BIG C Autonomous Runner
 
-**Status:** Continuous event-driven execution implementation proposed; activation and first live inference pending PR merge and successful workflow run.
+**Status:** Paused by the project owner on 13 December 2026. The external GitHub Actions runner and checkpoint coordinator have been removed. BIG C remains a chat-led planning and execution approach; changes are performed and verified directly in the active ChatGPT project session.
 **Repository:** `alaincedro/core`
 **Provider:** Cloudflare Workers AI, `@cf/zai-org/glm-4.7-flash`
 
-## What the runner does
+## Historical runner design (paused)
+
+The following describes the former external runner for reference only. It is not an active execution path.
+
+## What the runner did
 
 - Starts when the runner configuration/queue/roadmap is updated on `main`, or by manual workflow dispatch. No cron schedule is used.
 - After a successful batch is published, a dedicated continuation job dispatches the next batch. The chain stops when no eligible tasks remain or a validation/provider step fails.
