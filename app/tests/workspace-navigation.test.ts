@@ -31,7 +31,7 @@ test("changing workspace sections preserves the current route and unrelated URL 
 
 test("workspace dashboard reads and updates the active section without navigating away", () => {
   const route = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
-  assert.match(route, /getWorkspaceSection\(typeof window === "undefined" \? "" : window\.location\.search\)/);
+  assert.match(route, /setSectionState\(getWorkspaceSection\(window\.location\.search\)\)/);
   assert.match(route, /window\.history\.replaceState/);
   assert.match(route, /buildWorkspaceSectionUrl\(window\.location\.href, resolved\)/);
 });
