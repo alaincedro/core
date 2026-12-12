@@ -52,6 +52,14 @@ Desktop uses a persistent sidebar and a compact page header. Mobile uses a five-
 - Empty states explain the first action and do not invent example customer data.
 - Status must include a word or icon as well as color.
 
+## Iconography and visual restraint
+
+- Use small, consistent outline icons only when they improve recognition or scanning, such as package categories, workflow stages and key product areas.
+- Keep icons neutral by default. Emerald is reserved for the primary action, selected state or one meaningful highlight; do not color every icon or card.
+- Use the supplied Core brand assets for the logo. Product icons must never imitate or replace the Core mark.
+- Prefer spacing, typography and alignment over extra cards, decorative glows, gradients or colored panels.
+- Keep the light-first interface predominantly Warm Alabaster, white and Obsidian, with Hairline Stone borders.
+
 ## Responsive and accessibility rules
 
 - Mobile-first; use dynamic viewport units and respect safe areas.
