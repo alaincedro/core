@@ -65,6 +65,14 @@ The COO coordinates this queue, roadmap, deadlines and dependencies. Specialist 
 
 The 10 December audit found that feature completeness was prioritized over coherent product experience. The council charter, audit and working experience blueprint are saved in `DESIGN_COUNCIL_CHARTER.md`, `DESIGN_FAILURE_AUDIT.md` and `EXPERIENCE_BLUEPRINT.md`. The workspace has nine equal navigation destinations, an un-guided zero-state, generic positioning, 17 unique hard-coded color literals in the main workspace route and a 2,213-line route component combining application logic and presentation. White/30, white/35 and white/40 text opacity classes calculate to 2.63:1, 3.16:1 and 3.79:1 against the main workspace background, below the 4.5:1 small-text target. The strongest project-scope/time/cost/profit workflow is not the primary product story. Full details and evidence are in `DESIGN_FAILURE_AUDIT.md`.
 
+
+## Commercial packaging — active within PR #117
+
+- Public pricing presents the current Free and Pro path plus clearly non-purchasable Enterprise and Business roadmap previews.
+- Proposed USD/RWF prices, annual savings, trial and founding-customer offer are internal hypotheses only; none may be published or charged before entitlement, customer-validation and provider gates pass.
+- Pro's final entitlement matrix remains a release blocker. Current verified-account cloud access is not Pro-exclusive.
+- Current branch: `feat/landing-refresh-final`; PR #117. Do not create a competing pricing branch or duplicate landing-page implementation.
+
 ## Active queue
 
 | Priority | Accountable role | Next action | Acceptance evidence | Status |
@@ -167,3 +175,20 @@ The active direction is now documented in `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIV
 | P1 | QA/Security + Product Design | Complete rendered accessibility and responsive testing | Keyboard, focus, screen reader, zoom, mobile layouts and WCAG 2.2 AA checks documented | Open — source/CI checks are not rendered acceptance |
 | P1 | Product + Engineering | Add durable scheduled reminders only after delivery architecture is approved | Idempotent scheduling, timezone handling, consent/preferences, retries and email delivery evidence | Open — current notifications are in-app and evaluated while workspace is open |
 | P0 | Authorized adult business owner + Finance | Complete merchant and legal readiness for paid subscriptions | Provider approval, accurate legal policies, payout verification, live credentials and controlled transaction/refund test | Blocked — external approval and owner actions required |
+
+
+## Commercial release build — 13 December 2026
+
+| Priority | Owner | Work | Acceptance | Status |
+|---|---|---|---|---|
+| P0 | Product + Engineering | Build public Free/Pro pricing, monthly/annual display, account upgrade labels and truthful checkout gating as part of the landing-page release | Public and signed-in pricing stay consistent; only enabled Paddle intervals appear purchasable; no unsupported plan, price or payment claim | Implementation complete; full Core CI passed on PR #117 head `972527216fb25744257c40320bc1f262024c0b9f`; rendered browser/accessibility acceptance remains open |
+| P0 | CTO + QA/Security | Verify existing Paddle checkout, webhook, subscription status and portal against the commercial release spec | Sandbox lifecycle, duplicate/out-of-order events, cancellation, failure, portal and entitlement tests pass | Blocked on sandbox credentials and merchant configuration |
+| P0 | Authorized adult business owner + legal reviewer | Complete Paddle seller eligibility, legal policies, payout and live website approval | Owner-approved policies, provider approval, payout route and one controlled live transaction/refund | Human action required; do not bypass |
+| P1 | Product + Engineering | Implement Studio/Team/Business packages only after validated demand and server-enforced entitlements/permissions | Explicit plan matrix, server-side enforcement, customer evidence and migration-safe implementation | Deferred; not part of initial sale |
+
+
+## Subscription entitlement integrity — 13 December 2026
+
+| Priority | Owner | Work | Acceptance | Status |
+|---|---|---|---|---|
+| P0 | Product + CTO + QA/Security | Define and implement a real Free/Pro entitlement boundary before selling Pro | A documented capability/limit matrix; server-side enforcement on every relevant API; safe handling of existing free-account data; customer-visible upgrade/downgrade/export behavior; regression tests | Open — current workspace API permits cloud access to all verified non-demo accounts; checkout now has an explicit entitlement-readiness gate |

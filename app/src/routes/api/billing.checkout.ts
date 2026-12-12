@@ -14,6 +14,7 @@ type BillingEnv = {
   PADDLE_PRICE_PRO_YEARLY?: string;
   PADDLE_DEFAULT_PAYMENT_LINK?: string;
   PADDLE_ENV?: string;
+  CORE_PRO_ENTITLEMENTS_READY?: string;
 };
 
 export const Route = createFileRoute("/api/billing/checkout")({
@@ -52,6 +53,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
           const priceId =
             interval === "yearly" ? env.PADDLE_PRICE_PRO_YEARLY : env.PADDLE_PRICE_PRO_MONTHLY;
           if (
+            env.CORE_PRO_ENTITLEMENTS_READY !== "true" ||
             !env.PADDLE_API_KEY ||
             !isPaddleClientTokenForEnvironment(env.PADDLE_CLIENT_SIDE_TOKEN, env.PADDLE_ENV) ||
             !priceId ||

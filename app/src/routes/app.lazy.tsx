@@ -8,6 +8,7 @@ import {
 } from "@/lib/project-economics";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 import { BrandLogo } from "@/components/brand-logo";
+import { buildWorkspaceSectionUrl, getWorkspaceSection, resolveWorkspaceSection } from "@/lib/workspace-navigation";
 import { buildMyDayActions } from "@/lib/my-day";
 import { toCsv } from "@/lib/csv-export";
 import { calculateQuotationTotals } from "@/lib/quotations";
@@ -110,7 +111,24 @@ const localDateKey = (date = new Date()) => {
 };
 
 function Workspace() {
-  const [section, setSection] = useState("Today");
+  const [section, setSectionState] = useState("Today");
+
+  useEffect(() => {
+    setSectionState(getWorkspaceSection(window.location.search));
+  }, []);
+
+  function setSection(next: string | ((current: string) => string)) {
+    const requested = typeof next === "function" ? next(section) : next;
+    const resolved = resolveWorkspaceSection(requested);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(
+        window.history.state,
+        "",
+        buildWorkspaceSectionUrl(window.location.href, resolved),
+      );
+    }
+    setSectionState(resolved);
+  }
   const [clients, setClients] = useState<Client[]>([]);
   const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
   const [clientSearch, setClientSearch] = useState("");

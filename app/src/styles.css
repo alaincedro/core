@@ -199,7 +199,8 @@
   }
 }
 
-html { scroll-behavior: smooth; font-family: var(--core-font-sans); }
+html { scroll-behavior: auto; font-family: var(--core-font-sans); }
+/* Keep browser scroll restoration immediate on reload; anchor navigation remains native. */
 ::selection { background: rgba(73, 104, 232, .18); color: #090A0C; }
 
 /* Product-wide interaction and surface language. */
@@ -276,6 +277,18 @@ button:disabled { cursor: not-allowed; }
 }
 .fos-primary-button:active { transform: translateY(1px); }
 .fos-primary-button:disabled { opacity: .5; box-shadow: none; }
+
+.core-cta-button {
+  background: var(--core-color-accent-hover);
+  color: var(--core-color-text-inverse);
+}
+.core-cta-button:hover {
+  background: var(--core-color-text-primary);
+}
+.core-cta-button:focus-visible {
+  outline: 3px solid var(--core-color-focus-ring);
+  outline-offset: 3px;
+}
 .fos-secondary-button {
   display: inline-flex;
   min-height: 44px;

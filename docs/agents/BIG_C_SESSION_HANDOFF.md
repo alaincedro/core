@@ -1,5 +1,17 @@
 # BIG C — Live Project Handoff
 
+## Active commercial packaging work — 13 December 2026
+
+- **Task ID:** CORE-COMMERCIAL-PRICING-001
+- **Status:** IN_PROGRESS — implementation is committed and full Core CI passed; rendered browser/accessibility acceptance remains open.
+- **Branch:** `feat/landing-refresh-final`
+- **PR:** #117 — https://github.com/alaincedro/core/pull/117
+- **Scope:** Keep Free + Pro as the only initial subscription path; preview Enterprise and Business as planned/non-purchasable; document proposed international and Rwanda prices as internal hypotheses; preserve dynamic Paddle price display and all merchant/legal/payment gates.
+- **Acceptance:** public page does not publish unverified prices or sell future packages; future tiers are labelled planned; tests cover this distinction; commercial release spec records payment terms and entitlement blockers; full CI passes; rendered desktop/mobile, keyboard and screen-reader acceptance is recorded.
+- **Next:** complete rendered desktop/mobile, keyboard and screen-reader acceptance; then reassess merge readiness. Latest PR head `972527216fb25744257c40320bc1f262024c0b9f` passed Core CI run `49038823586` (typecheck, core/workspace tests, production build and performance budgets).
+- **Human blockers:** owner/provider eligibility, legal approval, Paddle credentials, payout verification and controlled live payment remain outside assistant authority.
+
+
 ## Operating mode — updated 13 December 2026
 
 - **Execution mode:** Chat-led. The assistant works directly in the active ChatGPT conversation and uses connected tools to inspect, implement and verify project changes.
@@ -179,3 +191,26 @@ The checkpoint below records the former external-runner setup and is retained fo
 
 ## New-session resume instruction
 “Resume Core with BIG C. Read `docs/agents/BIG_C_SESSION_HANDOFF.md` and `docs/agents/PROJECT_CONTINUATION_AGENT.md` first. Verify all recorded GitHub and production state live, then continue the first incomplete next action. Do not restart completed work or ask me to repeat repository context. At each completed task boundary, reassess and execute the next safe, highest-value task.”
+
+
+## Commercial release implementation checkpoint — 13 December 2026
+
+- **Active work:** Add a truthful Free/Pro pricing experience and connect it to the existing Pro monthly/annual Paddle configuration without advertising unimplemented tiers.
+- **Branch:** `feat/landing-refresh-final` (same branch as PR #117).
+- **Changed areas:** public landing page, public system-status display labels, signed-in account upgrade buttons, landing-page regression coverage and commercial/Paddle release documentation.
+- **Price labels:** optional non-secret Worker variables `PADDLE_PRO_MONTHLY_DISPLAY_PRICE` and `PADDLE_PRO_YEARLY_DISPLAY_PRICE`; only surfaced when the corresponding live checkout interval is enabled. They do not enable checkout.
+- **Plan scope:** Free + Pro at initial release. Studio/Team/Business/Enterprise are deferred until entitlements, shared-workspace permissions, support commitments and willingness-to-pay are validated.
+- **Billing scope:** monthly and annual Pro only. Quarterly billing and custom installment plans are not implemented.
+- **CI:** passed on PR head `972527216fb25744257c40320bc1f262024c0b9f`; run `49038823586` completed successfully on 13 December 2026.
+- **Release blockers:** merchant eligibility/approval, final legal policies, live Paddle catalog and credentials, payout verification, sandbox lifecycle acceptance, controlled live transaction/refund and production account/email acceptance.
+- **Specification:** `docs/product/COMMERCIAL_RELEASE_SPEC.md`.
+
+
+## Pricing entitlement verification update — 13 December 2026
+
+- The initial code review found that `/api/workspace` currently permits all verified non-demo accounts to read and write cloud workspaces, regardless of plan. Therefore cloud sync is not a Pro-exclusive benefit and must not be advertised as one.
+- The landing page now presents Free and a Pro plan in preparation; it does not promise Pro-only cloud sync or display unapproved prices.
+- Both `/api/system/status` and `/api/billing/checkout` now require `CORE_PRO_ENTITLEMENTS_READY=true` before enabling paid checkout. This flag must remain unset until the plan entitlement matrix is implemented and accepted.
+- Added regression coverage for the server-side readiness gate and public pricing claims.
+- Current PR #117 head verified: `972527216fb25744257c40320bc1f262024c0b9f`; latest Core CI run `49038823586` passed.
+- Next task: rendered browser/accessibility acceptance for PR #117. The Free/Pro capability and limit matrix remains a separate blocker before enabling paid checkout; do not set `CORE_PRO_ENTITLEMENTS_READY=true` until server-side enforcement is implemented and accepted.

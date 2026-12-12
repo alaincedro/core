@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const black = readFileSync(new URL("../src/routes/black.tsx", import.meta.url), "utf8");
 import {
   BLACK_DIRECTORY_PAGE_SIZE,
   buildDirectoryPagination,
@@ -37,4 +40,10 @@ test("builds correct pagination for empty, partial and multi-page directories", 
   assert.deepEqual(buildDirectoryPagination(4, null), {
     page: 1, pageSize: BLACK_DIRECTORY_PAGE_SIZE, total: null, totalPages: null,
   });
+});
+
+
+test("Black Admin reports the Pro entitlement readiness gate separately from Paddle configuration", () => {
+  assert.match(black, /proEntitlementsReady/);
+  assert.match(black, /label="Pro entitlements"/);
 });

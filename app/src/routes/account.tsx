@@ -14,6 +14,9 @@ type SystemStatus = {
   billingEnabled?: boolean;
   monthlyPlanEnabled?: boolean;
   yearlyPlanEnabled?: boolean;
+  proMonthlyPrice?: string | null;
+  proYearlyPrice?: string | null;
+  proEntitlementsReady?: boolean;
 };
 type SubscriptionInfo = { status: string; current_period_end: string | null; updated_at: string };
 
@@ -70,7 +73,14 @@ function AccountPage() {
             const billingResponse = await fetch("/api/billing/status", { cache: "no-store" });
             if (billingResponse.ok) {
               const billing = await billingResponse.json();
-              if (active) setSubscription(billing.subscription || null);
+              if (active) {
+                setSubscription(billing.subscription || null);
+                // Billing status may process a queued, verified Paddle webhook.
+                // Refresh the visible account plan from that authoritative response.
+                if (typeof billing.plan === "string") {
+                  setAccount((current) => current ? { ...current, plan: billing.plan } : current);
+                }
+              }
             }
           }
         }
@@ -245,7 +255,16 @@ function AccountPage() {
                 Signed in
               </div>
               <p className="mt-2 text-sm">{account.email}</p>
-              <p className="mt-1 text-xs text-[#62635F]">Account type: {account.plan}</p>
+              <p className="mt-1 text-xs text-[#62635F]">Account type: {account.plan === "pro" ? "Pro" : account.plan === "demo" ? "Demo" : "Free"}</p>
+              {subscription && (
+                <div className="mt-4 rounded-xl border border-[#E2E1DC] bg-white/80 p-4">
+                  <p className="text-xs font-semibold text-[#090A0C]">Subscription status: <span className="font-medium capitalize text-[#62635F]">{subscription.status.replaceAll("_", " ")}</span></p>
+                  {subscription.current_period_end && Number.isFinite(Date.parse(subscription.current_period_end)) && (
+                    <p className="mt-1 text-xs text-[#62635F]">Current billing period ends {new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(subscription.current_period_end))}.</p>
+                  )}
+                  <p className="mt-2 text-xs leading-5 text-[#62635F]">Your plan changes only after Core receives and verifies confirmation from the payment provider.</p>
+                </div>
+              )}
               <div className="mt-5 flex flex-wrap gap-3">
                 <a
                   href="/app"
@@ -274,7 +293,7 @@ function AccountPage() {
                 <h2 className="text-sm font-semibold">Upgrade your workspace</h2>
                 {account.plan === "pro" ? (
                   <p className="mt-2 text-xs leading-5 text-[#059669]">
-                    Pro is active. Cloud sync is enabled for this account.
+                    Pro is active. Your paid subscription is confirmed.
                   </p>
                 ) : status.monthlyPlanEnabled || status.yearlyPlanEnabled ? (
                   <div className="mt-3 flex flex-wrap gap-3">
@@ -284,7 +303,7 @@ function AccountPage() {
                         disabled={busy}
                         className="fos-primary-button rounded-full px-5 py-3 text-sm font-bold disabled:opacity-50"
                       >
-                        Choose monthly Pro
+                        {`Choose monthly Pro${status.proMonthlyPrice ? ` · ${status.proMonthlyPrice}` : ""}`}
                       </button>
                     )}
                     {status.yearlyPlanEnabled && (
@@ -293,7 +312,7 @@ function AccountPage() {
                         disabled={busy}
                         className="fos-secondary-button rounded-full border-[#059669]/40 px-5 py-3 text-sm font-semibold text-[#059669] disabled:opacity-50"
                       >
-                        Choose annual Pro
+                        {`Choose annual Pro${status.proYearlyPrice ? ` · ${status.proYearlyPrice}` : ""}`}
                       </button>
                     )}
                   </div>

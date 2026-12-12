@@ -30,6 +30,7 @@ type SystemStatus = {
   cloudWorkspaceEnabled?: boolean;
   localWorkspaceEnabled?: boolean;
   paddleConfigured?: boolean;
+  proEntitlementsReady?: boolean;
   billingEnabled?: boolean;
   monthlyPlanEnabled?: boolean;
   yearlyPlanEnabled?: boolean;
@@ -333,6 +334,7 @@ function BlackConsole() {
                   <ConfigStatus label="Private file storage" value={system.privateFileStorageEnabled} positive="Ready" negative="Storage binding missing" />
                   <ConfigStatus label="Public account creation" value={system.publicAccountCreationEnabled} positive="Enabled" negative="Unavailable" />
                   <ConfigStatus label="Password recovery" value={system.passwordResetEnabled} positive="Enabled" negative="Unavailable" />
+                  <ConfigStatus label="Pro entitlements" value={system.proEntitlementsReady} positive="Ready" negative="Not accepted" />
                   <ConfigStatus label="Paddle configuration" value={system.paddleConfigured} positive="Configured" negative="Not ready" />
                   <ConfigStatus label="Monthly subscription" value={system.monthlyPlanEnabled} positive="Enabled" negative="Not enabled" />
                   <ConfigStatus label="Annual subscription" value={system.yearlyPlanEnabled} positive="Enabled" negative="Not enabled" />

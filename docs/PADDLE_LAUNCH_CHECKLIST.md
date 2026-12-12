@@ -60,7 +60,7 @@ Do not use a live card until the sandbox tests pass.
 - Live API key and webhook secret are stored securely.
 - Live default payment link points to `/pay` and includes the Paddle.js integration.
 - Legal pages and support contact are published and reviewed by the authorized owner.
-- Account creation and recovery are resolved. New email account registration is intentionally closed; do not silently enable it.
+- Public account creation and recovery are ready only when D1, Resend credentials and sender configuration are present. The deployment smoke test requires working email-link readiness before treating the release as complete. Do not enable public signup without confirming real verification-email delivery, sender identity and link destination.
 - One controlled live transaction and its refund/cancellation path are tested by the authorized owner.
 - Finance verifies payout timing, fees, tax treatment, refund handling and support responsibilities.
 
@@ -75,3 +75,24 @@ This integration collects payment for Core subscriptions. It does not connect fr
 - https://developer.paddle.com/api-reference/transactions/create-transaction/
 - https://developer.paddle.com/webhooks/about/signature-verification/
 - https://developer.paddle.com/webhooks/about/respond-to-webhooks/
+
+
+## Pricing display configuration
+
+The public pricing section and signed-in account upgrade controls may display optional labels from these non-secret Worker environment variables:
+
+- `PADDLE_PRO_MONTHLY_DISPLAY_PRICE`
+- `PADDLE_PRO_YEARLY_DISPLAY_PRICE`
+
+Set each label to the exact amount and currency shown for the matching live Paddle price. These labels do not enable billing and do not replace the corresponding `PADDLE_PRICE_PRO_*` identifiers. The system-status endpoint exposes a label only when that live billing interval is fully enabled. If the display label is absent, the interface uses a neutral checkout-price message rather than inventing an amount.
+
+
+## Pro entitlement release gate
+
+The current workspace API allows verified non-demo accounts to read and write cloud workspaces regardless of their subscription plan. Cloud sync must not be marketed as a Pro-exclusive benefit until a server-enforced entitlement model exists and existing customer data is protected.
+
+The live billing readiness check also requires the non-secret Worker environment flag:
+
+- `CORE_PRO_ENTITLEMENTS_READY=true`
+
+Leave this unset until the Pro feature/limit matrix is implemented, tested on synthetic accounts, and accepted. The checkout API independently checks the same flag; changing only the public website cannot enable purchases.

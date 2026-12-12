@@ -18,5 +18,7 @@ test("BIG C profile defines a truthful task-boundary continuation loop", () => {
 test("BIG C handoff identifies the Core repository and resume protocol", () => {
   assert.match(handoff, /https:\/\/github\.com\/alaincedro\/core/);
   assert.match(handoff, /docs\/agents\/PROJECT_CONTINUATION_AGENT\.md/);
-  assert.match(handoff, /Do not merge with failing or pending required checks/);
+  assert.match(handoff, /Execution mode:\*\* Chat-led/);
+  assert.match(handoff, /external BIG C execution:\*\* Paused/i);
+  assert.match(handoff, /does not run independently in the background/i);
 });
