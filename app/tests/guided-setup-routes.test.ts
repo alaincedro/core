@@ -51,13 +51,14 @@ test("Guided Setup does not trust client completion status or arbitrary decision
 
 test("Guided Setup migration enforces isolated progress and scoped audit records", () => {
   const migration = source("../migrations/0021_guided_setup.sql");
+  const route = source("../src/routes/api/guided-setup.ts");
   assert.match(migration, /PRIMARY KEY \(user_id, organization_id\)/);
   assert.match(migration, /owner_user_id TEXT PRIMARY KEY REFERENCES users\(id\)/);
   assert.match(migration, /scope = 'personal' AND organization_id IS NOT NULL/);
   assert.match(migration, /scope = 'platform' AND organization_id IS NULL/);
   assert.match(migration, /recommendation_approved/);
   assert.match(migration, /progress_version INTEGER NOT NULL/);
-  assert.match(code, /progress_version,event_type/);
+  assert.match(route, /progress_version,event_type/);
 });
 
 test("Guided Setup requires explicit recommendation decisions and does not apply them automatically", () => {
