@@ -81,3 +81,9 @@ test("primary landing page CTAs use sign-in wording when public registration is 
   assert.match(landing, /registrationEnabled \? "Create workspace" : "Sign in"/);
   assert.match(landing, /href=\{accountActionHref\}[\s\S]*?\{accountActionLabel\}/);
 });
+
+
+test("landing page refresh does not animate or reset the browser's restored scroll position", () => {
+  assert.match(styles, /html \{ scroll-behavior: auto;/);
+  assert.doesNotMatch(styles, /html \{ scroll-behavior: smooth;/);
+});
