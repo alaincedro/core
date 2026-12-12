@@ -53,6 +53,14 @@ The COO coordinates this queue, roadmap, deadlines and dependencies. Specialist 
 
 The 10 December audit found that feature completeness was prioritized over coherent product experience. The council charter, audit and working experience blueprint are saved in `DESIGN_COUNCIL_CHARTER.md`, `DESIGN_FAILURE_AUDIT.md` and `EXPERIENCE_BLUEPRINT.md`. The workspace has nine equal navigation destinations, an un-guided zero-state, generic positioning, 17 unique hard-coded color literals in the main workspace route and a 2,213-line route component combining application logic and presentation. White/30, white/35 and white/40 text opacity classes calculate to 2.63:1, 3.16:1 and 3.79:1 against the main workspace background, below the 4.5:1 small-text target. The strongest project-scope/time/cost/profit workflow is not the primary product story. Full details and evidence are in `DESIGN_FAILURE_AUDIT.md`.
 
+
+## Commercial packaging — active within PR #117
+
+- Public pricing presents the current Free and Pro path plus clearly non-purchasable Enterprise and Business roadmap previews.
+- Proposed USD/RWF prices, annual savings, trial and founding-customer offer are internal hypotheses only; none may be published or charged before entitlement, customer-validation and provider gates pass.
+- Pro's final entitlement matrix remains a release blocker. Current verified-account cloud access is not Pro-exclusive.
+- Current branch: `feat/landing-refresh-final`; PR #117. Do not create a competing pricing branch or duplicate landing-page implementation.
+
 ## Active queue
 
 | Priority | Accountable role | Next action | Acceptance evidence | Status |
