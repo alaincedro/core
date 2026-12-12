@@ -183,7 +183,7 @@ export const Route = createFileRoute("/api/guided-setup")({
               database.prepare("SELECT COUNT(*) AS count FROM organization_memberships").first<{ count: number }>(),
             ]);
             const events = await database.prepare(
-              "SELECT event_type AS eventType,recommendation_key AS recommendationKey,created_at AS createdAt FROM guided_setup_events WHERE scope='platform' AND actor_user_id=? ORDER BY created_at DESC,id DESC LIMIT 10",
+              "SELECT event_type AS eventType,recommendation_key AS recommendationKey,progress_version AS progressVersion,created_at AS createdAt FROM guided_setup_events WHERE scope='platform' AND actor_user_id=? ORDER BY created_at DESC,id DESC LIMIT 10",
             ).bind(user.id).all<{ eventType: string; recommendationKey: string | null; createdAt: string }>();
             return json({
               scope,
@@ -320,14 +320,13 @@ export const Route = createFileRoute("/api/guided-setup")({
           const event = deriveEvent(previousState, body.state, body.eventType, body.recommendationKey, scope);
           if (!event) return json({ error: "The requested event does not match the progress change. Reload and try again." }, 400);
 
+          const version = expectedVersion === null ? 1 : expectedVersion + 1;
           const eventStatement = database.prepare(
-            "INSERT INTO guided_setup_events (id,scope,actor_user_id,organization_id,event_type,recommendation_key,payload_json) SELECT ?,?,?,?,?,?,? WHERE changes() > 0",
-          ).bind(crypto.randomUUID(), scope, actorId, organizationId, event.type, event.key, event.payload);
+            "INSERT INTO guided_setup_events (id,scope,actor_user_id,organization_id,progress_version,event_type,recommendation_key,payload_json) SELECT ?,?,?,?,?,?,?,? WHERE changes() > 0",
+          ).bind(crypto.randomUUID(), scope, actorId, organizationId, version, event.type, event.key, event.payload);
           const results = await database.batch([updateStatement, eventStatement]);
           const changed = Number(results[0]?.meta?.changes ?? 0);
           if (changed !== 1) return json({ error: "Guided Setup changed elsewhere. Reload the latest progress before saving." }, 409);
-
-          const version = expectedVersion === null ? 1 : expectedVersion + 1;
           const saved = scope === "platform"
             ? await database.prepare("SELECT updated_at AS updatedAt FROM platform_guided_setup WHERE owner_user_id=?").bind(actorId).first<{ updatedAt: string }>()
             : await database.prepare("SELECT updated_at AS updatedAt FROM personal_guided_setup WHERE user_id=? AND organization_id=?").bind(actorId, organizationId).first<{ updatedAt: string }>();
