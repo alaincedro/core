@@ -5,17 +5,17 @@ export const Route = createFileRoute("/")({
   head: () => ({
     links: [{ rel: "canonical", href: "https://core.crt.rw/" }],
     meta: [
-      { title: "Core — Everything runs from the Core." },
+      { title: "Core — One connected workspace for your business" },
       {
         name: "description",
         content:
-          "Core connects customers, proposals, projects, tasks, teams and business records in one flexible workspace for businesses and organizations.",
+          "Bring customer relationships, proposals, projects, tasks and business operations together in one connected workspace. Give your team a clearer view of the work and what needs to happen next.",
       },
-      { property: "og:title", content: "Core — Run your work in one connected workspace" },
+      { property: "og:title", content: "Core — One connected workspace for your business" },
       {
         property: "og:description",
         content:
-          "From the first opportunity to the final delivery, keep your people, work and business records connected with Core.",
+          "From the first customer conversation to project delivery, keep the people, decisions and work connected with Core.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -168,8 +168,21 @@ function Index() {
             <a href="#platform" className="transition hover:text-[#090A0C]">Platform</a>
             <a href="#workflow" className="transition hover:text-[#090A0C]">How it works</a>
             <a href="#who-its-for" className="transition hover:text-[#090A0C]">Who it’s for</a>
+            <a href="/resources" className="transition hover:text-[#090A0C]">Resources</a>
             <a href="#questions" className="transition hover:text-[#090A0C]">FAQ</a>
           </nav>
+          <details className="relative lg:hidden">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-[#E2E1DC] px-3.5 text-xs font-semibold text-[#30332F] marker:hidden">
+              Explore <span aria-hidden="true">⌄</span>
+            </summary>
+            <nav aria-label="Mobile main navigation" className="absolute right-0 top-full z-50 mt-2 grid w-52 gap-1 rounded-2xl border border-[#E2E1DC] bg-white p-2 shadow-xl">
+              <a href="#platform" className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">Platform</a>
+              <a href="#workflow" className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">How it works</a>
+              <a href="#who-its-for" className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">Who it’s for</a>
+              <a href="/resources" className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">Resources</a>
+              <a href="#questions" className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">FAQ</a>
+            </nav>
+          </details>
           <div className="flex items-center gap-3">
             <a href="/account" className="hidden px-3 py-2 text-[13px] font-semibold text-[#62635F] transition hover:text-[#090A0C] sm:inline-flex">Sign in</a>
             <a href="/account?mode=register" className="fos-primary-button inline-flex items-center gap-2 rounded-full px-5 py-3 text-[13px] font-bold">
@@ -186,7 +199,7 @@ function Index() {
           <div className="max-w-2xl">
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.06] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[.18em] text-[#A7E4CC]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
-              A connected workspace for business
+              A connected workspace for growing teams
             </div>
             <h1 className="max-w-2xl text-[2.8rem] font-semibold leading-[1.04] tracking-[-.055em] sm:text-6xl lg:text-[4.35rem]">
               Run your work.
@@ -194,14 +207,14 @@ function Index() {
               <span className="text-[#059669]">Not around it.</span>
             </h1>
             <p className="mt-7 max-w-xl text-base leading-8 text-[#C0CAD9] sm:text-lg">
-              Core is the Unified Revenue & Operations OS. Everything runs from the Core—customers, revenue, delivery and operations, connected in one workspace.
+              From the first customer conversation to the proposal, project, tasks and business records, Core keeps the people, decisions and delivery connected—so your team can see what is happening and what needs to happen next.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <a href="/account?mode=register" className="inline-flex items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-bold text-[#090A0C] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#E6F4EF]">
-                Get started with Core <span aria-hidden="true">↗</span>
+                Create your workspace <span aria-hidden="true">↗</span>
               </a>
-              <a href="#platform" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-4 text-sm font-semibold text-white transition hover:bg-white/10">
-                Explore the platform
+              <a href="#workflow" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-4 text-sm font-semibold text-white transition hover:bg-white/10">
+                See how it works
               </a>
             </div>
             <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-xs text-[#AAB8CA]">
@@ -315,10 +328,10 @@ function Index() {
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
               <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#059669]">One connected platform</p>
-              <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">The work is connected.<br />Your tools should be too.</h2>
+              <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">One workspace.<br />A clearer way to run the work.</h2>
             </div>
             <p className="max-w-md text-sm leading-7 text-[#62635F]">
-              Core brings the essential parts of running and delivering work into one place. Each area has a purpose—and the context carries through.
+              Bring customer relationships, commercial decisions, delivery and operational records together. When work moves forward, its context moves with it.
             </p>
           </div>
           <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -344,7 +357,7 @@ function Index() {
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#059669]">How Core connects the work</p>
             <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">From first conversation<br />to work well delivered.</h2>
-            <p className="mt-5 text-sm leading-7 text-[#62635F] sm:text-base">A practical flow that keeps the customer, agreement, delivery and business context close together.</p>
+            <p className="mt-5 text-sm leading-7 text-[#62635F] sm:text-base">Each step stays connected to the next, so customer context, agreed scope, delivery and business records do not get separated.</p>
           </div>
           <div className="mt-14 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
             {workflow.map((item, index) => (
@@ -367,9 +380,9 @@ function Index() {
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.8fr_1.2fr]">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#059669]">Built to be flexible</p>
-            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Your organization.<br />Your way of working.</h2>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">A workspace that fits<br />the way your team works.</h2>
             <p className="mt-6 max-w-md text-sm leading-7 text-[#62635F]">
-              A service business, an internal team, a growing company or a project-based organization should not need to force its work into someone else’s template.
+              Whether you run a service business, coordinate an internal team or deliver projects for clients, Core gives your people a shared place to manage the work.
             </p>
             <a href="/account?mode=register" className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[#059669] transition hover:gap-3">Build your workspace <span aria-hidden="true">→</span></a>
           </div>
