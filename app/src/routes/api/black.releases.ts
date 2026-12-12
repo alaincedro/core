@@ -85,7 +85,7 @@ export const Route = createFileRoute("/api/black/releases")({
         const rows = await db().prepare(
           "SELECT id,github_run_id AS runId,run_number AS runNumber,run_attempt AS runAttempt,workflow_name AS workflowName,repository,commit_sha AS commitSha,branch_name AS branch,environment,conclusion,deployed_at AS deployedAt,run_url AS runUrl FROM platform_release_events ORDER BY deployed_at DESC,github_run_id DESC LIMIT ? OFFSET ?",
         ).bind(pageSize, (page - 1) * pageSize).all();
-        return json({ configured: Boolean(env.BLACK_RELEASE_WEBHOOK_SECRET), releases: rows.results ?? [], page, pageSize, total, totalPages: Math.ceil(total / pageSize) });
+        return json({ configured: Boolean(env.BLACK_RELEASE_WEBHOOK_SECRET && env.BLACK_RELEASE_WEBHOOK_SECRET.length >= 32), releases: rows.results ?? [], page, pageSize, total, totalPages: Math.ceil(total / pageSize) });
       } catch (error) {
         console.error("Black release history unavailable", error);
         return json({ error: "Release history is temporarily unavailable." }, 503);
