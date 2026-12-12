@@ -76,7 +76,7 @@ function buildHead(meta: AppMeta) {
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#F4F7FB" },
+      { name: "theme-color", content: "#F8F8F6" },
       { title },
       { name: "description", content: description },
       { name: "author", content: "Core" },
@@ -97,6 +97,9 @@ function buildHead(meta: AppMeta) {
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/site.webmanifest" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" },
       ...(favicon ? [{ rel: "icon", href: favicon }] : []),
     ],
   };
@@ -163,7 +166,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-theme="default-light" style={{ colorScheme: "light" }}>
+    <html lang="en" data-theme="default-light" style={{ colorScheme: "light", backgroundColor: "#F8F8F6" }}>
       {/* Core uses a deliberate light-first visual system. */}
       <head>
         <HeadContent />
