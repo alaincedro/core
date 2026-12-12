@@ -108,14 +108,14 @@ export function PricingPlans({ accountHref, registrationEnabled, sectionId = "pr
               <article key={plan.name} className={`flex min-w-0 flex-col rounded-2xl border bg-[var(--core-color-surface)] p-6 sm:p-7 ${isFeatured ? "border-[var(--core-color-accent)] shadow-[0_8px_28px_rgba(9,10,12,.06)]" : "border-[var(--core-color-border-default)]"}`}>
                 <div className="flex items-center justify-between gap-3">
                   <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--core-color-surface-muted)] text-[var(--core-color-text-primary)]"><PlanGlyph kind={plan.kind} /></span>
-                  {isFeatured && <span className="text-[10px] font-semibold uppercase tracking-[.12em] text-[var(--core-color-accent-hover)]">Most capable solo plan</span>}
+                  {isFeatured && <span className="text-[10px] font-semibold uppercase tracking-[.12em] text-[var(--core-color-accent-hover)]">Proposed package</span>}
                 </div>
                 <h3 className="mt-6 text-xl font-semibold tracking-[-.03em]">{plan.name}</h3>
                 <p className="mt-1 text-xs font-medium text-[var(--core-color-text-secondary)]">{plan.audience}</p>
                 <p className="mt-4 min-h-[4.5rem] text-sm leading-6 text-[var(--core-color-text-secondary)]">{plan.description}</p>
                 <div className="mt-6 border-t border-[var(--core-color-border-default)] pt-5">
                   <p className="text-3xl font-semibold tracking-[-.05em]">{plan.kind === "business" && amount > 0 ? "From " : ""}{formatPrice(amount, region)}</p>
-                  {amount > 0 && <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">per {interval === "monthly" ? "month" : "year"}{interval === "annual" ? ` · ${plan.kind === "business" ? "from " : ""}${formatPrice(annualEquivalent!, region)}/mo equivalent` : ""}</p>}
+                  {amount > 0 && <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{interval === "monthly" ? "per month · month-to-month" : `per year · billed upfront · ${plan.kind === "business" ? "from " : ""}${region === "rwanda" ? `RWF ${Math.round(annualEquivalent!).toLocaleString("en-US")}` : `${annualEquivalent!.toFixed(2)}`}/mo equivalent`}</p>}
                   {amount === 0 && <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">No subscription fee</p>}
                 </div>
                 <p className={`mt-5 text-[11px] font-semibold ${plan.available ? "text-[var(--core-color-text-secondary)]" : "text-[var(--core-color-accent-hover)]"}`}>{plan.status}</p>
@@ -131,7 +131,7 @@ export function PricingPlans({ accountHref, registrationEnabled, sectionId = "pr
             );
           })}
         </div>
-        <p className="mt-6 text-xs leading-6 text-[var(--core-color-text-secondary)]">Pro, Enterprise and Business prices are proposed planning figures, not live checkout prices or purchase offers. Package features, limits and availability remain subject to validation and implementation. No paid subscription is available through these cards.</p>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><p className="max-w-3xl text-xs leading-6 text-[var(--core-color-text-secondary)]">Pro, Enterprise and Business prices are proposed planning figures, not live checkout prices or purchase offers. Package features, limits and availability remain subject to validation and implementation. No paid subscription is available through these cards.</p><a href="/pricing#comparison" className="shrink-0 text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Compare package scope ↗</a></div>
       </div>
     </section>
   );
@@ -145,11 +145,11 @@ export function PricingComparison() {
     ["Time, pricing and project costs", "Available", "Included in proposal", "Planned", "Planned"],
     ["Local export and restore", "Available", "Included in proposal", "Planned", "Planned"],
     ["Expanded reporting and assisted workflows", "Not defined", "Proposed", "Planned", "Planned"],
-    ["Team workspaces and administration", "Not included", "Not defined", "Planned", "Planned"],
+    ["Team workspaces and administration", "Not defined", "Not defined", "Planned", "Planned"],
     ["Advanced integrations and onboarding", "Not included", "Not defined", "Not defined", "Planned"],
   ];
   return (
-    <section className="bg-[var(--core-color-surface)] px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
+    <section id="comparison" className="bg-[var(--core-color-surface)] px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
       <div className="mx-auto max-w-7xl">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">Plan comparison</p>
