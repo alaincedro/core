@@ -41,6 +41,7 @@ function AccountPage() {
   const [subscription, setSubscription] = useState<SubscriptionInfo | null>(null);
   const [message, setMessage] = useState("Checking account services…");
   const [busy, setBusy] = useState(false);
+  const [verificationNotice, setVerificationNotice] = useState(false);
   async function continueAfterAuth() {
     const requested = new URLSearchParams(window.location.search).get("next");
     const safeRequested = requested && requested.startsWith("/") && !requested.startsWith("//") && !requested.includes("\\") ? requested : null;
@@ -138,7 +139,8 @@ function AccountPage() {
         setPassword("");
         setConfirmPassword("");
         setAuthMode("login");
-        setMessage(payload.message || "Check your inbox to verify your email and activate your workspace.");
+        setMessage("");
+        setVerificationNotice(true);
         return;
       }
       await continueAfterAuth();
@@ -378,6 +380,23 @@ function AccountPage() {
             </p>
           )}
         </section>
+        {verificationNotice && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B2D]/65 p-5" onMouseDown={(event) => { if (event.target === event.currentTarget) setVerificationNotice(false); }}>
+            <section role="dialog" aria-modal="true" aria-labelledby="verification-title" className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl sm:p-8">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EAF0F8] text-2xl text-[#4968E8]" aria-hidden="true">✉</div>
+              <h2 id="verification-title" className="mt-5 text-2xl font-semibold tracking-tight text-[#1B2A41]">Verify your email to activate Core</h2>
+              <p className="mt-3 text-sm leading-6 text-[#62738B]">Your account has been created. We have sent a verification link to:</p>
+              <p className="mt-2 break-all rounded-xl bg-[#F4F7FB] px-4 py-3 text-sm font-semibold text-[#1B2A41]">{email.trim().toLowerCase()}</p>
+              <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-6 text-[#62738B]">
+                <li>Open the verification email and select its confirmation link.</li>
+                <li>If it is not in your inbox, check your spam or junk folder.</li>
+                <li>After verification, return here and sign in to your workspace.</li>
+              </ol>
+              <p className="mt-4 text-xs leading-5 text-[#62738B]">You must verify this email before you can sign in. If the email does not arrive, check that the address above is correct.</p>
+              <button type="button" autoFocus onClick={() => setVerificationNotice(false)} className="mt-6 w-full fos-primary-button rounded-full px-5 py-3 text-sm font-bold">Got it</button>
+            </section>
+          </div>
+        )}
         <p className="mt-6 text-center text-xs text-[#62738B]">
           <a href="/app" className="underline">
             Workspace
