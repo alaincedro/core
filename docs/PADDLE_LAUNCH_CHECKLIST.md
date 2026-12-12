@@ -60,7 +60,7 @@ Do not use a live card until the sandbox tests pass.
 - Live API key and webhook secret are stored securely.
 - Live default payment link points to `/pay` and includes the Paddle.js integration.
 - Legal pages and support contact are published and reviewed by the authorized owner.
-- Account creation and recovery are resolved. New email account registration is intentionally closed; do not silently enable it.
+- Public account creation and recovery are ready only when D1, Resend credentials and sender configuration are present. The deployment smoke test requires working email-link readiness before treating the release as complete. Do not enable public signup without confirming real verification-email delivery, sender identity and link destination.
 - One controlled live transaction and its refund/cancellation path are tested by the authorized owner.
 - Finance verifies payout timing, fees, tax treatment, refund handling and support responsibilities.
 
