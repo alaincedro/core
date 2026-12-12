@@ -388,14 +388,22 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
       {loading ? <p className="mt-6 text-sm text-[#62635F]">Loading saved progress…</p> : error && !progress.step && !Object.keys(progress.answers).length
         ? <div className="mt-5"><p role="alert" className="text-sm text-[#9B4545]">{error}</p><button type="button" onClick={() => void loadProgress()} className="mt-3 rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Try again</button></div>
         : <>
-          <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-[#EEF1ED]" role="progressbar" aria-valuemin={0} aria-valuemax={questions.length + 1} aria-valuenow={complete ? questions.length + 1 : Math.min(progress.step + 1, questions.length)}>
+          <div
+            className="mt-6 h-1.5 overflow-hidden rounded-full bg-[#EEF1ED]"
+            role="progressbar"
+            aria-label={scope === "platform" ? "Platform setup progress" : "Personal onboarding progress"}
+            aria-valuemin={0}
+            aria-valuemax={questions.length + 1}
+            aria-valuenow={complete ? questions.length + 1 : Math.min(progress.step, questions.length)}
+            aria-valuetext={complete ? "Review complete" : isReview ? "Recommendations review" : `Step ${progress.step + 1} of ${questions.length}`}
+          >
             <div className="h-full rounded-full bg-[#059669] transition-all" style={{ width: `${complete ? 100 : Math.round((Math.min(progress.step, questions.length) / (questions.length + 1)) * 100)}%` }} />
           </div>
 
           {!isReview && currentQuestion && (
-            <div className="mt-6 max-w-2xl">
-              <h3 className="text-base font-semibold">{currentQuestion.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-[#62635F]">{currentQuestion.help}</p>
+            <fieldset className="mt-6 max-w-2xl min-w-0 border-0 p-0" aria-describedby={scope + "-guided-setup-question-help"}>
+              <legend className="text-base font-semibold">{currentQuestion.title}</legend>
+              <p id={scope + "-guided-setup-question-help"} className="mt-2 text-sm leading-6 text-[#62635F]">{currentQuestion.help}</p>
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 {currentQuestion.options.map((option) => (
                   <label key={option.value} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm transition ${progress.answers[currentQuestion.id] === option.value ? "border-[#059669] bg-[#F0F8F3]" : "border-[#E2E1DC] hover:bg-[#FAFAF8]"}`}>
@@ -456,6 +464,7 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
                       <button
                         key={decision}
                         type="button"
+                        aria-label={`${decision} recommendation: ${item.title}`}
                         disabled={saving || progress.decisions[item.key] === decision}
                         onClick={() => {
                           const next = { ...progress, decisions: { ...progress.decisions, [item.key]: decision } };
