@@ -1,8 +1,16 @@
 # CORE — Information-Dense Workspace and Data Views
 
-**Status:** Product direction approved by Founder, 12 December 2026  
+**Status:** Product direction approved by Founder, 12 December 2026; first Leads pilot in PR #115, not released  
 **Purpose:** Make large amounts of operational information easy to scan, organise, compare and act on from one coherent workspace.  
 **Design references:** Salesforce-style record tables and established CRM/operations products. This is an original CORE interaction model, not a visual copy.
+
+## Implementation checkpoint — 12 December 2026
+
+The first table-first Leads pilot is open in [PR #115](https://github.com/alaincedro/core/pull/115), branch `feat/lead-data-table`, head `3eaf3943659bbbe72796598762f8315122e219b6`. Full CI passed in run [#49029248746](https://github.com/alaincedro/core/actions/runs/49029248746).
+
+Implemented: reusable data table; table/Cards switch; search; sortable columns with accessible sort state; column visibility that prevents hiding every column; compact/comfortable density; result counts; improved stage scanning and distinct empty/search states. Table mode is read-only; existing lead actions remain in Cards.
+
+Not released: PR #115 is open and no production deployment has occurred. This pilot does not yet provide advanced filters, saved views, column ordering/resizing/pinning, contextual record panels, pagination/virtualisation, bulk/inline editing or automatic mobile layout selection. Browser-level visual, keyboard and responsive acceptance remains outstanding. Do not expand the pattern to additional modules until the Leads pilot is accepted.
 
 ## Product outcome
 
