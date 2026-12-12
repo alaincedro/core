@@ -8,17 +8,17 @@ export const Route = createFileRoute("/")({
   head: () => ({
     links: [{ rel: "canonical", href: "https://core.crt.rw/" }],
     meta: [
-      { title: "Core — One connected workspace for your business" },
+      { title: "Core — The daily operating system for client work" },
       {
         name: "description",
         content:
-          "Bring customer relationships, proposals, projects, tasks and business operations together in one connected workspace. Give your team a clearer view of the work and what needs to happen next.",
+          "Keep client relationships, proposals, projects, delivery and payment records connected. See what needs attention today and move each engagement forward.",
       },
       { property: "og:title", content: "Core — One connected workspace for your business" },
       {
         property: "og:description",
         content:
-          "From the first customer conversation to project delivery, keep the people, decisions and work connected with Core.",
+          "From the first enquiry to the final delivery, keep the client, scope, work and money records connected with Core.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -199,7 +199,7 @@ function Index() {
               Solutions <span className="ml-1 text-[10px]">⌄</span>
             </button>
             <a href="/resources" onMouseEnter={() => setActiveMenu(null)} onFocus={() => setActiveMenu(null)} className="rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)]">Resources</a>
-            <a href="#pricing" onMouseEnter={() => setActiveMenu(null)} onFocus={() => setActiveMenu(null)} onClick={() => setActiveMenu(null)} className="rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)]">Pricing</a>
+            <a href="/pricing" onMouseEnter={() => setActiveMenu(null)} onFocus={() => setActiveMenu(null)} onClick={() => setActiveMenu(null)} className="rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)]">Pricing</a>
           </nav>
           <details className="relative lg:hidden">
             <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-[var(--core-color-border-default)] px-3.5 text-xs font-semibold text-[#30332F] marker:hidden">
@@ -242,7 +242,7 @@ function Index() {
                         <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[var(--core-color-accent-hover)]">Explore the platform</p>
                         <h2 className="mt-2 text-xl font-semibold tracking-[-.035em]">Everything connected to the work.</h2>
                       </div>
-                      <a href="#platform" onClick={() => setActiveMenu(null)} className="text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">View all capabilities ↗</a>
+                      <a href="/product" onClick={() => setActiveMenu(null)} className="text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Explore the product ↗</a>
                     </div>
                     <div className="grid grid-cols-2 gap-x-6 gap-y-2">
                       {platformAreas.map((area) => (
@@ -262,7 +262,7 @@ function Index() {
                       <h3 className="mt-5 text-2xl font-semibold leading-tight tracking-[-.04em]">The handoff is where work gets lost. CORE keeps the context connected.</h3>
                       <p className="mt-4 text-xs leading-6 text-[#C0CAD9]">Move from customer conversations to agreements, delivery and business records without losing the thread.</p>
                     </div>
-                    <a href="#workflow" onClick={() => setActiveMenu(null)} className="mt-8 inline-flex items-center gap-2 text-xs font-bold text-[#A7E4CC] hover:text-white">Explore the connected workflow <span aria-hidden="true">↗</span></a>
+                    <a href="/product" onClick={() => setActiveMenu(null)} className="mt-8 inline-flex items-center gap-2 text-xs font-bold text-[#A7E4CC] hover:text-white">Explore the product <span aria-hidden="true">↗</span></a>
                   </aside>
                 </div>
               ) : (
@@ -302,15 +302,15 @@ function Index() {
           <div className="max-w-2xl">
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[var(--core-color-surface)]/[.06] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[.18em] text-[#A7E4CC]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--core-color-accent)]" />
-              A connected workspace for growing teams
+              The daily operating system for client work
             </div>
             <h1 className="max-w-2xl text-[2.8rem] font-semibold leading-[1.04] tracking-[-.055em] sm:text-6xl lg:text-[4.35rem]">
-              Run your work.
+              Know what matters
               <br />
-              <span className="text-[var(--core-color-accent)]">Not around it.</span>
+              <span className="text-[var(--core-color-accent)]">today.</span>
             </h1>
             <p className="mt-7 max-w-xl text-base leading-8 text-[#C0CAD9] sm:text-lg">
-              From the first customer conversation to the proposal, project, tasks and business records, Core keeps the people, decisions and delivery connected—so your team can see what is happening and what needs to happen next.
+              Core helps independent creative professionals keep client work moving—from the first enquiry and proposal to delivery, time, costs and payment follow-up. Open Core, see what matters today, and take the next useful action.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <a href={accountActionHref} className="inline-flex items-center gap-3 rounded-full bg-[var(--core-color-surface)] px-7 py-4 text-sm font-bold text-[var(--core-color-text-primary)] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#E6F4EF]">
@@ -333,17 +333,17 @@ function Index() {
                 <div className="flex items-center gap-3">
                   <BrandLogo compact markSize={28} />
                   <div>
-                    <p className="text-xs font-bold">Workspace overview</p>
+                    <p className="text-xs font-bold">My Day</p>
                     <p className="mt-0.5 text-[10px] text-[var(--core-color-text-secondary)]">Illustrative product view</p>
                   </div>
                 </div>
-                <span className="rounded-full bg-[#EDF7F2] px-3 py-1.5 text-[10px] font-semibold text-[var(--core-color-accent-hover)]">All areas connected</span>
+                <span className="rounded-full bg-[#EDF7F2] px-3 py-1.5 text-[10px] font-semibold text-[var(--core-color-accent-hover)]">Your day, in focus</span>
               </div>
               <div className="grid grid-cols-[112px_1fr] sm:grid-cols-[148px_1fr]">
                 <aside className="border-r border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-3 py-4 sm:px-4">
                   <p className="px-2 text-[9px] font-bold uppercase tracking-[.15em] text-[#A0AABC]">Workspace</p>
                   <div className="mt-3 space-y-1">
-                    {["Overview", "Customers", "Proposals", "Projects", "Tasks", "Reports"].map((item, index) => (
+                    {["My Day", "Leads", "Clients", "Projects", "Tasks", "Time & Profit"].map((item, index) => (
                       <div key={item} className={`flex items-center gap-2 rounded-lg px-2 py-2 text-[10px] font-semibold ${index === 0 ? "bg-[#E6F4EF] text-[var(--core-color-accent-hover)]" : "text-[var(--core-color-text-secondary)]"}`}>
                         <span className={`h-1.5 w-1.5 rounded-sm ${index === 0 ? "bg-[var(--core-color-accent)]" : "bg-[#C5CEDA]"}`} />
                         {item}
@@ -359,15 +359,15 @@ function Index() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-[9px] font-bold uppercase tracking-[.14em] text-[var(--core-color-text-secondary)]">Good morning</p>
-                      <h2 className="mt-1 text-base font-bold tracking-[-.03em] sm:text-xl">Your work, at a glance.</h2>
+                      <h2 className="mt-1 text-base font-bold tracking-[-.03em] sm:text-xl">Know what needs attention.</h2>
                     </div>
                     <span className="rounded-lg border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-2 py-1.5 text-[8px] font-semibold text-[var(--core-color-text-secondary)]">My workspace</span>
                   </div>
                   <div className="mt-4 grid grid-cols-3 gap-2">
                     {[
-                      ["Customers", "Records"],
+                      ["Follow-ups", "Client next steps"],
                       ["Projects", "Delivery"],
-                      ["Tasks", "Next actions"],
+                      ["Balances", "Payment follow-up"],
                     ].map(([name, detail]) => (
                       <div key={name} className="rounded-xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-2.5 sm:p-3">
                         <p className="text-[9px] text-[var(--core-color-text-secondary)]">{name}</p>
@@ -377,15 +377,15 @@ function Index() {
                   </div>
                   <div className="mt-3 rounded-xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-3 sm:p-4">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-[10px] font-bold sm:text-xs">A connected workflow</p>
-                      <span className="text-[8px] font-semibold uppercase tracking-[.1em] text-[var(--core-color-text-secondary)]">From start to finish</span>
+                      <p className="text-[10px] font-bold sm:text-xs">One connected client journey</p>
+                      <span className="text-[8px] font-semibold uppercase tracking-[.1em] text-[var(--core-color-text-secondary)]">From enquiry to payment</span>
                     </div>
                     <div className="mt-4 space-y-2.5">
                       {[
-                        ["01", "Customer", "Keep the relationship and opportunity"],
-                        ["02", "Proposal", "Agree on scope and price"],
-                        ["03", "Project", "Plan and coordinate delivery"],
-                        ["04", "Business records", "Review costs and recorded payments"],
+                        ["01", "Enquiry", "Capture the lead and next follow-up"],
+                        ["02", "Quote", "Agree on scope, price and deliverables"],
+                        ["03", "Delivery", "Manage work, time and scope changes"],
+                        ["04", "Money", "Track costs and recorded payments"],
                       ].map(([number, title, detail], index) => (
                         <div key={number} className="flex items-center gap-2.5">
                           <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#E6F4EF] text-[9px] font-bold text-[var(--core-color-accent-hover)]">{number}</span>
@@ -399,7 +399,7 @@ function Index() {
                     </div>
                   </div>
                   <div className="mt-3 flex items-center justify-between rounded-xl bg-[#14161B] px-3 py-2.5 text-[var(--core-color-text-inverse)]">
-                    <span className="text-[9px] text-[var(--core-color-text-inverse)]/75">One view. Shared context.</span>
+                    <span className="text-[9px] text-[var(--core-color-text-inverse)]/75">One client record. Connected work.</span>
                     <span className="text-[9px] font-bold">Core</span>
                   </div>
                 </div>
@@ -430,11 +430,11 @@ function Index() {
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
-              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">One connected platform</p>
-              <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">One workspace.<br />A clearer way to run the work.</h2>
+              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">The work behind a healthy client business</p>
+              <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">From first enquiry<br />to work well delivered.</h2>
             </div>
             <p className="max-w-md text-sm leading-7 text-[var(--core-color-text-secondary)]">
-              Bring customer relationships, commercial decisions, delivery and operational records together. When work moves forward, its context moves with it.
+              Keep the original agreement, approved changes, delivery progress, time and costs close together—so you can understand the work and make the next decision with context.
             </p>
           </div>
           <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -458,9 +458,9 @@ function Index() {
       <section id="workflow" className="scroll-mt-24 bg-[var(--core-color-canvas)] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">How Core connects the work</p>
-            <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">From first conversation<br />to work well delivered.</h2>
-            <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">Each step stays connected to the next, so customer context, agreed scope, delivery and business records do not get separated.</p>
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">The client-work loop</p>
+            <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">Capture. Agree. Deliver. Get paid.</h2>
+            <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">Move from a new enquiry to a clear agreement, deliver against the agreed scope, and keep the money trail visible.</p>
           </div>
           <div className="mt-14 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
             {workflow.map((item, index) => (
@@ -482,10 +482,10 @@ function Index() {
       <section id="who-its-for" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.8fr_1.2fr]">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Built to be flexible</p>
-            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">A workspace that fits<br />the way your team works.</h2>
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Designed for independent client work</p>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">A clearer way to run<br />your creative business.</h2>
             <p className="mt-6 max-w-md text-sm leading-7 text-[var(--core-color-text-secondary)]">
-              Whether you run a service business, coordinate an internal team or deliver projects for clients, Core gives your people a shared place to manage the work.
+              For photographers, videographers, designers and other independent creative professionals, Core brings the commercial and delivery side of client work into one daily workspace.
             </p>
             <a href={accountActionHref} className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[var(--core-color-accent-hover)] transition hover:gap-3">{registrationEnabled ? "Build your workspace" : "Sign in to Core"} <span aria-hidden="true">→</span></a>
           </div>
@@ -516,15 +516,15 @@ function Index() {
       <section id="pricing" className="scroll-mt-24 bg-[var(--core-color-canvas)] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Straightforward plans</p>
-            <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">Start with the essentials.<br />Upgrade when you need more.</h2>
-            <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">Use Core at your own pace. Keep your workspace free, or consider Pro when the paid package is ready.</p>
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Simple plans. Clear boundaries.</p>
+            <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">Start free.<br />Upgrade when it earns its place.</h2>
+            <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">Start with the tools available today. Pro will be introduced only when its paid capabilities, limits and checkout are ready.</p>
           </div>
           <div className="mx-auto mt-12 grid max-w-5xl gap-5 lg:grid-cols-2">
             <article className="flex flex-col rounded-3xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-7 sm:p-9">
               <p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--core-color-text-secondary)]">Free</p>
-              <h3 className="mt-4 text-3xl font-semibold tracking-tight">A useful place to start.</h3>
-              <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">Build your customer-to-delivery workflow in a private workspace, with no subscription required.</p>
+              <h3 className="mt-4 text-3xl font-semibold tracking-tight">A practical workspace, at no subscription cost.</h3>
+              <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">Manage clients, proposals, quotations, projects, tasks, time and pricing in your private workspace.</p>
               <p className="mt-7 text-4xl font-semibold tracking-tight">RWF 0</p>
               <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">Always free</p>
               <ul className="mt-8 flex-1 space-y-3 text-sm text-[var(--core-color-text-primary)]">
@@ -538,8 +538,8 @@ function Index() {
             <article className="relative flex flex-col rounded-3xl border border-[var(--core-color-accent-hover)] bg-[var(--core-color-surface)] p-7 shadow-[0_20px_70px_rgba(10,35,28,.08)] sm:p-9">
               <span className="absolute right-7 top-7 rounded-full bg-[var(--core-color-accent)]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-[var(--core-color-accent-hover)]">In preparation</span>
               <p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">Pro</p>
-              <h3 className="mt-4 text-3xl font-semibold tracking-tight">Keep your work connected.</h3>
-              <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">A paid plan is being prepared. Its included capabilities, limits and exact prices will be published before subscriptions open.</p>
+              <h3 className="mt-4 text-3xl font-semibold tracking-tight">More capacity for the work you do.</h3>
+              <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">Pro is being prepared for independent professionals who need more from their daily client-work system. Its included capabilities, limits and price will be shown clearly before subscriptions open.</p>
               <div className="mt-7 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl bg-[var(--core-color-canvas)] p-4">
                   <p className="text-xs text-[var(--core-color-text-secondary)]">Monthly</p>
@@ -564,8 +564,8 @@ function Index() {
           <div className="mx-auto mt-12 max-w-5xl">
             <div className="mb-5 text-center">
               <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[var(--core-color-accent-hover)]">As your organization grows</p>
-              <h3 className="mt-2 text-xl font-semibold tracking-tight">More ways to work together are planned.</h3>
-              <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-[var(--core-color-text-secondary)]">These are roadmap previews, not available subscriptions. We will publish final features, seat limits and prices only after they are implemented and tested.</p>
+              <h3 className="mt-2 text-xl font-semibold tracking-tight">For teams and organizations</h3>
+              <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-[var(--core-color-text-secondary)]">Enterprise and Business are future packages, not subscriptions available today. Their scope, administration, seat limits and pricing will be published only when they are implemented and ready.</p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <article className="rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-6">
@@ -622,14 +622,14 @@ function Index() {
       <section className="border-t border-[var(--core-color-border-default)] bg-[var(--core-color-canvas)] px-5 py-16 text-center sm:px-8 lg:py-20">
         <div className="mx-auto max-w-3xl">
           <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Start with what matters</p>
-          <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Make room for better work.</h2>
+          <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Keep good work moving.</h2>
           <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">{registrationEnabled ? "Create your workspace" : "Sign in to Core"} to bring in the information you need and build a clearer way to move work forward.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">{accountActionLabel} <span aria-hidden="true">↗</span></a>
             <a href="/account" className="inline-flex items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-7 py-4 text-sm font-semibold text-[var(--core-color-text-secondary)] transition hover:bg-[var(--core-color-canvas)]">Sign in</a>
           </div>
           <p className="mx-auto mt-6 max-w-2xl text-[11px] leading-5 text-[#8995A7]">
-            Core currently records payments and expenses for business visibility; it does not process card payments. Quotation calculations use the tax rate entered by the user and do not certify a tax invoice.
+            Core records payment and expense information for visibility. It does not process payments from your customers or replace accounting, tax or legal advice.
           </p>
         </div>
       </section>
@@ -646,7 +646,7 @@ function Index() {
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-[var(--core-color-text-secondary)]">
             <a href="#platform" className="hover:text-[var(--core-color-text-primary)]">Platform</a>
             <a href="#workflow" className="hover:text-[var(--core-color-text-primary)]">How it works</a>
-            <a href="#pricing" className="hover:text-[var(--core-color-text-primary)]">Pricing</a>
+            <a href="/pricing" className="hover:text-[var(--core-color-text-primary)]">Pricing</a>
             <a href="/resources" className="hover:text-[var(--core-color-text-primary)]">Resources</a>
             <a href="/account" className="hover:text-[var(--core-color-text-primary)]">Sign in</a>
             <a href={accountActionHref} className="hover:text-[var(--core-color-text-primary)]">{registrationEnabled ? "Create account" : "Sign in"}</a>
