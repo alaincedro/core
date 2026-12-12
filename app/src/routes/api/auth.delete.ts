@@ -16,25 +16,18 @@ export const Route = createFileRoute("/api/auth/delete")({
           if (body?.confirm !== "DELETE") return json({ error: "Confirmation required." }, 400);
 
           const database = db();
-          const [ownedOrganization, issuedAccountInvitation, issuedTeamInvitation, sharedPersonalWorkspace] =
-            await Promise.all([
-              database.prepare(
-                "SELECT id FROM organizations WHERE created_by=? AND is_personal=0 LIMIT 1",
-              ).bind(user.id).first<{ id: string }>(),
-              database.prepare(
-                "SELECT id FROM account_invitations WHERE invited_by=? LIMIT 1",
-              ).bind(user.id).first<{ id: string }>(),
-              database.prepare(
-                "SELECT i.id FROM organization_invitations i JOIN organizations o ON o.id=i.organization_id WHERE i.invited_by=? AND o.is_personal=0 LIMIT 1",
-              ).bind(user.id).first<{ id: string }>(),
-              database.prepare(
-                "SELECT m.user_id FROM organization_memberships m JOIN organizations o ON o.id=m.organization_id WHERE o.created_by=? AND o.is_personal=1 AND m.user_id!=? LIMIT 1",
-              ).bind(user.id, user.id).first<{ user_id: string }>(),
-            ]);
+          const [ownedOrganization, sharedPersonalWorkspace] = await Promise.all([
+            database.prepare(
+              "SELECT id FROM organizations WHERE created_by=? AND is_personal=0 LIMIT 1",
+            ).bind(user.id).first<{ id: string }>(),
+            database.prepare(
+              "SELECT m.user_id FROM organization_memberships m JOIN organizations o ON o.id=m.organization_id WHERE o.created_by=? AND o.is_personal=1 AND m.user_id!=? LIMIT 1",
+            ).bind(user.id, user.id).first<{ user_id: string }>(),
+          ]);
 
-          if (ownedOrganization || issuedAccountInvitation || issuedTeamInvitation) {
+          if (ownedOrganization) {
             return json({
-              error: "This account still owns an organization or invitation records. Transfer organization ownership and resolve issued invitations before deleting the account.",
+              error: "This account still owns an organization. Transfer organization ownership before deleting the account.",
             }, 409);
           }
           if (sharedPersonalWorkspace) {
@@ -46,6 +39,15 @@ export const Route = createFileRoute("/api/auth/delete")({
           // Delete the personal organization first so its restrictive owner foreign key
           // cannot strand an otherwise deletable account. D1 batches are transactional.
           await database.batch([
+            // Preserve invitation audit history while cancelling any links that
+            // have not yet been accepted. The migration makes invited_by nullable
+            // with ON DELETE SET NULL so deleting the issuer cannot strand the account.
+            database.prepare(
+              "UPDATE account_invitations SET revoked_at=datetime('now') WHERE invited_by=? AND accepted_at IS NULL AND revoked_at IS NULL",
+            ).bind(user.id),
+            database.prepare(
+              "UPDATE organization_invitations SET revoked_at=datetime('now') WHERE invited_by=? AND accepted_at IS NULL AND revoked_at IS NULL",
+            ).bind(user.id),
             database.prepare(
               "DELETE FROM organizations WHERE created_by=? AND is_personal=1 AND NOT EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=organizations.id AND user_id!=?)",
             ).bind(user.id, user.id),
