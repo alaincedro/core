@@ -189,3 +189,13 @@ The checkpoint below records the former external-runner setup and is retained fo
 - **CI:** latest run must be checked for the newest branch head before claiming success.
 - **Release blockers:** merchant eligibility/approval, final legal policies, live Paddle catalog and credentials, payout verification, sandbox lifecycle acceptance, controlled live transaction/refund and production account/email acceptance.
 - **Specification:** `docs/product/COMMERCIAL_RELEASE_SPEC.md`.
+
+
+## Pricing entitlement verification update — 13 December 2026
+
+- The initial code review found that `/api/workspace` currently permits all verified non-demo accounts to read and write cloud workspaces, regardless of plan. Therefore cloud sync is not a Pro-exclusive benefit and must not be advertised as one.
+- The landing page now presents Free and a Pro plan in preparation; it does not promise Pro-only cloud sync or display unapproved prices.
+- Both `/api/system/status` and `/api/billing/checkout` now require `CORE_PRO_ENTITLEMENTS_READY=true` before enabling paid checkout. This flag must remain unset until the plan entitlement matrix is implemented and accepted.
+- Added regression coverage for the server-side readiness gate and public pricing claims.
+- Current PR #117 head: check live branch head and latest CI run before reporting status.
+- Next task: define the Free/Pro capability and limit matrix, implement server-side enforcement without exposing existing customer data to loss, then complete synthetic-account and browser acceptance.
