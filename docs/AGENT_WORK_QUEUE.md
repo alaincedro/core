@@ -99,7 +99,7 @@ The active direction is now documented in `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIV
 
 | Priority | Accountable role | Next action | Acceptance evidence | Status |
 |---|---|---|---|---|
-| P0 | Product + Engineering | Build the My Day queue from existing workspace records | Due/overdue tasks, proposed scope changes, approaching project deadlines and unpaid balances appear with clear reasons and links; no fabricated data | Implemented in source; typecheck and deployment pending |
+| P0 | Product + Engineering | Build the My Day queue from existing workspace records | Due/overdue tasks, proposed scope changes, approaching project deadlines and unpaid balances appear with clear reasons and links; no fabricated data | Implemented, regression-tested, CI and production deployment passed; five-user workflow validation remains open |
 | P0 | QA/Security | Verify date boundaries, task completion persistence, empty states, data validation and responsive/keyboard access | Regression tests plus browser checks; no destructive data migration | Pending validation |
 | P0 | Customer Discovery | Test My Day with at least five target users and observe real weekly workflows | Unassisted task completion, repeat-use intent, actual workaround and pilot evidence | Human-led action required |
 | P1 | Product Management + Engineering | Design prospect and follow-up records that connect to client/proposal/project records | Schema and migration plan; duplicate prevention; export/restore compatibility | Not started; gated by discovery |
