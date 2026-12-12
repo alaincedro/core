@@ -11,6 +11,7 @@ test("BIG C profile defines a truthful task-boundary continuation loop", () => {
   assert.match(profile, /select the next action/i);
   assert.match(profile, /in the active ChatGPT conversation/i);
   assert.match(profile, /former external GitHub Actions runner is paused and removed/i);
+  assert.match(profile, /does not create or transfer ChatGPT conversations/i);
   assert.doesNotMatch(profile, /independent GitHub Actions runtime/);
 });
 
