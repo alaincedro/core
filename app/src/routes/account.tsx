@@ -381,7 +381,7 @@ function AccountPage() {
           )}
         </section>
         {verificationNotice && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B2D]/65 p-5" onMouseDown={(event) => { if (event.target === event.currentTarget) setVerificationNotice(false); }}>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#090A0C]/65 p-5" onMouseDown={(event) => { if (event.target === event.currentTarget) setVerificationNotice(false); }}>
             <section role="dialog" aria-modal="true" aria-labelledby="verification-title" className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl sm:p-8">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F0F0EC] text-2xl text-[#059669]" aria-hidden="true">✉</div>
               <h2 id="verification-title" className="mt-5 text-2xl font-semibold tracking-tight text-[#090A0C]">Verify your email to activate Core</h2>
