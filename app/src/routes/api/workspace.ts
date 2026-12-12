@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { db, json, readJson, sameOrigin, sessionToken, sha256 } from "@/lib/accounts.server";
+import { currentUser, db, json, readJson, sameOrigin, sessionToken, sha256 } from "@/lib/accounts.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 
 export const Route = createFileRoute("/api/workspace")({
