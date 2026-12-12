@@ -176,11 +176,11 @@ function Index() {
               Explore <span aria-hidden="true">⌄</span>
             </summary>
             <nav aria-label="Mobile main navigation" className="absolute right-0 top-full z-50 mt-2 grid w-52 gap-1 rounded-2xl border border-[#E2E1DC] bg-white p-2 shadow-xl">
-              <a href="#platform" className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">Platform</a>
-              <a href="#workflow" className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">How it works</a>
-              <a href="#who-its-for" className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">Who it’s for</a>
-              <a href="/resources" className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">Resources</a>
-              <a href="#questions" className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">FAQ</a>
+              <a href="#platform" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">Platform</a>
+              <a href="#workflow" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">How it works</a>
+              <a href="#who-its-for" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">Who it’s for</a>
+              <a href="/resources" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">Resources</a>
+              <a href="#questions" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">FAQ</a>
             </nav>
           </details>
           <div className="flex items-center gap-3">
