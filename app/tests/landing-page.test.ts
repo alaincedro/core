@@ -96,7 +96,7 @@ test("desktop mega menus expose real product capabilities and audience destinati
   assert.match(landing, /platformAreas\.map\(\(area\) => \(/);
   assert.match(landing, /href=\{\`#platform-area-\$\{area\.number\}\`\}/);
   assert.match(landing, /id=\{\`platform-area-\$\{area\.number\}\`\}/);
-  assert.match(landing, /audiences\.map\(\(item\) => \(/);
+  assert.match(landing, /audiences\.map\(\(item, index\) => \(/);
   assert.match(landing, /Explore the connected workflow/);
   assert.match(landing, /Start focused\. Expand when your work does\./);
 });
