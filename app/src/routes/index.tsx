@@ -10,30 +10,97 @@ export const Route = createFileRoute("/")({
   head: () => ({
     links: [{ rel: "canonical", href: "https://core.crt.rw/" }],
     meta: [
-      { title: "CORE — A clearer way to run your business" },
-      { name: "description", content: "Bring client relationships, proposals, projects, delivery and business visibility into one connected workspace." },
-      { property: "og:title", content: "CORE — A clearer way to run your business" },
-      { property: "og:description", content: "From the first conversation to the final payment, keep the work connected." },
+      { title: "Core — Everything runs from the Core." },
+      {
+        name: "description",
+        content:
+          "The unified revenue and operations workspace for client relationships, proposals, projects, delivery and daily business visibility.",
+      },
+      { property: "og:title", content: "Core — Everything runs from the Core." },
+      {
+        property: "og:description",
+        content:
+          "Everything runs from the Core. Connect the work, revenue and operations that keep your business moving.",
+      },
       { property: "og:type", content: "website" },
     ],
   }),
   component: Index,
 });
 
-const capabilities = [
-  ["01", "Bring every client into view", "Keep enquiries, people, conversations and next steps together."],
-  ["02", "Make the agreement clear", "Create proposals and quotations with clear scope, deliverables and pricing."],
-  ["03", "Keep delivery moving", "Organize projects, tasks, milestones, time and approved changes."],
-  ["04", "Understand the whole picture", "Keep project value, costs, expenses and recorded payments close to the work."],
+const platformAreas = [
+  { number: "01", name: "Enquiries and follow-ups", eyebrow: "CAPTURE", description: "Keep prospective clients, enquiries, opportunity details and the next follow-up together.", outcome: "Know who to contact and what should happen next." },
+  { number: "02", name: "Clients and relationships", eyebrow: "CONNECT", description: "Keep client details and the history of work, conversations and decisions in one place.", outcome: "Carry context from one engagement to the next." },
+  { number: "03", name: "Quotes and proposals", eyebrow: "AGREE", description: "Prepare itemized quotations and proposals with clear deliverables, scope and pricing.", outcome: "Make the agreement clear before work begins." },
+  { number: "04", name: "Projects and delivery", eyebrow: "DELIVER", description: "Organize milestones, tasks, timelines, priorities and approved scope changes.", outcome: "Keep delivery aligned with what was agreed." },
+  { number: "05", name: "Time, costs and money", eyebrow: "UNDERSTAND", description: "Track time, project costs, expenses and manually recorded payments.", outcome: "See the business context behind each project." },
+  { number: "06", name: "My Day", eyebrow: "MOVE FORWARD", description: "Bring overdue work, upcoming deadlines, follow-ups and outstanding balances into one daily view.", outcome: "Start with the next useful action, not another dashboard." },
 ];
+
+const workflow = [
+  { number: "01", title: "Capture the enquiry", description: "Record the prospect, understand the opportunity and set a clear next follow-up.", label: "CAPTURE" },
+  { number: "02", title: "Agree on the work", description: "Prepare a quote or proposal with clear deliverables, scope, price and expectations.", label: "AGREE" },
+  { number: "03", title: "Deliver with control", description: "Coordinate tasks, milestones, time, costs and approved changes against the agreement.", label: "DELIVER" },
+  { number: "04", title: "Keep the money visible", description: "Review project value, expenses, recorded payments and balances that need follow-up.", label: "COLLECT" },
+];
+
+const audiences = [
+  { title: "Photographers and videographers", description: "Manage enquiries, quotes, shoot plans, delivery milestones, revisions and project finances." },
+  { title: "Designers and creative freelancers", description: "Keep briefs, proposals, scope changes, tasks, time and client follow-ups connected." },
+  { title: "Independent creative studios", description: "Bring client work, delivery responsibilities and business records into one shared operating view." },
+  { title: "Project-based service teams", description: "Use the same connected workflow for client relationships, agreements and delivery." },
+];
+
+const faqs = [
+  {
+    question: "Who is Core designed for first?",
+    answer:
+      "Core is designed first for independent creative service professionals who manage direct client work, with a flexible foundation that can support broader service teams over time.",
+  },
+  {
+    question: "What can I manage in Core?",
+    answer:
+      "Core brings customer records, proposals and quotations, projects, tasks, team workspaces and business financial records into one connected environment.",
+  },
+  {
+    question: "Can I start on my own?",
+    answer:
+      "Yes. Start with a private workspace. Shared organization workspaces are available for teams that need to work together.",
+  },
+  {
+    question: "Does Core process card payments?",
+    answer:
+      "Not currently. Core lets you record payments and expenses for business visibility; it is not a card-payment processor.",
+  },
+  {
+    question: "Does a quotation from Core certify a tax invoice?",
+    answer:
+      "No. Quotation calculations use the tax rate entered by the user. They do not certify a tax invoice or replace your applicable accounting and tax requirements.",
+  },
+];
+
+function AreaGlyph({ number }: { number: string }) {
+  const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" {...common}>
+      {number === "01" && <><path d="M4 5h16v14H4z" /><path d="M4 12h4l2 3h4l2-3h4" /></>}
+      {number === "02" && <><circle cx="9" cy="8" r="3" /><path d="M3.5 20c.4-3.1 2.2-4.8 5.5-4.8s5.1 1.7 5.5 4.8" /><path d="M16 5.5a3 3 0 0 1 0 5.8M17 15.5c2.1.5 3.3 2 3.5 4.5" /></>}
+      {number === "03" && <><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v5h5M9 12h6M9 16h6" /></>}
+      {number === "04" && <><path d="M3 7.5h7l2 2H21v9H3z" /><path d="m8 14 2.2 2.2L16 10.5" /></>}
+      {number === "05" && <><circle cx="12" cy="12" r="9" /><path d="M15 8.5c-.7-.8-1.7-1.2-3-1.2-1.5 0-2.5.7-2.5 1.8 0 3 5.5 1.3 5.5 4.5 0 1.2-1.1 2.2-3 2.2-1.3 0-2.5-.5-3.2-1.4M12 5.5v13" /></>}
+      {number === "06" && <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v4M17 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01" /></>}
+    </svg>
+  );
+}
 
 function Index() {
   const [billing, setBilling] = useState<PublicBillingStatus>({});
+  const [activeMenu, setActiveMenu] = useState<"product" | "solutions" | null>(null);
   useEffect(() => {
     let active = true;
     fetch("/api/system/status", { cache: "no-store" })
       .then(async (response) => {
-        if (!response.ok) throw new Error("Status unavailable");
+        if (!response.ok) throw new Error("Pricing status unavailable");
         return (await response.json()) as PublicBillingStatus;
       })
       .then((value) => { if (active) setBilling(value); })
@@ -41,118 +108,317 @@ function Index() {
     return () => { active = false; };
   }, []);
   const registrationEnabled = Boolean(billing.accountRegistrationEnabled);
-  const accountHref = registrationEnabled ? "/account?mode=register" : "/account";
+  const accountActionHref = registrationEnabled ? "/account?mode=register" : "/account";
+  const accountActionLabel = registrationEnabled ? "Create your workspace" : "Sign in to Core";
   return (
     <main className="min-h-dvh overflow-hidden bg-[var(--core-color-surface)] text-[var(--core-color-text-primary)]">
-      <header className="sticky top-0 z-40 border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)]/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-4 sm:px-8 lg:px-10">
-          <a href="/" aria-label="CORE home" className="shrink-0"><BrandLogo markSize={36} /></a>
-          <nav className="hidden items-center gap-7 text-[13px] font-medium text-[var(--core-color-text-secondary)] md:flex" aria-label="Main navigation">
-            <a href="/product" className="transition hover:text-[var(--core-color-text-primary)]">Product</a>
-            <a href="/solutions" className="transition hover:text-[var(--core-color-text-primary)]">Solutions</a>
-            <a href="/resources" className="transition hover:text-[var(--core-color-text-primary)]">Resources</a>
-            <a href="/about" className="transition hover:text-[var(--core-color-text-primary)]">Company</a>
-            <a href="/pricing" className="transition hover:text-[var(--core-color-text-primary)]">Pricing</a>
+      <header
+        className="sticky top-0 z-40 border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)]/95 backdrop-blur-xl"
+        onMouseLeave={() => setActiveMenu(null)}
+        onKeyDown={(event) => { if (event.key === "Escape") setActiveMenu(null); }}
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8 lg:px-10">
+          <a href="/" aria-label="Core home" className="shrink-0 transition-opacity hover:opacity-80" onClick={() => setActiveMenu(null)}>
+            <BrandLogo markSize={38} />
+          </a>
+          <nav className="hidden items-center gap-1 text-[13px] font-semibold text-[var(--core-color-text-secondary)] lg:flex" aria-label="Main navigation">
+            <button type="button" aria-expanded={activeMenu === "product"} aria-haspopup="true" aria-controls="core-product-menu" onMouseEnter={() => setActiveMenu("product")} onFocus={() => setActiveMenu("product")} onClick={() => setActiveMenu(activeMenu === "product" ? null : "product")} className={`rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)] ${activeMenu === "product" ? "bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]" : ""}`}>
+              Product <span className="ml-1 text-[10px]">⌄</span>
+            </button>
+            <button type="button" aria-expanded={activeMenu === "solutions"} aria-haspopup="true" aria-controls="core-solutions-menu" onMouseEnter={() => setActiveMenu("solutions")} onFocus={() => setActiveMenu("solutions")} onClick={() => setActiveMenu(activeMenu === "solutions" ? null : "solutions")} className={`rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)] ${activeMenu === "solutions" ? "bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]" : ""}`}>
+              Solutions <span className="ml-1 text-[10px]">⌄</span>
+            </button>
+            <a href="/resources" onMouseEnter={() => setActiveMenu(null)} onFocus={() => setActiveMenu(null)} className="rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)]">Resources</a>
+            <a href="/about" onMouseEnter={() => setActiveMenu(null)} onFocus={() => setActiveMenu(null)} className="rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)]">Company</a>
+            <a href="/pricing" onMouseEnter={() => setActiveMenu(null)} onFocus={() => setActiveMenu(null)} onClick={() => setActiveMenu(null)} className="rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)]">Pricing</a>
           </nav>
+          <details className="relative lg:hidden">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-[var(--core-color-border-default)] px-3.5 text-xs font-semibold text-[var(--core-color-text-primary)] marker:hidden">
+              Explore <span aria-hidden="true">⌄</span>
+            </summary>
+            <nav aria-label="Mobile main navigation" className="absolute right-0 top-full z-50 mt-2 grid max-h-[75dvh] w-72 gap-1 overflow-y-auto rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-3 shadow-xl">
+              <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-secondary)]">Product</p>
+              {platformAreas.map((area) => (
+                <a key={area.number} href={`#platform-area-${area.number}`} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">
+                  {area.name}
+                </a>
+              ))}
+              <a href="/product" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-[var(--core-color-accent-hover)] hover:bg-[var(--core-color-canvas)]">Explore the product ↗</a>
+              <a href="#workflow" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">See how it works</a>
+              <div className="my-1 border-t border-[var(--core-color-border-default)]" />
+              <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-secondary)]">Solutions</p>
+              {audiences.map((item, index) => (
+                <a key={item.title} href={`#audience-${index + 1}`} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">{item.title}</a>
+              ))}
+              <a href="/solutions" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-[var(--core-color-accent-hover)] hover:bg-[var(--core-color-canvas)]">Explore all solutions ↗</a>
+              <a href="/resources" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Resources</a>
+              <a href="/about" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Company</a>
+              <a href="/pricing" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Pricing</a>
+              <a href="/account" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Sign in</a>
+            </nav>
+          </details>
           <div className="flex items-center gap-3">
-            <a href="/account" className="hidden px-2 py-2 text-[13px] font-medium text-[var(--core-color-text-secondary)] hover:text-[var(--core-color-text-primary)] sm:inline-flex">Sign in</a>
-            <a href={accountHref} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--core-obsidian-void)] px-5 text-[13px] font-semibold text-white transition hover:bg-[var(--core-emerald-hover)]">
-              {registrationEnabled ? "Get started" : "Open CORE"} <span aria-hidden="true">↗</span>
+            <a href="/account" className="hidden px-3 py-2 text-[13px] font-semibold text-[var(--core-color-text-secondary)] transition hover:text-[var(--core-color-text-primary)] sm:inline-flex">Sign in</a>
+            <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-5 py-3 text-[13px] font-bold">
+              {registrationEnabled ? "Create workspace" : "Sign in"} <span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
+
+        {activeMenu && (
+          <div className="absolute left-0 right-0 top-full hidden px-5 pb-5 lg:block" onMouseEnter={() => setActiveMenu(activeMenu)}>
+            <div id={activeMenu === "product" ? "core-product-menu" : "core-solutions-menu"} className="mx-auto max-w-6xl overflow-hidden rounded-[1.5rem] border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] shadow-[0_24px_80px_rgba(9,10,12,.16)]">
+              {activeMenu === "product" ? (
+                <div className="grid grid-cols-[1fr_280px]">
+                  <div className="p-7 xl:p-9">
+                    <div className="mb-6 flex items-end justify-between gap-4">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[var(--core-color-accent-hover)]">Explore the platform</p>
+                        <h2 className="mt-2 text-xl font-semibold tracking-[-.035em]">Everything connected to the work.</h2>
+                      </div>
+                      <a href="/product" onClick={() => setActiveMenu(null)} className="text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Explore the product ↗</a>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-2">
+                      {platformAreas.map((area) => (
+                        <a key={area.number} href={`#platform-area-${area.number}`} onClick={() => setActiveMenu(null)} className="group rounded-xl p-3 transition hover:bg-[var(--core-color-canvas)]">
+                          <div className="flex items-center gap-2">
+                            <span className="grid h-8 w-8 place-items-center rounded-lg bg-[var(--core-color-accent-subtle)] text-[10px] font-bold text-[var(--core-color-accent-hover)]">{area.number}</span>
+                            <span className="text-[13px] font-semibold text-[var(--core-color-text-primary)] group-hover:text-[var(--core-color-accent-hover)]">{area.name}</span>
+                          </div>
+                          <p className="mt-2 pl-10 text-[11px] leading-5 text-[var(--core-color-text-secondary)]">{area.outcome}</p>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                  <aside className="flex flex-col justify-between bg-[var(--core-obsidian-void)] p-7 text-white xl:p-9">
+                    <div>
+                      <span className="inline-flex rounded-full border border-white/15 bg-white/[.06] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.16em] text-[#059669]">The CORE advantage</span>
+                      <h3 className="mt-5 text-2xl font-semibold leading-tight tracking-[-.04em]">The handoff is where work gets lost. CORE keeps the context connected.</h3>
+                      <p className="mt-4 text-xs leading-6 text-white/70">Move from customer conversations to agreements, delivery and business records without losing the thread.</p>
+                    </div>
+                    <a href="/product" onClick={() => setActiveMenu(null)} className="mt-8 inline-flex items-center gap-2 text-xs font-bold text-[#059669] hover:text-white">Explore the product <span aria-hidden="true">↗</span></a>
+                  </aside>
+                </div>
+              ) : (
+                <div className="grid grid-cols-[1fr_280px]">
+                  <div className="p-7 xl:p-9">
+                    <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[var(--core-color-accent-hover)]">Built around the way work happens</p>
+                    <h2 className="mt-2 text-xl font-semibold tracking-[-.035em]">A clearer operating picture for every kind of team.</h2>
+                    <div className="mt-6 grid grid-cols-2 gap-3">
+                      {audiences.map((item, index) => (
+                        <a key={item.title} href={`#audience-${index + 1}`} onClick={() => setActiveMenu(null)} className="group rounded-xl border border-[var(--core-color-border-default)] p-4 transition hover:border-[var(--core-color-accent)] hover:bg-[var(--core-color-canvas)]">
+                          <span className="text-[10px] font-bold text-[var(--core-color-accent-hover)]">0{index + 1}</span>
+                          <h3 className="mt-2 text-sm font-semibold group-hover:text-[var(--core-color-accent-hover)]">{item.title}</h3>
+                          <p className="mt-1.5 text-[11px] leading-5 text-[var(--core-color-text-secondary)]">{item.description}</p>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                  <aside className="flex flex-col justify-between bg-[var(--core-color-canvas)] p-7 xl:p-9">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">Designed around client work</p>
+                      <h3 className="mt-4 text-2xl font-semibold leading-tight tracking-[-.04em]">A clearer day starts with a connected client journey.</h3>
+                      <p className="mt-4 text-xs leading-6 text-[var(--core-color-text-secondary)]">Explore the workflows Core is designed to support for independent creative professionals.</p>
+                    </div>
+                    <a href="/solutions" onClick={() => setActiveMenu(null)} className="mt-8 inline-flex items-center gap-2 text-xs font-bold text-[var(--core-color-accent-hover)]">Explore solutions <span aria-hidden="true">↗</span></a>
+                  </aside>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </header>
 
-      <section className="px-5 pb-16 pt-20 text-center sm:px-8 sm:pb-20 sm:pt-28 lg:pt-32">
-        <div className="mx-auto max-w-5xl">
-          <p className="mb-7 text-[11px] font-semibold uppercase tracking-[.2em] text-[var(--core-color-text-secondary)]">The workspace for client work</p>
-          <h1 className="mx-auto max-w-4xl text-5xl font-semibold leading-[1.04] tracking-[-.065em] sm:text-6xl lg:text-[5.25rem]">
-            Make room for the work that matters.
-          </h1>
-          <p className="mx-auto mt-8 max-w-2xl text-base leading-8 text-[var(--core-color-text-secondary)] sm:text-lg">
-            CORE brings clients, proposals, projects and business operations together, so you can spend less time managing the moving parts and more time moving work forward.
+      <section className="relative isolate overflow-hidden bg-[var(--core-obsidian-void)] text-[var(--core-color-text-inverse)]">
+        <div className="mx-auto max-w-7xl px-5 pb-14 pt-24 text-center sm:px-8 sm:pb-20 sm:pt-32 lg:px-10 lg:pt-36">
+          <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-[.2em] text-white/65">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--core-color-accent)]" /> The workspace for client work
           </p>
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <a href={accountHref} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--core-obsidian-void)] px-7 text-sm font-semibold text-white transition hover:bg-[var(--core-emerald-hover)]">{registrationEnabled ? "Create your workspace" : "Explore CORE"} <span aria-hidden="true">↗</span></a>
-            <a href="/product" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[var(--core-color-border-default)] px-7 text-sm font-semibold transition hover:border-[var(--core-color-border-strong)] hover:bg-[var(--core-color-canvas)]">See how it works <span aria-hidden="true">→</span></a>
+          <h1 className="mx-auto mt-9 max-w-5xl font-serif text-5xl font-medium leading-[1.02] tracking-[-.055em] sm:text-7xl lg:text-[6.5rem]">
+            Run your work.<br /><span className="text-[var(--core-color-accent)]">Not around it.</span>
+          </h1>
+          <p className="mx-auto mt-8 max-w-2xl text-base leading-8 text-white/70 sm:text-lg">
+            From the customer conversation to the proposal, project, tasks and business records, CORE keeps the work connected—so you can focus on moving it forward.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">
+              {accountActionLabel} <span aria-hidden="true">↗</span>
+            </a>
+            <a href="#workflow" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-7 py-4 text-sm font-semibold text-white transition hover:bg-white/10">
+              Explore the connected workflow <span aria-hidden="true">↓</span>
+            </a>
           </div>
-        </div>
+          <p className="mt-6 text-xs text-white/45">Start focused. Expand when your work does.</p>
 
-        <div className="mx-auto mt-16 max-w-6xl text-left sm:mt-20">
-          <div className="overflow-hidden rounded-[1.4rem] border border-[var(--core-color-border-default)] bg-[var(--core-color-canvas)] p-2 shadow-[0_28px_90px_rgba(9,10,12,.10)] sm:rounded-[1.8rem] sm:p-3">
-            <div className="overflow-hidden rounded-[1rem] border border-[var(--core-color-border-default)] bg-white sm:rounded-[1.3rem]">
-              <div className="flex items-center justify-between border-b border-[var(--core-color-border-default)] px-5 py-4 sm:px-7">
-                <div className="flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-lg bg-[var(--core-obsidian-void)] text-xs font-bold text-white">C</span><span className="text-sm font-semibold tracking-tight">My workspace</span></div>
-                <span className="rounded-full border border-[var(--core-color-border-default)] px-3 py-1.5 text-[10px] font-medium text-[var(--core-color-text-secondary)]">Workspace overview</span>
+          <div className="mx-auto mt-16 max-w-6xl text-left sm:mt-20">
+            <div className="overflow-hidden rounded-[1.35rem] border border-white/15 bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)] shadow-[0_36px_110px_rgba(0,0,0,.38)] sm:rounded-[1.8rem]">
+              <div className="flex items-center justify-between border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-5 py-4 sm:px-7">
+                <div className="flex items-center gap-3"><BrandLogo compact markSize={30} /><div><p className="text-xs font-semibold">My Day</p><p className="mt-0.5 text-[10px] text-[var(--core-color-text-secondary)]">Illustrative workspace preview</p></div></div>
+                <span className="rounded-full border border-[var(--core-color-border-default)] px-3 py-1.5 text-[10px] font-medium text-[var(--core-color-text-secondary)]">Your work, in one view</span>
               </div>
               <div className="grid md:grid-cols-[190px_1fr]">
-                <aside className="hidden border-r border-[var(--core-color-border-default)] p-5 md:block">
-                  <p className="mb-4 text-[9px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-muted)]">Workspace</p>
-                  {["My Day", "Enquiries", "Clients", "Proposals", "Projects", "Finances"].map((item, i) => <div key={item} className={`mb-1 flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs ${i === 0 ? "bg-[var(--core-color-canvas)] font-semibold text-[var(--core-color-text-primary)]" : "text-[var(--core-color-text-secondary)]"}`}><span className="h-1.5 w-1.5 rounded-full bg-current opacity-50" />{item}</div>)}
+                <aside className="hidden border-r border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-5 md:block">
+                  <p className="mb-4 text-[9px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-secondary)]">Workspace</p>
+                  {["My Day", "Enquiries", "Clients", "Proposals", "Projects", "Tasks", "Time & Profit"].map((item, index) => <div key={item} className={`mb-1 flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs ${index === 0 ? "bg-[var(--core-color-surface-muted)] font-semibold text-[var(--core-color-text-primary)]" : "text-[var(--core-color-text-secondary)]"}`}><span className="h-1.5 w-1.5 rounded-full bg-current opacity-50" />{item}</div>)}
                 </aside>
-                <div className="p-5 sm:p-7">
-                  <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div><p className="text-[10px] font-medium text-[var(--core-color-text-muted)]">MONDAY · WORKSPACE OVERVIEW</p><h2 className="mt-2 text-2xl font-semibold tracking-[-.04em]">Your work, in one view.</h2></div>
-                    <span className="text-xs text-[var(--core-color-text-secondary)]">A clearer place to start</span>
-                  </div>
+                <div className="min-w-0 p-5 sm:p-8">
+                  <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[.15em] text-[var(--core-color-text-secondary)]">Workspace overview</p><h2 className="mt-2 text-2xl font-semibold tracking-[-.04em] sm:text-3xl">A clearer place to start.</h2></div><span className="text-xs text-[var(--core-color-text-secondary)]">My Day</span></div>
                   <div className="mt-7 grid gap-3 sm:grid-cols-3">
-                    {[["Open projects", "08", "Keep delivery on track"], ["Follow-ups", "12", "Know who needs you"], ["Outstanding", "04", "Keep balances visible"]].map(([label, value, note]) => <div key={label} className="rounded-xl border border-[var(--core-color-border-default)] p-4"><p className="text-xs text-[var(--core-color-text-secondary)]">{label}</p><p className="mt-3 text-3xl font-semibold tracking-[-.05em]">{value}</p><p className="mt-1 text-[10px] text-[var(--core-color-text-muted)]">{note}</p></div>)}
+                    {[["Client follow-ups","Next conversations"],["Active projects","Delivery in progress"],["Payment records","Balances to review"]].map(([title,detail])=><div key={title} className="rounded-xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-4"><p className="text-xs font-semibold">{title}</p><p className="mt-2 text-[11px] text-[var(--core-color-text-secondary)]">{detail}</p></div>)}
                   </div>
-                  <div className="mt-5 grid gap-5 lg:grid-cols-[1.25fr_.75fr]">
-                    <div className="rounded-xl border border-[var(--core-color-border-default)] p-4">
-                      <div className="flex items-center justify-between"><h3 className="text-xs font-semibold">What needs attention</h3><span className="text-[10px] text-[var(--core-color-text-muted)]">My Day</span></div>
-                      {["Follow up on the studio enquiry", "Review the project proposal", "Confirm the next delivery milestone"].map((item, i) => <div key={item} className="flex items-center gap-3 border-t border-[var(--core-color-border-default)] py-3 first:mt-3"><span className="grid h-6 w-6 place-items-center rounded-full bg-[var(--core-color-canvas)] text-[10px] font-semibold">{i + 1}</span><span className="text-xs text-[var(--core-color-text-secondary)]">{item}</span><span className="ml-auto text-[10px] text-[var(--core-color-text-muted)]">Today</span></div>)}
-                    </div>
-                    <div className="rounded-xl border border-[var(--core-color-border-default)] p-4"><h3 className="text-xs font-semibold">A connected workflow</h3><div className="mt-4 space-y-3">{["Enquiry", "Agreement", "Project", "Payment record"].map((item, i) => <div key={item} className="flex items-center gap-3"><span className="grid h-7 w-7 place-items-center rounded-full border border-[var(--core-color-border-default)] text-[10px] font-semibold">{i + 1}</span><span className="text-xs text-[var(--core-color-text-secondary)]">{item}</span>{i < 3 && <span className="ml-auto text-[10px] text-[var(--core-color-text-muted)]">↓</span>}</div>)}</div></div>
+                  <div className="mt-5 grid gap-4 lg:grid-cols-[1.25fr_.75fr]">
+                    <div className="rounded-xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-4"><div className="flex items-center justify-between"><h3 className="text-xs font-semibold">What needs attention</h3><span className="text-[10px] text-[var(--core-color-text-secondary)]">Today</span></div>{["Follow up on a new enquiry","Review a project proposal","Confirm the next delivery milestone"].map((item,index)=><div key={item} className="flex items-center gap-3 border-t border-[var(--core-color-border-default)] py-3 first:mt-3"><span className="grid h-6 w-6 place-items-center rounded-full bg-[var(--core-color-surface-muted)] text-[10px] font-semibold">{index+1}</span><span className="text-xs text-[var(--core-color-text-secondary)]">{item}</span><span className="ml-auto text-[10px] text-[var(--core-color-text-secondary)]">Next</span></div>)}</div>
+                    <div className="rounded-xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-4"><h3 className="text-xs font-semibold">One connected workflow</h3><div className="mt-4 space-y-3">{["Enquiry","Agreement","Project","Recorded payment"].map((item,index)=><div key={item} className="flex items-center gap-3"><span className="grid h-7 w-7 place-items-center rounded-full border border-[var(--core-color-border-default)] text-[10px] font-semibold">{index+1}</span><span className="text-xs text-[var(--core-color-text-secondary)]">{item}</span></div>)}</div></div>
                   </div>
                 </div>
               </div>
             </div>
+            <p className="mt-4 text-center text-[10px] text-white/40">Illustrative interface. Available features depend on your workspace and plan.</p>
           </div>
-          <p className="mt-4 text-center text-[10px] text-[var(--core-color-text-muted)]">A preview of the connected workspace experience.</p>
         </div>
       </section>
 
-      <section className="border-y border-[var(--core-color-border-default)] bg-[var(--core-color-canvas)] px-5 py-10 sm:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
-          <p className="text-xs font-semibold uppercase tracking-[.16em] text-[var(--core-color-text-muted)]">From first contact to finished work</p>
-          <p className="max-w-2xl text-sm leading-7 text-[var(--core-color-text-secondary)]">One connected journey for the relationships, agreements, delivery and records behind your business.</p>
+      <section className="border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)]">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-5 py-8 sm:px-8 md:grid-cols-4 lg:px-10">
+          {[
+            ["CUSTOMERS", "Relationships and opportunities"],
+            ["AGREEMENTS", "Proposals and quotations"],
+            ["DELIVERY", "Projects, tasks and milestones"],
+            ["OVERVIEW", "Business and financial records"],
+          ].map(([label, description]) => (
+            <div key={label} className="border-l-2 border-[var(--core-color-accent)] pl-3">
+              <p className="text-[10px] font-bold tracking-[.14em] text-[var(--core-color-accent-hover)]">{label}</p>
+              <p className="mt-1.5 text-xs leading-5 text-[var(--core-color-text-secondary)]">{description}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-      <section className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="platform" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto max-w-7xl">
-          <div className="max-w-2xl"><p className="text-[11px] font-semibold uppercase tracking-[.18em] text-[var(--core-color-text-muted)]">A connected way to work</p><h2 className="mt-5 text-4xl font-semibold leading-[1.08] tracking-[-.055em] sm:text-5xl">Less switching between tools. More progress in the work.</h2><p className="mt-6 text-base leading-8 text-[var(--core-color-text-secondary)]">Good client work rarely happens in one step. CORE keeps the context connected as an enquiry becomes an agreement, an agreement becomes a project, and a project becomes completed work.</p></div>
-          <div className="mt-14 grid gap-x-10 gap-y-12 border-t border-[var(--core-color-border-default)] pt-8 sm:grid-cols-2 lg:grid-cols-4">
-            {capabilities.map(([number, title, description]) => <article key={number}><span className="text-[11px] font-semibold tabular-nums text-[var(--core-color-text-muted)]">{number}</span><h3 className="mt-5 text-lg font-semibold tracking-[-.03em]">{title}</h3><p className="mt-3 text-sm leading-7 text-[var(--core-color-text-secondary)]">{description}</p></article>)}
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">The work behind a healthy client business</p>
+              <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">From first enquiry<br />to work well delivered.</h2>
+            </div>
+            <p className="max-w-md text-sm leading-7 text-[var(--core-color-text-secondary)]">
+              Keep the original agreement, approved changes, delivery progress, time and costs close together—so you can understand the work and make the next decision with context.
+            </p>
           </div>
-          <div className="mt-12"><a href="/product" className="inline-flex items-center gap-2 text-sm font-semibold underline decoration-[var(--core-color-border-strong)] underline-offset-4 hover:text-[var(--core-color-accent-hover)]">Explore the product <span aria-hidden="true">↗</span></a></div>
+          <div className="mt-12 grid gap-0 border-t border-[var(--core-color-border-default)] sm:grid-cols-2 lg:grid-cols-3">
+            {platformAreas.map((area) => (
+              <article id={`platform-area-${area.number}`} key={area.number} className="group border-b border-[var(--core-color-border-default)] bg-transparent p-6 transition-colors hover:bg-[var(--core-color-canvas)] sm:p-7">
+                <div className="flex items-center justify-between">
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--core-color-surface-muted)] text-[var(--core-color-text-primary)]"><AreaGlyph number={area.number} /></span>
+                  <span className="text-[9px] font-bold tracking-[.15em] text-[var(--core-color-text-secondary)]">{area.eyebrow}</span>
+                </div>
+                <h3 className="mt-7 text-lg font-semibold tracking-[-.025em]">{area.name}</h3>
+                <p className="mt-3 min-h-[5.5rem] text-sm leading-6 text-[var(--core-color-text-secondary)]">{area.description}</p>
+                <div className="mt-5 border-t border-[#F0F0EC] pt-4">
+                  <p className="text-xs font-semibold leading-5 text-[#090A0C]">{area.outcome}</p>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="bg-[var(--core-color-canvas)] px-5 py-20 sm:px-8 lg:py-28">
+      <section id="workflow" className="scroll-mt-24 bg-[var(--core-color-canvas)] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">The client-work loop</p>
+            <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">Capture. Agree. Deliver. Get paid.</h2>
+            <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">Move from a new enquiry to a clear agreement, deliver against the agreed scope, and keep the money trail visible.</p>
+          </div>
+          <div className="mt-14 grid gap-0 border-y border-[var(--core-color-border-default)] md:grid-cols-2 lg:grid-cols-4">
+            {workflow.map((item, index) => (
+              <article key={item.number} className="relative border-r border-[var(--core-color-border-default)] p-6 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold tracking-[.16em] text-[var(--core-color-accent-hover)]">{item.number}</span>
+                  <span className="rounded-full bg-[var(--core-color-surface-muted)] px-2.5 py-1 text-[9px] font-bold tracking-[.1em] text-[var(--core-color-text-secondary)]">{item.label}</span>
+                </div>
+                <h3 className="mt-8 text-lg font-semibold">{item.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">{item.description}</p>
+                {index < workflow.length - 1 && <span className="absolute -right-2.5 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 place-items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] text-[10px] text-[var(--core-color-accent-hover)] lg:grid">→</span>}
+              </article>
+            ))}
+          </div>
+          <p className="mt-6 text-center text-xs text-[var(--core-color-text-secondary)]">Use the areas you need. Your organization does not have to follow a fixed sequence.</p>
+        </div>
+      </section>
+
+      <section id="who-its-for" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.8fr_1.2fr]">
-          <div><p className="text-[11px] font-semibold uppercase tracking-[.18em] text-[var(--core-color-text-muted)]">Made for client work</p><h2 className="mt-5 text-4xl font-semibold leading-[1.08] tracking-[-.055em] sm:text-5xl">Built around the way independent teams actually work.</h2></div>
-          <div className="grid gap-7 sm:grid-cols-2">
-            {[
-              ["Creative professionals", "Photographers, videographers and designers managing enquiries, quotes, projects and delivery."],
-              ["Independent studios", "Small teams coordinating client relationships, shared responsibilities and project finances."],
-              ["Service businesses", "People who sell expertise, agree on a scope and deliver work for clients."],
-              ["Growing teams", "Businesses ready to replace disconnected records with a more consistent operating rhythm."],
-            ].map(([title, description]) => <article key={title} className="border-t border-[var(--core-color-border-default)] pt-5"><h3 className="text-base font-semibold">{title}</h3><p className="mt-2 text-sm leading-7 text-[var(--core-color-text-secondary)]">{description}</p></article>)}
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Designed for independent client work</p>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">A clearer way to run<br />your creative business.</h2>
+            <p className="mt-6 max-w-md text-sm leading-7 text-[var(--core-color-text-secondary)]">
+              For photographers, videographers, designers and other independent creative professionals, Core brings the commercial and delivery side of client work into one daily workspace.
+            </p>
+            <a href={accountActionHref} className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[var(--core-color-accent-hover)] transition hover:gap-3">{registrationEnabled ? "Build your workspace" : "Sign in to Core"} <span aria-hidden="true">→</span></a>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {audiences.map((item, index) => (
+              <article id={`audience-${index + 1}`} key={item.title} className="scroll-mt-24 border-t border-[var(--core-color-border-default)] p-6 sm:p-7">
+                <span className="text-[10px] font-bold tracking-[.16em] text-[var(--core-color-accent-hover)]">0{index + 1}</span>
+                <h3 className="mt-5 text-lg font-semibold">{item.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">{item.description}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-7xl"><div className="max-w-2xl"><p className="text-[11px] font-semibold uppercase tracking-[.18em] text-[var(--core-color-text-muted)]">Plans that grow with your work</p><h2 className="mt-5 text-4xl font-semibold tracking-[-.055em] sm:text-5xl">Start with what you need. See every plan.</h2><p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)]">Compare CORE packages in one place. Proposed paid plans are clearly identified while availability and checkout are being finalized.</p></div></div>
-        <div className="mx-auto mt-10 max-w-7xl"><PricingPlans accountHref={accountHref} registrationEnabled={registrationEnabled} sectionId="pricing" compact /></div>
+      <section className="bg-[var(--core-obsidian-void)] px-5 py-16 text-[var(--core-color-text-inverse)] sm:px-8 lg:px-10 lg:py-20">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 lg:flex-row lg:items-center">
+          <div className="max-w-2xl">
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#059669]">A clearer operating picture</p>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.04em] sm:text-4xl">Less switching between tools.<br />More visibility across the work.</h2>
+            <p className="mt-4 max-w-xl text-sm leading-7 text-white/70">Bring your customer records, agreements, delivery and business tracking into one workspace that can grow with the way you work.</p>
+          </div>
+          <a href={accountActionHref} className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-[var(--core-color-surface)] px-7 py-4 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:-translate-y-0.5 hover:bg-[#F0F0EC]">{registrationEnabled ? "Get started with Core" : "Sign in to Core"} <span aria-hidden="true">↗</span></a>
+        </div>
       </section>
 
-      <section className="border-y border-[var(--core-color-border-default)] bg-[var(--core-color-canvas)] px-5 py-16 text-center sm:px-8 lg:py-20">
-        <div className="mx-auto max-w-3xl"><h2 className="text-4xl font-semibold leading-[1.08] tracking-[-.055em] sm:text-5xl">Give the work a better place to happen.</h2><p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--core-color-text-secondary)]">Bring the moving parts together and make the next step clearer.</p><a href={accountHref} className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--core-obsidian-void)] px-7 text-sm font-semibold text-white transition hover:bg-[var(--core-emerald-hover)]">{registrationEnabled ? "Create your workspace" : "Sign in to CORE"} <span aria-hidden="true">↗</span></a></div>
+
+      <PricingPlans accountHref={accountActionHref} registrationEnabled={registrationEnabled} sectionId="pricing" compact />
+
+      <section id="questions" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.7fr_1.3fr]">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Good to know</p>
+            <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">A few things<br />you may be asking.</h2>
+            <p className="mt-5 max-w-sm text-sm leading-7 text-[var(--core-color-text-secondary)]">Clear answers about what Core is designed to do today.</p>
+          </div>
+          <div className="divide-y divide-[#E2E1DC] border-y border-[var(--core-color-border-default)]">
+            {faqs.map((faq) => (
+              <details key={faq.question} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-sm font-semibold text-[#090A0C] marker:hidden">
+                  {faq.question}
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--core-color-surface-muted)] text-base font-normal text-[var(--core-color-accent-hover)] transition group-open:rotate-45">+</span>
+                </summary>
+                <p className="max-w-2xl pt-4 pr-10 text-sm leading-7 text-[var(--core-color-text-secondary)]">{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
       </section>
-      <MarketingFooter />
-    </main>
+
+      <section className="border-t border-[var(--core-color-border-default)] bg-[var(--core-color-canvas)] px-5 py-16 text-center sm:px-8 lg:py-20">
+        <div className="mx-auto max-w-3xl">
+          <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Start with what matters</p>
+          <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Keep good work moving.</h2>
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">{registrationEnabled ? "Create your workspace" : "Sign in to Core"} to bring in the information you need and build a clearer way to move work forward.</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">{accountActionLabel} <span aria-hidden="true">↗</span></a>
+            <a href="/account" className="inline-flex items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-7 py-4 text-sm font-semibold text-[var(--core-color-text-secondary)] transition hover:bg-[var(--core-color-canvas)]">Sign in</a>
+          </div>
+          <p className="mx-auto mt-6 max-w-2xl text-[11px] leading-5 text-[#62635F]">
+            Core records payment and expense information for visibility. It does not process payments from your customers or replace accounting, tax or legal advice.
+          </p>
+        </div>
+      </section>
+
+      <MarketingFooter />    </main>
   );
 }
