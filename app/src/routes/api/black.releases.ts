@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { currentUser, db, json } from "@/lib/accounts.server";
 import { bindings } from "@/lib/bindings.server";
+import { recordPlatformAudit } from "@/lib/platform-audit.server";
 
 type ReleaseEnv = { BLACK_OWNER_EMAIL?: string; BLACK_RELEASE_WEBHOOK_SECRET?: string };
 type ReleasePayload = {
@@ -101,7 +102,9 @@ export const Route = createFileRoute("/api/black/releases")({
           payload.workflow_name, payload.repository, payload.commit_sha.toLowerCase(),
           payload.branch, payload.environment, payload.conclusion, deployedAt, payload.run_url,
         ).run();
-        return json({ ok: true, duplicate: (result.meta?.changes ?? 0) === 0 }, 200);
+        const duplicate = (result.meta?.changes ?? 0) === 0;
+        if (!duplicate) await recordPlatformAudit({ actorEmail: "github-actions@core.internal", eventType: "platform.production_release_recorded", entityType: "github_actions_run", entityId: String(payload.run_id), metadata: { runNumber: payload.run_number, runAttempt: payload.run_attempt, commitSha: payload.commit_sha.toLowerCase() } });
+        return json({ ok: true, duplicate }, 200);
       } catch (error) {
         console.error("Signed release event rejected", error);
         return json({ error: "Release event could not be recorded." }, 500);
