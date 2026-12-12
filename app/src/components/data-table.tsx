@@ -78,11 +78,17 @@ export function DataTable<T>({
                 <input
                   type="checkbox"
                   checked={!hidden.includes(column.key)}
-                  onChange={(event) => setHidden((current) =>
-                    event.target.checked
+                  disabled={!hidden.includes(column.key) && visibleColumns.length === 1}
+                  aria-label={`Show ${column.label} column`}
+                  onChange={(event) => {
+                    setHidden((current) => event.target.checked
                       ? current.filter((key) => key !== column.key)
-                      : [...current, column.key],
-                  )}
+                      : [...current, column.key]);
+                    if (!event.target.checked && sort.key === column.key) {
+                      const nextVisible = columns.find((candidate) => candidate.key !== column.key && !hidden.includes(candidate.key));
+                      setSort({ key: nextVisible?.key || "", direction: "asc" });
+                    }
+                  }}
                 />
                 {column.label}
               </label>
@@ -106,14 +112,20 @@ export function DataTable<T>({
           <thead className="sticky top-0 bg-[#F8F8F6] text-[#62635F]">
             <tr>
               {visibleColumns.map((column) => (
-                <th key={column.key} scope="col" className="whitespace-nowrap border-b border-[#E2E1DC] px-3 py-3 font-semibold">
+                <th
+                  key={column.key}
+                  scope="col"
+                  aria-sort={sort.key === column.key ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}
+                  className="whitespace-nowrap border-b border-[#E2E1DC] px-3 py-3 font-semibold"
+                >
                   <button
                     type="button"
-                    onClick={() => column.sortable === false ? undefined : setSort((current) => ({
+                    disabled={column.sortable === false}
+                    onClick={() => setSort((current) => ({
                       key: column.key,
                       direction: current.key === column.key && current.direction === "asc" ? "desc" : "asc",
                     }))}
-                    className="inline-flex items-center gap-1 text-left hover:text-[#047857] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                    className="inline-flex items-center gap-1 text-left hover:text-[#047857] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default disabled:hover:text-inherit"
                     aria-label={column.sortable === false ? column.label : `Sort by ${column.label}`}
                   >
                     {column.label}
