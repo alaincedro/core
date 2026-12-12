@@ -479,7 +479,10 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
                 </article>
               ))}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                <button type="button" disabled={saving} onClick={() => { setProgress((current) => ({ ...current, decisions: {}, step: 0 })); setNotice("Revisiting answers clears earlier recommendation decisions when you save. You can review them again afterward."); }} className="rounded-lg border border-[#E2E1DC] px-4 py-2.5 text-xs font-semibold">Review answers</button>
+                <button type="button" disabled={saving} onClick={() => {
+                  const next = { ...progress, decisions: {}, step: 0 };
+                  void save(next, "progress_saved");
+                }} className="rounded-lg border border-[#E2E1DC] px-4 py-2.5 text-xs font-semibold">Review answers</button>
                 <span className="text-xs text-[#62635F]">{decidedCount} of {recommendations.length} decisions recorded</span>
               </div>
               {complete && <p className="rounded-xl bg-[#F0F8F3] p-3 text-xs leading-5 text-[#245A3D]">Your recommendation review is complete. Approved items remain recommendations until their changes are separately implemented and verified.</p>}
