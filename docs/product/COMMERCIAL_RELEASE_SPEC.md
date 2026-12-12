@@ -90,7 +90,7 @@ An assistant or automated workflow must not complete merchant identity verificat
 
 ## 8. Commercial package roadmap and pricing hypotheses
 
-The Founder-approved commercial concept uses a simple progression. These figures are internal hypotheses for customer discovery and price testing; they are not live prices, commitments or checkout configuration.
+The proposed commercial concept uses a simple progression. These figures are internal hypotheses for customer discovery and price testing; they are not live prices, commitments or checkout configuration.
 
 | Package | Intended customer | International hypothesis | Rwanda hypothesis | Release status |
 |---|---|---:|---:|---|
