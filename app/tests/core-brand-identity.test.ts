@@ -22,7 +22,8 @@ test("only the approved canonical Core SVG geometry is used for brand marks", ()
   assert.ok(!component.includes("<path"));
   for (const file of ["core-logo-light.svg", "core-logo-dark.svg", "core-logo-mono-black.svg", "core-symbol.svg", "core-symbol-dark.svg", "core-app-icon.svg"]) {
     const svg = read(`public/${file}`);
-    assert.ok(svg.includes("#059669"), `${file} must retain the Emerald nucleus`);
+    if (file === "core-logo-mono-black.svg") assert.ok(svg.includes('fill="#090A0C"'));
+    else assert.ok(svg.includes("#059669"), `${file} must retain the Emerald nucleus`);
     assert.ok(svg.includes("viewBox="), `${file} must preserve vector geometry`);
   }
 });
