@@ -113,10 +113,12 @@ export const Route = createFileRoute("/api/black/releases")({
       if (!/^\d{10}$/.test(timestamp) || !Number.isSafeInteger(timestampNumber) || Math.abs(now - timestampNumber) > 300) {
         return json({ error: "Invalid or expired signature." }, 401);
       }
-      const declaredLength = Number(request.headers.get("content-length") || 0);
-      if (declaredLength > 8192) return json({ error: "Payload too large." }, 413);
-      const rawBody = await request.text();
-      if (rawBody.length > 8192) return json({ error: "Payload too large." }, 413);
+      const contentLengthHeader = request.headers.get("content-length");
+      if (contentLengthHeader !== null && (!/^\\d+$/.test(contentLengthHeader) || Number(contentLengthHeader) > 8192)) {
+        return json({ error: "Payload too large or invalid content length." }, 413);
+      }
+      const rawBody = await readBodyLimited(request);
+      if (rawBody === null) return json({ error: "Payload too large or invalid UTF-8 body." }, 413);
       try {
         if (!(await validSignature(secret, timestamp, rawBody, signature))) return json({ error: "Invalid signature." }, 401);
         const payload: unknown = JSON.parse(rawBody);
