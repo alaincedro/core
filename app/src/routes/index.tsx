@@ -501,7 +501,7 @@ function Index() {
             <BrandLogo markSize={32} />
             <div>
               <p className="text-xs font-semibold text-[#1B2A41]">Core</p>
-              <p className="mt-1 text-[10px] text-[#8995A7]">Work, connected.</p>
+              <p className="mt-1 text-[10px] text-[#8995A7]">Everything runs from the Core.</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-[var(--core-color-text-secondary)]">
