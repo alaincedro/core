@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { bindings } from "@/lib/bindings.server";
 import { currentUser, db, json } from "@/lib/accounts.server";
-import { BLACK_BLACK_DIRECTORY_PAGE_SIZE, buildDirectoryPagination, normalizeDirectorySearch, parseDirectoryPage } from "@/lib/black-directory";
+import { BLACK_DIRECTORY_PAGE_SIZE, buildDirectoryPagination, normalizeDirectorySearch, parseDirectoryPage } from "@/lib/black-directory";
 
 type BlackEnv = { BLACK_OWNER_EMAIL?: string };
 async function safeFirst<T>(label: string, query: Promise<T | null>): Promise<T | null> {
