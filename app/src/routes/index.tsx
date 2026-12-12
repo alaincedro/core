@@ -215,7 +215,7 @@ function Index() {
               <a href="#workflow" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-[var(--core-color-accent-hover)] hover:bg-[var(--core-color-canvas)]">See how everything connects ↗</a>
               <div className="my-1 border-t border-[var(--core-color-border-default)]" />
               <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-secondary)]">Solutions</p>
-              {audiences.map((item) => (
+              {audiences.map((item, index) => (
                 <a key={item.title} href={`#audience-${index + 1}`} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">{item.title}</a>
               ))}
               <a href="/resources" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Resources</a>
