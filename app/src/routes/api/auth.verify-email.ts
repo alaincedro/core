@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { consumeRateLimit, createSession, db, json, readJson, sameOrigin, sessionCookie, sha256 } from "@/lib/accounts.server";
+import { bindings } from "@/lib/bindings.server";
+import { recordPlatformAudit } from "@/lib/platform-audit.server";
 
 export const Route = createFileRoute("/api/auth/verify-email")({
   server: {
@@ -36,6 +38,9 @@ export const Route = createFileRoute("/api/auth/verify-email")({
           }
 
           const session = await createSession(consumed.user_id);
+          const ownerEmail = (bindings() as ReturnType<typeof bindings> & { BLACK_OWNER_EMAIL?: string }).BLACK_OWNER_EMAIL?.trim().toLowerCase();
+          const actor = await db().prepare("SELECT email FROM users WHERE id=?").bind(consumed.user_id).first<{ email: string }>();
+          if (ownerEmail && actor?.email.toLowerCase() === ownerEmail) await recordPlatformAudit({ actorUserId: consumed.user_id, actorEmail: actor.email, eventType: "owner.email_verified", metadata: { method: "email_link" } });
           return json({ ok: true }, 200, { "Set-Cookie": sessionCookie(session) });
         } catch {
           return json({ error: "Email verification is temporarily unavailable." }, 503);
