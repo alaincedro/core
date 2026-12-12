@@ -1,4 +1,4 @@
-const CACHE_NAME = 'core-shell-v3';
+const CACHE_NAME = 'core-shell-v4';
 const OFFLINE_URL = '/offline.html';
 
 self.addEventListener('install', (event) => {
@@ -23,16 +23,41 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
 
   if (request.mode === 'navigate') {
+    const isPrivate = url.pathname === '/app' || url.pathname.startsWith('/app/')
+      || url.pathname === '/account' || url.pathname.startsWith('/account/')
+      || url.pathname === '/black' || url.pathname.startsWith('/black/');
+    const isPublicHome = url.pathname === '/' && !url.search;
+    if (isPublicHome) {
+      // The public landing page can be shown from cache immediately while a
+      // fresh copy is fetched in the background. Only this known-public route
+      // is cached; tokenized and authenticated pages are never stored here.
+      const refresh = fetch(request, { cache: 'no-cache' }).then(async (response) => {
+        if (response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      });
+      event.waitUntil(refresh.then(() => undefined).catch(() => undefined));
+      event.respondWith((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        try {
+          return await refresh;
+        } catch {
+          return (await cache.match(OFFLINE_URL));
+        }
+      })());
+      return;
+    }
+
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      const isPrivate = url.pathname === '/app' || url.pathname.startsWith('/app/') || url.pathname === '/account';
       try {
-        const response = await fetch(request, { cache: isPrivate ? 'no-store' : 'default' });
-        if (response.ok && !isPrivate) await cache.put(request, response.clone());
-        return response;
+        return await fetch(request, { cache: isPrivate ? 'no-store' : 'default' });
       } catch {
-        if (isPrivate) return (await cache.match(OFFLINE_URL));
-        return (await cache.match(request)) || (await cache.match(OFFLINE_URL));
+        return (await cache.match(OFFLINE_URL));
       }
     })());
     return;
