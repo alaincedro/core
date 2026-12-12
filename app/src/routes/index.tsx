@@ -457,7 +457,7 @@ function Index() {
               <span className="absolute right-7 top-7 rounded-full bg-[var(--core-color-accent)]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-[var(--core-color-accent-hover)]">For ongoing work</span>
               <p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">Pro</p>
               <h3 className="mt-4 text-3xl font-semibold tracking-tight">Keep your work connected.</h3>
-              <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">For people who want their workspace available through their Core account, with cloud sync.</p>
+              <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">A paid plan is being prepared. Its included capabilities, limits and exact prices will be published before subscriptions open.</p>
               <div className="mt-7 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl bg-[var(--core-color-canvas)] p-4">
                   <p className="text-xs text-[var(--core-color-text-secondary)]">Monthly</p>
@@ -471,10 +471,9 @@ function Index() {
                 </div>
               </div>
               <ul className="mt-7 flex-1 space-y-3 text-sm text-[var(--core-color-text-primary)]">
-                <li>✓ Everything in Free</li>
-                <li>✓ Account-based cloud workspace and sync</li>
-                <li>✓ Monthly or annual subscription options</li>
-                <li>✓ Subscription management through the billing provider</li>
+                <li>Plan features and limits will be published before sale</li>
+                <li>Monthly and annual billing options are being prepared</li>
+                <li>No charge until checkout is officially enabled</li>
               </ul>
               <a href="/account" className="mt-9 inline-flex min-h-12 items-center justify-center rounded-full border border-[var(--core-color-border-strong)] px-6 py-3 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:bg-[var(--core-color-canvas)]">{paidCheckoutEnabled ? "Sign in to choose Pro ↗" : "Explore account options ↗"}</a>
               <p className="mt-3 text-xs leading-5 text-[var(--core-color-text-secondary)]">{paidCheckoutEnabled ? "Checkout availability depends on the selected billing interval." : "Paid checkout is not enabled yet. No payment will be requested until the provider and account are approved."}</p>
