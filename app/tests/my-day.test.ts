@@ -75,3 +75,59 @@ test("keeps the queue short and preserves priority order", () => {
   assert.equal(actions[0]?.key, "task-1");
   assert.equal(actions[7]?.key, "task-8");
 });
+
+test("orders tasks by urgency and dates, and deadlines by nearest date without mutating records", () => {
+  const tasks = [
+    { id: 4, title: "Low urgency", projectId: null, due: "2026-12-12", done: false, priority: "Low" as const },
+    { id: 3, title: "Urgent task", projectId: null, due: "2026-12-10", done: false, priority: "Urgent" as const },
+    { id: 2, title: "High task", projectId: null, due: "2026-12-09", done: false, priority: "High" as const },
+    { id: 1, title: "Normal task", projectId: null, due: "2026-12-08", done: false, priority: "Normal" as const },
+  ];
+  const originalTaskOrder = tasks.map((task) => task.id);
+  const projects = [
+    { id: 3, name: "Later deadline", client: "C", status: "Active", value: 500, paid: 0, due: "2026-12-17", paymentDue: "2026-12-10" },
+    { id: 2, name: "Earlier deadline", client: "B", status: "Active", value: 300, paid: 0, due: "2026-12-12", paymentDue: "2026-12-09" },
+    { id: 1, name: "No payment date", client: "A", status: "Active", value: 100, paid: 0, due: "2026-12-13" },
+  ];
+
+  const actions = buildMyDayActions({
+    today: "2026-12-11",
+    weekEnd: "2026-12-18",
+    tasks,
+    projects,
+    scopeChanges: [],
+    getProjectValue,
+    formatMoney,
+  });
+
+  assert.deepEqual(
+    actions.filter((action) => action.eyebrow === "OVERDUE TASK").map((action) => action.taskId),
+    [3, 2, 1],
+  );
+  assert.deepEqual(
+    actions.filter((action) => action.eyebrow === "PAYMENT FOLLOW-UP").map((action) => action.key),
+    ["payment-2", "payment-3"],
+  );
+  assert.deepEqual(
+    actions.filter((action) => action.eyebrow === "UPCOMING DEADLINE").map((action) => action.key),
+    ["deadline-2", "deadline-1", "deadline-3"],
+  );
+  assert.deepEqual(tasks.map((task) => task.id), originalTaskOrder);
+});
+
+test("puts urgent undated work before lower-priority future tasks", () => {
+  const actions = buildMyDayActions({
+    today: "2026-12-11",
+    weekEnd: "2026-12-18",
+    tasks: [
+      { id: 1, title: "Later normal task", projectId: null, due: "2026-12-15", done: false, priority: "Normal" },
+      { id: 2, title: "Urgent without date", projectId: null, due: "", done: false, priority: "Urgent" },
+    ],
+    projects: [],
+    scopeChanges: [],
+    getProjectValue,
+    formatMoney,
+  });
+
+  assert.deepEqual(actions.map((action) => action.taskId), [2, 1]);
+});

@@ -44,7 +44,7 @@ This roadmap carries forward the existing product, code and decisions. It is not
 
 | ID | Priority | Owner | Deliverable | Timebox | Acceptance criterion | Status |
 |---|---|---|---|---|---|---|
-| Q-009 | P0 | Product + Engineering | Replace the generic daily mission with a record-derived My Day action queue | Initial iteration | Priorities are grounded in saved records, explain why they appear, link to source workflows, support safe task completion and show honest empty states | Implemented in source; tests/deploy pending |
+| Q-009 | P0 | Product + Engineering | Replace the generic daily mission with a record-derived My Day action queue | Initial iteration | Priorities are grounded in saved records, explain why they appear, link to source workflows, support safe task completion and show honest empty states | Implemented; priority and date ordering regression tests added; CI and deployment pending |
 | Q-010 | P0 | Customer Discovery + Product Strategy | Validate whether My Day solves a recurring daily job for direct-client creative professionals | Before expanding scope | Five observed workflows and five unassisted task tests; track repeated use and pilot intent | Human-led research required |
 | Q-011 | P1 | Product Management + Engineering | Define lightweight opportunity and follow-up data model | After first discovery cycle | Prospect-to-client-to-proposal transition without duplicate entry; migration/export/import tests pass | Planned; not started |
 
