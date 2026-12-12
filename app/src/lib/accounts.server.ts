@@ -159,6 +159,10 @@ function cookieToken(request: Request, cookieName = "fos_session") {
   return entry?.slice(`${cookieName}=`.length) || null;
 }
 
+export function sessionToken(request: Request) {
+  return cookieToken(request);
+}
+
 export async function createSession(userId: string) {
   const token = randomToken();
   const tokenHash = await sha256(token);
