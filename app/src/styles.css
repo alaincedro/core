@@ -288,7 +288,7 @@ label:has(input, select, textarea) { font-size: var(--fos-type-label); line-heig
   inset: 0;
   width: 45%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #059669, #059669);
+  background: #059669;
   animation: core-startup-progress 1.1s ease-in-out infinite;
 }
 @keyframes core-startup-progress {
@@ -311,3 +311,26 @@ label:has(input, select, textarea) { font-size: var(--fos-type-label); line-heig
 :where(button,a,input,select,textarea,body) { font-family: var(--core-font-sans); }
 :where([data-metric],.metric,.kpi,.currency,.financial-value) { font-variant-numeric: tabular-nums; }
 :where(.workspace-sidebar,[data-theme="default-dark"]) { --hf-color-background-secondary: #14161B; }
+
+/* Dark surfaces follow the same Core V5 semantic palette. */
+[data-theme="default-dark"] {
+  color-scheme: dark;
+  --hf-color-background-primary: #090A0C;
+  --hf-color-background-secondary: #14161B;
+  --hf-color-background-tertiary: #1C1F25;
+  --hf-color-overlay-hover: #20242B;
+  --hf-color-text-primary: #FFFFFF;
+  --hf-color-text-secondary: #A5A7A2;
+  --hf-color-button-brand: #059669;
+  --hf-color-button-label-brand: #FFFFFF;
+  --hf-color-border-focus: #059669;
+  --hf-color-border-default: #262932;
+  --fos-bg: #090A0C;
+  --fos-surface: #14161B;
+  --fos-surface-soft: #1C1F25;
+  --fos-ink: #FFFFFF;
+  --fos-muted: #A5A7A2;
+}
+[data-theme="default-dark"] body { background: #090A0C; color: #FFFFFF; }
+[data-theme="default-dark"] .fos-card,
+[data-theme="default-dark"] .fos-secondary-button { background: #14161B; border-color: #262932; color: #FFFFFF; }
