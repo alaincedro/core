@@ -8,7 +8,7 @@ import {
 } from "@/lib/project-economics";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 import { BrandLogo } from "@/components/brand-logo";
-import { buildMyDayActions } from "@/lib/my-day";
+import { buildMyDayActions, getMyDayQueueTarget } from "@/lib/my-day";
 import { toCsv } from "@/lib/csv-export";
 import { calculateQuotationTotals } from "@/lib/quotations";
 import { buildQuotationInvoiceHtml } from "@/lib/quotation-invoice";
@@ -2431,14 +2431,14 @@ function Workspace() {
                       ) : (
                         <div className="mt-5 rounded-2xl bg-[#F8F8F6] p-6">
                           <div className="text-lg font-semibold">{hasRecords ? "You're clear for now." : clients.length === 0 ? "Start with your first client." : projects.length === 0 ? "Turn a client into your first project." : "Your workspace is ready for its next commitment."}</div>
-                          <p className="mt-2 max-w-lg text-sm leading-6 text-[#62635F]">{hasRecords ? "There are no overdue tasks, proposed scope changes, near-term deadlines or outstanding balances in your current records. Add the next commitment as it comes in." : clients.length === 0 ? "Save a client once. Core will keep their projects, proposals, delivery and payment records connected." : projects.length === 0 ? "Create a project with its agreed fee and delivery date. Then manage tasks, time, scope and payments in one place." : "Add a task, deadline or payment date to make your next important action visible here."}</p>
+                          <p className="mt-2 max-w-lg text-sm leading-6 text-[#62635F]">{hasRecords ? "There are no lead follow-ups due, overdue tasks, proposed scope changes, near-term deadlines or outstanding balances in your current records. Add the next commitment as it comes in." : clients.length === 0 ? "Save a client once. Core will keep their projects, proposals, delivery and payment records connected." : projects.length === 0 ? "Create a project with its agreed fee and delivery date. Then manage tasks, time, scope and payments in one place." : "Add a task, deadline or payment date to make your next important action visible here."}</p>
                           <div className="mt-4 flex flex-wrap gap-2">
                             <button onClick={() => setSection(hasRecords ? "Tasks" : clients.length === 0 ? "Clients" : "Projects")} className="fos-primary-button rounded-full px-5 py-3 text-sm font-semibold">{hasRecords ? "Plan the next task" : clients.length === 0 ? "Add your first client" : "Create your first project"} ↗</button>
                             {!hasRecords && clients.length === 0 && <button onClick={() => setSection("Projects")} className="fos-secondary-button rounded-full px-5 py-3 text-sm font-semibold">Start with a project</button>}
                           </div>
                         </div>
                       )}
-                      {(actions.length > 0 || leadsDue.length > 0) && <button onClick={() => setSection(leadsDue.length > 0 ? "Leads" : "Tasks")} className="mt-5 text-xs font-semibold text-[#059669]">Open full work queue ↗</button>}
+                      {(actions.length > 0 || leadsDue.length > 0) && <button onClick={() => setSection(getMyDayQueueTarget(leadsDue.length, actions) || "Tasks")} className="mt-5 text-xs font-semibold text-[#059669]">Open highest-priority work ↗</button>}
                     </section>
                     <div className="space-y-5">
                       <section className="fos-card p-5 sm:p-6">
