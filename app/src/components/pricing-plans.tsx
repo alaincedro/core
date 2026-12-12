@@ -102,7 +102,7 @@ export function PricingPlans({ accountHref, registrationEnabled, sectionId = "pr
         <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {plans.map((plan) => {
             const amount = plan[region][interval];
-            const annualEquivalent = interval === "annual" && amount > 0 ? Math.round(amount / 12) : null;
+            const annualEquivalent = interval === "annual" && amount > 0 ? amount / 12 : null;
             const isFeatured = plan.kind === "pro";
             return (
               <article key={plan.name} className={`flex min-w-0 flex-col rounded-2xl border bg-[var(--core-color-surface)] p-6 sm:p-7 ${isFeatured ? "border-[var(--core-color-accent)] shadow-[0_8px_28px_rgba(9,10,12,.06)]" : "border-[var(--core-color-border-default)]"}`}>
