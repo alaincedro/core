@@ -111,3 +111,9 @@ test("Guided Setup questions and decisions expose accessible names and progress"
   assert.ok(component.includes("currentQuestion.optional &&"));
   assert.ok(component.includes("Skip for now"));
 });
+
+test("Revisiting Guided Setup answers persists the decision reset immediately", () => {
+  const component = source("../src/components/guided-setup-panel.tsx");
+  assert.match(component, /const next = \{ \.\.\.progress, decisions: \{\}, step: 0 \};/);
+  assert.match(component, /void save\(next, "progress_saved"\)/);
+});
