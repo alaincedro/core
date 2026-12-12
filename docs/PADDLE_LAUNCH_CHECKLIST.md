@@ -75,3 +75,13 @@ This integration collects payment for Core subscriptions. It does not connect fr
 - https://developer.paddle.com/api-reference/transactions/create-transaction/
 - https://developer.paddle.com/webhooks/about/signature-verification/
 - https://developer.paddle.com/webhooks/about/respond-to-webhooks/
+
+
+## Pricing display configuration
+
+The public pricing section and signed-in account upgrade controls may display optional labels from these non-secret Worker environment variables:
+
+- `PADDLE_PRO_MONTHLY_DISPLAY_PRICE`
+- `PADDLE_PRO_YEARLY_DISPLAY_PRICE`
+
+Set each label to the exact amount and currency shown for the matching live Paddle price. These labels do not enable billing and do not replace the corresponding `PADDLE_PRICE_PRO_*` identifiers. The system-status endpoint exposes a label only when that live billing interval is fully enabled. If the display label is absent, the interface uses a neutral checkout-price message rather than inventing an amount.
