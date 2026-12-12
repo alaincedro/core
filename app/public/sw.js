@@ -1,10 +1,6 @@
 const CACHE_NAME = 'core-shell-v4';
-const OFFLINE_URL = '/offline.html';
-
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    await cache.addAll([OFFLINE_URL]);
     await self.skipWaiting();
   })());
 });
@@ -43,23 +39,14 @@ self.addEventListener('fetch', (event) => {
         const cache = await caches.open(CACHE_NAME);
         const cached = await cache.match(request);
         if (cached) return cached;
-        try {
-          return await refresh;
-        } catch {
-          return (await cache.match(OFFLINE_URL));
-        }
+        return await refresh;
       })());
       return;
     }
 
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      try {
-        return await fetch(request, { cache: isPrivate ? 'no-store' : 'default' });
-      } catch {
-        return (await cache.match(OFFLINE_URL));
-      }
-    })());
+    // Navigation requests must stay on the requested URL. Do not replace a
+    // failed page refresh with the unrelated offline route.
+    event.respondWith(fetch(request, { cache: isPrivate ? 'no-store' : 'default' }));
     return;
   }
 
