@@ -176,3 +176,16 @@ The checkpoint below records the former external-runner setup and is retained fo
 
 ## New-session resume instruction
 “Resume Core with BIG C. Read `docs/agents/BIG_C_SESSION_HANDOFF.md` and `docs/agents/PROJECT_CONTINUATION_AGENT.md` first. Verify all recorded GitHub and production state live, then continue the first incomplete next action. Do not restart completed work or ask me to repeat repository context. At each completed task boundary, reassess and execute the next safe, highest-value task.”
+
+
+## Commercial release implementation checkpoint — 13 December 2026
+
+- **Active work:** Add a truthful Free/Pro pricing experience and connect it to the existing Pro monthly/annual Paddle configuration without advertising unimplemented tiers.
+- **Branch:** `feat/landing-refresh-final` (same branch as PR #117).
+- **Changed areas:** public landing page, public system-status display labels, signed-in account upgrade buttons, landing-page regression coverage and commercial/Paddle release documentation.
+- **Price labels:** optional non-secret Worker variables `PADDLE_PRO_MONTHLY_DISPLAY_PRICE` and `PADDLE_PRO_YEARLY_DISPLAY_PRICE`; only surfaced when the corresponding live checkout interval is enabled. They do not enable checkout.
+- **Plan scope:** Free + Pro at initial release. Studio/Team/Business/Enterprise are deferred until entitlements, shared-workspace permissions, support commitments and willingness-to-pay are validated.
+- **Billing scope:** monthly and annual Pro only. Quarterly billing and custom installment plans are not implemented.
+- **CI:** latest run must be checked for the newest branch head before claiming success.
+- **Release blockers:** merchant eligibility/approval, final legal policies, live Paddle catalog and credentials, payout verification, sandbox lifecycle acceptance, controlled live transaction/refund and production account/email acceptance.
+- **Specification:** `docs/product/COMMERCIAL_RELEASE_SPEC.md`.
