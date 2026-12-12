@@ -288,7 +288,7 @@ function BlackConsole() {
   return (
     <main className="min-h-dvh bg-[#F4F6F8] text-[#172033]">
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-[252px] flex-col border-r border-[#E4E9F0] bg-white px-5 py-6 lg:flex">
-        <a href="/" aria-label="Core home" className="px-2"><BrandLogo markSize={34} /></a>
+        <a href="/black" aria-label="Black dashboard home" className="px-2"><BrandLogo markSize={34} /></a>
         <div className="mt-10 px-3 text-[10px] font-bold uppercase tracking-[.2em] text-[#98A3B3]">Control room</div>
         <nav className="mt-3 space-y-1" aria-label="Black navigation">
           {nav.map((item) => <button key={item.id} onClick={() => { setSection(item.id); setSearch(""); setAccountPage(1); setOrganizationPage(1); void loadOverview({ accountsPage: 1, organizationsPage: 1, accountSearch: "", organizationSearch: "" }); }} aria-current={section === item.id ? "page" : undefined} className={`flex w-full items-center rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${section === item.id ? "bg-[#172033] text-white" : "text-[#68768A] hover:bg-[#F2F5F8]"}`}>
