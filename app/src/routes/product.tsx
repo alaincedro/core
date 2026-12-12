@@ -31,6 +31,16 @@ function Product() {
             <a href="/resources" className="hover:text-[var(--core-color-text-primary)]">Resources</a>
             <a href="/pricing" className="hover:text-[var(--core-color-text-primary)]">Pricing</a>
           </nav>
+          <details className="relative md:hidden">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-[var(--core-color-border-default)] px-3.5 text-xs font-semibold text-[var(--core-color-text-primary)] marker:hidden">Explore <span aria-hidden="true">⌄</span></summary>
+            <nav aria-label="Mobile main navigation" className="absolute right-0 top-full z-50 mt-2 grid w-64 gap-1 rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-3 shadow-xl">
+              <a href="/product" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Product</a>
+              <a href="/solutions" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Solutions</a>
+              <a href="/resources" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Resources</a>
+              <a href="/pricing" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Pricing</a>
+              <a href="/account" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Sign in</a>
+            </nav>
+          </details>
           <div className="flex items-center gap-3">
             <a href="/account" className="hidden text-[13px] font-semibold text-[var(--core-color-text-secondary)] hover:text-[var(--core-color-text-primary)] sm:inline-flex">Sign in</a>
             <a href="/account?mode=register" className="core-cta-button inline-flex min-h-10 items-center rounded-full px-5 text-[13px] font-bold">Create workspace <span className="ml-2">↗</span></a>
@@ -106,7 +116,7 @@ function Product() {
 
       <footer className="bg-[var(--core-color-surface)] px-5 py-8 sm:px-8 lg:px-10">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 border-t border-[var(--core-color-border-default)] pt-7 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3"><BrandLogo markSize={30} /><span className="text-xs font-semibold">Work, connected.</span></div>
+          <div className="flex items-center gap-3"><BrandLogo markSize={30} /><span className="text-xs font-semibold">Everything runs from the Core.</span></div>
           <nav className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-semibold text-[var(--core-color-text-secondary)]" aria-label="Footer navigation">
             <a href="/solutions" className="hover:text-[var(--core-color-text-primary)]">Solutions</a>
             <a href="/resources" className="hover:text-[var(--core-color-text-primary)]">Resources</a>
