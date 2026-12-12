@@ -210,7 +210,7 @@ function Index() {
           <div className="flex items-center gap-3">
             <a href="/account" className="hidden px-3 py-2 text-[13px] font-semibold text-[var(--core-color-text-secondary)] transition hover:text-[var(--core-color-text-primary)] sm:inline-flex">Sign in</a>
             <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-5 py-3 text-[13px] font-bold">
-              Create workspace <span aria-hidden="true">↗</span>
+              {registrationEnabled ? "Create workspace" : "Sign in"} <span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
@@ -235,7 +235,7 @@ function Index() {
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <a href={accountActionHref} className="inline-flex items-center gap-3 rounded-full bg-[var(--core-color-surface)] px-7 py-4 text-sm font-bold text-[var(--core-color-text-primary)] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#E6F4EF]">
-                Create your workspace <span aria-hidden="true">↗</span>
+                {accountActionLabel} <span aria-hidden="true">↗</span>
               </a>
               <a href="#workflow" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-4 text-sm font-semibold text-[var(--core-color-text-inverse)] transition hover:bg-[var(--core-color-surface)]/10">
                 See how it works
@@ -544,7 +544,7 @@ function Index() {
         <div className="mx-auto max-w-3xl">
           <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Start with what matters</p>
           <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Make room for better work.</h2>
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">Create your workspace, bring in the information you need and build a clearer way to move work forward.</p>
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">{accountActionLabel}, bring in the information you need and build a clearer way to move work forward.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">{accountActionLabel} <span aria-hidden="true">↗</span></a>
             <a href="/account" className="inline-flex items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-7 py-4 text-sm font-semibold text-[var(--core-color-text-secondary)] transition hover:bg-[var(--core-color-canvas)]">Sign in</a>
