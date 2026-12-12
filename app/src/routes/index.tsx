@@ -27,115 +27,33 @@ export const Route = createFileRoute("/")({
 });
 
 const platformAreas = [
-  {
-    number: "01",
-    name: "Customer relationships",
-    eyebrow: "CRM",
-    description:
-      "Keep people, organizations, contact details, opportunities and relationship activity in one shared place.",
-    outcome: "Know who you are working with and what needs attention.",
-  },
-  {
-    number: "02",
-    name: "Proposals and quotations",
-    eyebrow: "AGREE",
-    description:
-      "Prepare proposals and itemized quotations, share them for review, and keep the decision connected to the work.",
-    outcome: "Make scope, pricing and client decisions easier to follow.",
-  },
-  {
-    number: "03",
-    name: "Projects and delivery",
-    eyebrow: "DELIVER",
-    description:
-      "Organize approved work with budgets, milestones, priorities, timelines, dependencies and scope changes.",
-    outcome: "Give every commitment a visible plan.",
-  },
-  {
-    number: "04",
-    name: "Tasks and team coordination",
-    eyebrow: "COORDINATE",
-    description:
-      "Assign owners, set due dates and keep daily priorities and follow-ups visible across the team.",
-    outcome: "Make the next action clear to the people doing the work.",
-  },
-  {
-    number: "05",
-    name: "Business and financial records",
-    eyebrow: "UNDERSTAND",
-    description:
-      "Track project value, expenses and manually recorded payments, then review project performance.",
-    outcome: "Keep the business context close to the work.",
-  },
-  {
-    number: "06",
-    name: "Workspaces and roles",
-    eyebrow: "WORK TOGETHER",
-    description:
-      "Use a private workspace or invite people into a shared organization workspace with memberships and roles.",
-    outcome: "Bring the right people into the same operating picture.",
-  },
+  { number: "01", name: "Enquiries and follow-ups", eyebrow: "CAPTURE", description: "Keep prospective clients, enquiries, opportunity details and the next follow-up together.", outcome: "Know who to contact and what should happen next." },
+  { number: "02", name: "Clients and relationships", eyebrow: "CONNECT", description: "Keep client details and the history of work, conversations and decisions in one place.", outcome: "Carry context from one engagement to the next." },
+  { number: "03", name: "Quotes and proposals", eyebrow: "AGREE", description: "Prepare itemized quotations and proposals with clear deliverables, scope and pricing.", outcome: "Make the agreement clear before work begins." },
+  { number: "04", name: "Projects and delivery", eyebrow: "DELIVER", description: "Organize milestones, tasks, timelines, priorities and approved scope changes.", outcome: "Keep delivery aligned with what was agreed." },
+  { number: "05", name: "Time, costs and money", eyebrow: "UNDERSTAND", description: "Track time, project costs, expenses and manually recorded payments.", outcome: "See the business context behind each project." },
+  { number: "06", name: "My Day", eyebrow: "MOVE FORWARD", description: "Bring overdue work, upcoming deadlines, follow-ups and outstanding balances into one daily view.", outcome: "Start with the next useful action, not another dashboard." },
 ];
 
 const workflow = [
-  {
-    number: "01",
-    title: "Capture the opportunity",
-    description:
-      "Create a customer record, keep the conversation context and make the next step visible.",
-    label: "CUSTOMER",
-  },
-  {
-    number: "02",
-    title: "Make the agreement clear",
-    description:
-      "Set out the scope and price in a proposal or quotation, then keep the response with the record.",
-    label: "PROPOSAL",
-  },
-  {
-    number: "03",
-    title: "Turn the agreement into action",
-    description:
-      "Organize the project, break delivery into tasks and milestones, and assign responsibility.",
-    label: "PROJECT",
-  },
-  {
-    number: "04",
-    title: "Keep the business in view",
-    description:
-      "Review progress, expenses, project value and payments your team has recorded.",
-    label: "OVERVIEW",
-  },
+  { number: "01", title: "Capture the enquiry", description: "Record the prospect, understand the opportunity and set a clear next follow-up.", label: "CAPTURE" },
+  { number: "02", title: "Agree on the work", description: "Prepare a quote or proposal with clear deliverables, scope, price and expectations.", label: "AGREE" },
+  { number: "03", title: "Deliver with control", description: "Coordinate tasks, milestones, time, costs and approved changes against the agreement.", label: "DELIVER" },
+  { number: "04", title: "Keep the money visible", description: "Review project value, expenses, recorded payments and balances that need follow-up.", label: "COLLECT" },
 ];
 
 const audiences = [
-  {
-    title: "Businesses",
-    description:
-      "Connect customer relationships, commercial work, delivery and operational records.",
-  },
-  {
-    title: "Teams",
-    description:
-      "Give people shared context, clear responsibilities and a view of what is moving.",
-  },
-  {
-    title: "Projects",
-    description:
-      "Bring scope, budgets, milestones, tasks and delivery information together.",
-  },
-  {
-    title: "Organizations",
-    description:
-      "Create a structured workspace for the way your organization operates.",
-  },
+  { title: "Photographers and videographers", description: "Manage enquiries, quotes, shoot plans, delivery milestones, revisions and project finances." },
+  { title: "Designers and creative freelancers", description: "Keep briefs, proposals, scope changes, tasks, time and client follow-ups connected." },
+  { title: "Independent creative studios", description: "Bring client work, delivery responsibilities and business records into one shared operating view." },
+  { title: "Project-based service teams", description: "Use the same connected workflow for client relationships, agreements and delivery." },
 ];
 
 const faqs = [
   {
-    question: "Who is Core built for?",
+    question: "Who is Core designed for first?",
     answer:
-      "Core is designed as a flexible workspace for businesses, teams, projects and organizations. It is not limited to one industry or one type of work.",
+      "Core is designed first for independent creative service professionals who manage direct client work, with a flexible foundation that can support broader service teams over time.",
   },
   {
     question: "What can I manage in Core?",
@@ -143,9 +61,9 @@ const faqs = [
       "Core brings customer records, proposals and quotations, projects, tasks, team workspaces and business financial records into one connected environment.",
   },
   {
-    question: "Can I start on my own and add a team later?",
+    question: "Can I start on my own?",
     answer:
-      "Yes. You can begin in a private workspace and use an organization workspace when you are ready to work with others.",
+      "Yes. Start with a private workspace. Shared organization workspaces are available for teams that need to work together.",
   },
   {
     question: "Does Core process card payments?",
