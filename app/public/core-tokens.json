@@ -1,0 +1,56 @@
+{
+  "brand": "Core",
+  "version": "5.0",
+  "positioning": "Unified Revenue & Operations OS",
+  "tagline": "Everything runs from the Core.",
+  "colors": {
+    "obsidianVoid": {
+      "hex": "#090A0C",
+      "rgb": "9, 10, 12",
+      "role": "Primary Dark Canvas & Ink"
+    },
+    "warmAlabaster": {
+      "hex": "#F8F8F6",
+      "rgb": "248, 248, 246",
+      "role": "Primary Light Editorial Canvas"
+    },
+    "emeraldSignal": {
+      "hex": "#059669",
+      "rgb": "5, 150, 105",
+      "role": "Brand Focal Accent & Active States"
+    },
+    "elevatedSlate": {
+      "hex": "#14161B",
+      "rgb": "20, 22, 27",
+      "role": "Dark UI Cards & Modals"
+    },
+    "hairlineStone": {
+      "hex": "#E2E1DC",
+      "rgb": "226, 225, 220",
+      "role": "Structural Borders & Dividers"
+    }
+  },
+  "typography": {
+    "primaryFont": {
+      "family": "Archivo",
+      "tracking": "-0.035em",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ]
+    },
+    "tabularMetrics": {
+      "family": "JetBrains Mono",
+      "features": [
+        "tnum",
+        "zero"
+      ],
+      "weights": [
+        400,
+        500
+      ]
+    }
+  }
+}
