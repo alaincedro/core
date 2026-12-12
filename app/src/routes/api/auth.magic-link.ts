@@ -11,6 +11,7 @@ import {
   sendAccountEmail,
 } from "@/lib/accounts.server";
 import { bindings } from "@/lib/bindings.server";
+import { recordPlatformAudit } from "@/lib/platform-audit.server";
 
 type BlackEnv = { BLACK_OWNER_EMAIL?: string };
 
@@ -53,6 +54,7 @@ export const Route = createFileRoute("/api/auth/magic-link")({
               await db().prepare("DELETE FROM email_tokens WHERE user_id=? AND purpose='verify'").bind(user.id).run();
               return json({ error: "We could not send the verification email. Email delivery is not configured or is temporarily unavailable." }, 503);
             }
+            await recordPlatformAudit({ actorUserId: user.id, actorEmail: email, eventType: "owner.email_verification_link_sent", metadata: { channel: "email" } });
             return json({ ok: true, message: "A verification link has been sent to the platform-owner inbox. Verify once, and Black will open automatically." });
           }
 
@@ -71,6 +73,7 @@ export const Route = createFileRoute("/api/auth/magic-link")({
             await db().prepare("DELETE FROM magic_links WHERE user_id=?").bind(user.id).run();
             return json({ error: "We could not send the sign-in email. Email delivery is not configured or is temporarily unavailable." }, 503);
           }
+          if (ownerEmail && email === ownerEmail) await recordPlatformAudit({ actorUserId: user.id, actorEmail: email, eventType: "owner.sign_in_link_sent", metadata: { channel: "email" } });
           return json({ ok: true, message: "A secure sign-in link has been sent to the platform-owner inbox. Check your email." });
         } catch {
           return json({ error: "Secure email sign-in is temporarily unavailable." }, 503);

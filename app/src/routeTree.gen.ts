@@ -17,6 +17,7 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as BlackRouteImport } from './routes/black'
 import { Route as ApiBlackOverviewRouteImport } from './routes/api/black.overview'
+import { Route as ApiBlackAuditRouteImport } from './routes/api/black.audit'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiWorkspaceRouteImport } from './routes/api/workspace'
 import { Route as ApiWorkspaceExportRouteImport } from './routes/api/workspace.export'
@@ -76,6 +77,11 @@ const BlackRoute = BlackRouteImport.update({
 const ApiBlackOverviewRoute = ApiBlackOverviewRouteImport.update({
   id: '/api/black/overview',
   path: '/api/black/overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBlackAuditRoute = ApiBlackAuditRouteImport.update({
+  id: '/api/black/audit',
+  path: '/api/black/audit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -185,6 +191,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/black': typeof BlackRoute
   '/api/black/overview': typeof ApiBlackOverviewRoute
+  '/api/black/audit': typeof ApiBlackAuditRoute
   '/app': typeof AppRoute
   '/pay': typeof PayRoute
   '/resources': typeof ResourcesRoute
@@ -215,6 +222,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/black': typeof BlackRoute
   '/api/black/overview': typeof ApiBlackOverviewRoute
+  '/api/black/audit': typeof ApiBlackAuditRoute
   '/app': typeof AppRoute
   '/pay': typeof PayRoute
   '/resources': typeof ResourcesRoute
@@ -246,6 +254,7 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/black': typeof BlackRoute
   '/api/black/overview': typeof ApiBlackOverviewRoute
+  '/api/black/audit': typeof ApiBlackAuditRoute
   '/app': typeof AppRoute
   '/pay': typeof PayRoute
   '/resources': typeof ResourcesRoute
@@ -278,6 +287,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/black'
     | '/api/black/overview'
+    | '/api/black/audit'
     | '/app'
     | '/pay'
     | '/resources'
@@ -308,6 +318,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/black'
     | '/api/black/overview'
+    | '/api/black/audit'
     | '/app'
     | '/pay'
     | '/resources'
@@ -338,6 +349,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/black'
     | '/api/black/overview'
+    | '/api/black/audit'
     | '/app'
     | '/pay'
     | '/resources'
@@ -443,6 +455,13 @@ declare module '@tanstack/react-router' {
       path: '/api/black/overview'
       fullPath: '/api/black/overview'
       preLoaderRoute: typeof ApiBlackOverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/black/audit': {
+      id: '/api/black/audit'
+      path: '/api/black/audit'
+      fullPath: '/api/black/audit'
+      preLoaderRoute: typeof ApiBlackAuditRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account': {

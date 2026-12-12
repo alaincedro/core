@@ -225,3 +225,12 @@ Before any feature is marked Live:
 ## 13. Operating rule
 
 The Black control room tracks platform-level delivery and readiness. Customer organizations manage their own business operations inside their workspaces. Keep those responsibilities separate, preserve customer data isolation, and never label a planned or partially configured capability as live.
+
+
+## 14. Audit and release history
+
+Black's audit history is an append-only record of selected platform-owner authentication events. It stores event time, actor identity, event type and limited operational metadata. It must never store passwords, magic-link tokens, session tokens, API credentials, customer workspace content or private files. Audit access is protected by the same verified owner authorization as the rest of Black. Audit writes are best-effort and must not interrupt a successful authentication flow; storage failures are reported to protected Worker logs.
+
+The first recorded events are owner verification-link delivery, owner sign-in-link delivery, successful owner email verification and successful owner magic-link sign-in. This is not yet a complete audit of every administrative action. Expand event coverage when new platform controls are introduced.
+
+Production release history must only show deployments backed by a trusted deployment event source. A merged pull request or successful CI run is not, by itself, proof that production deployment and endpoint verification completed. Until authenticated deployment-event ingestion is configured, Black labels release history as not connected and does not fabricate or infer production release records. The deployment integration requires a secret shared between the production Worker and GitHub Actions, secure signature verification, replay protection and an explicit secret-configuration step before it can be enabled.
