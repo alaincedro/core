@@ -1,12 +1,12 @@
 # Core — Internal Agent Work Queue
 
-**Named continuation agent:** BIG C. Its operating profile is `docs/agents/PROJECT_CONTINUATION_AGENT.md`; its cross-chat state protocol is `docs/agents/BIG_C_SESSION_HANDOFF.md`. The scheduled GitHub Actions runner in `docs/agents/BIG_C_AUTONOMOUS_RUNNER.md` is intended to execute eligible repository-only tasks independently of ChatGPT conversations. A new ChatGPT chat is optional for routine execution; if used, it must resume the handoff checkpoint. Human-led and approval-gated tasks remain explicitly blocked until the authorized person completes them.
+**Named in-chat continuation profile:** BIG C. Its operating profile is `docs/agents/PROJECT_CONTINUATION_AGENT.md`; its cross-chat state protocol is `docs/agents/BIG_C_SESSION_HANDOFF.md`. All project execution is now led from the active ChatGPT conversation. The former external GitHub Actions runner and scheduled checkpoint coordinator have been removed. Preserve MAIL C and the other project capabilities. Human-led and approval-gated tasks remain explicitly blocked until the authorized person completes them.
 
 **Purpose:** Single operational queue for the 14-position AI-assisted leadership model. These are delegated role responsibilities, not claims of separate human employees.
 
 ## Automatic continuation agent
 
-The mandatory task-boundary operating profile is `docs/agents/PROJECT_CONTINUATION_AGENT.md`. After every completed work item, the coordinating assistant must verify completion, reassess the roadmap and open risks, select the highest-value next task, define acceptance criteria, and begin the next safe action without waiting for another "keep going" instruction. This is an assistant-invoked workflow unless a separately configured and tested runtime event trigger exists; do not claim background automation otherwise.
+The mandatory task-boundary operating profile is `docs/agents/PROJECT_CONTINUATION_AGENT.md`. After every completed work item, the coordinating assistant must verify completion, reassess the roadmap and open risks, select the highest-value next task, define acceptance criteria, and begin the next safe action without waiting for another "keep going" instruction. This is an in-chat assistant workflow. Do not claim background automation or execution outside the active conversation.
 
 
 ## One-task-per-chat recovery
