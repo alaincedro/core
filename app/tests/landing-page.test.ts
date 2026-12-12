@@ -68,3 +68,10 @@ test("future organization packages are clearly marked as roadmap previews, not p
   assert.match(landing, />Business<\/h4>/);
   assert.match(landing, /No future package is available to purchase today/);
 });
+
+
+test("public account creation calls to action respect live registration readiness", () => {
+  assert.match(landing, /accountRegistrationEnabled/);
+  assert.match(landing, /registrationEnabled \? "\/account\?mode=register" : "\/account"/);
+  assert.doesNotMatch(landing, /href="\/account\?mode=register"/);
+});
