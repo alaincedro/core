@@ -55,7 +55,7 @@ test("landing page primary CTAs use high-contrast semantic button tokens", () =>
 test("public pricing only advertises the current Free and Pro model with truthful checkout gates", () => {
   assert.match(landing, /id="pricing"/);
   assert.match(landing, /Always free/);
-  assert.match(landing, /Account-based cloud workspace and sync/);
+  assert.match(landing, /A paid plan is being prepared/);
   assert.match(landing, /Not yet available/);
   assert.match(landing, /paid checkout is not enabled yet/i);
   assert.match(landing, /Team and enterprise packages will be introduced only when shared-workspace permissions/i);
