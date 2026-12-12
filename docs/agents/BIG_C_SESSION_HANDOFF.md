@@ -9,7 +9,25 @@
 - **Default branch:** `main`
 - **Continuation agent:** `docs/agents/PROJECT_CONTINUATION_AGENT.md`
 - **Operating queue:** `docs/AGENT_WORK_QUEUE.md`
-- **Last verified snapshot:** 12 December 2026, 15:12 UTC. Revalidate checks and production before relying on this snapshot.
+- **Last verified snapshot:** 12 December 2026, 21:33 UTC. Revalidate checks and production before relying on this snapshot.
+
+## Current product implementation checkpoint — 12 December 2026, 21:33 UTC
+
+### Guided Setup — PR #116
+- **Status:** open; not merged or deployed.
+- **Branch/head:** `feat/guided-setup-persistence` / `ac9a75cde1befd1cdd4302bd582f7a338ccded8a`.
+- **CI:** full run #49028886962 passed (typecheck, Guided Setup regression tests, workspace package tests, production build and performance budget).
+- **Delivered in branch:** separate personal/platform experiences; adaptive follow-up questions and optional skips; workspace/platform activity counts; recommendation decisions; scoped persistence; server validation; optimistic versions; atomic progress/audit writes; versioned audit events; contextual section navigation.
+- **Not complete:** configuration inventory remains partial; recommendations are not applied; browser-level visual, keyboard, screen-reader and responsive acceptance remains outstanding. D1 migration 0021 has not been applied to production.
+
+### Information-dense Lead Pipeline — PR #115
+- **Status:** open; not merged or deployed.
+- **Branch/head:** `feat/lead-data-table` / `3eaf3943659bbbe72796598762f8315122e219b6`.
+- **CI:** full run #49029248746 passed (typecheck, data-table regression tests, workspace package tests, production build and performance budget).
+- **Delivered in branch:** reusable read-only data table for Leads, search, sorting, accessible sort state, safe column visibility, density toggle, result counts, status pills and distinct empty states; Cards retains existing lead actions.
+- **Not complete:** browser-level visual, keyboard and responsive acceptance remains outstanding; advanced filters, saved views, contextual detail, large-data pagination/virtualisation and mobile-specific layout remain future work.
+
+Neither PR is merged or deployed. Do not report either feature as live or client-ready. Human/browser acceptance and any required review must be handled before release.
 
 ## Active task checkpoint — BIGC-RUNNER-003
 
