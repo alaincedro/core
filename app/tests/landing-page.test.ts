@@ -60,3 +60,11 @@ test("public pricing only advertises the current Free and Pro model with truthfu
   assert.match(landing, /paid checkout is not enabled yet/i);
   assert.match(landing, /Team and enterprise packages will be introduced only when shared-workspace permissions/i);
 });
+
+test("future organization packages are clearly marked as roadmap previews, not purchasable plans", () => {
+  assert.match(landing, /More ways to work together are planned/);
+  assert.match(landing, /These are roadmap previews, not available subscriptions/);
+  assert.match(landing, />Enterprise<\/h4>/);
+  assert.match(landing, />Business<\/h4>/);
+  assert.match(landing, /No future package is available to purchase today/);
+});
