@@ -2384,7 +2384,7 @@ function Workspace() {
                       {[
                         { label: "Active projects", value: String(active.length), target: "Projects" },
                         { label: "Open tasks", value: String(openTasks.length), target: "Tasks" },
-                        { label: "Needs attention", value: String(proposedChanges.length + overdueTasks.length + paymentOverdue.length + leadsDueCount), target: leadsDueCount ? "Leads" : proposedChanges.length ? "Scope Control" : overdueTasks.length ? "Tasks" : "Projects" },
+                        { label: "Needs attention", value: String(proposedChanges.length + overdueTasks.length + paymentOverdue.length + leadsDueCount), target: getMyDayQueueTarget(actions) || "Tasks" },
                         { label: "Outstanding", value: money(totalOutstanding, currency), target: "Projects" },
                       ].map((item) => (
                         <button key={item.label} onClick={() => setSection(item.target)} className="fos-card p-5 text-left transition hover:border-[#059669]/40">
@@ -2429,7 +2429,7 @@ function Workspace() {
                           </div>
                         </div>
                       )}
-                      {(actions.length > 0 || leadsDueCount > 0) && <button onClick={() => setSection(getMyDayQueueTarget(actions) || "Tasks")} className="mt-5 text-xs font-semibold text-[#059669]">Open highest-priority work ↗</button>}
+                      {actions.length > 0 && <button onClick={() => setSection(getMyDayQueueTarget(actions) || "Tasks")} className="mt-5 text-xs font-semibold text-[#059669]">Open highest-priority work ↗</button>}
                     </section>
                     <div className="space-y-5">
                       <section className="fos-card p-5 sm:p-6">
