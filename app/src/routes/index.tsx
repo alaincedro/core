@@ -4,7 +4,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { PricingPlans } from "@/components/pricing-plans";
 import { MarketingFooter } from "@/components/marketing-footer";
 
-type PublicBillingStatus = { accountRegistrationEnabled?: boolean; monthlyPlanEnabled?: boolean; yearlyPlanEnabled?: boolean; proMonthlyPrice?: string | null; proYearlyPrice?: string | null };
+type PublicBillingStatus = { accountRegistrationEnabled?: boolean };
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -110,10 +110,6 @@ function Index() {
   const registrationEnabled = Boolean(billing.accountRegistrationEnabled);
   const accountActionHref = registrationEnabled ? "/account?mode=register" : "/account";
   const accountActionLabel = registrationEnabled ? "Create your workspace" : "Sign in to Core";
-  const monthlyEnabled = Boolean(billing.monthlyPlanEnabled);
-  const yearlyEnabled = Boolean(billing.yearlyPlanEnabled);
-  const paidCheckoutEnabled = monthlyEnabled || yearlyEnabled;
-
   return (
     <main className="min-h-dvh overflow-hidden bg-[var(--core-color-surface)] text-[var(--core-color-text-primary)]">
       <header
