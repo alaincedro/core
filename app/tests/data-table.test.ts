@@ -80,3 +80,13 @@ test("DataTable persists view preferences per named view and tolerates unavailab
   const workspace = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
   assert.match(workspace, /preferenceKey=\{"lead-pipeline-" \+ activeOrganizationId\}/);
 });
+
+test("DataTable exports the current filtered rows and visible columns through the safe CSV serializer", () => {
+  assert.match(component, /import \{ toCsv \} from "\@\/lib\/csv-export"/);
+  assert.match(component, /visibleColumns\.map\(\(column\) => column\.label\)/);
+  assert.match(component, /filteredRows\.map\(\(row\) => visibleColumns\.map/);
+  assert.match(component, /download = exportFilename/);
+  assert.match(component, /disabled=\{!filteredRows\.length\}/);
+  const workspace = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.match(workspace, /exportFilename="leads\.csv"/);
+});
