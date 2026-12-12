@@ -79,7 +79,7 @@ export function PricingPlans({ accountHref, registrationEnabled, sectionId = "pr
   const [interval, setInterval] = useState<Interval>("monthly");
 
   return (
-    <section id={sectionId} className={`scroll-mt-24 px-5 ${compact ? "py-14 sm:px-8 lg:px-10 lg:py-16" : "py-16 sm:px-8 lg:px-10 lg:py-24"}`}>
+    <section id={sectionId} className={`scroll-mt-24 bg-[var(--core-color-canvas)] px-5 ${compact ? "py-14 sm:px-8 lg:px-10 lg:py-16" : "py-16 sm:px-8 lg:px-10 lg:py-24"}`}>
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
