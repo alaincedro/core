@@ -14,7 +14,7 @@ export const Route = createFileRoute("/")({
         content:
           "Keep client relationships, proposals, projects, delivery and payment records connected. See what needs attention today and move each engagement forward.",
       },
-      { property: "og:title", content: "Core — One connected workspace for your business" },
+      { property: "og:title", content: "Core — The daily operating system for client work" },
       {
         property: "og:description",
         content:
