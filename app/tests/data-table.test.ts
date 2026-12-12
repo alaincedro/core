@@ -75,7 +75,7 @@ test("DataTable persists view preferences per named view and tolerates unavailab
   assert.match(component, /core:data-table:/);
   assert.match(component, /localStorage\.getItem/);
   assert.match(component, /localStorage\.setItem/);
-  assert.match(component, /loadedPreferenceKey !== preferenceKey/);
+  assert.match(component, /loadedPreferenceKey !== preferenceIdentity/);
   assert.match(component, /setHidden\(\[\]\)/);
   assert.match(component, /setQuery\(""\)/);
   assert.match(component, /setPage\(0\)/);
