@@ -198,7 +198,7 @@
 
 html { scroll-behavior: auto; font-family: var(--core-font-sans); }
 /* Keep browser scroll restoration immediate on reload; anchor navigation remains native. */
-::selection { background: rgba(73, 104, 232, .18); color: #090A0C; }
+::selection { background: rgba(5,150,105,.18); color: #090A0C; }
 
 /* Product-wide interaction and surface language. */
 .workspace-sidebar {
