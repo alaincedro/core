@@ -37,5 +37,6 @@ test("workspace dashboard reads and updates the active section without navigatin
   const route = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
   assert.match(route, /setSectionState\(getWorkspaceSection\(window\.location\.search\)\)/);
   assert.match(route, /window\.history\.replaceState/);
+  assert.match(route, /setSectionState\(resolved\)/);
   assert.match(route, /buildWorkspaceSectionUrl\(window\.location\.href, resolved\)/);
 });
