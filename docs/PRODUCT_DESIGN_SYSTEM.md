@@ -15,19 +15,17 @@ Internal product standard for the public site and workspace. This is an original
 
 | Token | Value | Use |
 | --- | --- | --- |
-| Cloud | `#F4F7FB` | Main page background |
+| Warm Alabaster | `#F8F8F6` | Main page background |
 | White | `#FFFFFF` | Primary content surfaces |
-| Soft Slate | `#EAF0F8` | Secondary surfaces and tracks |
-| Ink | `#1B2A41` | Main text |
-| Muted Ink | `#62738B` | Secondary text |
-| Subtle Ink | `#65758B` | Supporting labels and low-priority metadata |
-| Royal Blue | `#1745D8` | Primary actions, links and active state |
-| Blue Hover | `#1238B2` | Primary action hover |
-| Cyan | `#12BDB5` | Supporting accent, highlights and brand gradient |
-| Cyan tint | `rgba(18,189,181,.12)` | Subtle brand highlight and selected states |
-| Border | `#DCE4EF` | Dividers, fields and card outlines |
+| Quiet surface | `#F0F0EC` | Secondary grouping and subtle tracks |
+| Obsidian Void | `#090A0C` | Main text and dark surfaces |
+| Muted text | `#62635F` | Secondary text and metadata |
+| Emerald Signal | `#059669` | Primary actions, links and meaningful emphasis |
+| Emerald Hover | `#047857` | Primary action hover and focus |
+| Elevated Slate | `#14161B` | Elevated dark surfaces |
+| Hairline Stone | `#E2E1DC` | Dividers, fields and card outlines |
 
-Royal Blue is the primary action color. Cyan is a supporting accent and part of the Core Aperture mark; it is not a competing primary CTA. Keep semantic success, warning and error colors distinct from brand colors. Use the darker blue hover state to preserve white-text contrast. Do not reintroduce fluorescent lime or make every panel a saturated color.
+Emerald is the only brand accent. Use it sparingly for the primary action, active navigation and a small number of meaningful highlights. Most of the interface should remain warm neutral, white and Obsidian. Do not introduce royal blue, cyan, a competing accent palette, or saturated color panels. Semantic success, warning and error colors remain distinct from brand styling. Keep white-on-emerald contrast readable.
 
 ## Information architecture
 
@@ -53,6 +51,14 @@ Desktop uses a persistent sidebar and a compact page header. Mobile uses a five-
 - Buttons: one clear primary action, secondary actions outlined or quiet; minimum comfortable touch target 44px.
 - Empty states explain the first action and do not invent example customer data.
 - Status must include a word or icon as well as color.
+
+## Iconography and visual restraint
+
+- Use small, consistent outline icons only when they improve recognition or scanning, such as package categories, workflow stages and key product areas.
+- Keep icons neutral by default. Emerald is reserved for the primary action, selected state or one meaningful highlight; do not color every icon or card.
+- Use the supplied Core brand assets for the logo. Product icons must never imitate or replace the Core mark.
+- Prefer spacing, typography and alignment over extra cards, decorative glows, gradients or colored panels.
+- Keep the light-first interface predominantly Warm Alabaster, white and Obsidian, with Hairline Stone borders.
 
 ## Responsive and accessibility rules
 

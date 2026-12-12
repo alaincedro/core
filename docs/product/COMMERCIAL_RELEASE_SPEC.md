@@ -25,7 +25,16 @@
 ### Later packages
 Enterprise and Business are the two named future package previews. Do not introduce separate Studio or Team subscriptions without a deliberate product decision. Neither future package may be advertised as purchasable yet. Shared-workspace memberships exist, but package entitlements, role-specific restrictions, administration, support commitments and customer willingness to pay require further implementation and validation. Do not advertise seat counts or feature limits until the server enforces them.
 
-## Public pricing experience\n\n- The homepage provides a concise Free/Pro summary and links to the dedicated `/pricing` page.\n- `/pricing` is the canonical public plan comparison and explains the current release status, future packages and billing terms.\n- `/product`, `/solutions` and `/resources` use the same locked Core identity, shared navigation pattern and account entry points.\n- Public Pro amounts are read only from verified live billing display configuration. Proposed discovery prices remain internal and are never presented as live charges.\n- Enterprise and Business remain clearly marked as future packages and cannot be selected for checkout.\n\n## 2. Billing intervals
+## Public pricing experience
+
+- The homepage and `/pricing` page show all four packages together: Free, Pro, Enterprise and Business. Both pages use the same shared package cards, regional price selector and monthly/annual selector.
+- Proposed Pro, Enterprise and Business price hypotheses are explicitly labelled as proposed and not available to purchase. They are planning figures, not live checkout prices, purchase offers or commitments.
+- The dedicated `/pricing` page includes an indicative capability comparison and explains which capabilities are available, proposed or planned.
+- `/product`, `/solutions` and `/resources` use the same V5 Core identity, shared navigation pattern and consistent marketing footer.
+- If a paid package is approved for sale later, its checkout amount must come from verified live Paddle configuration and match the displayed amount exactly.
+- Enterprise and Business remain future packages and cannot be selected for checkout.
+
+## 2. Billing intervals
 
 - Monthly Pro: supported by the current checkout API when its live Paddle price ID is configured.
 - Annual Pro: supported by the current checkout API when its live Paddle price ID is configured.
@@ -44,7 +53,7 @@ These are display labels only, not Paddle identifiers or payment configuration. 
 
 ## 4. Customer journey
 
-1. Visitor reviews the Free and Pro differences on the public landing page.
+1. Visitor reviews all four packages—Free, Pro, Enterprise and Business—on the public landing page, with proposed packages clearly marked as not for sale.
 2. Visitor creates an account only when public registration is enabled, or signs in to an existing account.
 3. Signed-in Free user chooses an enabled monthly or annual Pro option.
 4. Server creates a Paddle transaction and validates the returned checkout destination.
@@ -78,7 +87,7 @@ An assistant or automated workflow must not complete merchant identity verificat
 
 ## 7. Acceptance tests
 
-- Public pricing accurately shows Free and Pro, and no unavailable future package as purchasable.
+- Public pricing shows all four packages together, with Free marked available and paid packages marked proposed/not for sale.
 - Monthly and annual labels appear only when their corresponding live checkout intervals are enabled.
 - Account upgrade buttons show the same configured labels as the public site.
 - A disabled interval cannot be selected through the API.
@@ -108,7 +117,7 @@ The Enterprise label is the current proposed name for the growing-team package. 
 - No quarterly or installment option is currently offered.
 - A 14-day no-card Pro trial is a future experiment only. Do not advertise or implement it until trial entitlement, expiry, downgrade, abuse prevention and customer messaging are tested.
 - The founding-customer proposal ($10/month or $100/year for the first 25 eligible workspaces, price protected for 12 months) is not active. It requires an approved cohort definition, real availability cap, end date and provider price configuration.
-- Do not display proposed prices on the public site. Public price labels must come from verified live Paddle configuration and remain hidden while checkout is disabled.
+- Proposed prices may be shown publicly only with a clear proposed/not-for-sale disclosure. They must never be represented as live checkout prices or purchase offers.\n- When a paid package is actually approved for sale, its checkout amount must come from verified live Paddle configuration and match the displayed amount exactly.
 
 ### Pricing validation
 

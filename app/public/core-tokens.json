@@ -1,53 +1,33 @@
 {
   "brand": "Core",
-  "version": "5.1",
-  "positioning": "The daily operating system for client work",
+  "version": "5.0",
+  "positioning": "Unified Revenue & Operations OS",
   "tagline": "Everything runs from the Core.",
   "colors": {
-    "cloud": {
-      "hex": "#F4F7FB",
-      "rgb": "244, 247, 251",
-      "role": "Primary light canvas"
+    "obsidianVoid": {
+      "hex": "#090A0C",
+      "rgb": "9, 10, 12",
+      "role": "Primary Dark Canvas & Ink"
     },
-    "white": {
-      "hex": "#FFFFFF",
-      "rgb": "255, 255, 255",
-      "role": "Primary content surfaces"
+    "warmAlabaster": {
+      "hex": "#F8F8F6",
+      "rgb": "248, 248, 246",
+      "role": "Primary Light Editorial Canvas"
     },
-    "ink": {
-      "hex": "#1B2A41",
-      "rgb": "27, 42, 65",
-      "role": "Primary text and dark canvas"
+    "emeraldSignal": {
+      "hex": "#059669",
+      "rgb": "5, 150, 105",
+      "role": "Brand Focal Accent & Active States"
     },
-    "mutedInk": {
-      "hex": "#62738B",
-      "rgb": "98, 115, 139",
-      "role": "Secondary text"
+    "elevatedSlate": {
+      "hex": "#14161B",
+      "rgb": "20, 22, 27",
+      "role": "Dark UI Cards & Modals"
     },
-    "royalBlue": {
-      "hex": "#1745D8",
-      "rgb": "23, 69, 216",
-      "role": "Primary actions, links and active states"
-    },
-    "blueHover": {
-      "hex": "#1238B2",
-      "rgb": "18, 56, 178",
-      "role": "Primary action hover"
-    },
-    "cyan": {
-      "hex": "#12BDB5",
-      "rgb": "18, 189, 181",
-      "role": "Supporting accent and brand gradient"
-    },
-    "softSlate": {
-      "hex": "#EAF0F8",
-      "rgb": "234, 240, 248",
-      "role": "Secondary surfaces and selected states"
-    },
-    "border": {
-      "hex": "#DCE4EF",
-      "rgb": "220, 228, 239",
-      "role": "Structural borders and dividers"
+    "hairlineStone": {
+      "hex": "#E2E1DC",
+      "rgb": "226, 225, 220",
+      "role": "Structural Borders & Dividers"
     }
   },
   "typography": {
