@@ -163,6 +163,7 @@ Paid conversion and revenue are downstream measures. Do not optimize signups or 
 
 - **Free:** useful solo workspace with a clear path to the first outcome.
 - **Pro:** deeper client pipeline, proposals, delivery and money workflows, plus genuinely useful assisted actions.
-- **Studio:** shared team workflows only after collaboration and permissions are implemented and validated.
+- **Enterprise:** a future package for growing teams that need coordinated workspaces, administration and role-aware operating controls. It remains unavailable until those capabilities and commitments are implemented and validated.
+- **Business:** a future package for established organizations with broader operational, reporting, integration and onboarding requirements. It remains unavailable until the scope and delivery model are implemented and validated.
 
 Pricing, free limits and paid packaging require willingness-to-pay tests. Subscription billing remains blocked by existing account, legal, merchant and payment-readiness gates.
