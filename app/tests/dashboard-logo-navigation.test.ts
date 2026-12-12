@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const customerDashboard = readFileSync(
-  new URL("../src/routes/app.tsx", import.meta.url),
+  new URL("../src/routes/app.lazy.tsx", import.meta.url),
   "utf8",
 );
 const blackDashboard = readFileSync(
