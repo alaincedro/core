@@ -38,3 +38,9 @@ test("builds correct pagination for empty, partial and multi-page directories", 
     page: 1, pageSize: BLACK_DIRECTORY_PAGE_SIZE, total: null, totalPages: null,
   });
 });
+
+
+test("Black Admin reports the Pro entitlement readiness gate separately from Paddle configuration", () => {
+  assert.match(black, /proEntitlementsReady/);
+  assert.match(black, /label="Pro entitlements"/);
+});
