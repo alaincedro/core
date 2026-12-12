@@ -35,6 +35,10 @@ export function DataTable<T>({
   const columnSignature = columns.map((column) => column.key).join("|");
 
   useEffect(() => {
+    const columnKeys = columnSignature.split("|").filter(Boolean);
+    setHidden([]);
+    setSort({ key: columnKeys[0] || "", direction: "asc" });
+    setDensity("comfortable");
     if (!preferenceKey) {
       setLoadedPreferenceKey("");
       return;
@@ -48,7 +52,7 @@ export function DataTable<T>({
           sort?: { key?: unknown; direction?: unknown };
           density?: unknown;
         };
-        const allowedKeys = new Set(columnSignature.split("|").filter(Boolean));
+        const allowedKeys = new Set(columnKeys);
         if (Array.isArray(parsed.hidden)) {
           const validHidden = parsed.hidden.filter((key): key is string => typeof key === "string" && allowedKeys.has(key));
           setHidden(validHidden.length >= allowedKeys.size
