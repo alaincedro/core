@@ -176,9 +176,11 @@ export const Route = createFileRoute("/api/guided-setup")({
               .prepare("SELECT state_json AS state,status,version,updated_at AS updatedAt FROM platform_guided_setup WHERE owner_user_id=?")
               .bind(user.id)
               .first<{ state: string; status: string; version: number; updatedAt: string }>();
-            const [accounts, organizations] = await Promise.all([
+            const [accounts, verifiedAccounts, organizations, memberships] = await Promise.all([
               database.prepare("SELECT COUNT(*) AS count FROM users WHERE plan!='demo'").first<{ count: number }>(),
+              database.prepare("SELECT COUNT(*) AS count FROM users WHERE plan!='demo' AND email_verified=1").first<{ count: number }>(),
               database.prepare("SELECT COUNT(*) AS count FROM organizations").first<{ count: number }>(),
+              database.prepare("SELECT COUNT(*) AS count FROM organization_memberships").first<{ count: number }>(),
             ]);
             const events = await database.prepare(
               "SELECT event_type AS eventType,recommendation_key AS recommendationKey,created_at AS createdAt FROM guided_setup_events WHERE scope='platform' AND actor_user_id=? ORDER BY created_at DESC,id DESC LIMIT 10",
@@ -188,7 +190,9 @@ export const Route = createFileRoute("/api/guided-setup")({
               progress: row ? { ...row, state: JSON.parse(row.state) } : null,
               assessment: {
                 accounts: accounts?.count ?? 0,
+                verifiedAccounts: verifiedAccounts?.count ?? 0,
                 organizations: organizations?.count ?? 0,
+                memberships: memberships?.count ?? 0,
               },
               events: events.results ?? [],
             });
@@ -230,6 +234,9 @@ export const Route = createFileRoute("/api/guided-setup")({
               proposals: recordCount(workspaceData, "savedProposals"),
               expenses: recordCount(workspaceData, "expenses"),
               products: recordCount(workspaceData, "digitalProducts"),
+              timeEntries: recordCount(workspaceData, "timeEntries"),
+              scopeChanges: recordCount(workspaceData, "scopeChanges"),
+              payments: recordCount(workspaceData, "paymentRecords"),
             },
             events: events.results ?? [],
           });
