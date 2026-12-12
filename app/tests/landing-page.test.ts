@@ -75,3 +75,9 @@ test("public account creation calls to action respect live registration readines
   assert.match(landing, /registrationEnabled \? "\/account\?mode=register" : "\/account"/);
   assert.doesNotMatch(landing, /href="\/account\?mode=register"/);
 });
+
+test("primary landing page CTAs use sign-in wording when public registration is unavailable", () => {
+  assert.match(landing, /const accountActionLabel = registrationEnabled \? "Create your workspace" : "Sign in to Core"/);
+  assert.match(landing, /registrationEnabled \? "Create workspace" : "Sign in"/);
+  assert.match(landing, /href=\{accountActionHref\}[\\s\\S]*?\{accountActionLabel\}/);
+});
