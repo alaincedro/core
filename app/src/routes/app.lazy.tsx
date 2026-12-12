@@ -2305,7 +2305,7 @@ function Workspace() {
               };
               const weekEnd = addDays(today, 7);
               const openTasks = tasks.filter((task) => !task.done);
-              const leadsDue = leads.filter((lead) => lead.status !== "Won" && lead.status !== "Lost" && lead.nextFollowUp && lead.nextFollowUp <= weekEnd).sort((a, b) => a.nextFollowUp.localeCompare(b.nextFollowUp) || a.name.localeCompare(b.name) || a.id - b.id);
+              const leadsDueCount = leads.filter((lead) => lead.status !== "Won" && lead.status !== "Lost" && lead.nextFollowUp && lead.nextFollowUp <= weekEnd).length;
               const overdueTasks = openTasks.filter((task) => task.due && task.due < today);
               const proposedChanges = scopeChanges.filter((change) => change.status === "Proposed");
               const unpaidProjects = projects.filter((project) => getProjectValue(project) > project.paid);
@@ -2314,6 +2314,7 @@ function Workspace() {
                 today,
                 weekEnd,
                 tasks,
+                leads,
                 projects,
                 scopeChanges,
                 getProjectValue,
@@ -2383,7 +2384,7 @@ function Workspace() {
                       {[
                         { label: "Active projects", value: String(active.length), target: "Projects" },
                         { label: "Open tasks", value: String(openTasks.length), target: "Tasks" },
-                        { label: "Needs attention", value: String(proposedChanges.length + overdueTasks.length + paymentOverdue.length + leadsDue.length), target: leadsDue.length ? "Leads" : proposedChanges.length ? "Scope Control" : overdueTasks.length ? "Tasks" : "Projects" },
+                        { label: "Needs attention", value: String(proposedChanges.length + overdueTasks.length + paymentOverdue.length + leadsDueCount), target: leadsDueCount ? "Leads" : proposedChanges.length ? "Scope Control" : overdueTasks.length ? "Tasks" : "Projects" },
                         { label: "Outstanding", value: money(totalOutstanding, currency), target: "Projects" },
                       ].map((item) => (
                         <button key={item.label} onClick={() => setSection(item.target)} className="fos-card p-5 text-left transition hover:border-[#059669]/40">
@@ -2400,20 +2401,10 @@ function Workspace() {
                           <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#059669]">ACTION QUEUE</p>
                           <h3 className="mt-2 text-xl font-semibold">What needs your attention</h3>
                         </div>
-                        <span className="rounded-full bg-[#F0F0EC] px-3 py-1.5 text-xs font-semibold text-[#62635F]">{actions.length + leadsDue.length} priorities</span>
+                        <span className="rounded-full bg-[#F0F0EC] px-3 py-1.5 text-xs font-semibold text-[#62635F]">{actions.length} priorities</span>
                       </div>
-                      {(actions.length > 0 || leadsDue.length > 0) ? (
+                      {actions.length > 0 ? (
                         <div className="mt-5 divide-y divide-[#E2E1DC]">
-                          {leadsDue.map((lead) => (
-                            <div key={`lead-follow-up-${lead.id}`} className="flex flex-col gap-3 py-4 first:pt-0 sm:flex-row sm:items-center">
-                              <div className="min-w-0 flex-1">
-                                <div className={`text-xs font-bold tracking-[.14em] ${lead.nextFollowUp < today ? "text-[#B45309]" : "text-[#059669]"}`}>{lead.nextFollowUp < today ? "LEAD FOLLOW-UP OVERDUE" : "LEAD FOLLOW-UP THIS WEEK"}</div>
-                                <div className="mt-1 font-semibold text-[#090A0C]">{lead.name}{lead.company ? ` · ${lead.company}` : ""}</div>
-                                <p className="mt-1 text-xs leading-5 text-[#62635F]">Follow up by {lead.nextFollowUp}. {lead.status} opportunity from {lead.source}.</p>
-                              </div>
-                              <button onClick={() => setSection("Leads")} className="fos-primary-button rounded-full px-4 py-2 text-xs font-semibold">Open lead ↗</button>
-                            </div>
-                          ))}
                           {actions.map((item) => (
                             <div key={item.key} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center">
                               <div className="min-w-0 flex-1">
@@ -2422,8 +2413,8 @@ function Workspace() {
                                 <p className="mt-1 text-xs leading-5 text-[#62635F]">{item.detail}</p>
                               </div>
                               <div className="flex shrink-0 flex-wrap gap-2">
-                                {"taskId" in item && item.taskId ? <button onClick={() => setTasks((current) => current.map((task) => task.id === item.taskId ? { ...task, done: true } : task))} className="fos-secondary-button rounded-full px-3 py-2 text-xs font-semibold">Complete</button> : null}
-                                <button onClick={() => setSection(item.target)} className="fos-primary-button rounded-full px-4 py-2 text-xs font-semibold">{item.label} ↗</button>
+                                {"taskId" in item && item.taskId ? <button aria-label={`Mark ${item.title} complete`} onClick={() => setTasks((current) => current.map((task) => task.id === item.taskId ? { ...task, done: true } : task))} className="fos-secondary-button rounded-full px-3 py-2 text-xs font-semibold">Complete</button> : null}
+                                <button aria-label={`Open ${item.leadId ? "lead" : "record"}: ${item.title}`} onClick={() => setSection(item.target)} className="fos-primary-button rounded-full px-4 py-2 text-xs font-semibold">{item.label} ↗</button>
                               </div>
                             </div>
                           ))}
@@ -2438,7 +2429,7 @@ function Workspace() {
                           </div>
                         </div>
                       )}
-                      {(actions.length > 0 || leadsDue.length > 0) && <button onClick={() => setSection(getMyDayQueueTarget(leadsDue.length, actions) || "Tasks")} className="mt-5 text-xs font-semibold text-[#059669]">Open highest-priority work ↗</button>}
+                      {(actions.length > 0 || leadsDueCount > 0) && <button onClick={() => setSection(getMyDayQueueTarget(actions) || "Tasks")} className="mt-5 text-xs font-semibold text-[#059669]">Open highest-priority work ↗</button>}
                     </section>
                     <div className="space-y-5">
                       <section className="fos-card p-5 sm:p-6">
