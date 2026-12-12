@@ -544,7 +544,7 @@ function Index() {
         <div className="mx-auto max-w-3xl">
           <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Start with what matters</p>
           <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Make room for better work.</h2>
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">{accountActionLabel}, bring in the information you need and build a clearer way to move work forward.</p>
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">{registrationEnabled ? "Create your workspace" : "Sign in to Core"} to bring in the information you need and build a clearer way to move work forward.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">{accountActionLabel} <span aria-hidden="true">↗</span></a>
             <a href="/account" className="inline-flex items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-7 py-4 text-sm font-semibold text-[var(--core-color-text-secondary)] transition hover:bg-[var(--core-color-canvas)]">Sign in</a>
