@@ -19,7 +19,8 @@ This roadmap carries forward the existing product, code and decisions. It is not
 - Public account registration is now the default enrollment path, superseding the earlier closed-registration decision. New users create a password, receive a one-time email verification link, and get a personal organization/workspace. Registration fails closed when D1 or email delivery is unavailable. Owner-issued account invitations remain an optional alternative; organization invitations continue to add existing verified accounts to teams. Production email delivery and multi-account isolation remain human acceptance gates.
 - Legal/privacy/terms/refund materials are drafts only and must not be published as final legal policies.
 - No primary customer interviews, paid pilots, validated conversion, or retention evidence has been recorded. Market research so far is desk research.
-- Real multi-account browser acceptance, live proposal email delivery, live billing and complete accessibility testing remain unverified. CI and successful deployment do not replace these tests.
+- Black/customer session separation is deployed (PR #74; deployment #48962695843) and the Black entry page no longer exposes the configured owner email (PR #75; deployment #48962941804). The two-tab browser acceptance matrix remains unverified. `/black` remains reachable by direct URL; Cloudflare Access is not configured.
+- Real multi-account organization browser acceptance, live proposal email delivery, live billing and complete accessibility testing remain unverified. CI and successful deployment do not replace these tests.
 - Production deployment runs automatically on pushes to `main` that change `app/**` or the deployment workflow; it can also be started manually.
 
 ## Execution sequence and gates
@@ -46,6 +47,7 @@ This roadmap carries forward the existing product, code and decisions. It is not
 |---|---|---|---|---|---|---|
 | Q-009 | P0 | Product + Engineering | Replace the generic daily mission with a record-derived My Day action queue | Initial iteration | Priorities are grounded in saved records, explain why they appear, link to source workflows, support safe task completion and show honest empty states | Implemented; regression tests, CI, production build and deployment passed; five-user workflow validation remains open |
 | Q-010 | P0 | Customer Discovery + Product Strategy | Validate whether My Day solves a recurring daily job for direct-client creative professionals | Before expanding scope | Five observed workflows and five unassisted task tests; track repeated use and pilot intent | Human-led research required |
+| Q-011 | P0 | CTO + QA/Security | Verify Black/customer sessions remain independent across two tabs, refreshes, sign-in links, logout and protected APIs | Before treating admin isolation as accepted | Browser test matrix passes for both identities; no cross-session or cross-API access; evidence recorded | Open — PR #74 deployed; runtime acceptance not yet performed |
 | Q-011 | P1 | Product Management + Engineering | Define lightweight opportunity and follow-up data model | After first discovery cycle | Prospect-to-client-to-proposal transition without duplicate entry; migration/export/import tests pass | Planned; not started |
 
 | ID | Priority | Owner | Deliverable | Timebox | Acceptance criterion | Status |

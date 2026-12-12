@@ -28,6 +28,8 @@ The COO coordinates this queue, roadmap, deadlines and dependencies. Specialist 
 | CSV report exports | Product + Engineering | Export leads, clients, projects, tasks, proposals, payments and expenses with formula-injection protection | PR #26 merged; CI and production deployment succeeded |
 | Account registration policy | CTO + QA/Security | Enforce D-010: public signup closed server-side; account UI and status endpoint agree | PR #30 merged; CI and production deployment #48788996230 succeeded; PR #31 adds and passes an explicit production status assertion |
 | Leadership integration | COO | 14-position role charter, decision rights, hand-offs and operating cadence | `PRODUCT_TEAM_AND_MARKET_RESEARCH.md` v2.0 and `MASTER_EXECUTION_ROADMAP.md` |
+| Black/customer session isolation | CTO + QA/Security | Dedicated `core_black_session` and `fos_session` cookies, separate magic-link/verification/logout endpoints, and Black APIs requiring the dedicated owner session | PR #74 merged; production deployment #48962695843 succeeded; browser-level two-account acceptance remains open |
+| Black entry-page identity minimization | Security + Product | Removed hard-coded owner email from the public Black entry page; owner identity remains enforced by server-side configuration | PR #75 merged; production deployment #48962941804 succeeded; URL perimeter restriction remains a separate open control |
 
 ## Design review findings
 
@@ -62,6 +64,10 @@ The 10 December audit found that feature completeness was prioritized over coher
 ## Human escalation boundary
 
 The AI-assisted team cannot complete a merchant identity check, submit personal identity documents, provide tax or payout information, accept legal/provider terms, or make financial commitments on behalf of the business owner. An authorized adult business owner must handle those actions using accurate legal and business information. Do not ask for passwords, identity documents, bank details or secret keys in chat.
+
+## Session-isolation release note — 12 December 2026
+
+PR #74 separated Black and customer session cookies and authentication endpoints. PR #75 removed the configured owner email from the public Black entry page. Both changes are merged and their production deployment workflows succeeded. These are deployment facts, not browser acceptance: the two-tab sign-in, refresh, logout and cross-API isolation matrix remains open. `/black` is still reachable by URL; a Cloudflare Access perimeter is not configured and must not be described as complete.
 
 ## Queue hygiene
 
@@ -118,6 +124,8 @@ The active direction is now documented in `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIV
 
 | P0 | Product + QA/Security | Reconcile the account-registration API with Decision D-010 | Explicit product decision, correct UI/status flags, and tests for verified/unverified accounts | Open — implementation currently permits unverified account access |
 | P1 | Engineering + Cloudflare owner | Provision and bind R2 before implementing durable file attachments | Bucket exists, least-privilege token access, production binding, upload/download authorization and retention tests | Blocked — R2 is disabled and not provisioned |
+| P0 | CTO + QA/Security | Complete Black/customer session isolation acceptance in two browser tabs | Customer and Black sessions survive refresh independently; separate sign-in links work; logging out one leaves the other active; customer cookies cannot access Black APIs; Black cookies cannot authenticate customer APIs | Open — deployment verified; browser/API matrix not yet executed |
+| P0 | Security + Cloudflare owner | Decide and, if approved, configure a company-only perimeter for `/black` and required Black APIs | Access policy and identity provider configured, owner can sign in, customer routes unaffected, and direct API requests remain protected | Open — requires Cloudflare Zero Trust configuration and authorized owner setup |
 | P0 | QA/Security | Complete real two-account organization acceptance | Invitation, role enforcement, workspace isolation, concurrent edits, member removal and recovery verified in browser | Open — not yet performed |
 | P1 | QA/Security + Product Design | Complete rendered accessibility and responsive testing | Keyboard, focus, screen reader, zoom, mobile layouts and WCAG 2.2 AA checks documented | Open — source/CI checks are not rendered acceptance |
 | P1 | Product + Engineering | Add durable scheduled reminders only after delivery architecture is approved | Idempotent scheduling, timezone handling, consent/preferences, retries and email delivery evidence | Open — current notifications are in-app and evaluated while workspace is open |
