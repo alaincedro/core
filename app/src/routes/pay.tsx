@@ -136,7 +136,7 @@ function PaymentLinkPage() {
     <main className="min-h-dvh bg-[#F4F7FB] px-5 py-16 text-[#1B2A41]">
       <div className="mx-auto flex min-h-[70vh] max-w-xl flex-col items-center justify-center text-center">
         <a href="/" aria-label="Core home"><BrandLogo markSize={40} /></a>
-        <div className="mt-10 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#DCE4EF] bg-white text-[#4968E8]">
+        <div className="mt-10 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#DCE4EF] bg-white text-[#1745D8]">
           <span aria-hidden="true">↗</span>
         </div>
         <h1 className="mt-7 text-3xl font-semibold tracking-tight">Secure checkout</h1>
