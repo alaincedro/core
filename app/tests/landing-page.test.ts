@@ -107,3 +107,11 @@ test("mobile navigation includes the same product areas and solution audiences",
   assert.match(landing, /audiences\.map\(\(item\) => \(/);
   assert.match(landing, /max-h-\[75dvh\] w-72/);
 });
+
+
+test("mega menu controls expose popup semantics and audience links land on their matching sections", () => {
+  assert.match(landing, /aria-haspopup="true" aria-controls="core-product-menu"/);
+  assert.match(landing, /aria-haspopup="true" aria-controls="core-solutions-menu"/);
+  assert.match(landing, /href=\{\`#audience-\$\{index \+ 1\}\`\}/);
+  assert.match(landing, /id=\{\`audience-\$\{index \+ 1\}\`\}/);
+});
