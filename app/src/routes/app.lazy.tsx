@@ -118,18 +118,16 @@ function Workspace() {
   }, []);
 
   function setSection(next: string | ((current: string) => string)) {
-    setSectionState((current) => {
-      const requested = typeof next === "function" ? next(current) : next;
-      const resolved = resolveWorkspaceSection(requested);
-      if (typeof window !== "undefined") {
-        window.history.replaceState(
-          window.history.state,
-          "",
-          buildWorkspaceSectionUrl(window.location.href, resolved),
-        );
-      }
-      return resolved;
-    });
+    const requested = typeof next === "function" ? next(section) : next;
+    const resolved = resolveWorkspaceSection(requested);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(
+        window.history.state,
+        "",
+        buildWorkspaceSectionUrl(window.location.href, resolved),
+      );
+    }
+    setSectionState(resolved);
   }
   const [clients, setClients] = useState<Client[]>([]);
   const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
