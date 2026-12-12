@@ -23,7 +23,7 @@
 **Important:** The current workspace API permits cloud access for all verified non-demo accounts. Cloud sync is therefore not a valid Pro-exclusive benefit today. Do not advertise it as one or enable checkout until a safe entitlement model is implemented.
 
 ### Later packages
-Studio, Team, Business and Enterprise must not be advertised as purchasable plans yet. Shared-workspace memberships exist, but package entitlements, role-specific restrictions, administration, support commitments and customer willingness to pay require further implementation and validation. Do not advertise seat counts or feature limits until the server enforces them.
+Enterprise and Business are the two named future package previews. Do not introduce separate Studio or Team subscriptions without a deliberate product decision. Neither future package may be advertised as purchasable yet. Shared-workspace memberships exist, but package entitlements, role-specific restrictions, administration, support commitments and customer willingness to pay require further implementation and validation. Do not advertise seat counts or feature limits until the server enforces them.
 
 ## 2. Billing intervals
 
