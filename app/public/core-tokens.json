@@ -1,76 +1,49 @@
 {
   "brand": "Core",
-  "version": "5.1",
-  "positioning": "The daily operating system for client work",
+  "version": "5.0",
+  "positioning": "The unified revenue and operations workspace",
   "tagline": "Everything runs from the Core.",
   "colors": {
-    "cloud": {
-      "hex": "#F4F7FB",
-      "rgb": "244, 247, 251",
+    "obsidianVoid": {
+      "hex": "#090A0C",
+      "role": "Primary text and dark surfaces"
+    },
+    "warmAlabaster": {
+      "hex": "#F8F8F6",
       "role": "Primary light canvas"
+    },
+    "elevatedSlate": {
+      "hex": "#14161B",
+      "role": "Elevated dark surfaces"
+    },
+    "hairlineStone": {
+      "hex": "#E2E1DC",
+      "role": "Borders and dividers"
+    },
+    "emeraldSignal": {
+      "hex": "#059669",
+      "role": "Primary brand accent and actions"
+    },
+    "emeraldHover": {
+      "hex": "#047857",
+      "role": "Primary action hover"
+    },
+    "muted": {
+      "hex": "#62635F",
+      "role": "Secondary text"
     },
     "white": {
       "hex": "#FFFFFF",
-      "rgb": "255, 255, 255",
-      "role": "Primary content surfaces"
+      "role": "Content surfaces"
     },
-    "ink": {
-      "hex": "#1B2A41",
-      "rgb": "27, 42, 65",
-      "role": "Primary text and dark canvas"
-    },
-    "mutedInk": {
-      "hex": "#62738B",
-      "rgb": "98, 115, 139",
-      "role": "Secondary text"
-    },
-    "royalBlue": {
-      "hex": "#1745D8",
-      "rgb": "23, 69, 216",
-      "role": "Primary actions, links and active states"
-    },
-    "blueHover": {
-      "hex": "#1238B2",
-      "rgb": "18, 56, 178",
-      "role": "Primary action hover"
-    },
-    "cyan": {
-      "hex": "#12BDB5",
-      "rgb": "18, 189, 181",
-      "role": "Supporting accent and brand gradient"
-    },
-    "softSlate": {
-      "hex": "#EAF0F8",
-      "rgb": "234, 240, 248",
-      "role": "Secondary surfaces and selected states"
-    },
-    "border": {
-      "hex": "#DCE4EF",
-      "rgb": "220, 228, 239",
-      "role": "Structural borders and dividers"
+    "softSurface": {
+      "hex": "#F0F0EC",
+      "role": "Quiet secondary surfaces"
     }
   },
   "typography": {
-    "primaryFont": {
-      "family": "Archivo",
-      "tracking": "-0.035em",
-      "weights": [
-        400,
-        500,
-        600,
-        700
-      ]
-    },
-    "tabularMetrics": {
-      "family": "JetBrains Mono",
-      "features": [
-        "tnum",
-        "zero"
-      ],
-      "weights": [
-        400,
-        500
-      ]
-    }
-  }
+    "primary": "Archivo",
+    "monospace": "JetBrains Mono"
+  },
+  "usage": "Use emerald sparingly for primary actions, key links and meaningful highlights. Keep most surfaces warm alabaster or white, text obsidian, and borders hairline stone. Do not introduce a competing accent palette."
 }
