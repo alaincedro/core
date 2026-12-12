@@ -154,18 +154,18 @@ Black is the private platform-owner control room at `/black`. It has its own own
 ### Administration sections
 
 - **Overview:** account, verification, organization, workspace and session totals. Metrics that depend on optional services must fail independently and must not block the rest of the console.
-- **Accounts:** search the most recently created account records and inspect email verification, plan, organization count, session count and workspace update metadata. This is not a customer-content viewer.
-- **Organizations:** inspect organization name, type, owner, member count and workspace update metadata. Do not open private workspace records from this directory.
+- **Accounts:** search the complete non-demo account directory and browse it in server-side pages of 50. Inspect email verification, plan, organization count, session count and workspace update metadata. Search spans the full directory, not just the visible page. This is not a customer-content viewer.
+- **Organizations:** search and browse the complete organization directory in server-side pages of 50. Inspect organization name, type, owner, member count and workspace update metadata. Search spans all pages. Do not open private workspace records from this directory.
 - **Product inventory:** review every tracked capability, its release state, its limitations and the workspace area where the customer manages it.
 - **Platform guide:** understand the product lifecycle, present capabilities, planned end state, data boundaries and development sequence.
 - **Operations & releases:** review production boundaries, quality gates, deployment requirements, integration acceptance and operational ownership.
 
 ### Safe administrative procedure
 
-1. Open `/black` and sign in on the dedicated Black login screen using the verified platform-owner account.
+1. Open `/black`, enter the preconfigured owner email and request a one-time sign-in link. Complete email verification first if the account has not yet been verified.
 2. The login screen authenticates the owner account and then checks the server-side Black owner authorization. No separate access-request workflow is part of normal owner sign-in.
 3. Review Overview for account and organization trends. Treat unavailable optional metrics as partial service degradation, not as proof that all of Black is unavailable.
-4. Use Accounts and Organizations for platform identity and membership metadata; private customer workspace records remain tenant-isolated.
+4. Use Accounts and Organizations to search and page through all platform identity and membership metadata; private customer workspace records remain tenant-isolated.
 5. Manage organization invitations inside the relevant customer workspace; Black does not manage account invitations.
 6. Review Capabilities before describing a feature as available to customers.
 7. Review Roadmap & operations before deployment or integration announcements.
