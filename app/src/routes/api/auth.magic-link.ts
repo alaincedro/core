@@ -32,15 +32,16 @@ export const Route = createFileRoute("/api/auth/magic-link")({
             .BLACK_OWNER_EMAIL?.trim().toLowerCase();
           const user = await findUserByEmail(email);
 
-          // Keep responses indistinguishable for unknown, non-owner and demo accounts.
-          if (!ownerEmail || email !== ownerEmail || !user || user.plan === "demo") {
+          // Preserve passwordless sign-in for regular verified accounts. Only the
+          // configured Black owner may use this endpoint to trigger first-time verification.
+          if (!user || user.plan === "demo") {
             return json({
               ok: true,
-              message: "If this is the platform-owner address, a secure email link has been sent.",
+              message: "If this email belongs to a verified account, a sign-in link has been sent.",
             });
           }
 
-          if (!user.email_verified) {
+          if (!user.email_verified && ownerEmail && email === ownerEmail) {
             const token = await issueEmailToken(user.id, "verify", 24 * 60 * 60);
             const link = `${new URL(request.url).origin}/account?verify=${encodeURIComponent(token)}&next=%2Fblack`;
             const sent = await sendAccountEmail(
@@ -53,6 +54,10 @@ export const Route = createFileRoute("/api/auth/magic-link")({
               return json({ error: "We could not send the verification email. Email delivery is not configured or is temporarily unavailable." }, 503);
             }
             return json({ ok: true, message: "A verification link has been sent to the platform-owner inbox. Verify once, and Black will open automatically." });
+          }
+
+          if (!user.email_verified) {
+            return json({ ok: true, message: "If this email belongs to a verified account, a sign-in link has been sent." });
           }
 
           const token = await issueMagicLink(user.id);
