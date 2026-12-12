@@ -41,6 +41,7 @@ function Pricing() {
             <a href="/product" className="hover:text-[var(--core-color-text-primary)]">Product</a>
             <a href="/solutions" className="hover:text-[var(--core-color-text-primary)]">Solutions</a>
             <a href="/resources" className="hover:text-[var(--core-color-text-primary)]">Resources</a>
+            <a href="/about" className="hover:text-[var(--core-color-text-primary)]">Company</a>
             <a href="/pricing" aria-current="page" className="text-[var(--core-color-accent-hover)]">Pricing</a>
           </nav>
           <details className="relative md:hidden">
@@ -49,6 +50,7 @@ function Pricing() {
               <a href="/product" className="rounded-xl px-3 py-2.5 text-sm hover:bg-[var(--core-color-surface-muted)]">Product</a>
               <a href="/solutions" className="rounded-xl px-3 py-2.5 text-sm hover:bg-[var(--core-color-surface-muted)]">Solutions</a>
               <a href="/resources" className="rounded-xl px-3 py-2.5 text-sm hover:bg-[var(--core-color-surface-muted)]">Resources</a>
+              <a href="/about" className="rounded-xl px-3 py-2.5 text-sm hover:bg-[var(--core-color-surface-muted)]">Company</a>
               <a href="/pricing" className="rounded-xl px-3 py-2.5 text-sm hover:bg-[var(--core-color-surface-muted)]">Pricing</a>
               <a href="/account" className="rounded-xl px-3 py-2.5 text-sm hover:bg-[var(--core-color-surface-muted)]">Sign in</a>
             </nav>
