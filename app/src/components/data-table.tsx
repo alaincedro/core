@@ -35,6 +35,7 @@ export function DataTable<T>({
   const [density, setDensity] = useState<"compact" | "comfortable">("comfortable");
   const [loadedPreferenceKey, setLoadedPreferenceKey] = useState<string | null>(null);
   const columnSignature = columns.map((column) => column.key).join("|");
+  const preferenceIdentity = (preferenceKey || "") + ":" + columnSignature;
 
   useEffect(() => {
     const columnKeys = columnSignature.split("|").filter(Boolean);
@@ -44,7 +45,7 @@ export function DataTable<T>({
     setSort({ key: columnKeys[0] || "", direction: "asc" });
     setDensity("comfortable");
     if (!preferenceKey) {
-      setLoadedPreferenceKey("");
+      setLoadedPreferenceKey(preferenceIdentity);
       return;
     }
     setLoadedPreferenceKey(null);
@@ -74,17 +75,17 @@ export function DataTable<T>({
     } catch {
       // Preferences are optional. A malformed or unavailable local setting must not block the table.
     }
-    setLoadedPreferenceKey(preferenceKey);
-  }, [preferenceKey, columnSignature]);
+    setLoadedPreferenceKey(preferenceIdentity);
+  }, [preferenceIdentity, preferenceKey]);
 
   useEffect(() => {
-    if (!preferenceKey || loadedPreferenceKey !== preferenceKey) return;
+    if (!preferenceKey || loadedPreferenceKey !== preferenceIdentity) return;
     try {
       window.localStorage.setItem("core:data-table:" + preferenceKey, JSON.stringify({ hidden, sort, density }));
     } catch {
       // The table remains fully usable when browser storage is unavailable.
     }
-  }, [density, hidden, loadedPreferenceKey, preferenceKey, sort]);
+  }, [density, hidden, loadedPreferenceKey, preferenceIdentity, preferenceKey, sort]);
 
   const visibleColumns = columns.filter((column) => !hidden.includes(column.key));
   const filteredRows = useMemo(
