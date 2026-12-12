@@ -50,3 +50,13 @@ test("landing page primary CTAs use high-contrast semantic button tokens", () =>
   assert.ok(contrast("047857", "FFFFFF") >= 4.5);
   assert.ok(contrast("090A0C", "FFFFFF") >= 4.5);
 });
+
+
+test("public pricing only advertises the current Free and Pro model with truthful checkout gates", () => {
+  assert.match(landing, /id="pricing"/);
+  assert.match(landing, /Always free/);
+  assert.match(landing, /Account-based cloud workspace and sync/);
+  assert.match(landing, /Not yet available/);
+  assert.match(landing, /paid checkout is not enabled yet/i);
+  assert.match(landing, /Team and enterprise packages will be introduced only when shared-workspace permissions/i);
+});
