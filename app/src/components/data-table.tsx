@@ -38,6 +38,8 @@ export function DataTable<T>({
 
   useEffect(() => {
     const columnKeys = columnSignature.split("|").filter(Boolean);
+    setQuery("");
+    setPage(0);
     setHidden([]);
     setSort({ key: columnKeys[0] || "", direction: "asc" });
     setDensity("comfortable");
