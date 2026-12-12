@@ -35,24 +35,25 @@ export const Route = createFileRoute("/api/organizations")({
           // A personal organization is created lazily for accounts registered after
           // the organization migration was deployed.
           const personalId = `org_${crypto.randomUUID().replace(/-/g, "")}`;
-          await database
-            .prepare(
-              "INSERT OR IGNORE INTO organizations (id,name,organization_type,created_by,is_personal) SELECT ?, 'Personal workspace', 'personal', ?, 1 WHERE NOT EXISTS (SELECT 1 FROM organizations WHERE created_by=? AND is_personal=1)",
-            )
-            .bind(personalId, user.id, user.id)
-            .run();
-          await database
-            .prepare(
-              "INSERT OR IGNORE INTO organization_memberships (id,organization_id,user_id,role) SELECT ?, id, ?, 'owner' FROM organizations WHERE created_by=? AND is_personal=1",
-            )
-            .bind(`mem_${crypto.randomUUID().replace(/-/g, "")}`, user.id, user.id)
-            .run();
-          await database
-            .prepare(
-              "INSERT OR IGNORE INTO organization_workspaces (organization_id,data_json,version,updated_at) SELECT o.id,w.data_json,COALESCE(w.version,1),COALESCE(w.updated_at,datetime('now')) FROM organizations o JOIN workspaces w ON w.user_id=o.created_by WHERE o.created_by=? AND o.is_personal=1",
-            )
-            .bind(user.id)
-            .run();
+          // D1 batch runs these dependent bootstrap statements in order as one
+          // transaction, reducing first-load setup to one database round trip.
+          await database.batch([
+            database
+              .prepare(
+                "INSERT OR IGNORE INTO organizations (id,name,organization_type,created_by,is_personal) SELECT ?, 'Personal workspace', 'personal', ?, 1 WHERE NOT EXISTS (SELECT 1 FROM organizations WHERE created_by=? AND is_personal=1)",
+              )
+              .bind(personalId, user.id, user.id),
+            database
+              .prepare(
+                "INSERT OR IGNORE INTO organization_memberships (id,organization_id,user_id,role) SELECT ?, id, ?, 'owner' FROM organizations WHERE created_by=? AND is_personal=1",
+              )
+              .bind(`mem_${crypto.randomUUID().replace(/-/g, "")}`, user.id, user.id),
+            database
+              .prepare(
+                "INSERT OR IGNORE INTO organization_workspaces (organization_id,data_json,version,updated_at) SELECT o.id,w.data_json,COALESCE(w.version,1),COALESCE(w.updated_at,datetime('now')) FROM organizations o JOIN workspaces w ON w.user_id=o.created_by WHERE o.created_by=? AND o.is_personal=1",
+              )
+              .bind(user.id),
+          ]);
 
           const result = await database
             .prepare(
