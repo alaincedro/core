@@ -4,6 +4,7 @@ export type MyDayTask = {
   projectId: number | null;
   due: string;
   done: boolean;
+  priority?: "Low" | "Normal" | "High" | "Urgent";
 };
 
 export type MyDayProject = {
@@ -59,21 +60,43 @@ export function buildMyDayActions({
   getProjectValue,
   formatMoney,
 }: BuildMyDayActionsInput): MyDayAction[] {
+  const priorityRank: Record<NonNullable<MyDayTask["priority"]>, number> = {
+    Urgent: 0,
+    High: 1,
+    Normal: 2,
+    Low: 3,
+  };
+  const compareTasks = (a: MyDayTask, b: MyDayTask) =>
+    (priorityRank[a.priority || "Normal"] - priorityRank[b.priority || "Normal"]) ||
+    (a.due || "9999-12-31").localeCompare(b.due || "9999-12-31") ||
+    a.title.localeCompare(b.title) ||
+    a.id - b.id;
   const openTasks = tasks.filter((task) => !task.done);
-  const overdueTasks = openTasks.filter((task) => task.due && task.due < today);
-  const todayTasks = openTasks.filter((task) => task.due === today);
-  const proposedChanges = scopeChanges.filter((change) => change.status === "Proposed");
-  const unpaidProjects = projects.filter((project) => getProjectValue(project) > project.paid);
+  const overdueTasks = openTasks.filter((task) => task.due && task.due < today).sort(compareTasks);
+  const todayTasks = openTasks.filter((task) => task.due === today).sort(compareTasks);
+  const proposedChanges = scopeChanges
+    .filter((change) => change.status === "Proposed")
+    .sort((a, b) => a.id - b.id);
+  const unpaidProjects = projects
+    .filter((project) => getProjectValue(project) > project.paid)
+    .sort((a, b) =>
+      (a.paymentDue || "9999-12-31").localeCompare(b.paymentDue || "9999-12-31") ||
+      (getProjectValue(b) - b.paid) - (getProjectValue(a) - a.paid) ||
+      a.name.localeCompare(b.name) ||
+      a.id - b.id,
+    );
   const paymentOverdue = unpaidProjects.filter(
     (project) => project.paymentDue && project.paymentDue < today,
   );
-  const upcomingProjects = projects.filter(
-    (project) =>
-      project.status !== "Completed" &&
-      project.due &&
-      project.due >= today &&
-      project.due <= weekEnd,
-  );
+  const upcomingProjects = projects
+    .filter(
+      (project) =>
+        project.status !== "Completed" &&
+        project.due &&
+        project.due >= today &&
+        project.due <= weekEnd,
+    )
+    .sort((a, b) => a.due.localeCompare(b.due) || a.name.localeCompare(b.name) || a.id - b.id);
   const projectName = (projectId: number | null) =>
     projects.find((project) => project.id === projectId)?.name || "Unlinked task";
 
@@ -140,6 +163,7 @@ export function buildMyDayActions({
     ...openTasks
       .filter((task) => !task.due || task.due > today)
       .filter((task) => !todayTasks.some((item) => item.id === task.id))
+      .sort(compareTasks)
       .map((task) => ({
         key: `later-${task.id}`,
         eyebrow: "NEXT TASK",
