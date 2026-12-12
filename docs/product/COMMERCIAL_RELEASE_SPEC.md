@@ -1,0 +1,87 @@
+# CORE — Commercial and Pricing Release Specification
+
+**Status:** Implementation in progress; paid release remains gated by merchant, legal and owner acceptance.  
+**Product model:** Free + Pro at initial release.  
+**Scope:** Public pricing experience, account upgrade flow, subscription lifecycle and billing administration.
+
+## 1. Launch packages
+
+### Free
+- No subscription fee.
+- Private/local workspace.
+- Core customer, client, proposal, quotation, project, task, time and pricing workflows that are already available.
+- Local export and restore.
+- No promise of cross-device cloud synchronization.
+
+### Pro
+- Everything in Free.
+- Account-based cloud workspace and synchronization.
+- Monthly or annual subscription.
+- Subscription management through the payment provider's customer portal.
+- Access is activated or changed only after a verified provider webhook is processed.
+
+### Later packages
+Studio, Team, Business and Enterprise must not be advertised as purchasable plans yet. Shared-workspace memberships exist, but package entitlements, role-specific restrictions, administration, support commitments and customer willingness to pay require further implementation and validation. Do not advertise seat counts or feature limits until the server enforces them.
+
+## 2. Billing intervals
+
+- Monthly Pro: supported by the current checkout API when its live Paddle price ID is configured.
+- Annual Pro: supported by the current checkout API when its live Paddle price ID is configured.
+- Quarterly billing: not offered; the current checkout API does not support it.
+- Discounts, trials, coupons and installment arrangements are not advertised until they are configured and tested with the provider.
+
+## 3. Price display
+
+The public site and signed-in account page read price labels from the public system-status endpoint. The endpoint returns labels only when the corresponding live billing interval is enabled.
+
+Optional Cloudflare Worker environment variables:
+- `PADDLE_PRO_MONTHLY_DISPLAY_PRICE`
+- `PADDLE_PRO_YEARLY_DISPLAY_PRICE`
+
+These are display labels only, not Paddle identifiers or payment configuration. They must exactly match the corresponding Paddle product/price, currency and billing interval. Never derive a displayed amount from an opaque price ID. If no label is configured, the interface may say “Price at checkout”; if checkout is disabled, it must say it is not yet available. Do not invent or hardcode a live price.
+
+## 4. Customer journey
+
+1. Visitor reviews the Free and Pro differences on the public landing page.
+2. Visitor creates an account only when public registration is enabled, or signs in to an existing account.
+3. Signed-in Free user chooses an enabled monthly or annual Pro option.
+4. Server creates a Paddle transaction and validates the returned checkout destination.
+5. Provider checkout collects payment.
+6. The signed webhook is queued, verified and processed.
+7. Pro access changes only after provider confirmation.
+8. Customer can view subscription status and open the provider portal.
+9. Cancellation, pause, payment failure and refund states must be accurately reflected; a browser return URL or checkout-completed event alone never grants access.
+
+## 5. Truthful product claims
+
+- Core records payments; it does not process payments from a user's customers.
+- Pro cloud synchronization must be described only as available when the account and storage infrastructure are configured and tested.
+- Do not claim background notifications, automatic email reminders, legally binding e-signatures, certified tax invoices, or durable private file storage unless the relevant capability is implemented and verified.
+- Do not claim a team-seat allowance, advanced role-based access, dedicated support or enterprise customization until those commitments are operational.
+
+## 6. Release gates
+
+Paid checkout remains disabled until all are true:
+- The authorized adult business owner confirms seller eligibility and completes merchant onboarding using accurate legal/business information.
+- Paddle approves the live website and product.
+- Final Terms, Privacy Policy, cancellation/refund policy and support contact are reviewed and approved by the authorized owner and appropriate legal reviewer.
+- Live product/price IDs, API key, client token, webhook secret and default payment link are configured in the hosting secret manager.
+- Sandbox checkout, signed webhook, idempotency, subscription status, cancellation, failure, customer portal and refund/cancellation handling pass.
+- One controlled live transaction and its refund/cancellation path are completed by the authorized owner.
+- Finance confirms fees, payout route/timing, tax handling and reconciliation.
+- Account registration, email verification and recovery are confirmed in production.
+- Production rollback and monitoring are ready.
+
+An assistant or automated workflow must not complete merchant identity verification, accept legal/provider terms, submit personal documents, supply payout information or make financial commitments for the owner.
+
+## 7. Acceptance tests
+
+- Public pricing accurately shows Free and Pro, and no unavailable future package as purchasable.
+- Monthly and annual labels appear only when their corresponding live checkout intervals are enabled.
+- Account upgrade buttons show the same configured labels as the public site.
+- A disabled interval cannot be selected through the API.
+- Checkout never grants access before a valid provider webhook.
+- Duplicate and out-of-order webhooks do not corrupt entitlement state.
+- Cancellation and payment failure remove or restrict paid access according to provider state.
+- Customer portal opens only for an authenticated account with a valid subscription.
+- Existing Free/local work remains accessible when billing or account services are unavailable.
