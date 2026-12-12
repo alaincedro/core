@@ -104,7 +104,7 @@ test("desktop mega menus expose real product capabilities and audience destinati
 test("mobile navigation includes the same product areas and solution audiences", () => {
   assert.match(landing, /aria-label="Mobile main navigation"/);
   assert.match(landing, /platformAreas\.map\(\(area\) => \(/);
-  assert.match(landing, /audiences\.map\(\(item\) => \(/);
+  assert.match(landing, /audiences\.map\(\(item, index\) => \(/);
   assert.match(landing, /max-h-\[75dvh\] w-72/);
 });
 
