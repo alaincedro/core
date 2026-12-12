@@ -7,6 +7,15 @@ export type MyDayTask = {
   priority?: "Low" | "Normal" | "High" | "Urgent";
 };
 
+export type MyDayLead = {
+  id: number;
+  name: string;
+  company?: string;
+  status: string;
+  source: string;
+  nextFollowUp: string;
+};
+
 export type MyDayProject = {
   id: number;
   name: string;
@@ -34,12 +43,14 @@ export type MyDayAction = {
   label: string;
   tone: "attention" | "today" | "normal";
   taskId?: number;
+  leadId?: number;
 };
 
 type BuildMyDayActionsInput = {
   today: string;
   weekEnd: string;
   tasks: MyDayTask[];
+  leads?: MyDayLead[];
   projects: MyDayProject[];
   scopeChanges: MyDayScopeChange[];
   getProjectValue: (project: MyDayProject) => number;
@@ -55,6 +66,7 @@ export function buildMyDayActions({
   today,
   weekEnd,
   tasks,
+  leads = [],
   projects,
   scopeChanges,
   getProjectValue,
@@ -71,6 +83,12 @@ export function buildMyDayActions({
     (a.due || "9999-12-31").localeCompare(b.due || "9999-12-31") ||
     a.id - b.id;
   const openTasks = tasks.filter((task) => !task.done);
+  const overdueLeads = leads
+    .filter((lead) => lead.status !== "Won" && lead.status !== "Lost" && lead.nextFollowUp && lead.nextFollowUp < today)
+    .sort((a, b) => a.nextFollowUp.localeCompare(b.nextFollowUp) || a.name.localeCompare(b.name) || a.id - b.id);
+  const upcomingLeads = leads
+    .filter((lead) => lead.status !== "Won" && lead.status !== "Lost" && lead.nextFollowUp && lead.nextFollowUp >= today && lead.nextFollowUp <= weekEnd)
+    .sort((a, b) => a.nextFollowUp.localeCompare(b.nextFollowUp) || a.name.localeCompare(b.name) || a.id - b.id);
   const overdueTasks = openTasks.filter((task) => task.due && task.due < today).sort(compareTasks);
   const todayTasks = openTasks.filter((task) => task.due === today).sort(compareTasks);
   const proposedChanges = scopeChanges
@@ -110,6 +128,16 @@ export function buildMyDayActions({
       label: "Review change",
       tone: "attention" as const,
     })),
+    ...overdueLeads.map((lead) => ({
+      key: `lead-overdue-${lead.id}`,
+      eyebrow: "LEAD FOLLOW-UP OVERDUE",
+      title: lead.name + (lead.company ? ` · ${lead.company}` : ""),
+      detail: `Follow up by ${lead.nextFollowUp}. ${lead.status} opportunity from ${lead.source}.`,
+      target: "Leads",
+      label: "Open lead",
+      tone: "attention" as const,
+      leadId: lead.id,
+    })),
     ...overdueTasks.map((task) => ({
       key: `task-${task.id}`,
       eyebrow: "OVERDUE TASK",
@@ -129,6 +157,16 @@ export function buildMyDayActions({
       label: "Open task",
       tone: "today" as const,
       taskId: task.id,
+    })),
+    ...upcomingLeads.map((lead) => ({
+      key: `lead-upcoming-${lead.id}`,
+      eyebrow: "LEAD FOLLOW-UP THIS WEEK",
+      title: lead.name + (lead.company ? ` · ${lead.company}` : ""),
+      detail: `Follow up by ${lead.nextFollowUp}. ${lead.status} opportunity from ${lead.source}.`,
+      target: "Leads",
+      label: "Open lead",
+      tone: "today" as const,
+      leadId: lead.id,
     })),
     ...paymentOverdue.map((project) => ({
       key: `payment-${project.id}`,
@@ -177,7 +215,6 @@ export function buildMyDayActions({
 }
 
 /** Route the My Day queue shortcut to the highest-priority visible work. */
-export function getMyDayQueueTarget(leadsDueCount: number, actions: MyDayAction[]): string | null {
-  if (leadsDueCount > 0) return "Leads";
+export function getMyDayQueueTarget(actions: MyDayAction[]): string | null {
   return actions[0]?.target ?? null;
 }
