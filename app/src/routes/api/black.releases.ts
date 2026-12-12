@@ -32,7 +32,25 @@ async function validSignature(secret: string, timestamp: string, rawBody: string
   return crypto.subtle.verify("HMAC", key, supplied, new TextEncoder().encode(`${timestamp}.${rawBody}`));
 }
 
-async function readBodyLimited(request: Request): Promise<string | null> {\n  const reader = request.body?.getReader();\n  if (!reader) return "";\n  const chunks: Uint8Array[] = [];\n  let total = 0;\n  while (true) {\n    const { done, value } = await reader.read();\n    if (done) break;\n    total += value.byteLength;\n    if (total > 8192) { await reader.cancel(); return null; }\n    chunks.push(value);\n  }\n  const bytes = new Uint8Array(total);\n  let offset = 0;\n  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }\n  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { return null; }\n}\n\nfunction validPayload(value: unknown): value is ReleasePayload {
+async function readBodyLimited(request: Request): Promise<string | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > 8192) { await reader.cancel(); return null; }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { return null; }
+}
+
+function validPayload(value: unknown): value is ReleasePayload {
   if (!value || typeof value !== "object") return false;
   const p = value as Record<string, unknown>;
   return Number.isSafeInteger(p.run_id) && Number(p.run_id) > 0
