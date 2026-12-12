@@ -14,13 +14,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Keep client relationships, proposals, projects, delivery and payment records connected. See what needs attention today and move each engagement forward.",
+          "The unified revenue and operations workspace for client relationships, proposals, projects, delivery and daily business visibility.",
       },
       { property: "og:title", content: "Core — Everything runs from the Core." },
       {
         property: "og:description",
         content:
-          "From the first enquiry to the final delivery, keep the client, scope, work and money records connected with Core.",
+          "Everything runs from the Core. Connect the work, revenue and operations that keep your business moving.",
       },
       { property: "og:type", content: "website" },
     ],
