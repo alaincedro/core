@@ -175,3 +175,9 @@ export function buildMyDayActions({
       })),
   ].slice(0, 8);
 }
+
+/** Route the My Day queue shortcut to the highest-priority visible work. */
+export function getMyDayQueueTarget(leadsDueCount: number, actions: MyDayAction[]): string | null {
+  if (leadsDueCount > 0) return "Leads";
+  return actions[0]?.target ?? null;
+}
