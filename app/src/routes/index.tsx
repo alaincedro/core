@@ -158,33 +158,33 @@ const faqs = [
 
 function Index() {
   return (
-    <main className="min-h-dvh overflow-hidden bg-white text-[#090A0C]">
-      <header className="sticky top-0 z-40 border-b border-[#E2E1DC] bg-white/95 backdrop-blur-xl">
+    <main className="min-h-dvh overflow-hidden bg-[var(--core-color-surface)] text-[var(--core-color-text-primary)]">
+      <header className="sticky top-0 z-40 border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)]/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8 lg:px-10">
           <a href="/" aria-label="Core home" className="shrink-0 transition-opacity hover:opacity-80">
             <BrandLogo markSize={38} />
           </a>
-          <nav className="hidden items-center gap-8 text-[13px] font-semibold text-[#62635F] lg:flex" aria-label="Main navigation">
-            <a href="#platform" className="transition hover:text-[#090A0C]">Platform</a>
-            <a href="#workflow" className="transition hover:text-[#090A0C]">How it works</a>
-            <a href="#who-its-for" className="transition hover:text-[#090A0C]">Who it’s for</a>
-            <a href="/resources" className="transition hover:text-[#090A0C]">Resources</a>
-            <a href="#questions" className="transition hover:text-[#090A0C]">FAQ</a>
+          <nav className="hidden items-center gap-8 text-[13px] font-semibold text-[var(--core-color-text-secondary)] lg:flex" aria-label="Main navigation">
+            <a href="#platform" className="transition hover:text-[var(--core-color-text-primary)]">Platform</a>
+            <a href="#workflow" className="transition hover:text-[var(--core-color-text-primary)]">How it works</a>
+            <a href="#who-its-for" className="transition hover:text-[var(--core-color-text-primary)]">Who it’s for</a>
+            <a href="/resources" className="transition hover:text-[var(--core-color-text-primary)]">Resources</a>
+            <a href="#questions" className="transition hover:text-[var(--core-color-text-primary)]">FAQ</a>
           </nav>
           <details className="relative lg:hidden">
-            <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-[#E2E1DC] px-3.5 text-xs font-semibold text-[#30332F] marker:hidden">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-[var(--core-color-border-default)] px-3.5 text-xs font-semibold text-[#30332F] marker:hidden">
               Explore <span aria-hidden="true">⌄</span>
             </summary>
-            <nav aria-label="Mobile main navigation" className="absolute right-0 top-full z-50 mt-2 grid w-52 gap-1 rounded-2xl border border-[#E2E1DC] bg-white p-2 shadow-xl">
-              <a href="#platform" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">Platform</a>
-              <a href="#workflow" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">How it works</a>
-              <a href="#who-its-for" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">Who it’s for</a>
-              <a href="/resources" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">Resources</a>
-              <a href="#questions" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8F8F6]">FAQ</a>
+            <nav aria-label="Mobile main navigation" className="absolute right-0 top-full z-50 mt-2 grid w-52 gap-1 rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-2 shadow-xl">
+              <a href="#platform" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">Platform</a>
+              <a href="#workflow" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">How it works</a>
+              <a href="#who-its-for" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">Who it’s for</a>
+              <a href="/resources" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">Resources</a>
+              <a href="#questions" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">FAQ</a>
             </nav>
           </details>
           <div className="flex items-center gap-3">
-            <a href="/account" className="hidden px-3 py-2 text-[13px] font-semibold text-[#62635F] transition hover:text-[#090A0C] sm:inline-flex">Sign in</a>
+            <a href="/account" className="hidden px-3 py-2 text-[13px] font-semibold text-[var(--core-color-text-secondary)] transition hover:text-[var(--core-color-text-primary)] sm:inline-flex">Sign in</a>
             <a href="/account?mode=register" className="fos-primary-button inline-flex items-center gap-2 rounded-full px-5 py-3 text-[13px] font-bold">
               Create workspace <span aria-hidden="true">↗</span>
             </a>
@@ -192,73 +192,73 @@ function Index() {
         </div>
       </header>
 
-      <section className="relative isolate overflow-hidden bg-[#090A0C] text-white">
-        <div className="pointer-events-none absolute -right-40 -top-48 h-[34rem] w-[34rem] rounded-full bg-[#059669]/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-72 left-[28%] h-[36rem] w-[36rem] rounded-full bg-[#059669]/10 blur-3xl" />
+      <section className="relative isolate overflow-hidden bg-[var(--core-obsidian-void)] text-[var(--core-color-text-inverse)]">
+        <div className="pointer-events-none absolute -right-40 -top-48 h-[34rem] w-[34rem] rounded-full bg-[var(--core-color-accent)]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-72 left-[28%] h-[36rem] w-[36rem] rounded-full bg-[var(--core-color-accent)]/10 blur-3xl" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-16 sm:px-8 sm:pb-24 sm:pt-20 lg:grid-cols-[.92fr_1.08fr] lg:px-10 lg:pb-28 lg:pt-24">
           <div className="max-w-2xl">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.06] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[.18em] text-[#A7E4CC]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[var(--core-color-surface)]/[.06] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[.18em] text-[#A7E4CC]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--core-color-accent)]" />
               A connected workspace for growing teams
             </div>
             <h1 className="max-w-2xl text-[2.8rem] font-semibold leading-[1.04] tracking-[-.055em] sm:text-6xl lg:text-[4.35rem]">
               Run your work.
               <br />
-              <span className="text-[#059669]">Not around it.</span>
+              <span className="text-[var(--core-color-accent)]">Not around it.</span>
             </h1>
             <p className="mt-7 max-w-xl text-base leading-8 text-[#C0CAD9] sm:text-lg">
               From the first customer conversation to the proposal, project, tasks and business records, Core keeps the people, decisions and delivery connected—so your team can see what is happening and what needs to happen next.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
-              <a href="/account?mode=register" className="inline-flex items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-bold text-[#090A0C] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#E6F4EF]">
+              <a href="/account?mode=register" className="inline-flex items-center gap-3 rounded-full bg-[var(--core-color-surface)] px-7 py-4 text-sm font-bold text-[var(--core-color-text-primary)] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#E6F4EF]">
                 Create your workspace <span aria-hidden="true">↗</span>
               </a>
-              <a href="#workflow" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-4 text-sm font-semibold text-white transition hover:bg-white/10">
+              <a href="#workflow" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-4 text-sm font-semibold text-[var(--core-color-text-inverse)] transition hover:bg-[var(--core-color-surface)]/10">
                 See how it works
               </a>
             </div>
             <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-xs text-[#AAB8CA]">
-              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#059669]" /> Start with a private workspace</span>
-              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#059669]" /> Add your team when ready</span>
+              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[var(--core-color-accent)]" /> Start with a private workspace</span>
+              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[var(--core-color-accent)]" /> Add your team when ready</span>
             </div>
           </div>
 
           <div className="relative mx-auto w-full max-w-[660px]">
-            <div className="absolute -inset-5 rounded-[2rem] bg-[#059669]/10 blur-2xl" />
-            <div className="relative overflow-hidden rounded-[1.35rem] border border-white/15 bg-[#F8F8F6] text-[#090A0C] shadow-[0_35px_100px_rgba(0,0,0,.38)]">
-              <div className="flex items-center justify-between border-b border-[#E2E1DC] bg-white px-4 py-3.5 sm:px-5">
+            <div className="absolute -inset-5 rounded-[2rem] bg-[var(--core-color-accent)]/10 blur-2xl" />
+            <div className="relative overflow-hidden rounded-[1.35rem] border border-white/15 bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)] shadow-[0_35px_100px_rgba(0,0,0,.38)]">
+              <div className="flex items-center justify-between border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-4 py-3.5 sm:px-5">
                 <div className="flex items-center gap-3">
                   <BrandLogo compact markSize={28} />
                   <div>
                     <p className="text-xs font-bold">Workspace overview</p>
-                    <p className="mt-0.5 text-[10px] text-[#62635F]">Illustrative product view</p>
+                    <p className="mt-0.5 text-[10px] text-[var(--core-color-text-secondary)]">Illustrative product view</p>
                   </div>
                 </div>
-                <span className="rounded-full bg-[#EDF7F2] px-3 py-1.5 text-[10px] font-semibold text-[#047857]">All areas connected</span>
+                <span className="rounded-full bg-[#EDF7F2] px-3 py-1.5 text-[10px] font-semibold text-[var(--core-color-accent-hover)]">All areas connected</span>
               </div>
               <div className="grid grid-cols-[112px_1fr] sm:grid-cols-[148px_1fr]">
-                <aside className="border-r border-[#E2E1DC] bg-white px-3 py-4 sm:px-4">
+                <aside className="border-r border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-3 py-4 sm:px-4">
                   <p className="px-2 text-[9px] font-bold uppercase tracking-[.15em] text-[#A0AABC]">Workspace</p>
                   <div className="mt-3 space-y-1">
                     {["Overview", "Customers", "Proposals", "Projects", "Tasks", "Reports"].map((item, index) => (
-                      <div key={item} className={`flex items-center gap-2 rounded-lg px-2 py-2 text-[10px] font-semibold ${index === 0 ? "bg-[#E6F4EF] text-[#059669]" : "text-[#62635F]"}`}>
-                        <span className={`h-1.5 w-1.5 rounded-sm ${index === 0 ? "bg-[#059669]" : "bg-[#C5CEDA]"}`} />
+                      <div key={item} className={`flex items-center gap-2 rounded-lg px-2 py-2 text-[10px] font-semibold ${index === 0 ? "bg-[#E6F4EF] text-[var(--core-color-accent)]" : "text-[var(--core-color-text-secondary)]"}`}>
+                        <span className={`h-1.5 w-1.5 rounded-sm ${index === 0 ? "bg-[var(--core-color-accent)]" : "bg-[#C5CEDA]"}`} />
                         {item}
                       </div>
                     ))}
                   </div>
-                  <div className="mt-8 rounded-lg bg-[#F8F8F6] p-2.5">
-                    <p className="text-[9px] font-bold text-[#62635F]">Your organization</p>
+                  <div className="mt-8 rounded-lg bg-[var(--core-color-canvas)] p-2.5">
+                    <p className="text-[9px] font-bold text-[var(--core-color-text-secondary)]">Your organization</p>
                     <p className="mt-1 text-[8px] leading-4 text-[#8A97A9]">People and work in one place</p>
                   </div>
                 </aside>
                 <div className="min-w-0 p-3 sm:p-5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-[9px] font-bold uppercase tracking-[.14em] text-[#62635F]">Good morning</p>
+                      <p className="text-[9px] font-bold uppercase tracking-[.14em] text-[var(--core-color-text-secondary)]">Good morning</p>
                       <h2 className="mt-1 text-base font-bold tracking-[-.03em] sm:text-xl">Your work, at a glance.</h2>
                     </div>
-                    <span className="rounded-lg border border-[#E2E1DC] bg-white px-2 py-1.5 text-[8px] font-semibold text-[#62635F]">My workspace</span>
+                    <span className="rounded-lg border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-2 py-1.5 text-[8px] font-semibold text-[var(--core-color-text-secondary)]">My workspace</span>
                   </div>
                   <div className="mt-4 grid grid-cols-3 gap-2">
                     {[
@@ -266,16 +266,16 @@ function Index() {
                       ["Projects", "Delivery"],
                       ["Tasks", "Next actions"],
                     ].map(([name, detail]) => (
-                      <div key={name} className="rounded-xl border border-[#E2E1DC] bg-white p-2.5 sm:p-3">
-                        <p className="text-[9px] text-[#62635F]">{name}</p>
+                      <div key={name} className="rounded-xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-2.5 sm:p-3">
+                        <p className="text-[9px] text-[var(--core-color-text-secondary)]">{name}</p>
                         <p className="mt-1 text-[11px] font-bold sm:text-sm">{detail}</p>
                       </div>
                     ))}
                   </div>
-                  <div className="mt-3 rounded-xl border border-[#E2E1DC] bg-white p-3 sm:p-4">
+                  <div className="mt-3 rounded-xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-3 sm:p-4">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-[10px] font-bold sm:text-xs">A connected workflow</p>
-                      <span className="text-[8px] font-semibold uppercase tracking-[.1em] text-[#62635F]">From start to finish</span>
+                      <span className="text-[8px] font-semibold uppercase tracking-[.1em] text-[var(--core-color-text-secondary)]">From start to finish</span>
                     </div>
                     <div className="mt-4 space-y-2.5">
                       {[
@@ -285,18 +285,18 @@ function Index() {
                         ["04", "Business records", "Review costs and recorded payments"],
                       ].map(([number, title, detail], index) => (
                         <div key={number} className="flex items-center gap-2.5">
-                          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#E6F4EF] text-[9px] font-bold text-[#059669]">{number}</span>
+                          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#E6F4EF] text-[9px] font-bold text-[var(--core-color-accent)]">{number}</span>
                           <div className="min-w-0 flex-1">
                             <p className="text-[10px] font-bold sm:text-[11px]">{title}</p>
-                            <p className="mt-0.5 truncate text-[8px] text-[#62635F] sm:text-[9px]">{detail}</p>
+                            <p className="mt-0.5 truncate text-[8px] text-[var(--core-color-text-secondary)] sm:text-[9px]">{detail}</p>
                           </div>
                           {index < 3 && <span className="text-[10px] text-[#A2AEC0]">↗</span>}
                         </div>
                       ))}
                     </div>
                   </div>
-                  <div className="mt-3 flex items-center justify-between rounded-xl bg-[#14161B] px-3 py-2.5 text-white">
-                    <span className="text-[9px] text-white/75">One view. Shared context.</span>
+                  <div className="mt-3 flex items-center justify-between rounded-xl bg-[#14161B] px-3 py-2.5 text-[var(--core-color-text-inverse)]">
+                    <span className="text-[9px] text-[var(--core-color-text-inverse)]/75">One view. Shared context.</span>
                     <span className="text-[9px] font-bold">Core</span>
                   </div>
                 </div>
@@ -307,7 +307,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="border-b border-[#E2E1DC] bg-white">
+      <section className="border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)]">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-5 py-8 sm:px-8 md:grid-cols-4 lg:px-10">
           {[
             ["CUSTOMERS", "Relationships and opportunities"],
@@ -315,9 +315,9 @@ function Index() {
             ["DELIVERY", "Projects, tasks and milestones"],
             ["OVERVIEW", "Business and financial records"],
           ].map(([label, description]) => (
-            <div key={label} className="border-l-2 border-[#059669] pl-3">
-              <p className="text-[10px] font-bold tracking-[.14em] text-[#059669]">{label}</p>
-              <p className="mt-1.5 text-xs leading-5 text-[#62635F]">{description}</p>
+            <div key={label} className="border-l-2 border-[var(--core-color-accent)] pl-3">
+              <p className="text-[10px] font-bold tracking-[.14em] text-[var(--core-color-accent)]">{label}</p>
+              <p className="mt-1.5 text-xs leading-5 text-[var(--core-color-text-secondary)]">{description}</p>
             </div>
           ))}
         </div>
@@ -327,22 +327,22 @@ function Index() {
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
-              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#059669]">One connected platform</p>
+              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent)]">One connected platform</p>
               <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">One workspace.<br />A clearer way to run the work.</h2>
             </div>
-            <p className="max-w-md text-sm leading-7 text-[#62635F]">
+            <p className="max-w-md text-sm leading-7 text-[var(--core-color-text-secondary)]">
               Bring customer relationships, commercial decisions, delivery and operational records together. When work moves forward, its context moves with it.
             </p>
           </div>
           <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {platformAreas.map((area) => (
-              <article key={area.number} className="group rounded-2xl border border-[#E2E1DC] bg-white p-6 transition duration-200 hover:-translate-y-1 hover:border-[#E6F4EF] hover:shadow-[0_18px_50px_rgba(25,45,85,.08)] sm:p-7">
+              <article key={area.number} className="group rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-6 transition duration-200 hover:-translate-y-1 hover:border-[#E6F4EF] hover:shadow-[0_18px_50px_rgba(25,45,85,.08)] sm:p-7">
                 <div className="flex items-center justify-between">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#E6F4EF] text-xs font-bold text-[#059669]">{area.number}</span>
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#E6F4EF] text-xs font-bold text-[var(--core-color-accent)]">{area.number}</span>
                   <span className="text-[9px] font-bold tracking-[.15em] text-[#9AA6B7]">{area.eyebrow}</span>
                 </div>
                 <h3 className="mt-7 text-lg font-semibold tracking-[-.025em]">{area.name}</h3>
-                <p className="mt-3 min-h-[5.5rem] text-sm leading-6 text-[#62635F]">{area.description}</p>
+                <p className="mt-3 min-h-[5.5rem] text-sm leading-6 text-[var(--core-color-text-secondary)]">{area.description}</p>
                 <div className="mt-5 border-t border-[#F0F0EC] pt-4">
                   <p className="text-xs font-semibold leading-5 text-[#14161B]">{area.outcome}</p>
                 </div>
@@ -352,23 +352,23 @@ function Index() {
         </div>
       </section>
 
-      <section id="workflow" className="scroll-mt-24 bg-[#F8F8F6] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+      <section id="workflow" className="scroll-mt-24 bg-[var(--core-color-canvas)] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#059669]">How Core connects the work</p>
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent)]">How Core connects the work</p>
             <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">From first conversation<br />to work well delivered.</h2>
-            <p className="mt-5 text-sm leading-7 text-[#62635F] sm:text-base">Each step stays connected to the next, so customer context, agreed scope, delivery and business records do not get separated.</p>
+            <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">Each step stays connected to the next, so customer context, agreed scope, delivery and business records do not get separated.</p>
           </div>
           <div className="mt-14 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
             {workflow.map((item, index) => (
-              <article key={item.number} className="relative rounded-2xl border border-[#E2E1DC] bg-white p-6 sm:p-7">
+              <article key={item.number} className="relative rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-6 sm:p-7">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold tracking-[.16em] text-[#059669]">{item.number}</span>
-                  <span className="rounded-full bg-[#F0F0EC] px-2.5 py-1 text-[9px] font-bold tracking-[.1em] text-[#78869A]">{item.label}</span>
+                  <span className="text-xs font-bold tracking-[.16em] text-[var(--core-color-accent)]">{item.number}</span>
+                  <span className="rounded-full bg-[var(--core-color-surface-muted)] px-2.5 py-1 text-[9px] font-bold tracking-[.1em] text-[#78869A]">{item.label}</span>
                 </div>
                 <h3 className="mt-8 text-lg font-semibold">{item.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-[#62635F]">{item.description}</p>
-                {index < workflow.length - 1 && <span className="absolute -right-2.5 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 place-items-center rounded-full border border-[#E2E1DC] bg-white text-[10px] text-[#059669] lg:grid">→</span>}
+                <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">{item.description}</p>
+                {index < workflow.length - 1 && <span className="absolute -right-2.5 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 place-items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] text-[10px] text-[var(--core-color-accent)] lg:grid">→</span>}
               </article>
             ))}
           </div>
@@ -379,65 +379,65 @@ function Index() {
       <section id="who-its-for" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.8fr_1.2fr]">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#059669]">Built to be flexible</p>
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent)]">Built to be flexible</p>
             <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">A workspace that fits<br />the way your team works.</h2>
-            <p className="mt-6 max-w-md text-sm leading-7 text-[#62635F]">
+            <p className="mt-6 max-w-md text-sm leading-7 text-[var(--core-color-text-secondary)]">
               Whether you run a service business, coordinate an internal team or deliver projects for clients, Core gives your people a shared place to manage the work.
             </p>
-            <a href="/account?mode=register" className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[#059669] transition hover:gap-3">Build your workspace <span aria-hidden="true">→</span></a>
+            <a href="/account?mode=register" className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[var(--core-color-accent)] transition hover:gap-3">Build your workspace <span aria-hidden="true">→</span></a>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {audiences.map((item, index) => (
-              <article key={item.title} className="rounded-2xl border border-[#E2E1DC] p-6 sm:p-7">
-                <span className="text-[10px] font-bold tracking-[.16em] text-[#059669]">0{index + 1}</span>
+              <article key={item.title} className="rounded-2xl border border-[var(--core-color-border-default)] p-6 sm:p-7">
+                <span className="text-[10px] font-bold tracking-[.16em] text-[var(--core-color-accent)]">0{index + 1}</span>
                 <h3 className="mt-5 text-lg font-semibold">{item.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-[#62635F]">{item.description}</p>
+                <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">{item.description}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="bg-[#090A0C] px-5 py-16 text-white sm:px-8 lg:px-10 lg:py-20">
+      <section className="bg-[var(--core-obsidian-void)] px-5 py-16 text-[var(--core-color-text-inverse)] sm:px-8 lg:px-10 lg:py-20">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#A7E4CC]">A clearer operating picture</p>
             <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.04em] sm:text-4xl">Less switching between tools.<br />More visibility across the work.</h2>
             <p className="mt-4 max-w-xl text-sm leading-7 text-[#B8C4D5]">Bring your customer records, agreements, delivery and business tracking into one workspace that can grow with the way you work.</p>
           </div>
-          <a href="/account?mode=register" className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-bold text-[#090A0C] transition hover:-translate-y-0.5 hover:bg-[#E6F4EF]">Get started with Core <span aria-hidden="true">↗</span></a>
+          <a href="/account?mode=register" className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-[var(--core-color-surface)] px-7 py-4 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:-translate-y-0.5 hover:bg-[#E6F4EF]">Get started with Core <span aria-hidden="true">↗</span></a>
         </div>
       </section>
 
       <section id="questions" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.7fr_1.3fr]">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#059669]">Good to know</p>
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent)]">Good to know</p>
             <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">A few things<br />you may be asking.</h2>
-            <p className="mt-5 max-w-sm text-sm leading-7 text-[#62635F]">Clear answers about what Core is designed to do today.</p>
+            <p className="mt-5 max-w-sm text-sm leading-7 text-[var(--core-color-text-secondary)]">Clear answers about what Core is designed to do today.</p>
           </div>
-          <div className="divide-y divide-[#E2E1DC] border-y border-[#E2E1DC]">
+          <div className="divide-y divide-[#E2E1DC] border-y border-[var(--core-color-border-default)]">
             {faqs.map((faq) => (
               <details key={faq.question} className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-sm font-semibold text-[#14161B] marker:hidden">
                   {faq.question}
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#F0F0EC] text-base font-normal text-[#059669] transition group-open:rotate-45">+</span>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--core-color-surface-muted)] text-base font-normal text-[var(--core-color-accent)] transition group-open:rotate-45">+</span>
                 </summary>
-                <p className="max-w-2xl pt-4 pr-10 text-sm leading-7 text-[#62635F]">{faq.answer}</p>
+                <p className="max-w-2xl pt-4 pr-10 text-sm leading-7 text-[var(--core-color-text-secondary)]">{faq.answer}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="border-t border-[#E2E1DC] bg-[#F8F8F6] px-5 py-16 text-center sm:px-8 lg:py-20">
+      <section className="border-t border-[var(--core-color-border-default)] bg-[var(--core-color-canvas)] px-5 py-16 text-center sm:px-8 lg:py-20">
         <div className="mx-auto max-w-3xl">
-          <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#059669]">Start with what matters</p>
+          <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent)]">Start with what matters</p>
           <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Make room for better work.</h2>
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#62635F] sm:text-base">Create your workspace, bring in the information you need and build a clearer way to move work forward.</p>
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">Create your workspace, bring in the information you need and build a clearer way to move work forward.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a href="/account?mode=register" className="fos-primary-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">Create your workspace <span aria-hidden="true">↗</span></a>
-            <a href="/account" className="inline-flex items-center rounded-full border border-[#E2E1DC] bg-white px-7 py-4 text-sm font-semibold text-[#62635F] transition hover:bg-[#F8F8F6]">Sign in</a>
+            <a href="/account" className="inline-flex items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-7 py-4 text-sm font-semibold text-[var(--core-color-text-secondary)] transition hover:bg-[var(--core-color-canvas)]">Sign in</a>
           </div>
           <p className="mx-auto mt-6 max-w-2xl text-[11px] leading-5 text-[#8995A7]">
             Core currently records payments and expenses for business visibility; it does not process card payments. Quotation calculations use the tax rate entered by the user and do not certify a tax invoice.
@@ -445,8 +445,8 @@ function Index() {
         </div>
       </section>
 
-      <footer className="bg-white px-5 py-8 sm:px-8 lg:px-10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 border-t border-[#E2E1DC] pt-7 sm:flex-row sm:items-center sm:justify-between">
+      <footer className="bg-[var(--core-color-surface)] px-5 py-8 sm:px-8 lg:px-10">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 border-t border-[var(--core-color-border-default)] pt-7 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
             <BrandLogo markSize={32} />
             <div>
@@ -454,12 +454,12 @@ function Index() {
               <p className="mt-1 text-[10px] text-[#8995A7]">Work, connected.</p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-[#62635F]">
-            <a href="#platform" className="hover:text-[#090A0C]">Platform</a>
-            <a href="#workflow" className="hover:text-[#090A0C]">How it works</a>
-            <a href="/resources" className="hover:text-[#090A0C]">Resources</a>
-            <a href="/account" className="hover:text-[#090A0C]">Sign in</a>
-            <a href="/account?mode=register" className="hover:text-[#090A0C]">Create account</a>
+          <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-[var(--core-color-text-secondary)]">
+            <a href="#platform" className="hover:text-[var(--core-color-text-primary)]">Platform</a>
+            <a href="#workflow" className="hover:text-[var(--core-color-text-primary)]">How it works</a>
+            <a href="/resources" className="hover:text-[var(--core-color-text-primary)]">Resources</a>
+            <a href="/account" className="hover:text-[var(--core-color-text-primary)]">Sign in</a>
+            <a href="/account?mode=register" className="hover:text-[var(--core-color-text-primary)]">Create account</a>
           </div>
           <p className="text-[10px] text-[#9AA5B5]">© {new Date().getFullYear()} Core. All rights reserved.</p>
         </div>
