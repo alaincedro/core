@@ -36,10 +36,14 @@ self.addEventListener('fetch', (event) => {
       });
       event.waitUntil(refresh.then(() => undefined).catch(() => undefined));
       event.respondWith((async () => {
-        const cache = await caches.open(CACHE_NAME);
-        const cached = await cache.match(request);
-        if (cached) return cached;
-        return await refresh;
+        try {
+          return await refresh;
+        } catch {
+          const cache = await caches.open(CACHE_NAME);
+          const cached = await cache.match(request);
+          if (cached) return cached;
+          throw new Error("The requested page is unavailable while offline.");
+        }
       })());
       return;
     }
