@@ -1,5 +1,17 @@
 # BIG C — Live Project Handoff
 
+## Active commercial packaging work — 13 December 2026
+
+- **Task ID:** CORE-COMMERCIAL-PRICING-001
+- **Status:** IN_PROGRESS — pricing-page package previews and internal price/payment strategy are being added to the existing landing-page PR.
+- **Branch:** `feat/landing-refresh-final`
+- **PR:** #117 — https://github.com/alaincedro/core/pull/117
+- **Scope:** Keep Free + Pro as the only initial subscription path; preview Enterprise and Business as planned/non-purchasable; document proposed international and Rwanda prices as internal hypotheses; preserve dynamic Paddle price display and all merchant/legal/payment gates.
+- **Acceptance:** public page does not publish unverified prices or sell future packages; future tiers are labelled planned; tests cover this distinction; commercial release spec records payment terms and entitlement blockers; full CI passes.
+- **Next:** finish price-page and account-upgrade details; inspect CI on the final PR head; browser visual, keyboard, mobile and screen-reader acceptance remains required.
+- **Human blockers:** owner/provider eligibility, legal approval, Paddle credentials, payout verification and controlled live payment remain outside assistant authority.
+
+
 ## Operating mode — updated 13 December 2026
 
 - **Execution mode:** Chat-led. The assistant works directly in the active ChatGPT conversation and uses connected tools to inspect, implement and verify project changes.
