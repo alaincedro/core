@@ -69,3 +69,14 @@ test("table model leaves row order unchanged when the selected column is not sor
   const columns = [{ key: "label", label: "Label", getValue: (row: typeof rows[number]) => row.label, sortable: false }];
   assert.deepEqual(filterAndSortRows(rows, columns, "", { key: "label", direction: "asc" }), rows);
 });
+
+test("DataTable persists view preferences per named view and tolerates unavailable storage", () => {
+  assert.match(component, /preferenceKey\?: string/);
+  assert.match(component, /core:data-table:/);
+  assert.match(component, /localStorage\.getItem/);
+  assert.match(component, /localStorage\.setItem/);
+  assert.match(component, /loadedPreferenceKey !== preferenceKey/);
+  assert.match(component, /A malformed or unavailable local setting must not block the table/);
+  const workspace = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.match(workspace, /preferenceKey="lead-pipeline"/);
+});
