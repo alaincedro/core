@@ -165,3 +165,10 @@ The active direction is now documented in `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIV
 | P0 | CTO + QA/Security | Verify existing Paddle checkout, webhook, subscription status and portal against the commercial release spec | Sandbox lifecycle, duplicate/out-of-order events, cancellation, failure, portal and entitlement tests pass | Blocked on sandbox credentials and merchant configuration |
 | P0 | Authorized adult business owner + legal reviewer | Complete Paddle seller eligibility, legal policies, payout and live website approval | Owner-approved policies, provider approval, payout route and one controlled live transaction/refund | Human action required; do not bypass |
 | P1 | Product + Engineering | Implement Studio/Team/Business packages only after validated demand and server-enforced entitlements/permissions | Explicit plan matrix, server-side enforcement, customer evidence and migration-safe implementation | Deferred; not part of initial sale |
+
+
+## Subscription entitlement integrity — 13 December 2026
+
+| Priority | Owner | Work | Acceptance | Status |
+|---|---|---|---|---|
+| P0 | Product + CTO + QA/Security | Define and implement a real Free/Pro entitlement boundary before selling Pro | A documented capability/limit matrix; server-side enforcement on every relevant API; safe handling of existing free-account data; customer-visible upgrade/downgrade/export behavior; regression tests | Open — current workspace API permits cloud access to all verified non-demo accounts; checkout now has an explicit entitlement-readiness gate |
