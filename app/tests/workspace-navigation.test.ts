@@ -15,6 +15,10 @@ test("workspace section is restored from the current URL after a refresh", () =>
 
 test("unknown or malformed workspace sections safely fall back to My Day", () => {
   assert.equal(resolveWorkspaceSection("not-a-section"), "Today");
+  assert.equal(resolveWorkspaceSection("Overview"), "Overview");
+  assert.equal(resolveWorkspaceSection("Scope Control"), "Scope Control");
+  assert.equal(resolveWorkspaceSection("Expenses"), "Expenses");
+  assert.equal(resolveWorkspaceSection("Website Connect"), "Website Connect");
   assert.equal(getWorkspaceSection("?section=__proto__"), "Today");
 });
 
