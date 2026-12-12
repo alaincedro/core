@@ -1,0 +1,29 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  buildWorkspaceSectionUrl,
+  getWorkspaceSection,
+  resolveWorkspaceSection,
+} from "../src/lib/workspace-navigation.ts";
+
+test("workspace section is restored from the current URL after a refresh", () => {
+  assert.equal(getWorkspaceSection("?section=Leads"), "Leads");
+  assert.equal(getWorkspaceSection("?section=Time+%26+Profit"), "Time & Profit");
+  assert.equal(getWorkspaceSection(""), "Today");
+});
+
+test("unknown or malformed workspace sections safely fall back to My Day", () => {
+  assert.equal(resolveWorkspaceSection("not-a-section"), "Today");
+  assert.equal(getWorkspaceSection("?section=__proto__"), "Today");
+});
+
+test("changing workspace sections preserves the current route and unrelated URL state", () => {
+  assert.equal(
+    buildWorkspaceSectionUrl("https://core.crt.rw/app?organizationId=org_123#workspace-content", "Leads"),
+    "/app?organizationId=org_123&section=Leads#workspace-content",
+  );
+  assert.equal(
+    buildWorkspaceSectionUrl("https://core.crt.rw/app?organizationId=org_123&section=Leads", "Today"),
+    "/app?organizationId=org_123",
+  );
+});
