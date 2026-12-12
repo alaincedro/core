@@ -13,6 +13,7 @@ import { NotFound } from "@higgsfield/quanta/not-found";
 
 import appCss from "../styles.css?url";
 import { reportHiggsfieldError } from "../lib/higgsfield-error-reporting";
+import { BrandLogo } from "../components/brand-logo";
 // Page metadata (browser <title>/favicon + social og: tags) committed into the
 // repo by the marketplace meta API and read at BUILD time — no runtime fetch.
 // Editing it via the app settings UI rewrites this file and redeploys the app.
@@ -94,9 +95,6 @@ function buildHead(meta: AppMeta) {
       ...(ogVideo ? [{ property: "og:video", content: ogVideo }] : []),
     ],
     links: [
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" as const },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" },
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/site.webmanifest" },
       ...(favicon ? [{ rel: "icon", href: favicon }] : []),
@@ -171,6 +169,11 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body className="bg-q-background-primary text-q-text-primary">
+        <div id="core-startup-screen" role="status" aria-label="Loading Core">
+          <BrandLogo markSize={48} />
+          <span className="core-startup-caption">YOUR WORKSPACE, CONNECTED</span>
+          <span className="core-startup-indicator" aria-hidden="true" />
+        </div>
         {children}
         <Scripts />
       </body>
@@ -180,6 +183,14 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => {
+    const startupScreen = document.getElementById("core-startup-screen");
+    if (!startupScreen) return;
+    startupScreen.classList.add("is-ready");
+    const timeout = window.setTimeout(() => startupScreen.remove(), 220);
+    return () => window.clearTimeout(timeout);
+  }, []);
 
   useEffect(() => {
     if ("serviceWorker" in navigator && window.isSecureContext) {
