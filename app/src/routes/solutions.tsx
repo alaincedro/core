@@ -44,6 +44,7 @@ function Solutions() {
             <a href="/product" className="hover:text-[var(--core-color-text-primary)]">Product</a>
             <a href="/solutions" aria-current="page" className="text-[var(--core-color-accent-hover)]">Solutions</a>
             <a href="/resources" className="hover:text-[var(--core-color-text-primary)]">Resources</a>
+            <a href="/about" className="hover:text-[var(--core-color-text-primary)]">Company</a>
             <a href="/pricing" className="hover:text-[var(--core-color-text-primary)]">Pricing</a>
           </nav>
           <details className="relative md:hidden">
@@ -52,6 +53,7 @@ function Solutions() {
               <a href="/product" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Product</a>
               <a href="/solutions" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Solutions</a>
               <a href="/resources" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Resources</a>
+              <a href="/about" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Company</a>
               <a href="/pricing" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Pricing</a>
               <a href="/account" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Sign in</a>
             </nav>
@@ -66,7 +68,7 @@ function Solutions() {
       <section className="bg-[var(--core-color-surface)] px-5 pb-16 pt-16 sm:px-8 lg:px-10 lg:pb-24 lg:pt-24">
         <div className="mx-auto max-w-7xl">
           <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Who Core is for</p>
-          <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-[1.04] tracking-[-.06em] sm:text-6xl">Built around the reality of independent client work.</h1>
+          <h1 className="mt-5 max-w-4xl font-serif text-4xl font-medium leading-[1.04] tracking-[-.06em] sm:text-6xl">Built around the reality of independent client work.</h1>
           <p className="mt-7 max-w-2xl text-base leading-8 text-[var(--core-color-text-secondary)] sm:text-lg">Core is designed first for creative professionals who manage direct client relationships and project-based work. It gives the business side of that work a clearer home.</p>
         </div>
       </section>
