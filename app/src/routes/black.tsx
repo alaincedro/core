@@ -36,7 +36,9 @@ type SystemStatus = {
   yearlyPlanEnabled?: boolean;
 };
 type AuditEvent = { id: string; occurredAt: number; actorEmail: string; eventType: string; entityType: string | null; entityId: string | null; metadataJson: string };
-type AuditPage = { events: AuditEvent[]; page: number; pageSize: number; total: number; totalPages: number };\ntype ReleaseEvent = { id: string; runId: string; runNumber: number; runAttempt: number; workflowName: string; repository: string; commitSha: string; branch: string; environment: string; conclusion: string; deployedAt: number; runUrl: string };\ntype ReleasePage = { configured: boolean; releases: ReleaseEvent[]; page: number; pageSize: number; total: number; totalPages: number };
+type AuditPage = { events: AuditEvent[]; page: number; pageSize: number; total: number; totalPages: number };
+type ReleaseEvent = { id: string; runId: string; runNumber: number; runAttempt: number; workflowName: string; repository: string; commitSha: string; branch: string; environment: string; conclusion: string; deployedAt: number; runUrl: string };
+type ReleasePage = { configured: boolean; releases: ReleaseEvent[]; page: number; pageSize: number; total: number; totalPages: number };
 type Section = "overview" | "accounts" | "organizations" | "capabilities" | "guide" | "operations";
 
 const capabilities = [
@@ -100,7 +102,10 @@ function BlackConsole() {
   const [system, setSystem] = useState<SystemStatus | null>(null);
   const [audit, setAudit] = useState<AuditPage | null>(null);
   const [auditLoading, setAuditLoading] = useState(false);
-  const [auditError, setAuditError] = useState("");\n  const [releases, setReleases] = useState<ReleasePage | null>(null);\n  const [releaseLoading, setReleaseLoading] = useState(false);\n  const [releaseError, setReleaseError] = useState("");
+  const [auditError, setAuditError] = useState("");
+  const [releases, setReleases] = useState<ReleasePage | null>(null);
+  const [releaseLoading, setReleaseLoading] = useState(false);
+  const [releaseError, setReleaseError] = useState("");
   const [section, setSection] = useState<Section>("overview");
   const [search, setSearch] = useState("");
   const [accountPage, setAccountPage] = useState(1);
