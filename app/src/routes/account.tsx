@@ -16,6 +16,7 @@ type SystemStatus = {
   yearlyPlanEnabled?: boolean;
   proMonthlyPrice?: string | null;
   proYearlyPrice?: string | null;
+  proEntitlementsReady?: boolean;
 };
 type SubscriptionInfo = { status: string; current_period_end: string | null; updated_at: string };
 
@@ -276,7 +277,7 @@ function AccountPage() {
                 <h2 className="text-sm font-semibold">Upgrade your workspace</h2>
                 {account.plan === "pro" ? (
                   <p className="mt-2 text-xs leading-5 text-[#059669]">
-                    Pro is active. Cloud sync is enabled for this account.
+                    Pro is active. Your paid subscription is confirmed.
                   </p>
                 ) : status.monthlyPlanEnabled || status.yearlyPlanEnabled ? (
                   <div className="mt-3 flex flex-wrap gap-3">
