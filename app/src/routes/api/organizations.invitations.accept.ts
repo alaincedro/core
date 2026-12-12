@@ -19,14 +19,16 @@ export const Route = createFileRoute("/api/organizations/invitations/accept")({
             return json({ error: "This invitation link is invalid or incomplete." }, 400);
           }
           const tokenHash = await sha256(token);
+          // Bind membership creation to this exact successful acceptance attempt.
+          const acceptedAt = new Date().toISOString();
           const database = db();
           const results = await database.batch([
             database.prepare(
-              "UPDATE organization_invitations SET accepted_at=datetime('now'),accepted_by=? WHERE token_hash=? AND lower(email)=? AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at>? RETURNING organization_id,role",
-            ).bind(user.id, tokenHash, user.email.toLowerCase(), Math.floor(Date.now() / 1000)),
+              "UPDATE organization_invitations SET accepted_at=?,accepted_by=? WHERE token_hash=? AND lower(email)=? AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at>? RETURNING organization_id,role",
+            ).bind(acceptedAt, user.id, tokenHash, user.email.toLowerCase(), Math.floor(Date.now() / 1000)),
             database.prepare(
-              "INSERT OR IGNORE INTO organization_memberships (id,organization_id,user_id,role) SELECT ?,organization_id,?,role FROM organization_invitations WHERE token_hash=? AND accepted_by=? AND accepted_at IS NOT NULL",
-            ).bind(`mem_${crypto.randomUUID().replace(/-/g, "")}`, user.id, tokenHash, user.id),
+              "INSERT OR IGNORE INTO organization_memberships (id,organization_id,user_id,role) SELECT ?,organization_id,?,role FROM organization_invitations WHERE token_hash=? AND accepted_by=? AND accepted_at=?",
+            ).bind(`mem_${crypto.randomUUID().replace(/-/g, "")}`, user.id, tokenHash, user.id, acceptedAt),
           ]);
           const accepted = results[0]?.results?.[0] as { organization_id: string; role: string } | undefined;
           if (!accepted) {
