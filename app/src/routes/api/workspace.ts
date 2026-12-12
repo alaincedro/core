@@ -15,22 +15,22 @@ export const Route = createFileRoute("/api/workspace")({
           const organizationId = new URL(request.url).searchParams.get("organizationId");
           let row: { data_json: string; updated_at: string; version: number } | null;
           if (organizationId) {
-            const membership = await db()
-              .prepare("SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?")
+            // Resolve membership and workspace together. The LEFT JOIN preserves
+            // authorized first-use workspaces while avoiding sequential D1 reads.
+            const organizationWorkspace = await db()
+              .prepare("SELECT w.data_json, w.updated_at, w.version, m.user_id AS member_user_id FROM organization_memberships m LEFT JOIN organization_workspaces w ON w.organization_id=m.organization_id WHERE m.organization_id=? AND m.user_id=?")
               .bind(organizationId, user.id)
-              .first<{ role: string }>();
-            if (!membership) return json({ error: "You do not have access to this organization." }, 403);
-            row = await db()
-              .prepare("SELECT data_json, updated_at, version FROM organization_workspaces WHERE organization_id=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=?)")
-              .bind(organizationId, organizationId, user.id)
-              .first<{ data_json: string; updated_at: string; version: number }>();
-            if (!row) {
-              const stillMember = await db()
-                .prepare("SELECT 1 AS allowed FROM organization_memberships WHERE organization_id=? AND user_id=?")
-                .bind(organizationId, user.id)
-                .first<{ allowed: number }>();
-              if (!stillMember) return json({ error: "You do not have access to this organization." }, 403);
+              .first<{ data_json: string | null; updated_at: string | null; version: number | null; member_user_id: string }>();
+            if (!organizationWorkspace) {
+              return json({ error: "You do not have access to this organization." }, 403);
             }
+            row = organizationWorkspace.data_json === null
+              ? null
+              : {
+                  data_json: organizationWorkspace.data_json,
+                  updated_at: organizationWorkspace.updated_at || "",
+                  version: organizationWorkspace.version ?? 1,
+                };
           } else {
             row = await db()
               .prepare("SELECT data_json, updated_at, version FROM workspaces WHERE user_id=?")
