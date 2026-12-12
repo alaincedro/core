@@ -77,7 +77,7 @@ function Pricing() {
               </div>
               <h2 className="mt-6 text-3xl font-semibold tracking-[-.045em]">A place to run the essentials.</h2>
               <p className="mt-4 max-w-lg text-sm leading-7 text-[var(--core-color-text-secondary)]">Start organizing the client work you already do, without a subscription fee.</p>
-              <p className="mt-8 text-5xl font-semibold tracking-[-.06em]">RWF 0</p>
+              <p className="mt-8 text-5xl font-semibold tracking-[-.06em]">Free</p>
               <p className="mt-2 text-xs text-[var(--core-color-text-secondary)]">No subscription fee</p>
               <ul className="mt-8 flex-1 space-y-3 text-sm leading-6">
                 {["Client and opportunity records", "Proposals and itemized quotations", "Projects, tasks and milestones", "Pricing, time and project-cost tools", "Local export and restore"].map((item) => <li key={item} className="flex gap-3"><span className="text-[var(--core-color-accent-hover)]">✓</span>{item}</li>)}
