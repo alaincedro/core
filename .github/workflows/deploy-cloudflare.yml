@@ -53,6 +53,10 @@ jobs:
         working-directory: app
         run: bun run build
 
+      - name: Enforce client performance budgets
+        working-directory: app
+        run: bun run check:performance
+
       - name: Create production Worker configuration
         working-directory: app
         env:
