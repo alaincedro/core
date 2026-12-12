@@ -130,12 +130,14 @@ function Index() {
                   {area.name}
                 </a>
               ))}
-              <a href="#workflow" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-[var(--core-color-accent-hover)] hover:bg-[var(--core-color-canvas)]">See how everything connects ↗</a>
+              <a href="/product" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-[var(--core-color-accent-hover)] hover:bg-[var(--core-color-canvas)]">Explore the product ↗</a>
+              <a href="#workflow" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">See how it works</a>
               <div className="my-1 border-t border-[var(--core-color-border-default)]" />
               <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-secondary)]">Solutions</p>
               {audiences.map((item, index) => (
                 <a key={item.title} href={`#audience-${index + 1}`} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">{item.title}</a>
               ))}
+              <a href="/solutions" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-[var(--core-color-accent-hover)] hover:bg-[var(--core-color-canvas)]">Explore all solutions ↗</a>
               <a href="/resources" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Resources</a>
               <a href="/pricing" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Pricing</a>
               <a href="/account" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Sign in</a>
@@ -503,7 +505,8 @@ function Index() {
             </div>
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-[var(--core-color-text-secondary)]">
-            <a href="#platform" className="hover:text-[var(--core-color-text-primary)]">Platform</a>
+            <a href="/product" className="hover:text-[var(--core-color-text-primary)]">Product</a>
+            <a href="/solutions" className="hover:text-[var(--core-color-text-primary)]">Solutions</a>
             <a href="#workflow" className="hover:text-[var(--core-color-text-primary)]">How it works</a>
             <a href="/pricing" className="hover:text-[var(--core-color-text-primary)]">Pricing</a>
             <a href="/resources" className="hover:text-[var(--core-color-text-primary)]">Resources</a>
