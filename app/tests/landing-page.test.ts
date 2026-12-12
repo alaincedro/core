@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { test } from "node:test";
 
 const landing = readFileSync(new URL("../src/routes/index.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
@@ -24,7 +23,7 @@ test("Core landing page explains its value in concrete customer language", () =>
   assert.match(landing, /Create your workspace/);
   assert.ok(landing.includes("var(--core-color-accent)"));
   assert.ok(landing.includes("var(--core-color-text-primary)"));
-  assert.equal((landing.match(/text-\\[var\\(--core-color-accent\\)\\]/g) || []).length, 1);
+  assert.equal(landing.split("text-[var(--core-color-accent)]").length - 1, 1);
   assert.ok(landing.includes("text-[var(--core-color-accent-hover)]"));
   assert.match(landing, /From first conversation/);
 });
