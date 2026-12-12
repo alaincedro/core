@@ -1,11 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { bindings } from "@/lib/bindings.server";
 import { currentUser, db, json } from "@/lib/accounts.server";
+import { BLACK_BLACK_DIRECTORY_PAGE_SIZE, buildDirectoryPagination, normalizeDirectorySearch, parseDirectoryPage } from "@/lib/black-directory";
 
 type BlackEnv = { BLACK_OWNER_EMAIL?: string };
-const DIRECTORY_PAGE_SIZE = 50;
-const MAX_DIRECTORY_PAGE = 100_000;
-
 async function safeFirst<T>(label: string, query: Promise<T | null>): Promise<T | null> {
   try {
     return await query;
@@ -25,18 +23,6 @@ async function safeAll<T>(label: string, query: Promise<{ results?: T[] }>): Pro
   }
 }
 
-function requestedPage(value: string | null): number {
-  const parsed = Number(value);
-  return Number.isSafeInteger(parsed) && parsed > 0
-    ? Math.min(parsed, MAX_DIRECTORY_PAGE)
-    : 1;
-}
-
-function pageForCount(requested: number, count: number | null): number {
-  if (count === null) return 1;
-  return Math.min(requested, Math.max(1, Math.ceil(count / DIRECTORY_PAGE_SIZE)));
-}
-
 export const Route = createFileRoute("/api/black/overview")({
   server: {
     handlers: {
@@ -50,10 +36,10 @@ export const Route = createFileRoute("/api/black/overview")({
           }
 
           const params = new URL(request.url).searchParams;
-          const requestedAccountsPage = requestedPage(params.get("accountsPage"));
-          const requestedOrganizationsPage = requestedPage(params.get("organizationsPage"));
-          const accountSearch = (params.get("accountSearch") || "").trim().slice(0, 120);
-          const organizationSearch = (params.get("organizationSearch") || "").trim().slice(0, 120);
+          const requestedAccountsPage = parseDirectoryPage(params.get("accountsPage"));
+          const requestedOrganizationsPage = parseDirectoryPage(params.get("organizationsPage"));
+          const accountSearch = normalizeDirectorySearch(params.get("accountSearch"));
+          const organizationSearch = normalizeDirectorySearch(params.get("organizationSearch"));
           const accountPattern = `%${accountSearch}%`;
           const organizationPattern = `%${organizationSearch}%`;
           const accountSearchClause = accountSearch
@@ -91,21 +77,23 @@ export const Route = createFileRoute("/api/black/overview")({
 
           const accountCount = accountCountResult?.count ?? null;
           const organizationDirectoryCount = organizationDirectoryCountResult?.count ?? null;
-          const accountsPage = pageForCount(requestedAccountsPage, accountCount);
-          const organizationsPage = pageForCount(requestedOrganizationsPage, organizationDirectoryCount);
-          const accountOffset = (accountsPage - 1) * DIRECTORY_PAGE_SIZE;
-          const organizationOffset = (organizationsPage - 1) * DIRECTORY_PAGE_SIZE;
+          const accountsPagination = buildDirectoryPagination(requestedAccountsPage, accountCount);
+          const organizationsPagination = buildDirectoryPagination(requestedOrganizationsPage, organizationDirectoryCount);
+          const accountsPage = accountsPagination.page;
+          const organizationsPage = organizationsPagination.page;
+          const accountOffset = (accountsPage - 1) * BLACK_DIRECTORY_PAGE_SIZE;
+          const organizationOffset = (organizationsPage - 1) * BLACK_DIRECTORY_PAGE_SIZE;
 
           const [accountsResult, organizationsResult] = await Promise.all([
             safeAll("account directory", database.prepare(
               `SELECT u.id,u.email,u.email_verified AS emailVerified,u.plan,u.created_at AS createdAt,ow.updated_at AS workspaceUpdatedAt,(SELECT COUNT(*) FROM sessions s WHERE s.user_id=u.id AND s.expires_at>?) AS activeSessions,(SELECT COUNT(*) FROM organization_memberships m WHERE m.user_id=u.id) AS organizationCount FROM users u LEFT JOIN organizations o ON o.created_by=u.id AND o.is_personal=1 LEFT JOIN organization_workspaces ow ON ow.organization_id=o.id WHERE u.plan!='demo'${accountSearchClause} ORDER BY u.created_at DESC,u.id DESC LIMIT ? OFFSET ?`,
-            ).bind(now, ...accountSearchBindings, DIRECTORY_PAGE_SIZE, accountOffset).all<{
+            ).bind(now, ...accountSearchBindings, BLACK_DIRECTORY_PAGE_SIZE, accountOffset).all<{
               id: string; email: string; emailVerified: number; plan: string; createdAt: string;
               workspaceUpdatedAt: string | null; activeSessions: number; organizationCount: number;
             }>()),
             safeAll("organization directory", database.prepare(
               `SELECT o.id,o.name,o.organization_type AS type,o.created_at AS createdAt,u.email AS ownerEmail,(SELECT COUNT(*) FROM organization_memberships m WHERE m.organization_id=o.id) AS members,ow.updated_at AS workspaceUpdatedAt FROM organizations o JOIN users u ON u.id=o.created_by LEFT JOIN organization_workspaces ow ON ow.organization_id=o.id WHERE u.plan!='demo'${organizationSearchClause} ORDER BY o.created_at DESC,o.id DESC LIMIT ? OFFSET ?`,
-            ).bind(...organizationSearchBindings, DIRECTORY_PAGE_SIZE, organizationOffset).all<{
+            ).bind(...organizationSearchBindings, BLACK_DIRECTORY_PAGE_SIZE, organizationOffset).all<{
               id: string; name: string; type: string; createdAt: string; ownerEmail: string;
               members: number; workspaceUpdatedAt: string | null;
             }>()),
@@ -126,18 +114,8 @@ export const Route = createFileRoute("/api/black/overview")({
             accounts: accountsResult.items,
             organizations: organizationsResult.items,
             directoryPagination: {
-              accounts: {
-                page: accountsPage,
-                pageSize: DIRECTORY_PAGE_SIZE,
-                total: accountCount,
-                totalPages: accountCount === null ? null : Math.max(1, Math.ceil(accountCount / DIRECTORY_PAGE_SIZE)),
-              },
-              organizations: {
-                page: organizationsPage,
-                pageSize: DIRECTORY_PAGE_SIZE,
-                total: organizationDirectoryCount,
-                totalPages: organizationDirectoryCount === null ? null : Math.max(1, Math.ceil(organizationDirectoryCount / DIRECTORY_PAGE_SIZE)),
-              },
+              accounts: accountsPagination,
+              organizations: organizationsPagination,
             },
             directoryStatus: {
               accountsAvailable: accountsResult.available && accountCountResult !== null,
