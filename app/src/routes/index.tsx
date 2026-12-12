@@ -10,13 +10,13 @@ export const Route = createFileRoute("/")({
   head: () => ({
     links: [{ rel: "canonical", href: "https://core.crt.rw/" }],
     meta: [
-      { title: "Core — The daily operating system for client work" },
+      { title: "Core — Everything runs from the Core." },
       {
         name: "description",
         content:
           "Keep client relationships, proposals, projects, delivery and payment records connected. See what needs attention today and move each engagement forward.",
       },
-      { property: "og:title", content: "Core — The daily operating system for client work" },
+      { property: "og:title", content: "Core — Everything runs from the Core." },
       {
         property: "og:description",
         content:
@@ -196,7 +196,7 @@ function Index() {
                     <div>
                       <span className="inline-flex rounded-full border border-white/15 bg-white/[.06] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.16em] text-[#059669]">The CORE advantage</span>
                       <h3 className="mt-5 text-2xl font-semibold leading-tight tracking-[-.04em]">The handoff is where work gets lost. CORE keeps the context connected.</h3>
-                      <p className="mt-4 text-xs leading-6 text-[#C0CAD9]">Move from customer conversations to agreements, delivery and business records without losing the thread.</p>
+                      <p className="mt-4 text-xs leading-6 text-white/70">Move from customer conversations to agreements, delivery and business records without losing the thread.</p>
                     </div>
                     <a href="/product" onClick={() => setActiveMenu(null)} className="mt-8 inline-flex items-center gap-2 text-xs font-bold text-[#059669] hover:text-white">Explore the product <span aria-hidden="true">↗</span></a>
                   </aside>
@@ -232,13 +232,11 @@ function Index() {
       </header>
 
       <section className="relative isolate overflow-hidden bg-[var(--core-obsidian-void)] text-[var(--core-color-text-inverse)]">
-        <div className="pointer-events-none absolute -right-40 -top-48 h-[34rem] w-[34rem] rounded-full bg-[var(--core-color-accent)]/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-72 left-[28%] h-[36rem] w-[36rem] rounded-full bg-[var(--core-color-accent)]/10 blur-3xl" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-16 sm:px-8 sm:pb-24 sm:pt-20 lg:grid-cols-[.92fr_1.08fr] lg:px-10 lg:pb-28 lg:pt-24">
           <div className="max-w-2xl">
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[var(--core-color-surface)]/[.06] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[.18em] text-[#059669]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--core-color-accent)]" />
-              The daily operating system for client work
+              Unified Revenue & Operations OS
             </div>
             <h1 className="max-w-2xl text-[2.8rem] font-semibold leading-[1.04] tracking-[-.055em] sm:text-6xl lg:text-[4.35rem]">
               Know what matters
@@ -246,7 +244,7 @@ function Index() {
               <span className="text-[var(--core-color-accent)]">today.</span>
             </h1>
             <p className="mt-7 max-w-xl text-base leading-8 text-[#C0CAD9] sm:text-lg">
-              Core helps independent creative professionals keep client work moving—from the first enquiry and proposal to delivery, time, costs and payment follow-up. Open Core, see what matters today, and take the next useful action.
+              Bring client relationships, proposals, projects, revenue records and daily operations into one connected workspace. See what matters and move the work forward.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <a href={accountActionHref} className="inline-flex items-center gap-3 rounded-full bg-[var(--core-color-surface)] px-7 py-4 text-sm font-bold text-[var(--core-color-text-primary)] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#F0F0EC]">
@@ -256,7 +254,7 @@ function Index() {
                 See how it works
               </a>
             </div>
-            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-xs text-[#AAB8CA]">
+            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/55">
               <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[var(--core-color-accent)]" /> Start with a private workspace</span>
               <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[var(--core-color-accent)]" /> Add your team when ready</span>
             </div>
