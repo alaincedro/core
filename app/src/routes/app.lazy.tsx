@@ -2379,6 +2379,18 @@ function Workspace() {
                       </section>
                     );
                   })()}
+                  {account && account.plan !== "demo" && activeOrganizationId && (
+                    <section aria-label="Workspace setup and recommendations" className="flex flex-col gap-4 rounded-2xl border border-[#DCE9E1] bg-[#F7FAF8] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                      <div className="max-w-2xl">
+                        <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#287653]">WORKSPACE SETUP</p>
+                        <h3 className="mt-2 text-lg font-semibold text-[#090A0C]">Make CORE work around your business.</h3>
+                        <p className="mt-1 text-sm leading-6 text-[#62635F]">Review your setup, answer a few focused questions and get recommendations based on your role, priorities and existing workspace.</p>
+                      </div>
+                      <button type="button" onClick={() => setSection("More")} className="shrink-0 rounded-full bg-[#087A52] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#066744] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A52]">
+                        Open Personal Onboarding
+                      </button>
+                    </section>
+                  )}
                   {hasRecords && (
                     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                       {[
