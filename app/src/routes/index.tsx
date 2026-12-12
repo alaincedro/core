@@ -159,7 +159,7 @@ const faqs = [
 function Index() {
   return (
     <main className="min-h-dvh overflow-hidden bg-white text-[#090A0C]">
-      <header className="sticky top-0 z-40 border-b border-[#E8EDF4] bg-white/95 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-[#E2E1DC] bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8 lg:px-10">
           <a href="/" aria-label="Core home" className="shrink-0 transition-opacity hover:opacity-80">
             <BrandLogo markSize={38} />
@@ -221,7 +221,7 @@ function Index() {
                     <p className="mt-0.5 text-[10px] text-[#62635F]">Illustrative product view</p>
                   </div>
                 </div>
-                <span className="rounded-full bg-[#EDF7F2] px-3 py-1.5 text-[10px] font-semibold text-[#287653]">All areas connected</span>
+                <span className="rounded-full bg-[#EDF7F2] px-3 py-1.5 text-[10px] font-semibold text-[#047857]">All areas connected</span>
               </div>
               <div className="grid grid-cols-[112px_1fr] sm:grid-cols-[148px_1fr]">
                 <aside className="border-r border-[#E2E1DC] bg-white px-3 py-4 sm:px-4">
@@ -294,7 +294,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="border-b border-[#E8EDF4] bg-white">
+      <section className="border-b border-[#E2E1DC] bg-white">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-5 py-8 sm:px-8 md:grid-cols-4 lg:px-10">
           {[
             ["CUSTOMERS", "Relationships and opportunities"],
@@ -323,15 +323,15 @@ function Index() {
           </div>
           <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {platformAreas.map((area) => (
-              <article key={area.number} className="group rounded-2xl border border-[#E4EAF2] bg-white p-6 transition duration-200 hover:-translate-y-1 hover:border-[#C9D4F8] hover:shadow-[0_18px_50px_rgba(25,45,85,.08)] sm:p-7">
+              <article key={area.number} className="group rounded-2xl border border-[#E2E1DC] bg-white p-6 transition duration-200 hover:-translate-y-1 hover:border-[#E6F4EF] hover:shadow-[0_18px_50px_rgba(25,45,85,.08)] sm:p-7">
                 <div className="flex items-center justify-between">
                   <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#E6F4EF] text-xs font-bold text-[#059669]">{area.number}</span>
                   <span className="text-[9px] font-bold tracking-[.15em] text-[#9AA6B7]">{area.eyebrow}</span>
                 </div>
                 <h3 className="mt-7 text-lg font-semibold tracking-[-.025em]">{area.name}</h3>
                 <p className="mt-3 min-h-[5.5rem] text-sm leading-6 text-[#62635F]">{area.description}</p>
-                <div className="mt-5 border-t border-[#EDF1F6] pt-4">
-                  <p className="text-xs font-semibold leading-5 text-[#34445D]">{area.outcome}</p>
+                <div className="mt-5 border-t border-[#F0F0EC] pt-4">
+                  <p className="text-xs font-semibold leading-5 text-[#14161B]">{area.outcome}</p>
                 </div>
               </article>
             ))}
@@ -348,10 +348,10 @@ function Index() {
           </div>
           <div className="mt-14 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
             {workflow.map((item, index) => (
-              <article key={item.number} className="relative rounded-2xl border border-[#E1E7F0] bg-white p-6 sm:p-7">
+              <article key={item.number} className="relative rounded-2xl border border-[#E2E1DC] bg-white p-6 sm:p-7">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold tracking-[.16em] text-[#059669]">{item.number}</span>
-                  <span className="rounded-full bg-[#F1F4F8] px-2.5 py-1 text-[9px] font-bold tracking-[.1em] text-[#78869A]">{item.label}</span>
+                  <span className="rounded-full bg-[#F0F0EC] px-2.5 py-1 text-[9px] font-bold tracking-[.1em] text-[#78869A]">{item.label}</span>
                 </div>
                 <h3 className="mt-8 text-lg font-semibold">{item.title}</h3>
                 <p className="mt-3 text-sm leading-6 text-[#62635F]">{item.description}</p>
@@ -375,7 +375,7 @@ function Index() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {audiences.map((item, index) => (
-              <article key={item.title} className="rounded-2xl border border-[#E4EAF2] p-6 sm:p-7">
+              <article key={item.title} className="rounded-2xl border border-[#E2E1DC] p-6 sm:p-7">
                 <span className="text-[10px] font-bold tracking-[.16em] text-[#059669]">0{index + 1}</span>
                 <h3 className="mt-5 text-lg font-semibold">{item.title}</h3>
                 <p className="mt-3 text-sm leading-6 text-[#62635F]">{item.description}</p>
@@ -388,7 +388,7 @@ function Index() {
       <section className="bg-[#090A0C] px-5 py-16 text-white sm:px-8 lg:px-10 lg:py-20">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
-            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#AAB8FF]">A clearer operating picture</p>
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#A7E4CC]">A clearer operating picture</p>
             <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.04em] sm:text-4xl">Less switching between tools.<br />More visibility across the work.</h2>
             <p className="mt-4 max-w-xl text-sm leading-7 text-[#B8C4D5]">Bring your customer records, agreements, delivery and business tracking into one workspace that can grow with the way you work.</p>
           </div>
@@ -406,9 +406,9 @@ function Index() {
           <div className="divide-y divide-[#E2E1DC] border-y border-[#E2E1DC]">
             {faqs.map((faq) => (
               <details key={faq.question} className="group py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-sm font-semibold text-[#23334B] marker:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-sm font-semibold text-[#14161B] marker:hidden">
                   {faq.question}
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#F1F4F8] text-base font-normal text-[#059669] transition group-open:rotate-45">+</span>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#F0F0EC] text-base font-normal text-[#059669] transition group-open:rotate-45">+</span>
                 </summary>
                 <p className="max-w-2xl pt-4 pr-10 text-sm leading-7 text-[#62635F]">{faq.answer}</p>
               </details>
@@ -433,11 +433,11 @@ function Index() {
       </section>
 
       <footer className="bg-white px-5 py-8 sm:px-8 lg:px-10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 border-t border-[#E8EDF4] pt-7 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 border-t border-[#E2E1DC] pt-7 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
             <BrandLogo markSize={32} />
             <div>
-              <p className="text-xs font-semibold text-[#34445D]">Core</p>
+              <p className="text-xs font-semibold text-[#14161B]">Core</p>
               <p className="mt-1 text-[10px] text-[#8995A7]">Work, connected.</p>
             </div>
           </div>
