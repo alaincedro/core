@@ -56,6 +56,8 @@ test("Guided Setup migration enforces isolated progress and scoped audit records
   assert.match(migration, /scope = 'personal' AND organization_id IS NOT NULL/);
   assert.match(migration, /scope = 'platform' AND organization_id IS NULL/);
   assert.match(migration, /recommendation_approved/);
+  assert.match(migration, /progress_version INTEGER NOT NULL/);
+  assert.match(code, /progress_version,event_type/);
 });
 
 test("Guided Setup requires explicit recommendation decisions and does not apply them automatically", () => {
