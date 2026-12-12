@@ -222,6 +222,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/black': typeof BlackRoute
   '/api/black/overview': typeof ApiBlackOverviewRoute
+  '/api/black/audit': typeof ApiBlackAuditRoute
   '/app': typeof AppRoute
   '/pay': typeof PayRoute
   '/resources': typeof ResourcesRoute
@@ -253,6 +254,7 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/black': typeof BlackRoute
   '/api/black/overview': typeof ApiBlackOverviewRoute
+  '/api/black/audit': typeof ApiBlackAuditRoute
   '/app': typeof AppRoute
   '/pay': typeof PayRoute
   '/resources': typeof ResourcesRoute
@@ -316,6 +318,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/black'
     | '/api/black/overview'
+    | '/api/black/audit'
     | '/app'
     | '/pay'
     | '/resources'
@@ -346,6 +349,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/black'
     | '/api/black/overview'
+    | '/api/black/audit'
     | '/app'
     | '/pay'
     | '/resources'
