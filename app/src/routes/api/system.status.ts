@@ -19,6 +19,8 @@ export const Route = createFileRoute("/api/system/status")({
           PADDLE_PRICE_PRO_YEARLY?: string;
           PADDLE_DEFAULT_PAYMENT_LINK?: string;
           PADDLE_ENV?: string;
+          PADDLE_PRO_MONTHLY_DISPLAY_PRICE?: string;
+          PADDLE_PRO_YEARLY_DISPLAY_PRICE?: string;
         };
         const databaseConfigured = Boolean(env.DB);
         let databaseAvailable = false;
@@ -50,6 +52,10 @@ export const Route = createFileRoute("/api/system/status")({
         );
         const monthlyPlanEnabled = Boolean(paddleConfigured && env.PADDLE_PRICE_PRO_MONTHLY);
         const yearlyPlanEnabled = Boolean(paddleConfigured && env.PADDLE_PRICE_PRO_YEARLY);
+        const displayPrice = (value?: string) => {
+          const normalized = value?.trim();
+          return normalized && normalized.length <= 40 ? normalized : null;
+        };
         return Response.json(
           {
             databaseConfigured,
@@ -70,6 +76,8 @@ export const Route = createFileRoute("/api/system/status")({
             billingEnabled: monthlyPlanEnabled || yearlyPlanEnabled,
             monthlyPlanEnabled,
             yearlyPlanEnabled,
+            proMonthlyPrice: monthlyPlanEnabled ? displayPrice(env.PADDLE_PRO_MONTHLY_DISPLAY_PRICE) : null,
+            proYearlyPrice: yearlyPlanEnabled ? displayPrice(env.PADDLE_PRO_YEARLY_DISPLAY_PRICE) : null,
           },
           { headers: { "Cache-Control": "no-store" } },
         );
