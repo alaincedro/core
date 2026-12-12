@@ -117,3 +117,9 @@ test("Revisiting Guided Setup answers persists the decision reset immediately", 
   assert.match(component, /const next = \{ \.\.\.progress, decisions: \{\}, step: 0 \};/);
   assert.match(component, /void save\(next, "progress_saved"\)/);
 });
+
+test("Guided Setup eyebrow uses the darker accessible accent on white", () => {
+  const component = source("../src/components/guided-setup-panel.tsx");
+  assert.ok(component.includes("text-[#047857]"));
+  assert.ok(!component.includes("text-[#059669]"));
+});
