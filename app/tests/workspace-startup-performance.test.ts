@@ -27,6 +27,6 @@ test("team workspace GET resolves membership and workspace in one query", () => 
     workspaceRoute.indexOf("PUT: async"),
   );
   assert.match(getHandler, /LEFT JOIN organization_workspaces/);
-  assert.match(getHandler, /m\.organization_id=\? AND m\.user_id=\?/);
+  assert.match(getHandler, /m\.organization_id=\? AND m\.user_id=u\.id/);
   assert.doesNotMatch(getHandler, /SELECT role FROM organization_memberships/);
 });
