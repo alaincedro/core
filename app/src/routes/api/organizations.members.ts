@@ -63,9 +63,12 @@ export const Route = createFileRoute("/api/organizations/members")({
           if (actor.role === "admin" && target.role !== "member") {
             return json({ error: "Admins can only manage regular members." }, 403);
           }
-          await database.prepare(
-            "UPDATE organization_memberships SET role=? WHERE organization_id=? AND user_id=? AND role!='owner'",
-          ).bind(role, organizationId, userId).run();
+          const updated = await database.prepare(
+            "UPDATE organization_memberships SET role=? WHERE organization_id=? AND user_id=? AND role!='owner' AND EXISTS (SELECT 1 FROM organization_memberships actor WHERE actor.organization_id=? AND actor.user_id=? AND actor.role IN ('owner','admin') AND (?!='admin' OR actor.role='owner') AND (actor.role='owner' OR organization_memberships.role='member'))",
+          ).bind(role, organizationId, userId, organizationId, user.id, role).run();
+          if (!updated.meta.changes) {
+            return json({ error: "Your permissions or the target member's role changed. Refresh and try again." }, 409);
+          }
           return json({ ok: true, userId, role });
         } catch {
           return json({ error: "Member role could not be updated." }, 503);
@@ -96,9 +99,12 @@ export const Route = createFileRoute("/api/organizations/members")({
           if (actor.role === "admin" && target.role !== "member") {
             return json({ error: "Admins can only remove regular members." }, 403);
           }
-          await database.prepare(
-            "DELETE FROM organization_memberships WHERE organization_id=? AND user_id=? AND role!='owner'",
-          ).bind(organizationId, userId).run();
+          const removed = await database.prepare(
+            "DELETE FROM organization_memberships WHERE organization_id=? AND user_id=? AND role!='owner' AND EXISTS (SELECT 1 FROM organization_memberships actor WHERE actor.organization_id=? AND actor.user_id=? AND actor.role IN ('owner','admin') AND (actor.role='owner' OR organization_memberships.role='member'))",
+          ).bind(organizationId, userId, organizationId, user.id).run();
+          if (!removed.meta.changes) {
+            return json({ error: "Your permissions or the target member's role changed. Refresh and try again." }, 409);
+          }
           return json({ ok: true, userId });
         } catch {
           return json({ error: "Member could not be removed." }, 503);
