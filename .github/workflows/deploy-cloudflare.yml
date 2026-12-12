@@ -207,6 +207,52 @@ jobs:
           fi
           echo "Production routes, Website Connect API guards, CORS preflight and baseline security headers verified."
 
+      - name: Measure production mobile performance with Lighthouse
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          report_dir="$(mktemp -d)"
+          for target in home account; do
+            if [ "$target" = "home" ]; then
+              url="https://core.crt.rw/"
+            else
+              url="https://core.crt.rw/account"
+            fi
+            echo "Auditing $url"
+            npx --yes lighthouse@12.8.2 "$url" \
+              --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+              --quiet \
+              --only-categories=performance \
+              --form-factor=mobile \
+              --throttling-method=simulate \
+              --output=json \
+              --output-path="$report_dir/$target.json"
+            if [ "$?" -ne 0 ]; then
+              echo "::warning::Lighthouse could not complete the $target audit."
+            fi
+          done
+          node --input-type=module - "$report_dir" <<'NODE'
+          import { appendFileSync, existsSync, readFileSync } from "node:fs";
+          const dir = process.argv[2];
+          const routes = ["home", "account"];
+          const rows = [];
+          for (const route of routes) {
+            const path = dir + "/" + route + ".json";
+            if (!existsSync(path)) continue;
+            const report = JSON.parse(readFileSync(path, "utf8"));
+            const audits = report.audits || {};
+            const metric = (id) => audits[id]?.numericValue;
+            const score = report.categories?.performance?.score;
+            rows.push({ route, score: typeof score === "number" ? String(Math.round(score * 100)) : "n/a", fcp: metric("first-contentful-paint"), lcp: metric("largest-contentful-paint"), tbt: metric("total-blocking-time"), cls: metric("cumulative-layout-shift") });
+          }
+          const ms = (value) => Number.isFinite(value) ? (value / 1000).toFixed(2) + " s" : "n/a";
+          const cls = (value) => Number.isFinite(value) ? value.toFixed(3) : "n/a";
+          const lines = ["## Mobile performance audit", "", "| Route | Performance score | FCP | LCP | TBT | CLS |", "|---|---:|---:|---:|---:|---:|", ...rows.map((r) => "| " + r.route + " | " + r.score + " | " + ms(r.fcp) + " | " + ms(r.lcp) + " | " + ms(r.tbt) + " | " + cls(r.cls) + " |"), "", "Lighthouse runs after deployment on live public routes. Results are diagnostic and may vary with network and edge conditions.", ""];
+          const summary = lines.join("\n");
+          console.log(summary);
+          if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+          NODE
       - name: Record verified production release in Black
         env:
           BLACK_RELEASE_WEBHOOK_SECRET: ${{ secrets.BLACK_RELEASE_WEBHOOK_SECRET }}
