@@ -25,7 +25,16 @@
 ### Later packages
 Enterprise and Business are the two named future package previews. Do not introduce separate Studio or Team subscriptions without a deliberate product decision. Neither future package may be advertised as purchasable yet. Shared-workspace memberships exist, but package entitlements, role-specific restrictions, administration, support commitments and customer willingness to pay require further implementation and validation. Do not advertise seat counts or feature limits until the server enforces them.
 
-## Public pricing experience\n\n- The homepage and `/pricing` page show all four packages together: Free, Pro, Enterprise and Business. The same shared package cards and region/billing selectors are used in both places.\n- Proposed Pro, Enterprise and Business price hypotheses are explicitly labelled as proposed and not available to purchase. They are not live checkout prices or commitments.\n- The dedicated `/pricing` page includes the indicative capability comparison and explains which features are available, proposed or planned.\n- `/product`, `/solutions` and `/resources` use the same locked Core identity, shared navigation pattern and account entry points.\n- Public Pro amounts are read only from verified live billing display configuration. Proposed discovery prices remain internal and are never presented as live charges.\n- Enterprise and Business remain clearly marked as future packages and cannot be selected for checkout.\n\n## 2. Billing intervals
+## Public pricing experience
+
+- The homepage and `/pricing` page show all four packages together: Free, Pro, Enterprise and Business. Both pages use the same shared package cards, regional price selector and monthly/annual selector.
+- Proposed Pro, Enterprise and Business price hypotheses are explicitly labelled as proposed and not available to purchase. They are planning figures, not live checkout prices, purchase offers or commitments.
+- The dedicated `/pricing` page includes an indicative capability comparison and explains which capabilities are available, proposed or planned.
+- `/product`, `/solutions` and `/resources` use the same V5 Core identity, shared navigation pattern and consistent marketing footer.
+- If a paid package is approved for sale later, its checkout amount must come from verified live Paddle configuration and match the displayed amount exactly.
+- Enterprise and Business remain future packages and cannot be selected for checkout.
+
+## 2. Billing intervals
 
 - Monthly Pro: supported by the current checkout API when its live Paddle price ID is configured.
 - Annual Pro: supported by the current checkout API when its live Paddle price ID is configured.
