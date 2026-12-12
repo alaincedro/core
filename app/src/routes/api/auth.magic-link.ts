@@ -24,7 +24,7 @@ export const Route = createFileRoute("/api/auth/magic-link")({
 
         const body = await readJson(request, 2_000);
         const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
-        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254)
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
           return json({ error: "Enter a valid email address." }, 400);
 
         try {
