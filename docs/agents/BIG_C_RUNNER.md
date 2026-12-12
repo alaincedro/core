@@ -1,11 +1,11 @@
 # BIG C Runner — Zero-Cost-First Architecture
 
-**Status:** Checkpoint monitor, Cloudflare Workers AI provider and restricted parallel autonomous executor are merged; live inference awaits dedicated secrets  
+**Status:** External GitHub Actions execution paused by the project owner on 13 December 2026. The autonomous runner and scheduled checkpoint workflow have been removed. BIG C continues as an in-chat project-management and execution profile.  
 **Runtime:** GitHub Actions  
 **Repository:** `alaincedro/core`  
-**Purpose:** Keep BIG C's project checkpoint durable and run scheduled validation without depending on an open ChatGPT conversation.
+**Purpose:** Keep project checkpoints durable so the in-chat assistant can resume work accurately across conversations.
 
-## What is implemented in this phase
+## Historical external-runner implementation (paused)
 
 - A GitHub Actions workflow runs on a schedule (twice an hour) and can also be started manually from the repository's Actions tab.
 - The coordinator reads the durable handoff and work queue.
@@ -14,7 +14,7 @@
 - A Node.js test suite covers checkpoint parsing and malformed state.
 - No API key, paid model, production credential or additional service is required for this monitoring phase.
 
-This is real scheduled automation, but it is a **checkpoint monitor**, not yet an AI coding agent. It does not create ChatGPT conversations, edit application code, merge PRs or deploy releases.
+This describes the former external runtime for historical reference. It is not active. BIG C now works inside the current ChatGPT conversation using connected project tools; it does not continue working after the conversation ends or create new ChatGPT conversations.
 
 ## First provider choice
 
@@ -52,4 +52,4 @@ References: [Workers AI pricing](https://developers.cloudflare.com/workers-ai/pl
 
 ## Operational truth
 
-The scheduled workflow is an independent GitHub process and can run while ChatGPT is closed. It does not give the ChatGPT assistant the ability to create new conversations or guarantee continuous work. The model-backed executor is implemented in PR #104. It must not be described as live until the dedicated secrets are configured and a controlled end-to-end run succeeds.
+The former scheduled workflows have been removed from `main`. Keep the provider adapter, planning scripts, policy tests, queue, handoff and MAIL C capabilities for possible future reuse, but do not reactivate external execution unless the project owner explicitly asks.
