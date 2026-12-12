@@ -1,17 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 
 const OWNER_EMAIL = "alain@crt.rw";
 
 type AccountRow = { id: string; email: string; emailVerified: number; plan: string; createdAt: string; workspaceUpdatedAt: string | null; activeSessions: number; organizationCount: number };
 type OrganizationRow = { id: string; name: string; type: string; createdAt: string; ownerEmail: string; members: number; workspaceUpdatedAt: string | null };
+type DirectoryPage = { page: number; pageSize: number; total: number | null; totalPages: number | null };
 type Overview = {
   generatedAt: string;
   metrics: { totalAccounts: number | null; verifiedAccounts: number | null; unverifiedAccounts: number | null; privateWorkspaces: number | null; activeSessions: number | null; newAccountsLast7Days: number | null; totalOrganizations: number | null };
   plans: { plan: string; count: number }[];
   accounts: AccountRow[];
   organizations: OrganizationRow[];
+  directoryPagination?: { accounts: DirectoryPage; organizations: DirectoryPage };
   directoryStatus?: { accountsAvailable: boolean; organizationsAvailable: boolean; plansAvailable: boolean };
 };
 type SystemStatus = { accountRegistrationEnabled?: boolean; passwordLoginEnabled?: boolean; passwordResetEnabled?: boolean; emailLinksEnabled?: boolean; cloudWorkspaceEnabled?: boolean; billingEnabled?: boolean; invitationOnlyAccountCreationEnabled?: boolean };
@@ -78,6 +80,8 @@ function BlackConsole() {
   const [system, setSystem] = useState<SystemStatus | null>(null);
   const [section, setSection] = useState<Section>("overview");
   const [search, setSearch] = useState("");
+  const [accountPage, setAccountPage] = useState(1);
+  const [organizationPage, setOrganizationPage] = useState(1);
   const [loginBusy, setLoginBusy] = useState(false);
   const [linkSent, setLinkSent] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -85,12 +89,25 @@ function BlackConsole() {
   const [error, setError] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
 
-  async function loadOverview() {
+  async function loadOverview(options: {
+    accountsPage?: number;
+    organizationsPage?: number;
+    accountSearch?: string;
+    organizationSearch?: string;
+  } = {}) {
     setLoading(true);
     setError("");
     try {
+      const params = new URLSearchParams({
+        accountsPage: String(options.accountsPage ?? accountPage),
+        organizationsPage: String(options.organizationsPage ?? organizationPage),
+      });
+      const accountQuery = options.accountSearch ?? (section === "accounts" ? search.trim() : "");
+      const organizationQuery = options.organizationSearch ?? (section === "organizations" ? search.trim() : "");
+      if (accountQuery) params.set("accountSearch", accountQuery);
+      if (organizationQuery) params.set("organizationSearch", organizationQuery);
       const [overviewResponse, statusResponse] = await Promise.all([
-        fetch("/api/black/overview", { cache: "no-store", credentials: "same-origin" }),
+        fetch(`/api/black/overview?${params.toString()}`, { cache: "no-store", credentials: "same-origin" }),
         fetch("/api/system/status", { cache: "no-store", credentials: "same-origin" }),
       ]);
       if (overviewResponse.status === 401 || overviewResponse.status === 403 || overviewResponse.status === 404) {
@@ -101,6 +118,8 @@ function BlackConsole() {
       const payload = await overviewResponse.json().catch(() => ({}));
       if (!overviewResponse.ok) throw new Error(payload.error || "Platform information is temporarily unavailable.");
       setData(payload);
+      setAccountPage(payload.directoryPagination?.accounts?.page ?? 1);
+      setOrganizationPage(payload.directoryPagination?.organizations?.page ?? 1);
       setAuthenticated(true);
       if (statusResponse.ok) setSystem(await statusResponse.json().catch(() => null));
     } catch (reason) {
@@ -142,9 +161,8 @@ function BlackConsole() {
     setSection("overview");
   }
 
-  const query = search.trim().toLowerCase();
-  const accounts = useMemo(() => (data?.accounts || []).filter((item) => !query || item.email.toLowerCase().includes(query) || item.plan.toLowerCase().includes(query)), [data, query]);
-  const organizations = useMemo(() => (data?.organizations || []).filter((item) => !query || item.name.toLowerCase().includes(query) || item.ownerEmail.toLowerCase().includes(query) || item.type.toLowerCase().includes(query)), [data, query]);
+  const accounts = data?.accounts || [];
+  const organizations = data?.organizations || [];
   const nav: { id: Section; label: string }[] = [
     { id: "overview", label: "Overview" },
     { id: "accounts", label: "Accounts" },
@@ -189,7 +207,7 @@ function BlackConsole() {
         <a href="/" aria-label="Core home" className="px-2"><BrandLogo markSize={34} /></a>
         <div className="mt-10 px-3 text-[10px] font-bold uppercase tracking-[.2em] text-[#98A3B3]">Control room</div>
         <nav className="mt-3 space-y-1" aria-label="Black navigation">
-          {nav.map((item) => <button key={item.id} onClick={() => { setSection(item.id); setSearch(""); }} aria-current={section === item.id ? "page" : undefined} className={`flex w-full items-center rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${section === item.id ? "bg-[#172033] text-white" : "text-[#68768A] hover:bg-[#F2F5F8]"}`}>
+          {nav.map((item) => <button key={item.id} onClick={() => { setSection(item.id); setSearch(""); setAccountPage(1); setOrganizationPage(1); void loadOverview({ accountsPage: 1, organizationsPage: 1, accountSearch: "", organizationSearch: "" }); }} aria-current={section === item.id ? "page" : undefined} className={`flex w-full items-center rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${section === item.id ? "bg-[#172033] text-white" : "text-[#68768A] hover:bg-[#F2F5F8]"}`}>
             <span>{item.label}</span>{item.id === "accounts" && data?.metrics.totalAccounts != null && <span className="ml-auto text-xs opacity-70">{data.metrics.totalAccounts}</span>}{item.id === "organizations" && data?.metrics.totalOrganizations != null && <span className="ml-auto text-xs opacity-70">{data.metrics.totalOrganizations}</span>}
           </button>)}
         </nav>
@@ -208,7 +226,7 @@ function BlackConsole() {
             {data && <p className="text-[11px] text-[#98A3B3]">Last updated {new Date(data.generatedAt).toLocaleString()}</p>}
           </div>
           {error && <div role="alert" className="mt-5 rounded-xl border border-[#F0D6B4] bg-[#FFF8EC] px-4 py-3 text-sm text-[#8A5A16]">{error}</div>}
-          <nav className="mt-7 flex gap-2 overflow-x-auto pb-2 lg:hidden">{nav.map((item) => <button key={item.id} onClick={() => setSection(item.id)} className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold ${section === item.id ? "bg-[#172033] text-white" : "bg-white text-[#68768A]"}`}>{item.label}</button>)}</nav>
+          <nav className="mt-7 flex gap-2 overflow-x-auto pb-2 lg:hidden">{nav.map((item) => <button key={item.id} onClick={() => { setSection(item.id); setSearch(""); setAccountPage(1); setOrganizationPage(1); void loadOverview({ accountsPage: 1, organizationsPage: 1, accountSearch: "", organizationSearch: "" }); }} className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold ${section === item.id ? "bg-[#172033] text-white" : "bg-white text-[#68768A]"}`}>{item.label}</button>)}</nav>
 
           {section === "overview" && data && <>
             <section className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -221,14 +239,14 @@ function BlackConsole() {
               <article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><h2 className="text-sm font-semibold">System configuration</h2><div className="mt-3 divide-y divide-[#EEF1F5]">{[["Cloud workspaces",system?.cloudWorkspaceEnabled],["Password login",system?.passwordLoginEnabled],["Password recovery",system?.passwordResetEnabled],["Email links",system?.emailLinksEnabled],["Account registration",system?.accountRegistrationEnabled],["Billing",system?.billingEnabled]].map(([name,value])=><div key={String(name)} className="flex justify-between py-3 text-xs"><span className="text-[#647287]">{name}</span><span className={value ? "font-semibold text-[#247A52]" : "font-semibold text-[#9A6A2D]"}>{value ? "Enabled" : "Disabled / not configured"}</span></div>)}</div></article>
             </section>
             <section className="mt-5 grid gap-4 xl:grid-cols-2">
-              <article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><div className="flex justify-between"><div><h2 className="text-sm font-semibold">Latest accounts</h2><p className="mt-1 text-xs text-[#8A95A5]">Platform identity and subscription metadata.</p></div><button onClick={()=>setSection("accounts")} className="text-xs font-semibold text-[#4267E8]">All accounts →</button></div><AccountTable rows={data.accounts.slice(0,8)}/></article>
-              <article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><div className="flex justify-between"><div><h2 className="text-sm font-semibold">Latest organizations</h2><p className="mt-1 text-xs text-[#8A95A5]">Organization and membership metadata.</p></div><button onClick={()=>setSection("organizations")} className="text-xs font-semibold text-[#4267E8]">All organizations →</button></div><OrganizationTable rows={data.organizations.slice(0,8)}/></article>
+              <article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><div className="flex justify-between"><div><h2 className="text-sm font-semibold">Latest accounts</h2><p className="mt-1 text-xs text-[#8A95A5]">Platform identity and subscription metadata.</p></div><button onClick={()=>{setSection("accounts");setSearch("");setAccountPage(1);void loadOverview({accountsPage:1,accountSearch:"",organizationSearch:""});}} className="text-xs font-semibold text-[#4267E8]">All accounts →</button></div><AccountTable rows={data.accounts.slice(0,8)}/></article>
+              <article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><div className="flex justify-between"><div><h2 className="text-sm font-semibold">Latest organizations</h2><p className="mt-1 text-xs text-[#8A95A5]">Organization and membership metadata.</p></div><button onClick={()=>{setSection("organizations");setSearch("");setOrganizationPage(1);void loadOverview({accountsPage:1,organizationsPage:1,accountSearch:"",organizationSearch:""});}} className="text-xs font-semibold text-[#4267E8]">All organizations →</button></div><OrganizationTable rows={data.organizations.slice(0,8)}/></article>
             </section>
           </>}
 
-          {section === "accounts" && data && <section className="mt-7 rounded-2xl border border-[#E5EAF0] bg-white p-6"><div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-lg font-semibold">Platform accounts</h2><p className="mt-1 text-xs text-[#8290A3]">Identity, verification, plan and session metadata. No private workspace content.</p></div><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search email or plan" className="w-full max-w-xs rounded-xl border border-[#DCE3EC] px-4 py-2.5 text-sm outline-none focus:border-[#4267E8]"/></div>{data.directoryStatus?.accountsAvailable === false ? <Unavailable/> : <AccountTable rows={accounts}/>}<p className="mt-4 text-[11px] text-[#98A3B3]">The directory currently returns the 100 most recently created accounts.</p></section>}
+          {section === "accounts" && data && <section className="mt-7 rounded-2xl border border-[#E5EAF0] bg-white p-6"><div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-lg font-semibold">Platform accounts</h2><p className="mt-1 text-xs text-[#8290A3]">Search every non-demo account. Shows identity, verification, plan and session metadata only.</p></div><form className="flex w-full max-w-lg gap-2" onSubmit={(event)=>{event.preventDefault();void loadOverview({accountsPage:1,organizationsPage:1,accountSearch:search,organizationSearch:""});}}><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search all account emails or plans" aria-label="Search all platform accounts" className="min-w-0 flex-1 rounded-xl border border-[#DCE3EC] px-4 py-2.5 text-sm outline-none focus:border-[#4267E8]"/><button type="submit" disabled={loading} className="rounded-xl bg-[#172033] px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-50">Search</button><button type="button" disabled={loading} onClick={()=>{setSearch("");void loadOverview({accountsPage:1,accountSearch:"",organizationSearch:""});}} className="rounded-xl border border-[#DCE3EC] px-3 py-2.5 text-xs font-semibold text-[#536176] disabled:opacity-50">Clear</button></form></div>{data.directoryStatus?.accountsAvailable === false ? <Unavailable/> : <><AccountTable rows={accounts}/><DirectoryPagination data={data.directoryPagination?.accounts} loading={loading} onChange={(page)=>void loadOverview({accountsPage:page,organizationsPage:1,accountSearch:search,organizationSearch:""})}/></>}</section>}
 
-          {section === "organizations" && data && <section className="mt-7 rounded-2xl border border-[#E5EAF0] bg-white p-6"><div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-lg font-semibold">Organizations</h2><p className="mt-1 text-xs text-[#8290A3]">Owners, membership and workspace metadata. No customer records or files.</p></div><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search organization or owner" className="w-full max-w-xs rounded-xl border border-[#DCE3EC] px-4 py-2.5 text-sm outline-none focus:border-[#4267E8]"/></div>{data.directoryStatus?.organizationsAvailable === false ? <Unavailable/> : <OrganizationTable rows={organizations}/>}<p className="mt-4 text-[11px] text-[#98A3B3]">The directory currently returns the 100 most recently created organizations.</p></section>}
+          {section === "organizations" && data && <section className="mt-7 rounded-2xl border border-[#E5EAF0] bg-white p-6"><div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-lg font-semibold">Organizations</h2><p className="mt-1 text-xs text-[#8290A3]">Search every organization. Shows owners, membership and workspace metadata, never customer records or files.</p></div><form className="flex w-full max-w-lg gap-2" onSubmit={(event)=>{event.preventDefault();void loadOverview({accountsPage:1,organizationsPage:1,accountSearch:"",organizationSearch:search});}}><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search all organizations, owners or types" aria-label="Search all organizations" className="min-w-0 flex-1 rounded-xl border border-[#DCE3EC] px-4 py-2.5 text-sm outline-none focus:border-[#4267E8]"/><button type="submit" disabled={loading} className="rounded-xl bg-[#172033] px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-50">Search</button><button type="button" disabled={loading} onClick={()=>{setSearch("");void loadOverview({accountsPage:1,organizationsPage:1,accountSearch:"",organizationSearch:""});}} className="rounded-xl border border-[#DCE3EC] px-3 py-2.5 text-xs font-semibold text-[#536176] disabled:opacity-50">Clear</button></form></div>{data.directoryStatus?.organizationsAvailable === false ? <Unavailable/> : <><OrganizationTable rows={organizations}/><DirectoryPagination data={data.directoryPagination?.organizations} loading={loading} onChange={(page)=>void loadOverview({accountsPage:1,organizationsPage:page,accountSearch:"",organizationSearch:search})}/></>}</section>}
 
           {section === "capabilities" && <section className="mt-7 space-y-4"><div className="grid gap-3 sm:grid-cols-4">{["Live","Limited","Release candidate","Planned"].map((status)=> <article key={status} className="rounded-xl border border-[#E5EAF0] bg-white p-4"><p className="text-xs text-[#8290A3]">{status}</p><p className="mt-2 text-2xl font-semibold">{capabilities.reduce((n,g)=>n+g.items.filter((x)=>x[2]===status).length,0)}</p></article>)}</div>{capabilities.map((group)=><article key={group.group} className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><h2 className="text-base font-semibold">{group.group}</h2><div className="mt-4 divide-y divide-[#EEF1F5]">{group.items.map(([name,detail,status])=><div key={name} className="flex flex-col justify-between gap-2 py-4 sm:flex-row sm:items-center"><div><p className="text-sm font-semibold">{name}</p><p className="mt-1 max-w-3xl text-xs leading-5 text-[#758297]">{detail}</p></div><StatusPill status={status}/></div>)}</div></article>)}</section>}
 
@@ -239,6 +257,22 @@ function BlackConsole() {
         </div>
       </div>
     </main>
+  );
+}
+
+function DirectoryPagination({ data, loading, onChange }: { data?: DirectoryPage; loading: boolean; onChange: (page: number) => void }) {
+  if (!data) return null;
+  const start = data.total === 0 ? 0 : (data.page - 1) * data.pageSize + 1;
+  const end = data.total === null ? null : Math.min(data.page * data.pageSize, data.total);
+  return (
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EEF1F5] pt-4">
+      <p className="text-xs text-[#8290A3]">Showing {start}–{end ?? "—"} of {data.total ?? "an unknown number"} records</p>
+      <div className="flex items-center gap-2">
+        <button type="button" disabled={loading || data.page <= 1} onClick={() => onChange(data.page - 1)} className="rounded-lg border border-[#DCE3EC] px-3 py-2 text-xs font-semibold text-[#536176] disabled:opacity-40">Previous</button>
+        <span className="min-w-[84px] text-center text-xs tabular-nums text-[#68768A]">Page {data.page} of {data.totalPages ?? "—"}</span>
+        <button type="button" disabled={loading || data.totalPages === null || data.page >= data.totalPages} onClick={() => onChange(data.page + 1)} className="rounded-lg border border-[#DCE3EC] px-3 py-2 text-xs font-semibold text-[#536176] disabled:opacity-40">Next</button>
+      </div>
+    </div>
   );
 }
 
