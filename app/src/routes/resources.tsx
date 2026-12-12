@@ -71,6 +71,7 @@ function Resources() {
             <a href="/product" className="transition hover:text-[var(--core-color-text-primary)]">Product</a>
             <a href="/solutions" className="transition hover:text-[var(--core-color-text-primary)]">Solutions</a>
             <a href="/resources" aria-current="page" className="text-[var(--core-color-accent-hover)]">Resources</a>
+            <a href="/about" className="hover:text-[var(--core-color-text-primary)]">Company</a>
             <a href="/pricing" className="transition hover:text-[var(--core-color-text-primary)]">Pricing</a>
           </nav>
           <details className="relative md:hidden">
@@ -79,6 +80,7 @@ function Resources() {
               <a href="/product" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Product</a>
               <a href="/solutions" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Solutions</a>
               <a href="/resources" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Resources</a>
+              <a href="/about" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Company</a>
               <a href="/pricing" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Pricing</a>
               <a href="/account" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Sign in</a>
             </nav>
@@ -94,7 +96,7 @@ function Resources() {
         <div className="mx-auto max-w-7xl">
           <div className="max-w-3xl">
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">The Core field notes</p>
-            <h1 className="mt-5 text-4xl font-semibold leading-[1.06] tracking-[-.055em] sm:text-6xl">Better client work starts with a clearer system.</h1>
+            <h1 className="mt-5 font-serif text-4xl font-medium leading-[1.06] tracking-[-.055em] sm:text-6xl">Better client work starts with a clearer system.</h1>
             <p className="mt-6 max-w-2xl text-base leading-8 text-[var(--core-color-text-secondary)] sm:text-lg">Practical guidance for independent creative professionals who want to price with confidence, agree on the work and keep delivery and cash flow under control.</p>
           </div>
           <div className="mt-10 flex flex-wrap gap-2">
