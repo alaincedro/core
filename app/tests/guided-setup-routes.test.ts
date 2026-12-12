@@ -84,3 +84,12 @@ test("Personal Onboarding is discoverable from the main workspace dashboard", ()
   assert.match(today, /setSection\("More"\)/);
   assert.match(workspace, /<GuidedSetupPanel scope="personal" organizationId=\{activeOrganizationId\}/);
 });
+
+test("Personal Onboarding cannot show or save stale progress after a workspace switch", () => {
+  const component = source("../src/components/guided-setup-panel.tsx");
+  assert.match(component, /loadRequestRef = useRef\(0\)/);
+  assert.match(component, /activeContextRef\.current !== requestContext/);
+  assert.match(component, /activeContextRef\.current !== saveContext/);
+  assert.match(component, /setProgress\(\{ answers: \{\}, decisions: \{\}, step: 0 \}\)/);
+  assert.match(component, /return \(\) => \{ loadRequestRef\.current \+= 1; \}/);
+});
