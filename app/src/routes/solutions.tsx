@@ -85,12 +85,12 @@ function Solutions() {
       <section className="bg-[var(--core-obsidian-void)] px-5 py-16 text-white sm:px-8 lg:px-10 lg:py-24">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[.85fr_1.15fr]">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#A7E4CC]">A better daily rhythm</p>
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#12BDB5]">A better daily rhythm</p>
             <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.05em] sm:text-5xl">Less searching. More moving forward.</h2>
           </div>
           <div className="max-w-2xl">
             <p className="text-base leading-8 text-white/70">Start the day with a clear view of the follow-ups, tasks, decisions and balances that deserve attention. Then move directly to the record and workflow behind each one.</p>
-            <a href="/product" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[#A7E4CC]">See how the product works <span>↗</span></a>
+            <a href="/product" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[#12BDB5]">See how the product works <span>↗</span></a>
           </div>
         </div>
       </section>
