@@ -2869,6 +2869,7 @@ function Workspace() {
                       <DataTable
                         ariaLabel="Lead pipeline records"
                         preferenceKey={"lead-pipeline-" + activeOrganizationId}
+                        exportFilename="leads.csv"
                         searchPlaceholder="Search name, company, email, owner or stage…"
                         emptyMessage={leads.length ? "No leads match your search." : "No enquiries yet. Add your first lead to start tracking opportunities and follow-ups."}
                         getRowKey={(row) => row.id}
