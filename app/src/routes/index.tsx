@@ -436,7 +436,7 @@ function Index() {
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Straightforward plans</p>
             <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">Start with the essentials.<br />Upgrade when you need more.</h2>
-            <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">Use Core at your own pace. Keep your workspace free, or choose Pro for account-based cloud access when it is available.</p>
+            <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">Use Core at your own pace. Keep your workspace free, or consider Pro when the paid package is ready.</p>
           </div>
           <div className="mx-auto mt-12 grid max-w-5xl gap-5 lg:grid-cols-2">
             <article className="flex flex-col rounded-3xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-7 sm:p-9">
@@ -449,7 +449,7 @@ function Index() {
                 <li>✓ Customer, client and project records</li>
                 <li>✓ Proposals, quotations, tasks and milestones</li>
                 <li>✓ Pricing, time and project-cost tools</li>
-                <li>✓ Local workspace with export and restore</li>
+                <li>✓ Personal workspace with export and restore</li>
               </ul>
               <a href="/account?mode=register" className="core-cta-button mt-9 inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm font-bold">Start for free ↗</a>
             </article>
@@ -491,7 +491,7 @@ function Index() {
                   <h4 className="text-base font-semibold">Enterprise</h4>
                   <span className="rounded-full bg-[var(--core-color-surface-muted)] px-3 py-1 text-[10px] font-semibold text-[var(--core-color-text-secondary)]">Planned</span>
                 </div>
-                <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">For small businesses and growing teams.</p>
+                <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">For large organizations with tailored operating requirements.</p>
                 <ul className="mt-4 space-y-2 text-sm text-[var(--core-color-text-primary)]">
                   <li>Shared organizational workspace</li>
                   <li>Team invitations and coordinated work</li>
@@ -503,7 +503,7 @@ function Index() {
                   <h4 className="text-base font-semibold">Business</h4>
                   <span className="rounded-full bg-[var(--core-color-surface-muted)] px-3 py-1.5 text-[10px] font-semibold text-[var(--core-color-text-secondary)]">Planned</span>
                 </div>
-                <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">For established organizations with broader operating needs.</p>
+                <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">For established businesses that need more coordinated operations.</p>
                 <ul className="mt-4 space-y-2 text-sm text-[var(--core-color-text-primary)]">
                   <li>Advanced organization administration</li>
                   <li>More detailed reporting and controls</li>
