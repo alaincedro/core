@@ -87,3 +87,23 @@ test("landing page refresh does not animate or reset the browser's restored scro
   assert.match(styles, /html \{ scroll-behavior: auto;/);
   assert.doesNotMatch(styles, /html \{ scroll-behavior: smooth;/);
 });
+
+
+test("desktop mega menus expose real product capabilities and audience destinations", () => {
+  assert.match(landing, /aria-controls="core-product-menu"/);
+  assert.match(landing, /aria-controls="core-solutions-menu"/);
+  assert.match(landing, /onKeyDown=\{\(event\) => \{ if \(event\.key === "Escape"\) setActiveMenu\(null\); \}\}/);
+  assert.match(landing, /platformAreas\.map\(\(area\) => \(/);
+  assert.match(landing, /href=\{\`#platform-area-\$\{area\.number\}\`\}/);
+  assert.match(landing, /id=\{\`platform-area-\$\{area\.number\}\`\}/);
+  assert.match(landing, /audiences\.map\(\(item\) => \(/);
+  assert.match(landing, /Explore the connected workflow/);
+  assert.match(landing, /Start focused\. Expand when your work does\./);
+});
+
+test("mobile navigation includes the same product areas and solution audiences", () => {
+  assert.match(landing, /aria-label="Mobile main navigation"/);
+  assert.match(landing, /platformAreas\.map\(\(area\) => \(/);
+  assert.match(landing, /audiences\.map\(\(item\) => \(/);
+  assert.match(landing, /max-h-\[75dvh\] w-72/);
+});
