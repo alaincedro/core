@@ -30,6 +30,7 @@ function Product() {
             <a href="/product" aria-current="page" className="text-[var(--core-color-accent-hover)]">Product</a>
             <a href="/solutions" className="hover:text-[var(--core-color-text-primary)]">Solutions</a>
             <a href="/resources" className="hover:text-[var(--core-color-text-primary)]">Resources</a>
+            <a href="/about" className="hover:text-[var(--core-color-text-primary)]">Company</a>
             <a href="/pricing" className="hover:text-[var(--core-color-text-primary)]">Pricing</a>
           </nav>
           <details className="relative md:hidden">
@@ -38,6 +39,7 @@ function Product() {
               <a href="/product" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Product</a>
               <a href="/solutions" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Solutions</a>
               <a href="/resources" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Resources</a>
+              <a href="/about" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Company</a>
               <a href="/pricing" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Pricing</a>
               <a href="/account" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Sign in</a>
             </nav>
@@ -53,7 +55,7 @@ function Product() {
         <div className="mx-auto grid max-w-7xl items-end gap-12 lg:grid-cols-[1fr_.75fr]">
           <div className="max-w-3xl">
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">The Core product</p>
-            <h1 className="mt-5 text-4xl font-semibold leading-[1.04] tracking-[-.06em] sm:text-6xl">Your client work, from first enquiry to final delivery.</h1>
+            <h1 className="mt-5 font-serif text-4xl font-medium leading-[1.04] tracking-[-.06em] sm:text-6xl">Your client work, from first enquiry to final delivery.</h1>
           </div>
           <div className="max-w-xl pb-1">
             <p className="text-base leading-8 text-[var(--core-color-text-secondary)]">Core connects the commercial and delivery work behind an independent creative business. Keep the client, agreement, project and money records close—then start each day knowing what needs attention.</p>
