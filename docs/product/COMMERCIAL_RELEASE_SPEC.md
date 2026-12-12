@@ -14,11 +14,13 @@
 - No promise of cross-device cloud synchronization.
 
 ### Pro
-- Everything in Free.
-- Account-based cloud workspace and synchronization.
-- Monthly or annual subscription.
+- Paid plan definition is not yet approved for sale.
+- The exact included capabilities, usage limits, and support commitments must be implemented and enforced server-side before a price is published.
+- Monthly or annual billing may be enabled only after the final entitlement matrix and provider catalog match.
 - Subscription management through the payment provider's customer portal.
 - Access is activated or changed only after a verified provider webhook is processed.
+
+**Important:** The current workspace API permits cloud access for all verified non-demo accounts. Cloud sync is therefore not a valid Pro-exclusive benefit today. Do not advertise it as one or enable checkout until a safe entitlement model is implemented.
 
 ### Later packages
 Studio, Team, Business and Enterprise must not be advertised as purchasable plans yet. Shared-workspace memberships exist, but package entitlements, role-specific restrictions, administration, support commitments and customer willingness to pay require further implementation and validation. Do not advertise seat counts or feature limits until the server enforces them.
@@ -62,7 +64,7 @@ These are display labels only, not Paddle identifiers or payment configuration. 
 ## 6. Release gates
 
 Paid checkout remains disabled until all are true:
-- The authorized adult business owner confirms seller eligibility and completes merchant onboarding using accurate legal/business information.
+- The Pro entitlement matrix is defined, implemented and enforced by the server; existing customer data is protected during any plan transition.\n- `CORE_PRO_ENTITLEMENTS_READY=true` is set only after entitlement acceptance.\n- The authorized adult business owner confirms seller eligibility and completes merchant onboarding using accurate legal/business information.
 - Paddle approves the live website and product.
 - Final Terms, Privacy Policy, cancellation/refund policy and support contact are reviewed and approved by the authorized owner and appropriate legal reviewer.
 - Live product/price IDs, API key, client token, webhook secret and default payment link are configured in the hosting secret manager.
