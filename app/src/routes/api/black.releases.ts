@@ -114,7 +114,7 @@ export const Route = createFileRoute("/api/black/releases")({
         return json({ error: "Invalid or expired signature." }, 401);
       }
       const contentLengthHeader = request.headers.get("content-length");
-      if (contentLengthHeader !== null && (!/^\\d+$/.test(contentLengthHeader) || Number(contentLengthHeader) > 8192)) {
+      if (contentLengthHeader !== null && (!/^\d+$/.test(contentLengthHeader) || Number(contentLengthHeader) > 8192)) {
         return json({ error: "Payload too large or invalid content length." }, 413);
       }
       const rawBody = await readBodyLimited(request);
