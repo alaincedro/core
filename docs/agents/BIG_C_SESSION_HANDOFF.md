@@ -7,7 +7,9 @@
 - **Capabilities retained:** BIG C's in-chat project-management profile, queue, roadmap, handoff, planning/policy scripts, tests and MAIL C reporting remain available. MAIL C is not being disabled by this change.
 - **Important limitation:** No work continues in the background after the active ChatGPT conversation ends, and BIG C cannot create or transfer ChatGPT conversations.
 - **Open implementation PRs:** #114 (planner and product specifications), #115 (Lead Pipeline table) and #116 (Guided Setup). All remain open and not deployed. PR #115 and #116 passed their latest recorded full CI runs; re-check each current head before further acceptance decisions.
-- **Current work:** Landing page refinement and refresh-safe workspace navigation are being prepared in branch `feat/landing-and-refresh-preservation`. The changes are not yet merged or deployed.
+- **Current work:** PR #117 — [Preserve current workspace page and finish Core landing page](https://github.com/alaincedro/core/pull/117), branch `feat/landing-refresh-final`, head `f4904649fcc483ca814f9c77fb242f668878c43e`. Full Core CI passed in run #49032480161. PR is open, not merged or deployed.
+
+- **Deployment note:** Main-branch update to `app/tests/continuation-agent-docs.test.ts` triggered the existing `app/**` production deployment path. Run #49032386213 deployed main SHA `acbc7e91c0e7701c40da93911f1157da67b2bc78`; build, D1 migration step, Worker deployment and endpoint checks passed. This did not include PR #117's landing/refresh changes or PR #116's migration 0021. The deployed main tree contains migrations through 0020 only.
 
 ## Historical runner checkpoint
 
