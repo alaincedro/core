@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const black = readFileSync(new URL("../src/routes/black.tsx", import.meta.url), "utf8");
 import {
   BLACK_DIRECTORY_PAGE_SIZE,
   buildDirectoryPagination,
