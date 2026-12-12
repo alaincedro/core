@@ -79,6 +79,20 @@ const faqs = [
   },
 ];
 
+function AreaGlyph({ number }: { number: string }) {
+  const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" {...common}>
+      {number === "01" && <><path d="M4 5h16v14H4z" /><path d="M4 12h4l2 3h4l2-3h4" /></>}
+      {number === "02" && <><circle cx="9" cy="8" r="3" /><path d="M3.5 20c.4-3.1 2.2-4.8 5.5-4.8s5.1 1.7 5.5 4.8" /><path d="M16 5.5a3 3 0 0 1 0 5.8M17 15.5c2.1.5 3.3 2 3.5 4.5" /></>}
+      {number === "03" && <><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v5h5M9 12h6M9 16h6" /></>}
+      {number === "04" && <><path d="M3 7.5h7l2 2H21v9H3z" /><path d="m8 14 2.2 2.2L16 10.5" /></>}
+      {number === "05" && <><circle cx="12" cy="12" r="9" /><path d="M15 8.5c-.7-.8-1.7-1.2-3-1.2-1.5 0-2.5.7-2.5 1.8 0 3 5.5 1.3 5.5 4.5 0 1.2-1.1 2.2-3 2.2-1.3 0-2.5-.5-3.2-1.4M12 5.5v13" /></>}
+      {number === "06" && <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v4M17 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01" /></>}
+    </svg>
+  );
+}
+
 function Index() {
   const [billing, setBilling] = useState<PublicBillingStatus>({});
   const [activeMenu, setActiveMenu] = useState<"product" | "solutions" | null>(null);
@@ -361,10 +375,10 @@ function Index() {
           </div>
           <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {platformAreas.map((area) => (
-              <article id={`platform-area-${area.number}`} key={area.number} className="group rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-6 transition duration-200 hover:-translate-y-1 hover:border-[#F0F0EC] hover:shadow-[0_18px_50px_rgba(25,45,85,.08)] sm:p-7">
+              <article id={`platform-area-${area.number}`} key={area.number} className="group rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-6 transition duration-200 hover:-translate-y-1 hover:border-[#F0F0EC] hover:shadow-[0_18px_50px_rgba(9,10,12,.08)] sm:p-7">
                 <div className="flex items-center justify-between">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#F0F0EC] text-xs font-bold text-[var(--core-color-accent-hover)]">{area.number}</span>
-                  <span className="text-[9px] font-bold tracking-[.15em] text-[#9AA6B7]">{area.eyebrow}</span>
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--core-color-surface-muted)] text-[var(--core-color-text-primary)]"><AreaGlyph number={area.number} /></span>
+                  <span className="text-[9px] font-bold tracking-[.15em] text-[var(--core-color-text-secondary)]">{area.eyebrow}</span>
                 </div>
                 <h3 className="mt-7 text-lg font-semibold tracking-[-.025em]">{area.name}</h3>
                 <p className="mt-3 min-h-[5.5rem] text-sm leading-6 text-[var(--core-color-text-secondary)]">{area.description}</p>
