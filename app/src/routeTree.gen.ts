@@ -19,6 +19,10 @@ import { Route as BlackRouteImport } from './routes/black'
 import { Route as ApiBlackOverviewRouteImport } from './routes/api/black.overview'
 import { Route as ApiBlackAuditRouteImport } from './routes/api/black.audit'
 import { Route as ApiBlackReleasesRouteImport } from './routes/api/black.releases'
+import { Route as ApiBlackConsumeLinkRouteImport } from './routes/api/black.consume-link'
+import { Route as ApiBlackLogoutRouteImport } from './routes/api/black.logout'
+import { Route as ApiBlackMagicLinkRouteImport } from './routes/api/black.magic-link'
+import { Route as ApiBlackVerifyEmailRouteImport } from './routes/api/black.verify-email'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiWorkspaceRouteImport } from './routes/api/workspace'
 import { Route as ApiWorkspaceExportRouteImport } from './routes/api/workspace.export'
@@ -88,6 +92,26 @@ const ApiBlackAuditRoute = ApiBlackAuditRouteImport.update({
 const ApiBlackReleasesRoute = ApiBlackReleasesRouteImport.update({
   id: '/api/black/releases',
   path: '/api/black/releases',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBlackConsumeLinkRoute = ApiBlackConsumeLinkRouteImport.update({
+  id: '/api/black/consume-link',
+  path: '/api/black/consume-link',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBlackLogoutRoute = ApiBlackLogoutRouteImport.update({
+  id: '/api/black/logout',
+  path: '/api/black/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBlackMagicLinkRoute = ApiBlackMagicLinkRouteImport.update({
+  id: '/api/black/magic-link',
+  path: '/api/black/magic-link',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBlackVerifyEmailRoute = ApiBlackVerifyEmailRouteImport.update({
+  id: '/api/black/verify-email',
+  path: '/api/black/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -199,6 +223,10 @@ export interface FileRoutesByFullPath {
   '/api/black/overview': typeof ApiBlackOverviewRoute
   '/api/black/audit': typeof ApiBlackAuditRoute
   '/api/black/releases': typeof ApiBlackReleasesRoute
+  '/api/black/consume-link': typeof ApiBlackConsumeLinkRoute
+  '/api/black/logout': typeof ApiBlackLogoutRoute
+  '/api/black/magic-link': typeof ApiBlackMagicLinkRoute
+  '/api/black/verify-email': typeof ApiBlackVerifyEmailRoute
   '/app': typeof AppRoute
   '/pay': typeof PayRoute
   '/resources': typeof ResourcesRoute
@@ -390,6 +418,10 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   BlackRoute: typeof BlackRoute
   ApiBlackOverviewRoute: typeof ApiBlackOverviewRoute
+  ApiBlackConsumeLinkRoute: typeof ApiBlackConsumeLinkRoute
+  ApiBlackLogoutRoute: typeof ApiBlackLogoutRoute
+  ApiBlackMagicLinkRoute: typeof ApiBlackMagicLinkRoute
+  ApiBlackVerifyEmailRoute: typeof ApiBlackVerifyEmailRoute
   AppRoute: typeof AppRoute
   PayRoute: typeof PayRoute
   ResourcesRoute: typeof ResourcesRoute
@@ -478,6 +510,34 @@ declare module '@tanstack/react-router' {
       path: '/api/black/releases'
       fullPath: '/api/black/releases'
       preLoaderRoute: typeof ApiBlackReleasesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/black/consume-link': {
+      id: '/api/black/consume-link'
+      path: '/api/black/consume-link'
+      fullPath: '/api/black/consume-link'
+      preLoaderRoute: typeof ApiBlackConsumeLinkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/black/logout': {
+      id: '/api/black/logout'
+      path: '/api/black/logout'
+      fullPath: '/api/black/logout'
+      preLoaderRoute: typeof ApiBlackLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/black/magic-link': {
+      id: '/api/black/magic-link'
+      path: '/api/black/magic-link'
+      fullPath: '/api/black/magic-link'
+      preLoaderRoute: typeof ApiBlackMagicLinkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/black/verify-email': {
+      id: '/api/black/verify-email'
+      path: '/api/black/verify-email'
+      fullPath: '/api/black/verify-email'
+      preLoaderRoute: typeof ApiBlackVerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account': {
@@ -647,6 +707,10 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   BlackRoute: BlackRoute,
   ApiBlackOverviewRoute: ApiBlackOverviewRoute,
+  ApiBlackConsumeLinkRoute: ApiBlackConsumeLinkRoute,
+  ApiBlackLogoutRoute: ApiBlackLogoutRoute,
+  ApiBlackMagicLinkRoute: ApiBlackMagicLinkRoute,
+  ApiBlackVerifyEmailRoute: ApiBlackVerifyEmailRoute,
   AppRoute: AppRoute,
   PayRoute: PayRoute,
   ResourcesRoute: ResourcesRoute,
