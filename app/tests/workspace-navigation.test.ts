@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { readFileSync } from "node:fs";
+import {
+  buildWorkspaceSectionUrl,
+  getWorkspaceSection,
+  resolveWorkspaceSection,
+} from "../src/lib/workspace-navigation.ts";
+
+test("workspace section is restored from the current URL after a refresh", () => {
+  assert.equal(getWorkspaceSection("?section=Leads"), "Leads");
+  assert.equal(getWorkspaceSection("?section=Time+%26+Profit"), "Time & Profit");
+  assert.equal(getWorkspaceSection(""), "Today");
+});
+
+test("unknown or malformed workspace sections safely fall back to My Day", () => {
+  assert.equal(resolveWorkspaceSection("not-a-section"), "Today");
+  assert.equal(resolveWorkspaceSection("Overview"), "Overview");
+  assert.equal(resolveWorkspaceSection("Scope Control"), "Scope Control");
+  assert.equal(resolveWorkspaceSection("Expenses"), "Expenses");
+  assert.equal(resolveWorkspaceSection("Website Connect"), "Website Connect");
+  assert.equal(getWorkspaceSection("?section=__proto__"), "Today");
+});
+
+test("changing workspace sections preserves the current route and unrelated URL state", () => {
+  assert.equal(
+    buildWorkspaceSectionUrl("https://core.crt.rw/app?organizationId=org_123#workspace-content", "Leads"),
+    "/app?organizationId=org_123&section=Leads#workspace-content",
+  );
+  assert.equal(
+    buildWorkspaceSectionUrl("https://core.crt.rw/app?organizationId=org_123&section=Leads", "Today"),
+    "/app?organizationId=org_123",
+  );
+});
+
+test("workspace dashboard reads and updates the active section without navigating away", () => {
+  const route = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.match(route, /setSectionState\(getWorkspaceSection\(window\.location\.search\)\)/);
+  assert.match(route, /window\.history\.replaceState/);
+  assert.match(route, /setSectionState\(resolved\)/);
+  assert.match(route, /buildWorkspaceSectionUrl\(window\.location\.href, resolved\)/);
+});
