@@ -479,7 +479,40 @@ function Index() {
               <p className="mt-3 text-xs leading-5 text-[var(--core-color-text-secondary)]">{paidCheckoutEnabled ? "Checkout availability depends on the selected billing interval." : "Paid checkout is not enabled yet. No payment will be requested until the provider and account are approved."}</p>
             </article>
           </div>
-          <p className="mx-auto mt-7 max-w-3xl text-center text-xs leading-6 text-[var(--core-color-text-secondary)]">Team and enterprise packages will be introduced only when shared-workspace permissions, administration and support commitments are ready. Core records payments; it does not process payments from your customers.</p>
+          <div className="mx-auto mt-12 max-w-5xl">
+            <div className="mb-5 text-center">
+              <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[var(--core-color-accent-hover)]">As your organization grows</p>
+              <h3 className="mt-2 text-xl font-semibold tracking-tight">More ways to work together are planned.</h3>
+              <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-[var(--core-color-text-secondary)]">These are roadmap previews, not available subscriptions. We will publish final features, seat limits and prices only after they are implemented and tested.</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <article className="rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <h4 className="text-base font-semibold">Enterprise</h4>
+                  <span className="rounded-full bg-[var(--core-color-surface-muted)] px-3 py-1 text-[10px] font-semibold text-[var(--core-color-text-secondary)]">Planned</span>
+                </div>
+                <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">For small businesses and growing teams.</p>
+                <ul className="mt-4 space-y-2 text-sm text-[var(--core-color-text-primary)]">
+                  <li>Shared organizational workspace</li>
+                  <li>Team invitations and coordinated work</li>
+                  <li>Shared client and project visibility</li>
+                </ul>
+              </article>
+              <article className="rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <h4 className="text-base font-semibold">Business</h4>
+                  <span className="rounded-full bg-[var(--core-color-surface-muted)] px-3 py-1.5 text-[10px] font-semibold text-[var(--core-color-text-secondary)]">Planned</span>
+                </div>
+                <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">For established organizations with broader operating needs.</p>
+                <ul className="mt-4 space-y-2 text-sm text-[var(--core-color-text-primary)]">
+                  <li>Advanced organization administration</li>
+                  <li>More detailed reporting and controls</li>
+                  <li>Integration and onboarding options as released</li>
+                </ul>
+              </article>
+            </div>
+          </div>
+          <p className="mx-auto mt-7 max-w-3xl text-center text-xs leading-6 text-[var(--core-color-text-secondary)]">Core records payments; it does not process payments from your customers. No future package is available to purchase today.</p>
         </div>
       </section>
 
