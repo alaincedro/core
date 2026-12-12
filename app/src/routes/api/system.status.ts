@@ -21,12 +21,24 @@ export const Route = createFileRoute("/api/system/status")({
           PADDLE_ENV?: string;
         };
         const databaseConfigured = Boolean(env.DB);
-        const emailLinksEnabled =
-          databaseConfigured && Boolean(env.RESEND_API_KEY && env.MAIL_FROM);
+        let databaseAvailable = false;
+        if (env.DB) {
+          try {
+            await env.DB.prepare("SELECT 1 AS ok").first<{ ok: number }>();
+            databaseAvailable = true;
+          } catch (error) {
+            console.error("System status database health check failed", error);
+          }
+        }
+
+        const emailDeliveryConfigured = Boolean(env.RESEND_API_KEY && env.MAIL_FROM);
+        const emailLinksEnabled = databaseAvailable && emailDeliveryConfigured;
+        const storageConfigured = Boolean(env.STORAGE);
+        const privateFileStorageEnabled = databaseAvailable && storageConfigured;
         const liveBilling = env.PADDLE_ENV === "live";
         const paddleConfigured = Boolean(
           liveBilling &&
-          databaseConfigured &&
+          databaseAvailable &&
           emailLinksEnabled &&
           env.PADDLE_API_KEY &&
           isPaddleClientTokenForEnvironment(env.PADDLE_CLIENT_SIDE_TOKEN, env.PADDLE_ENV) &&
@@ -40,15 +52,21 @@ export const Route = createFileRoute("/api/system/status")({
         const yearlyPlanEnabled = Boolean(paddleConfigured && env.PADDLE_PRICE_PRO_YEARLY);
         return Response.json(
           {
-            accountRegistrationEnabled: databaseConfigured && emailLinksEnabled,
-            publicAccountCreationEnabled: databaseConfigured && emailLinksEnabled,
-            invitationOnlyAccountCreationEnabled: false,
+            databaseConfigured,
+            databaseAvailable,
+            emailDeliveryConfigured,
             emailVerificationRequired: true,
-            passwordLoginEnabled: databaseConfigured,
-            passwordResetEnabled: emailLinksEnabled,
             emailLinksEnabled,
-            cloudWorkspaceEnabled: databaseConfigured,
+            storageConfigured,
+            privateFileStorageEnabled,
+            accountRegistrationEnabled: databaseAvailable && emailLinksEnabled,
+            publicAccountCreationEnabled: databaseAvailable && emailLinksEnabled,
+            invitationOnlyAccountCreationEnabled: false,
+            passwordLoginEnabled: databaseAvailable,
+            passwordResetEnabled: emailLinksEnabled,
+            cloudWorkspaceEnabled: databaseAvailable,
             localWorkspaceEnabled: true,
+            paddleConfigured,
             billingEnabled: monthlyPlanEnabled || yearlyPlanEnabled,
             monthlyPlanEnabled,
             yearlyPlanEnabled,
