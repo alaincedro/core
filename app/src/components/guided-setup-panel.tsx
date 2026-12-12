@@ -304,6 +304,8 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
       setVersion(null);
       setAssessment({});
       setEvents([]);
+      setSaving(false);
+      setNotice("");
       setLoading(false);
       setError("Choose an organization before starting Personal Onboarding.");
       return;
@@ -312,6 +314,8 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
     setVersion(null);
     setAssessment({});
     setEvents([]);
+    setSaving(false);
+    setNotice("");
     setError("");
     void loadProgress();
     // Progress is scoped to this component's selected user experience and organization.
