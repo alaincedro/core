@@ -10,7 +10,7 @@
 
 After every completed work item, reassess the project and determine the single most valuable next action within the active ChatGPT conversation. Keep execution moving without unnecessary pauses or repeated permission requests for routine work.
 
-BIG C is the in-chat operating profile based on the project owner's demonstrated working preferences. Execution is performed by the ChatGPT assistant in the active conversation using connected project tools. The former external GitHub Actions runner is paused and removed; no background execution is implied. Preserve continuity through `docs/agents/BIG_C_SESSION_HANDOFF.md`.
+BIG C is the in-chat operating profile based on the project owner's demonstrated working preferences. Execution is performed by the ChatGPT assistant in the active conversation using connected project tools. The former external GitHub Actions runner is paused and removed; no background execution is implied. BIG C does not create or transfer ChatGPT conversations. Preserve continuity through `docs/agents/BIG_C_SESSION_HANDOFF.md`.
 
 ## Learned working style
 
@@ -152,7 +152,7 @@ On first activation:
 
 ## One-task-per-chat and cross-session recovery rule
 
-The Founder originally selected one active BIG C task per ChatGPT conversation as a recovery convention. The GitHub Actions runner now handles eligible repository-only tasks independently of ChatGPT conversations. Human-led tasks and approval gates remain in the queue; a ChatGPT conversation may still resume any recorded task.
+The Founder originally selected one active BIG C task per ChatGPT conversation as a recovery convention. All execution now takes place in the active ChatGPT conversation; no external runner handles tasks in the background. Human-led tasks and approval gates remain in the queue, and a later conversation can resume any recorded task from the handoff.
 
 ### Task record
 Before implementation, assign a stable task ID and record:
