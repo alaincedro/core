@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, json } from "@/lib/accounts.server";
+import { currentBlackUser, db, json } from "@/lib/accounts.server";
 import { bindings } from "@/lib/bindings.server";
 import { recordPlatformAudit } from "@/lib/platform-audit.server";
 
@@ -79,7 +79,7 @@ export const Route = createFileRoute("/api/black/releases")({
   server: { handlers: {
     GET: async ({ request }) => {
       try {
-        const user = await currentUser(request);
+        const user = await currentBlackUser(request);
         const env = bindings() as ReturnType<typeof bindings> & ReleaseEnv;
         const ownerEmail = env.BLACK_OWNER_EMAIL?.trim().toLowerCase();
         if (!ownerEmail || !user || user.email_verified !== 1 || user.email.toLowerCase() !== ownerEmail) {

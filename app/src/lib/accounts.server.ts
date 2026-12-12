@@ -143,14 +143,20 @@ export function sessionCookie(token: string) {
 export function clearSessionCookie() {
   return "fos_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
 }
+export function blackSessionCookie(token: string) {
+  return `core_black_session=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_SECONDS}`;
+}
+export function clearBlackSessionCookie() {
+  return "core_black_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
+}
 
-function cookieToken(request: Request) {
+function cookieToken(request: Request, cookieName = "fos_session") {
   const cookie = request.headers.get("cookie") || "";
   const entry = cookie
     .split(";")
     .map((v) => v.trim())
-    .find((v) => v.startsWith("fos_session="));
-  return entry?.slice("fos_session=".length) || null;
+    .find((v) => v.startsWith(`${cookieName}=`));
+  return entry?.slice(`${cookieName}=`.length) || null;
 }
 
 export async function createSession(userId: string) {
@@ -175,6 +181,28 @@ export async function currentUser(request: Request) {
     .bind(tokenHash, Math.floor(Date.now() / 1000))
     .first<{ id: string; email: string; plan: string; email_verified: number }>();
   return user || null;
+}
+
+export async function currentBlackUser(request: Request) {
+  const token = cookieToken(request, "core_black_session");
+  if (!token || token.length > 128) return null;
+  const tokenHash = await sha256(token);
+  const user = await db()
+    .prepare("SELECT u.id, u.email, u.plan, u.email_verified FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.plan!='demo'")
+    .bind(tokenHash, Math.floor(Date.now() / 1000))
+    .first<{ id: string; email: string; plan: string; email_verified: number }>();
+  const ownerEmail = (bindings() as ReturnType<typeof bindings> & { BLACK_OWNER_EMAIL?: string }).BLACK_OWNER_EMAIL?.trim().toLowerCase();
+  if (!ownerEmail || !user || user.email_verified !== 1 || user.email.toLowerCase() !== ownerEmail) return null;
+  return user;
+}
+
+export async function issueBlackMagicLink(userId: string) {
+  const token = randomToken();
+  const tokenHash = await sha256(token);
+  const expires = Math.floor(Date.now() / 1000) + 15 * 60;
+  await db().prepare("DELETE FROM black_magic_links WHERE user_id=?").bind(userId).run();
+  await db().prepare("INSERT INTO black_magic_links (token_hash,user_id,expires_at) VALUES (?,?,?)").bind(tokenHash, userId, expires).run();
+  return token;
 }
 
 export async function consumeRateLimit(request: Request, action: string, limit = 8) {

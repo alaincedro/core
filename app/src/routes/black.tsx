@@ -157,7 +157,37 @@ function BlackConsole() {
     }
   }
 
-  useEffect(() => { void loadOverview(); }, []);
+  useEffect(() => {
+    let active = true;
+    async function initializeBlack() {
+      const params = new URLSearchParams(window.location.search);
+      const magic = params.get("magic");
+      const verify = params.get("verify");
+      if (magic || verify) {
+        setLoading(true);
+        try {
+          const response = await fetch(verify ? "/api/black/verify-email" : "/api/black/consume-link", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({ token: verify || magic }),
+          });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(payload.error || "This Black access link is invalid or expired.");
+          window.history.replaceState({}, "", "/black");
+        } catch (reason) {
+          if (active) {
+            setError(reason instanceof Error ? reason.message : "Black sign-in could not be completed.");
+            setLoading(false);
+          }
+          return;
+        }
+      }
+      if (active) void loadOverview();
+    }
+    void initializeBlack();
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (section !== "operations" || !authenticated) return;
@@ -191,7 +221,7 @@ function BlackConsole() {
     setError("");
     setLinkSent(false);
     try {
-      const response = await fetch("/api/auth/magic-link", {
+      const response = await fetch("/api/black/magic-link", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
@@ -208,7 +238,7 @@ function BlackConsole() {
   }
 
   async function signOut() {
-    await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+    await fetch("/api/black/logout", { method: "POST", credentials: "same-origin" });
     setAuthenticated(false);
     setData(null);
     setSignedOut(true);
