@@ -1,9 +1,17 @@
 # Guided Setup — Product and Engineering Specification
 
-**Status:** Founder-approved specification; implementation not started  
+**Status:** Founder-approved specification; first implementation increment in PR #116, not released  
 **Priority:** P0  
 **Audience:** Black Admin and all authorised CORE users  
 **Purpose:** Understand needs and recommend the most appropriate CORE features and settings.
+
+## Implementation checkpoint — 12 December 2026
+
+The first implementation increment is open in [PR #116](https://github.com/alaincedro/core/pull/116), branch `feat/guided-setup-persistence`, head `ac9a75cde1befd1cdd4302bd582f7a338ccded8a`. Full CI passed in run [#49028886962](https://github.com/alaincedro/core/actions/runs/49028886962).
+
+Implemented in this increment: separate Personal Onboarding and Black Admin Platform Setup; goal/focus-based follow-up questions; optional follow-up skips with essential questions enforced; assessment counts from current workspace and platform records; recommendation review and approve/reject/defer decisions; personal state isolated per user and organisation; server-side validation, optimistic version checks, atomic progress/audit writes, versioned decision history, and navigation to relevant workspace/Black Admin sections.
+
+Not released: PR #116 is open. Migration `0021_guided_setup.sql` has not been applied to production. The assessment is a first-pass activity/count inventory, not a complete configuration inventory. Recommendations are not automatically applied. Browser-level visual, keyboard, screen-reader and responsive acceptance remains outstanding. Do not mark Guided Setup client-ready or platform-ready until those gaps are closed.
 
 ## Product outcome
 
