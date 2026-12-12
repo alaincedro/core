@@ -234,3 +234,23 @@ Black's audit history is an append-only record of selected platform-owner authen
 The first recorded events are owner verification-link delivery, owner sign-in-link delivery, successful owner email verification and successful owner magic-link sign-in. This is not yet a complete audit of every administrative action. Expand event coverage when new platform controls are introduced.
 
 Production release history must only show deployments backed by a trusted deployment event source. A merged pull request or successful CI run is not, by itself, proof that production deployment and endpoint verification completed. Until authenticated deployment-event ingestion is configured, Black labels release history as not connected and does not fabricate or infer production release records. The deployment integration requires a secret shared between the production Worker and GitHub Actions, secure signature verification, replay protection and an explicit secret-configuration step before it can be enabled.
+
+
+## 15. Verified production release reporting
+
+Black can display production releases only after the deployment workflow has completed its production endpoint checks and submitted a signed event to `/api/black/releases`.
+
+The reporting path is:
+
+1. GitHub Actions builds and deploys the Worker.
+2. The workflow synchronizes the shared `BLACK_RELEASE_WEBHOOK_SECRET` from the GitHub Actions `production` environment to the Worker as a Worker secret.
+3. The workflow verifies public routes, account/email configuration, Black's unauthenticated data boundary and the Website Connect API guards.
+4. Only after those checks pass, the workflow creates a small deployment record and signs `timestamp.payload` with HMAC-SHA256.
+5. The Worker checks the signature, a five-minute timestamp window, the expected repository/workflow/branch/environment and successful conclusion. D1's unique `(github_run_id, run_attempt)` constraint makes retries idempotent.
+6. Black reads release records through a separate API protected by the verified platform-owner session.
+
+### One-time secret setup
+
+In GitHub, open the repository's Settings → Environments → production → Environment secrets. Add a secret named `BLACK_RELEASE_WEBHOOK_SECRET` containing a newly generated random value of at least 32 bytes. For example, generate one locally with `openssl rand -hex 32`, then paste the generated value into the GitHub secret field. Do not commit it, send it in chat, or put it in a workflow file. The deployment workflow synchronizes it to the production Worker automatically on the next deployment.
+
+Until this secret is configured, deployment continues normally but release reporting is deliberately skipped and Black shows **Secret required**. No release history is inferred from pull requests or CI results. The signed ingestion endpoint is not publicly readable; its GET method requires the verified platform owner.
