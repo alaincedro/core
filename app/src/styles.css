@@ -250,7 +250,7 @@ button:disabled { cursor: not-allowed; }
 .fos-field:focus {
   border-color: var(--fos-brand);
   outline: none;
-  box-shadow: 0 0 0 4px rgba(73, 104, 232, .10);
+  box-shadow: 0 0 0 4px rgba(5,150,105,.10);
 }
 .fos-primary-button {
   display: inline-flex;
@@ -270,7 +270,7 @@ button:disabled { cursor: not-allowed; }
 }
 .fos-primary-button:hover {
   background: var(--fos-brand-hover);
-  box-shadow: 0 4px 12px rgba(73, 104, 232, .16);
+  box-shadow: 0 4px 12px rgba(5,150,105,.16);
 }
 .fos-primary-button:active { transform: translateY(1px); }
 .fos-primary-button:disabled { opacity: .5; box-shadow: none; }
