@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BrandLogo } from "@/components/brand-logo";
+import { MarketingFooter } from "@/components/marketing-footer";
 
 export const Route = createFileRoute("/resources")({
   head: () => ({
@@ -136,26 +137,14 @@ function Resources() {
       <section className="bg-[var(--core-obsidian-void)] px-5 py-16 text-white sm:px-8 lg:px-10 lg:py-24">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#12BDB5]">Put the system into practice</p>
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#059669]">Put the system into practice</p>
             <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Make the next step clear.</h2>
             <p className="mt-5 max-w-xl text-sm leading-7 text-white/70">Bring enquiries, agreements, delivery and project money into one connected workspace.</p>
           </div>
-          <a href="/account?mode=register" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-white px-7 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:bg-[#EAF0F8]">Create your workspace <span className="ml-2">↗</span></a>
+          <a href="/account?mode=register" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-white px-7 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:bg-[#F0F0EC]">Create your workspace <span className="ml-2">↗</span></a>
         </div>
       </section>
 
-      <footer className="bg-[var(--core-color-surface)] px-5 py-8 sm:px-8 lg:px-10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 border-t border-[var(--core-color-border-default)] pt-7 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3"><BrandLogo markSize={30} /><span className="text-xs font-semibold">Everything runs from the Core.</span></div>
-          <nav className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-semibold text-[var(--core-color-text-secondary)]" aria-label="Footer navigation">
-            <a href="/product" className="hover:text-[var(--core-color-text-primary)]">Product</a>
-            <a href="/solutions" className="hover:text-[var(--core-color-text-primary)]">Solutions</a>
-            <a href="/pricing" className="hover:text-[var(--core-color-text-primary)]">Pricing</a>
-            <a href="/account" className="hover:text-[var(--core-color-text-primary)]">Sign in</a>
-          </nav>
-          <p className="text-[10px] text-[var(--core-color-text-secondary)]">© {new Date().getFullYear()} Core</p>
-        </div>
-      </footer>
-    </main>
+      <MarketingFooter />    </main>
   );
 }
