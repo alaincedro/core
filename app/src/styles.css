@@ -62,8 +62,11 @@
   --core-warm-alabaster: #F4F7FB;
   --core-elevated-slate: #1B2A41;
   --core-hairline-stone: #DCE4EF;
-  --core-emerald-signal: #1745D8;
-  --core-emerald-hover: #1238B2;
+  --core-brand-primary: #1745D8;
+  --core-brand-hover: #1238B2;
+  --core-brand-cyan: #12BDB5;
+  --core-emerald-signal: var(--core-brand-primary);
+  --core-emerald-hover: var(--core-brand-hover);
   --core-emerald-subtle: rgba(18,189,181,.12);
   --core-font-sans: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --core-font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
@@ -79,10 +82,10 @@
   --core-color-border-subtle: #EEEDE8;
   --core-color-border-default: #DCE4EF;
   --core-color-border-strong: #B7B6AF;
-  --core-color-accent: #1745D8;
-  --core-color-accent-hover: #1238B2;
+  --core-color-accent: var(--core-brand-primary);
+  --core-color-accent-hover: var(--core-brand-hover);
   --core-color-accent-subtle: rgba(18,189,181,.12);
-  --core-color-focus-ring: #1238B2;
+  --core-color-focus-ring: var(--core-brand-hover);
   --core-color-success-text: #067647;
   --core-color-success-bg: #ECFDF3;
   --core-color-warning-text: #92400E;
@@ -139,7 +142,7 @@
   --fos-muted: #62738B;
   --fos-brand: var(--core-emerald-signal);
   --fos-brand-hover: var(--core-emerald-hover);
-  --fos-teal: #1745D8;
+  --fos-teal: var(--core-brand-cyan);
   --fos-lavender: #1B2A41;
   --fos-type-meta: 0.75rem;
   --fos-type-label: 0.8125rem;
@@ -158,9 +161,9 @@
   --hf-color-overlay-hover: rgba(18,189,181,.08);
   --hf-color-text-primary: #1B2A41;
   --hf-color-text-secondary: #62738B;
-  --hf-color-button-brand: #1745D8;
+  --hf-color-button-brand: var(--core-brand-primary);
   --hf-color-button-label-brand: #FFFFFF;
-  --hf-color-border-focus: #1745D8;
+  --hf-color-border-focus: var(--core-brand-primary);
   --hf-color-border-default: #DCE4EF;
   --hf-color-state-error-bg: #FCE8E8;
   --hf-color-state-error-fg: #B42318;
@@ -221,7 +224,7 @@ input, select, textarea {
 input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: #1745D8;
-  box-shadow: 0 0 0 4px rgba(73, 104, 232, .10);
+  box-shadow: 0 0 0 4px rgba(23,69,216,.10);
 }
 button, a { -webkit-tap-highlight-color: transparent; }
 button:disabled { cursor: not-allowed; }
