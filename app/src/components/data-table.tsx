@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { filterAndSortRows, type DataTableColumn } from "@/lib/data-table-model";
 export type { DataTableColumn } from "@/lib/data-table-model";
@@ -9,6 +9,7 @@ type DataTableProps<T> = {
   searchPlaceholder?: string;
   emptyMessage?: string;
   ariaLabel: string;
+  preferenceKey?: string;
 };
 
 export function DataTable<T>({
@@ -18,6 +19,7 @@ export function DataTable<T>({
   searchPlaceholder = "Search records…",
   emptyMessage = "No records match this view.",
   ariaLabel,
+  preferenceKey,
 }: DataTableProps<T>) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<{ key: string; direction: "asc" | "desc" }>({
@@ -26,6 +28,49 @@ export function DataTable<T>({
   });
   const [hidden, setHidden] = useState<string[]>([]);
   const [density, setDensity] = useState<"compact" | "comfortable">("comfortable");
+  const [loadedPreferenceKey, setLoadedPreferenceKey] = useState<string | null>(null);
+  const columnSignature = columns.map((column) => column.key).join("|");
+
+  useEffect(() => {
+    if (!preferenceKey) {
+      setLoadedPreferenceKey("");
+      return;
+    }
+    setLoadedPreferenceKey(null);
+    try {
+      const stored = window.localStorage.getItem("core:data-table:" + preferenceKey);
+      if (stored) {
+        const parsed = JSON.parse(stored) as {
+          hidden?: unknown;
+          sort?: { key?: unknown; direction?: unknown };
+          density?: unknown;
+        };
+        const allowedKeys = new Set(columnSignature.split("|").filter(Boolean));
+        if (Array.isArray(parsed.hidden)) {
+          setHidden(parsed.hidden.filter((key): key is string => typeof key === "string" && allowedKeys.has(key)));
+        }
+        if (parsed.sort && typeof parsed.sort.key === "string" && allowedKeys.has(parsed.sort.key) &&
+            (parsed.sort.direction === "asc" || parsed.sort.direction === "desc")) {
+          setSort({ key: parsed.sort.key, direction: parsed.sort.direction });
+        }
+        if (parsed.density === "compact" || parsed.density === "comfortable") {
+          setDensity(parsed.density);
+        }
+      }
+    } catch {
+      // Preferences are optional. A malformed or unavailable local setting must not block the table.
+    }
+    setLoadedPreferenceKey(preferenceKey);
+  }, [preferenceKey, columnSignature]);
+
+  useEffect(() => {
+    if (!preferenceKey || loadedPreferenceKey !== preferenceKey) return;
+    try {
+      window.localStorage.setItem("core:data-table:" + preferenceKey, JSON.stringify({ hidden, sort, density }));
+    } catch {
+      // The table remains fully usable when browser storage is unavailable.
+    }
+  }, [density, hidden, loadedPreferenceKey, preferenceKey, sort]);
 
   const visibleColumns = columns.filter((column) => !hidden.includes(column.key));
   const filteredRows = useMemo(
