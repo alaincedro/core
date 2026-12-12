@@ -126,11 +126,11 @@ function Resources() {
       <section className="bg-[var(--core-obsidian-void)] px-5 py-16 text-white sm:px-8 lg:px-10 lg:py-24">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#A7E4CC]">Put the system into practice</p>
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#12BDB5]">Put the system into practice</p>
             <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Make the next step clear.</h2>
             <p className="mt-5 max-w-xl text-sm leading-7 text-white/70">Bring enquiries, agreements, delivery and project money into one connected workspace.</p>
           </div>
-          <a href="/account?mode=register" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-white px-7 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:bg-[#E6F4EF]">Create your workspace <span className="ml-2">↗</span></a>
+          <a href="/account?mode=register" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-white px-7 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:bg-[#EAF0F8]">Create your workspace <span className="ml-2">↗</span></a>
         </div>
       </section>
 
