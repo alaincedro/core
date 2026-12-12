@@ -12,6 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ResourcesRouteImport } from './routes/resources'
+import { Route as ProductRouteImport } from './routes/product'
+import { Route as SolutionsRouteImport } from './routes/solutions'
+import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PayRouteImport } from './routes/pay'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as AccountRouteImport } from './routes/account'
@@ -57,6 +60,21 @@ const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
 const ResourcesRoute = ResourcesRouteImport.update({
   id: '/resources',
   path: '/resources',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductRoute = ProductRouteImport.update({
+  id: '/product',
+  path: '/product',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SolutionsRoute = SolutionsRouteImport.update({
+  id: '/solutions',
+  path: '/solutions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PayRoute = PayRouteImport.update({
@@ -234,6 +252,9 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRoute
   '/pay': typeof PayRoute
   '/resources': typeof ResourcesRoute
+  '/product': typeof ProductRoute
+  '/solutions': typeof SolutionsRoute
+  '/pricing': typeof PricingRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/workspace': typeof ApiWorkspaceRouteWithChildren
@@ -336,6 +357,9 @@ export interface FileRouteTypes {
     | '/app'
     | '/pay'
     | '/resources'
+    | '/product'
+    | '/solutions'
+    | '/pricing'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/api/workspace'
@@ -441,6 +465,9 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRoute
   PayRoute: typeof PayRoute
   ResourcesRoute: typeof ResourcesRoute
+  ProductRoute: typeof ProductRoute
+  SolutionsRoute: typeof SolutionsRoute
+  PricingRoute: typeof PricingRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiWorkspaceRoute: typeof ApiWorkspaceRouteWithChildren
@@ -484,6 +511,27 @@ declare module '@tanstack/react-router' {
       path: '/resources'
       fullPath: '/resources'
       preLoaderRoute: typeof ResourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product': {
+      id: '/product'
+      path: '/product'
+      fullPath: '/product'
+      preLoaderRoute: typeof ProductRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solutions': {
+      id: '/solutions'
+      path: '/solutions'
+      fullPath: '/solutions'
+      preLoaderRoute: typeof SolutionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pay': {
@@ -730,6 +778,9 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRoute,
   PayRoute: PayRoute,
   ResourcesRoute: ResourcesRoute,
+  ProductRoute: ProductRoute,
+  SolutionsRoute: SolutionsRoute,
+  PricingRoute: PricingRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiWorkspaceRoute: ApiWorkspaceRouteWithChildren,

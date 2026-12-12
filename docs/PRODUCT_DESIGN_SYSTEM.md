@@ -21,13 +21,13 @@ Internal product standard for the public site and workspace. This is an original
 | Ink | `#1B2A41` | Main text |
 | Muted Ink | `#62738B` | Secondary text |
 | Subtle Ink | `#65758B` | Supporting labels and low-priority metadata |
-| Royal Blue | `#4968E8` | Primary actions, links and active state |
-| Blue Hover | `#3F5EDB` | Primary action hover |
-| Fresh Teal | `#36AFA0` | Positive status and supporting accent |
-| Lavender | `#9D8CEB` | Secondary chart series only |
+| Royal Blue | `#1745D8` | Primary actions, links and active state |
+| Blue Hover | `#1238B2` | Primary action hover |
+| Cyan | `#12BDB5` | Supporting accent, highlights and brand gradient |
+| Cyan tint | `rgba(18,189,181,.12)` | Subtle brand highlight and selected states |
 | Border | `#DCE4EF` | Dividers, fields and card outlines |
 
-Blue is the primary action color. Teal is a supporting semantic accent, not a second primary CTA. Use the darker blue hover state to preserve white-text contrast. Do not reintroduce fluorescent lime or make every panel a saturated color.
+Royal Blue is the primary action color. Cyan is a supporting accent and part of the Core Aperture mark; it is not a competing primary CTA. Keep semantic success, warning and error colors distinct from brand colors. Use the darker blue hover state to preserve white-text contrast. Do not reintroduce fluorescent lime or make every panel a saturated color.
 
 ## Information architecture
 
