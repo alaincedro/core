@@ -645,7 +645,7 @@ function Workspace() {
           if (data.proposal) setProposal(data.proposal);
         } else {
           let rawLocal = localStorage.getItem(workspaceStorageKey(activeOrganizationId))
-            ?? (activeOrganization?.isPersonal ? localStorage.getItem(`core-workspace-v2:${payload.user.id}`) : null);
+            ?? (activeOrganization?.isPersonal ? localStorage.getItem(`core-workspace-v2:${account.id}`) : null);
           if (!rawLocal) {
             const legacyLocal = localStorage.getItem("core-workspace-v2");
             if (legacyLocal && confirm("A workspace from before account sign-in was found on this device. Does this data belong to you? Choose OK to import it into your private account, or Cancel to keep it separate.")) {
