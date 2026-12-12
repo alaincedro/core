@@ -42,8 +42,6 @@ function AccountPage() {
   const [message, setMessage] = useState("Checking account services…");
   const [busy, setBusy] = useState(false);
   async function continueAfterAuth() {
-    const response = await fetch("/api/auth/me", { cache: "no-store" });
-    const payload = response.ok ? await response.json() : { user: null };
     const requested = new URLSearchParams(window.location.search).get("next");
     const safeRequested = requested && requested.startsWith("/") && !requested.startsWith("//") && !requested.includes("\\") ? requested : null;
     window.location.replace(safeRequested || "/app");
