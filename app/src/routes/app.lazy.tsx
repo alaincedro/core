@@ -589,24 +589,27 @@ function Workspace() {
     let canSync = false;
     async function connectCloud() {
       try {
-        const systemResponse = await fetch("/api/system/status", { cache: "no-store" });
+        if (!account || !active) return;
+        // Authentication was already verified by checkAccess(). Reuse that
+        // session state and load the status + authorized workspace concurrently
+        // instead of performing a second /api/auth/me round trip on every refresh.
+        const [systemResponse, cloudResponse] = await Promise.all([
+          fetch("/api/system/status", { cache: "no-store" }),
+          fetch(`/api/workspace?organizationId=${encodeURIComponent(activeOrganizationId)}`, { cache: "no-store" }),
+        ]);
         const system = systemResponse.ok ? await systemResponse.json() : {};
         if (active) setAccountServices(Boolean(system.passwordLoginEnabled));
         if (!system.cloudWorkspaceEnabled) {
           if (active) setCloudStatus("Cloud sync is unavailable.");
           return;
         }
-        const response = await fetch("/api/auth/me", { cache: "no-store" });
-        if (!response.ok) {
-          if (active) setCloudStatus("Your records are saved on this device.");
-          return;
-        }
-        const payload = await response.json();
-        if (!payload.user || !active) return;
-        setAccount(payload.user);
-        const cloudResponse = await fetch(`/api/workspace?organizationId=${encodeURIComponent(activeOrganizationId)}`, { cache: "no-store" });
-        if (!cloudResponse.ok)
+        if (!cloudResponse.ok) {
+          if (cloudResponse.status === 401 || cloudResponse.status === 403) {
+            if (active) setCloudStatus("Your records are saved on this device.");
+            return;
+          }
           throw new Error("Your account is signed in, but cloud storage is unavailable.");
+        }
         const cloud = await cloudResponse.json();
         if (cloud.updatedAt && cloud.data && typeof cloud.data === "object") {
           if (!validWorkspaceData(cloud.data)) {
@@ -620,7 +623,7 @@ function Workspace() {
           // Browser storage is a cache, not a second competing workspace.
           localStorage.removeItem(workspaceStorageKey(activeOrganizationId));
           if (activeOrganization?.isPersonal) {
-            localStorage.removeItem(`core-workspace-v2:${payload.user.id}`);
+            localStorage.removeItem(`core-workspace-v2:${account.id}`);
           }
           localStorage.removeItem("core-workspace-v2");
           const data = cloud.data;
@@ -642,7 +645,7 @@ function Workspace() {
           if (data.proposal) setProposal(data.proposal);
         } else {
           let rawLocal = localStorage.getItem(workspaceStorageKey(activeOrganizationId))
-            ?? (activeOrganization?.isPersonal ? localStorage.getItem(`core-workspace-v2:${payload.user.id}`) : null);
+            ?? (activeOrganization?.isPersonal ? localStorage.getItem(`core-workspace-v2:${account.id}`) : null);
           if (!rawLocal) {
             const legacyLocal = localStorage.getItem("core-workspace-v2");
             if (legacyLocal && confirm("A workspace from before account sign-in was found on this device. Does this data belong to you? Choose OK to import it into your private account, or Cancel to keep it separate.")) {
@@ -728,7 +731,7 @@ function Workspace() {
     return () => {
       active = false;
     };
-  }, [ready, accessChecked, connectionRetryNonce, activeOrganizationId]);
+  }, [ready, accessChecked, connectionRetryNonce, activeOrganizationId, account?.id]);
 
   useEffect(() => {
     if (!ready || !cloudReady || !account || !networkOnline || cloudConflict) return;
