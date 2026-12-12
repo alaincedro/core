@@ -53,7 +53,7 @@ These are display labels only, not Paddle identifiers or payment configuration. 
 
 ## 4. Customer journey
 
-1. Visitor reviews the Free and Pro differences on the public landing page.
+1. Visitor reviews all four packages—Free, Pro, Enterprise and Business—on the public landing page, with proposed packages clearly marked as not for sale.
 2. Visitor creates an account only when public registration is enabled, or signs in to an existing account.
 3. Signed-in Free user chooses an enabled monthly or annual Pro option.
 4. Server creates a Paddle transaction and validates the returned checkout destination.
@@ -87,7 +87,7 @@ An assistant or automated workflow must not complete merchant identity verificat
 
 ## 7. Acceptance tests
 
-- Public pricing accurately shows Free and Pro, and no unavailable future package as purchasable.
+- Public pricing shows all four packages together, with Free marked available and paid packages marked proposed/not for sale.
 - Monthly and annual labels appear only when their corresponding live checkout intervals are enabled.
 - Account upgrade buttons show the same configured labels as the public site.
 - A disabled interval cannot be selected through the API.
