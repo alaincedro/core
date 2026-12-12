@@ -21,6 +21,7 @@ export const Route = createFileRoute("/api/system/status")({
           PADDLE_ENV?: string;
           PADDLE_PRO_MONTHLY_DISPLAY_PRICE?: string;
           PADDLE_PRO_YEARLY_DISPLAY_PRICE?: string;
+          CORE_PRO_ENTITLEMENTS_READY?: string;
         };
         const databaseConfigured = Boolean(env.DB);
         let databaseAvailable = false;
@@ -38,7 +39,9 @@ export const Route = createFileRoute("/api/system/status")({
         const storageConfigured = Boolean(env.STORAGE);
         const privateFileStorageEnabled = databaseAvailable && storageConfigured;
         const liveBilling = env.PADDLE_ENV === "live";
+        const proEntitlementsReady = env.CORE_PRO_ENTITLEMENTS_READY === "true";
         const paddleConfigured = Boolean(
+          proEntitlementsReady &&
           liveBilling &&
           databaseAvailable &&
           emailLinksEnabled &&
@@ -72,6 +75,7 @@ export const Route = createFileRoute("/api/system/status")({
             passwordResetEnabled: emailLinksEnabled,
             cloudWorkspaceEnabled: databaseAvailable,
             localWorkspaceEnabled: true,
+            proEntitlementsReady,
             paddleConfigured,
             billingEnabled: monthlyPlanEnabled || yearlyPlanEnabled,
             monthlyPlanEnabled,
