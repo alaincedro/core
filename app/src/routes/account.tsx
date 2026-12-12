@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { BrandLogo } from "@/components/brand-logo";
 import { useEffect, useState, type FormEvent } from "react";
 
-type Account = { id: string; email: string; plan: string; isAdmin?: boolean };
+type Account = { id: string; email: string; plan: string };
 type SystemStatus = {
   accountRegistrationEnabled?: boolean;
   publicAccountCreationEnabled?: boolean;
@@ -46,7 +46,7 @@ function AccountPage() {
     const payload = response.ok ? await response.json() : { user: null };
     const requested = new URLSearchParams(window.location.search).get("next");
     const safeRequested = requested && requested.startsWith("/") && !requested.startsWith("//") && !requested.includes("\\") ? requested : null;
-    window.location.replace(safeRequested || (payload.user?.isAdmin ? "/black" : "/app"));
+    window.location.replace(safeRequested || "/app");
   }
 
   useEffect(() => {
@@ -248,10 +248,10 @@ function AccountPage() {
               <p className="mt-1 text-xs text-[#62738B]">Account type: {account.plan}</p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <a
-                  href={account.isAdmin ? "/black" : "/app"}
+                  href="/app"
                   className="fos-primary-button rounded-full px-5 py-3 text-sm font-bold"
                 >
-                  {account.isAdmin ? "Open Black admin →" : "Open workspace →"}
+                  Open workspace →
                 </a>
                 <button
                   onClick={signOut}
