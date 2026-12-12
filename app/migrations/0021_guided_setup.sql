@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS guided_setup_events (
   )),
   recommendation_key TEXT,
   payload_json TEXT NOT NULL DEFAULT '{}',
-  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   CHECK (
     (scope = 'personal' AND organization_id IS NOT NULL) OR
     (scope = 'platform' AND organization_id IS NULL)
