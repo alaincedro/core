@@ -4,6 +4,18 @@
 
 **Purpose:** Single operational queue for the 14-position AI-assisted leadership model. These are delegated role responsibilities, not claims of separate human employees.
 
+## Current engineering PRs — 13 December 2026
+
+- **#114** BIG C planner output and product specifications — open; latest recorded CI passed.
+- **#115** Lead Pipeline table and reusable data table — open; latest recorded CI passed. Rendered client acceptance remains open.
+- **#116** Personal Onboarding and Black Admin Platform Setup — open; latest accessibility/persistence revision is in CI. No production migration has been applied.
+- **#117** Landing page and refresh-safe workspace navigation — open; latest recorded CI passed. Not deployed.
+- **#118** Exclude test-only changes from production deployment triggers — open; CI passed.
+- **#119** Unify and cap My Day priorities; route shortcuts to the first priority — open; CI passed.
+
+Opening a PR or passing CI does not mean the feature is merged, deployed or client-accepted. Keep rendered, keyboard, mobile and screen-reader acceptance explicit.
+
+
 ## Automatic continuation agent
 
 The mandatory task-boundary operating profile is `docs/agents/PROJECT_CONTINUATION_AGENT.md`. After every completed work item, the coordinating assistant must verify completion, reassess the roadmap and open risks, select the highest-value next task, define acceptance criteria, and begin the next safe action without waiting for another "keep going" instruction. This is an in-chat assistant workflow. Do not claim background automation or execution outside the active conversation.
