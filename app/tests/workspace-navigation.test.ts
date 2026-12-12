@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import {
   buildWorkspaceSectionUrl,
   getWorkspaceSection,
@@ -26,4 +27,11 @@ test("changing workspace sections preserves the current route and unrelated URL 
     buildWorkspaceSectionUrl("https://core.crt.rw/app?organizationId=org_123&section=Leads", "Today"),
     "/app?organizationId=org_123",
   );
+});
+
+test("workspace dashboard reads and updates the active section without navigating away", () => {
+  const route = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.match(route, /getWorkspaceSection\(typeof window === "undefined" \? "" : window\.location\.search\)/);
+  assert.match(route, /window\.history\.replaceState/);
+  assert.match(route, /buildWorkspaceSectionUrl\(window\.location\.href, resolved\)/);
 });
