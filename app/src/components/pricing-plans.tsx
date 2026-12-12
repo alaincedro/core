@@ -114,8 +114,8 @@ export function PricingPlans({ accountHref, registrationEnabled, sectionId = "pr
                 <p className="mt-1 text-xs font-medium text-[var(--core-color-text-secondary)]">{plan.audience}</p>
                 <p className="mt-4 min-h-[4.5rem] text-sm leading-6 text-[var(--core-color-text-secondary)]">{plan.description}</p>
                 <div className="mt-6 border-t border-[var(--core-color-border-default)] pt-5">
-                  <p className="text-3xl font-semibold tracking-[-.05em]">{formatPrice(amount, region)}</p>
-                  {amount > 0 && <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">per {interval === "monthly" ? "month" : "year"}{interval === "annual" ? ` · ${formatPrice(annualEquivalent!, region)}/mo equivalent` : ""}</p>}
+                  <p className="text-3xl font-semibold tracking-[-.05em]">{plan.kind === "business" && amount > 0 ? "From " : ""}{formatPrice(amount, region)}</p>
+                  {amount > 0 && <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">per {interval === "monthly" ? "month" : "year"}{interval === "annual" ? ` · ${plan.kind === "business" ? "from " : ""}${formatPrice(annualEquivalent!, region)}/mo equivalent` : ""}</p>}
                   {amount === 0 && <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">No subscription fee</p>}
                 </div>
                 <p className={`mt-5 text-[11px] font-semibold ${plan.available ? "text-[var(--core-color-text-secondary)]" : "text-[var(--core-color-accent-hover)]"}`}>{plan.status}</p>
