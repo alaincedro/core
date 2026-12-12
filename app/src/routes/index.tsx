@@ -234,7 +234,7 @@ function Index() {
               From the first customer conversation to the proposal, project, tasks and business records, Core keeps the people, decisions and delivery connected—so your team can see what is happening and what needs to happen next.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
-              <a href="/account?mode=register" className="inline-flex items-center gap-3 rounded-full bg-[var(--core-color-surface)] px-7 py-4 text-sm font-bold text-[var(--core-color-text-primary)] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#E6F4EF]">
+              <a href={accountActionHref} className="inline-flex items-center gap-3 rounded-full bg-[var(--core-color-surface)] px-7 py-4 text-sm font-bold text-[var(--core-color-text-primary)] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#E6F4EF]">
                 Create your workspace <span aria-hidden="true">↗</span>
               </a>
               <a href="#workflow" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-4 text-sm font-semibold text-[var(--core-color-text-inverse)] transition hover:bg-[var(--core-color-surface)]/10">
@@ -408,7 +408,7 @@ function Index() {
             <p className="mt-6 max-w-md text-sm leading-7 text-[var(--core-color-text-secondary)]">
               Whether you run a service business, coordinate an internal team or deliver projects for clients, Core gives your people a shared place to manage the work.
             </p>
-            <a href="/account?mode=register" className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[var(--core-color-accent-hover)] transition hover:gap-3">{registrationEnabled ? "Build your workspace" : "Sign in to Core"} <span aria-hidden="true">→</span></a>
+            <a href={accountActionHref} className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[var(--core-color-accent-hover)] transition hover:gap-3">{registrationEnabled ? "Build your workspace" : "Sign in to Core"} <span aria-hidden="true">→</span></a>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {audiences.map((item, index) => (
@@ -429,7 +429,7 @@ function Index() {
             <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.04em] sm:text-4xl">Less switching between tools.<br />More visibility across the work.</h2>
             <p className="mt-4 max-w-xl text-sm leading-7 text-[#B8C4D5]">Bring your customer records, agreements, delivery and business tracking into one workspace that can grow with the way you work.</p>
           </div>
-          <a href="/account?mode=register" className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-[var(--core-color-surface)] px-7 py-4 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:-translate-y-0.5 hover:bg-[#E6F4EF]">{registrationEnabled ? "Get started with Core" : "Sign in to Core"} <span aria-hidden="true">↗</span></a>
+          <a href={accountActionHref} className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-[var(--core-color-surface)] px-7 py-4 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:-translate-y-0.5 hover:bg-[#E6F4EF]">{registrationEnabled ? "Get started with Core" : "Sign in to Core"} <span aria-hidden="true">↗</span></a>
         </div>
       </section>
 
@@ -454,7 +454,7 @@ function Index() {
                 <li>✓ Pricing, time and project-cost tools</li>
                 <li>✓ Personal workspace with export and restore</li>
               </ul>
-              <a href="/account?mode=register" className="core-cta-button mt-9 inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm font-bold">{registrationEnabled ? "Start for free" : "Sign in to Core"} ↗</a>
+              <a href={accountActionHref} className="core-cta-button mt-9 inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm font-bold">{registrationEnabled ? "Start for free" : "Sign in to Core"} ↗</a>
             </article>
             <article className="relative flex flex-col rounded-3xl border border-[var(--core-color-accent-hover)] bg-[var(--core-color-surface)] p-7 shadow-[0_20px_70px_rgba(10,35,28,.08)] sm:p-9">
               <span className="absolute right-7 top-7 rounded-full bg-[var(--core-color-accent)]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-[var(--core-color-accent-hover)]">In preparation</span>
@@ -546,7 +546,7 @@ function Index() {
           <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Make room for better work.</h2>
           <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">Create your workspace, bring in the information you need and build a clearer way to move work forward.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <a href="/account?mode=register" className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">{accountActionLabel} <span aria-hidden="true">↗</span></a>
+            <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">{accountActionLabel} <span aria-hidden="true">↗</span></a>
             <a href="/account" className="inline-flex items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-7 py-4 text-sm font-semibold text-[var(--core-color-text-secondary)] transition hover:bg-[var(--core-color-canvas)]">Sign in</a>
           </div>
           <p className="mx-auto mt-6 max-w-2xl text-[11px] leading-5 text-[#8995A7]">
@@ -570,7 +570,7 @@ function Index() {
             <a href="#pricing" className="hover:text-[var(--core-color-text-primary)]">Pricing</a>
             <a href="/resources" className="hover:text-[var(--core-color-text-primary)]">Resources</a>
             <a href="/account" className="hover:text-[var(--core-color-text-primary)]">Sign in</a>
-            <a href="/account?mode=register" className="hover:text-[var(--core-color-text-primary)]">{registrationEnabled ? "Create account" : "Sign in"}</a>
+            <a href={accountActionHref} className="hover:text-[var(--core-color-text-primary)]">{registrationEnabled ? "Create account" : "Sign in"}</a>
           </div>
           <p className="text-[10px] text-[#9AA5B5]">© {new Date().getFullYear()} Core. All rights reserved.</p>
         </div>
