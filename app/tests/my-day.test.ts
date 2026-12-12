@@ -135,7 +135,7 @@ test("puts urgent undated work before lower-priority future tasks", () => {
 test("My Day queue shortcut opens the first visible priority instead of always opening Tasks", () => {
   assert.equal(getMyDayQueueTarget([{ key: "lead", eyebrow: "LEAD FOLLOW-UP", title: "Follow up", detail: "", target: "Leads", label: "Open", tone: "attention" }]), "Leads");
   assert.equal(getMyDayQueueTarget([{ key: "scope", eyebrow: "CLIENT APPROVAL", title: "Approve", detail: "", target: "Scope Control", label: "Review", tone: "attention" }]), "Scope Control");
-  assert.equal(getMyDayQueueTarget(0, [{ key: "payment", eyebrow: "PAYMENT FOLLOW-UP", title: "Collect", detail: "", target: "Projects", label: "Review", tone: "attention" }]), "Projects");
+  assert.equal(getMyDayQueueTarget([{ key: "payment", eyebrow: "PAYMENT FOLLOW-UP", title: "Collect", detail: "", target: "Projects", label: "Review", tone: "attention" }]), "Projects");
   assert.equal(getMyDayQueueTarget([]), null);
 });
 
