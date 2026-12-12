@@ -411,7 +411,7 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
             <div className="mt-6 space-y-3">
               <div>
                 <h3 className="text-base font-semibold">Recommended next steps</h3>
-                <p className="mt-1 text-xs text-[#62635F]">{scope === "platform" ? `Current platform: ${assessment.accounts || 0} accounts · ${assessment.organizations || 0} organizations.` : `Current workspace: ${assessment.clients || 0} clients · ${assessment.leads || 0} leads · ${assessment.projects || 0} projects · ${assessment.tasks || 0} tasks · ${assessment.proposals || 0} proposals · ${assessment.expenses || 0} expenses · ${assessment.products || 0} products.`}</p>
+                <p className="mt-1 text-xs text-[#62635F]">{scope === "platform" ? `Current platform: ${assessment.accounts || 0} accounts · ${assessment.verifiedAccounts || 0} verified · ${assessment.organizations || 0} organizations · ${assessment.memberships || 0} memberships.` : `Current workspace: ${assessment.clients || 0} clients · ${assessment.leads || 0} leads · ${assessment.projects || 0} projects · ${assessment.tasks || 0} tasks · ${assessment.proposals || 0} proposals · ${assessment.expenses || 0} expenses · ${assessment.products || 0} products · ${assessment.timeEntries || 0} time entries · ${assessment.scopeChanges || 0} scope changes · ${assessment.payments || 0} payments.`}</p>
                 <p className="mt-1 text-sm text-[#62635F]">Review each recommendation. Approval records your decision only; it does not apply a setting or complete an implementation task.</p>
               </div>
               {recommendations.map((item) => (
