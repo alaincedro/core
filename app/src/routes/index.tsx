@@ -187,24 +187,21 @@ function Index() {
             <BrandLogo markSize={38} />
           </a>
           <nav className="hidden items-center gap-8 text-[13px] font-semibold text-[var(--core-color-text-secondary)] lg:flex" aria-label="Main navigation">
-            <a href="#platform" className="transition hover:text-[var(--core-color-text-primary)]">Platform</a>
-            <a href="#workflow" className="transition hover:text-[var(--core-color-text-primary)]">How it works</a>
-            <a href="#who-its-for" className="transition hover:text-[var(--core-color-text-primary)]">Who it’s for</a>
-            <a href="#pricing" className="transition hover:text-[var(--core-color-text-primary)]">Pricing</a>
+            <a href="#platform" className="transition hover:text-[var(--core-color-text-primary)]">Product</a>
+            <a href="#who-its-for" className="transition hover:text-[var(--core-color-text-primary)]">Solutions</a>
             <a href="/resources" className="transition hover:text-[var(--core-color-text-primary)]">Resources</a>
-            <a href="#questions" className="transition hover:text-[var(--core-color-text-primary)]">FAQ</a>
+            <a href="#pricing" className="transition hover:text-[var(--core-color-text-primary)]">Pricing</a>
           </nav>
           <details className="relative lg:hidden">
             <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-[var(--core-color-border-default)] px-3.5 text-xs font-semibold text-[#30332F] marker:hidden">
               Explore <span aria-hidden="true">⌄</span>
             </summary>
             <nav aria-label="Mobile main navigation" className="absolute right-0 top-full z-50 mt-2 grid w-52 gap-1 rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-2 shadow-xl">
-              <a href="#platform" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">Platform</a>
-              <a href="#workflow" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">How it works</a>
-              <a href="#who-its-for" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">Who it’s for</a>
-              <a href="#pricing" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">Pricing</a>
+              <a href="#platform" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">Product</a>
+              <a href="#who-its-for" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">Solutions</a>
               <a href="/resources" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">Resources</a>
-              <a href="#questions" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">FAQ</a>
+              <a href="#pricing" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">Pricing</a>
+              <a href="/account" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">Sign in</a>
             </nav>
           </details>
           <div className="flex items-center gap-3">
