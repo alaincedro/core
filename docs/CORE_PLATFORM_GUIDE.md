@@ -153,7 +153,7 @@ Black is the private platform-owner control room at `/black`. It has its own own
 
 ### Administration sections
 
-- **Overview:** account, verification, organization, workspace and session totals. Metrics that depend on optional services must fail independently and must not block the rest of the console.
+- **Overview:** account, verification, organization, workspace and session totals, plus database reachability, email configuration, storage binding and payment readiness. These are safe configuration/connectivity indicators, not proof of successful email delivery or payment settlement. Metrics that depend on optional services must fail independently and must not block the rest of the console.
 - **Accounts:** search the complete non-demo account directory and browse it in server-side pages of 50. Inspect email verification, plan, organization count, session count and workspace update metadata. Search spans the full directory, not just the visible page. This is not a customer-content viewer.
 - **Organizations:** search and browse the complete organization directory in server-side pages of 50. Inspect organization name, type, owner, member count and workspace update metadata. Search spans all pages. Do not open private workspace records from this directory.
 - **Product inventory:** review every tracked capability, its release state, its limitations and the workspace area where the customer manages it.
@@ -174,11 +174,11 @@ Black is the private platform-owner control room at `/black`. It has its own own
 ### Incident handling
 
 - **Owner authorization failure:** confirm the authenticated account is email-verified and exactly matches the configured platform-owner email. Preserve owner-only checks.
-- **Overview service failure:** inspect Cloudflare Worker logs for the server-side exception. Do not expose SQL, secrets, database identifiers or stack traces in the browser.
+- **Overview service failure:** inspect Cloudflare Worker logs for the server-side exception. Do not expose SQL, secrets, database identifiers or stack traces in the browser. If the service-readiness card is unavailable, refresh and inspect `/api/system/status`; an unknown state must not be presented as disabled.
 - **Directory query failure:** Black marks the affected account or organization directory as unavailable instead of displaying a false empty state. Check the Worker logs and database binding; the rest of the control room should remain usable.
 - **Workspace invitation failure:** keep the remaining control room usable; diagnose the organization-scoped invitation flow separately. Black does not provide account-invitation administration.
 - **Data or migration incident:** stop further writes if integrity is uncertain, preserve the available restore point, assess the migration and use the documented recovery process. Never run an unreviewed destructive query against production.
-- **External integration failure:** mark the relevant capability Limited or Release candidate until a real end-to-end acceptance test passes.
+- **External integration failure:** distinguish missing configuration, unreachable infrastructure and failed real-world delivery. Mark the relevant capability Limited or Release candidate until a real end-to-end acceptance test passes.
 
 ### Administrative security rules
 

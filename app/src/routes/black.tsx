@@ -16,7 +16,25 @@ type Overview = {
   directoryPagination?: { accounts: DirectoryPage; organizations: DirectoryPage };
   directoryStatus?: { accountsAvailable: boolean; organizationsAvailable: boolean; plansAvailable: boolean };
 };
-type SystemStatus = { accountRegistrationEnabled?: boolean; passwordLoginEnabled?: boolean; passwordResetEnabled?: boolean; emailLinksEnabled?: boolean; cloudWorkspaceEnabled?: boolean; billingEnabled?: boolean; invitationOnlyAccountCreationEnabled?: boolean };
+type SystemStatus = {
+  databaseConfigured?: boolean;
+  databaseAvailable?: boolean;
+  emailDeliveryConfigured?: boolean;
+  emailVerificationRequired?: boolean;
+  emailLinksEnabled?: boolean;
+  storageConfigured?: boolean;
+  privateFileStorageEnabled?: boolean;
+  accountRegistrationEnabled?: boolean;
+  publicAccountCreationEnabled?: boolean;
+  passwordLoginEnabled?: boolean;
+  passwordResetEnabled?: boolean;
+  cloudWorkspaceEnabled?: boolean;
+  localWorkspaceEnabled?: boolean;
+  paddleConfigured?: boolean;
+  billingEnabled?: boolean;
+  monthlyPlanEnabled?: boolean;
+  yearlyPlanEnabled?: boolean;
+};
 type Section = "overview" | "accounts" | "organizations" | "capabilities" | "guide" | "operations";
 
 const capabilities = [
@@ -236,7 +254,24 @@ function BlackConsole() {
             </section>
             <section className="mt-5 grid gap-4 xl:grid-cols-2">
               <article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><h2 className="text-sm font-semibold">Account plans</h2>{data.directoryStatus?.plansAvailable === false ? <p className="mt-4 text-sm text-[#A36A1A]">Plan distribution is currently unavailable.</p> : <div className="mt-4 space-y-4">{data.plans.map((plan) => <div key={plan.plan}><div className="flex justify-between text-xs"><span className="capitalize text-[#56657A]">{plan.plan}</span><span>{plan.count}</span></div><div className="mt-2 h-2 rounded-full bg-[#EEF1F5]"><div className="h-2 rounded-full bg-[#4267E8]" style={{ width: `${Math.min(100, (plan.count / Math.max(data.metrics.totalAccounts || 1, 1)) * 100)}%` }}/></div></div>)}</div>}</article>
-              <article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><h2 className="text-sm font-semibold">System configuration</h2><div className="mt-3 divide-y divide-[#EEF1F5]">{[["Cloud workspaces",system?.cloudWorkspaceEnabled],["Password login",system?.passwordLoginEnabled],["Password recovery",system?.passwordResetEnabled],["Email links",system?.emailLinksEnabled],["Account registration",system?.accountRegistrationEnabled],["Billing",system?.billingEnabled]].map(([name,value])=><div key={String(name)} className="flex justify-between py-3 text-xs"><span className="text-[#647287]">{name}</span><span className={value ? "font-semibold text-[#247A52]" : "font-semibold text-[#9A6A2D]"}>{value ? "Enabled" : "Disabled / not configured"}</span></div>)}</div></article>
+              <article className="rounded-2xl border border-[#E5EAF0] bg-white p-6">
+                <h2 className="text-sm font-semibold">Infrastructure & service readiness</h2>
+                <p className="mt-1 text-xs leading-5 text-[#8290A3]">Configuration and connectivity indicators only. A configured provider is not proof of successful email delivery or payment settlement.</p>
+                {system ? <div className="mt-3 divide-y divide-[#EEF1F5]">
+                  <ConfigStatus label="Database binding" value={system.databaseConfigured} positive="Configured" negative="Not bound" />
+                  <ConfigStatus label="Database connection" value={system.databaseAvailable} positive="Reachable" negative="Unavailable" />
+                  <ConfigStatus label="Email delivery" value={system.emailDeliveryConfigured} positive="Configured" negative="Not configured" />
+                  <ConfigStatus label="Email sign-in links" value={system.emailLinksEnabled} positive="Enabled" negative="Unavailable" />
+                  <ConfigStatus label="Email verification" value={system.emailVerificationRequired} positive="Required" negative="Not required" />
+                  <ConfigStatus label="Cloud workspaces" value={system.cloudWorkspaceEnabled} positive="Enabled" negative="Unavailable" />
+                  <ConfigStatus label="Private file storage" value={system.privateFileStorageEnabled} positive="Ready" negative="Storage binding missing" />
+                  <ConfigStatus label="Public account creation" value={system.publicAccountCreationEnabled} positive="Enabled" negative="Unavailable" />
+                  <ConfigStatus label="Password recovery" value={system.passwordResetEnabled} positive="Enabled" negative="Unavailable" />
+                  <ConfigStatus label="Paddle configuration" value={system.paddleConfigured} positive="Configured" negative="Not ready" />
+                  <ConfigStatus label="Monthly subscription" value={system.monthlyPlanEnabled} positive="Enabled" negative="Not enabled" />
+                  <ConfigStatus label="Annual subscription" value={system.yearlyPlanEnabled} positive="Enabled" negative="Not enabled" />
+                </div> : <p role="status" className="mt-4 rounded-xl bg-[#FFF4E5] p-4 text-xs leading-5 text-[#8A5A16]">Service configuration could not be loaded. Refresh to retry; this does not mean every service is disabled.</p>}
+              </article>
             </section>
             <section className="mt-5 grid gap-4 xl:grid-cols-2">
               <article className="rounded-2xl border border-[#E5EAF0] bg-white p-6"><div className="flex justify-between"><div><h2 className="text-sm font-semibold">Latest accounts</h2><p className="mt-1 text-xs text-[#8A95A5]">Platform identity and subscription metadata.</p></div><button onClick={()=>{setSection("accounts");setSearch("");setAccountPage(1);void loadOverview({accountsPage:1,accountSearch:"",organizationSearch:""});}} className="text-xs font-semibold text-[#4267E8]">All accounts →</button></div><AccountTable rows={data.accounts.slice(0,8)}/></article>
@@ -257,6 +292,17 @@ function BlackConsole() {
         </div>
       </div>
     </main>
+  );
+}
+
+function ConfigStatus({ label, value, positive, negative }: { label: string; value?: boolean; positive: string; negative: string }) {
+  const status = value === undefined ? "Unknown" : value ? positive : negative;
+  const color = value === undefined ? "text-[#7B8799]" : value ? "text-[#247A52]" : "text-[#9A6A2D]";
+  return (
+    <div className="flex items-center justify-between gap-4 py-3 text-xs">
+      <span className="text-[#647287]">{label}</span>
+      <span className={`text-right font-semibold ${color}`}>{status}</span>
+    </div>
   );
 }
 
