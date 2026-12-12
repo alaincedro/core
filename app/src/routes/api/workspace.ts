@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, json, readJson, sameOrigin } from "@/lib/accounts.server";
+import { db, json, readJson, sameOrigin, sessionToken, sha256 } from "@/lib/accounts.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 
 export const Route = createFileRoute("/api/workspace")({
@@ -7,46 +7,37 @@ export const Route = createFileRoute("/api/workspace")({
     handlers: {
       GET: async ({ request }) => {
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
-          if (user.plan === "demo") {
-            return json({ error: "The demo account does not have a private cloud workspace." }, 403);
-          }
+          // Resolve the verified session and workspace in one D1 query. This
+          // removes the serial session lookup before the workspace lookup.
+          const token = sessionToken(request);
+          if (!token || token.length > 128) return json({ error: "Sign in required." }, 401);
+          const tokenHash = await sha256(token);
+          const now = Math.floor(Date.now() / 1000);
           const organizationId = new URL(request.url).searchParams.get("organizationId");
-          let row: { data_json: string; updated_at: string; version: number } | null;
-          if (organizationId) {
-            // Resolve membership and workspace together. The LEFT JOIN preserves
-            // authorized first-use workspaces while avoiding sequential D1 reads.
-            const organizationWorkspace = await db()
-              .prepare("SELECT w.data_json, w.updated_at, w.version, m.user_id AS member_user_id FROM organization_memberships m LEFT JOIN organization_workspaces w ON w.organization_id=m.organization_id WHERE m.organization_id=? AND m.user_id=?")
-              .bind(organizationId, user.id)
-              .first<{ data_json: string | null; updated_at: string | null; version: number | null; member_user_id: string }>();
-            if (!organizationWorkspace) {
-              return json({ error: "You do not have access to this organization." }, 403);
-            }
-            row = organizationWorkspace.data_json === null
-              ? null
-              : {
-                  data_json: organizationWorkspace.data_json,
-                  updated_at: organizationWorkspace.updated_at || "",
-                  version: organizationWorkspace.version ?? 1,
-                };
-          } else {
-            row = await db()
-              .prepare("SELECT data_json, updated_at, version FROM workspaces WHERE user_id=?")
-              .bind(user.id)
-              .first<{ data_json: string; updated_at: string; version: number }>();
+          const database = db();
+          const row = organizationId
+            ? await database
+                .prepare("SELECT u.id AS user_id, u.email, u.plan, u.email_verified, w.data_json, w.updated_at, w.version, m.user_id AS member_user_id FROM sessions s JOIN users u ON u.id=s.user_id LEFT JOIN organization_memberships m ON m.organization_id=? AND m.user_id=u.id LEFT JOIN organization_workspaces w ON w.organization_id=m.organization_id WHERE s.token_hash=? AND s.expires_at>? AND u.plan!='demo' AND u.email_verified=1")
+                .bind(organizationId, tokenHash, now)
+                .first<{ user_id: string; email: string; plan: string; email_verified: number; data_json: string | null; updated_at: string | null; version: number | null; member_user_id: string | null }>()
+            : await database
+                .prepare("SELECT u.id AS user_id, u.email, u.plan, u.email_verified, w.data_json, w.updated_at, w.version FROM sessions s JOIN users u ON u.id=s.user_id LEFT JOIN workspaces w ON w.user_id=u.id WHERE s.token_hash=? AND s.expires_at>? AND u.plan!='demo' AND u.email_verified=1")
+                .bind(tokenHash, now)
+                .first<{ user_id: string; email: string; plan: string; email_verified: number; data_json: string | null; updated_at: string | null; version: number | null }>();
+          if (!row) return json({ error: "Sign in required." }, 401);
+          if (organizationId && !("member_user_id" in row && row.member_user_id)) {
+            return json({ error: "You do not have access to this organization." }, 403);
           }
           let data: unknown = {};
           try {
-            data = row ? JSON.parse(row.data_json) : {};
+            data = row.data_json ? JSON.parse(row.data_json) : {};
           } catch {
             return json({ error: "Workspace data could not be read." }, 500);
           }
           if (!data || typeof data !== "object" || Array.isArray(data)) {
             return json({ error: "Workspace data is invalid." }, 500);
           }
-          return json({ data, updatedAt: row?.updated_at || null, version: row?.version ?? null });
+          return json({ data, updatedAt: row.updated_at || null, version: row.version ?? null });
         } catch {
           return json({ error: "Workspace service unavailable." }, 503);
         }
