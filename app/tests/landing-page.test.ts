@@ -9,8 +9,8 @@ test("Core landing page explains its value in concrete customer language", () =>
   assert.match(landing, /Not around it/);
   assert.match(landing, /customer conversation to the proposal, project, tasks and business records/);
   assert.match(landing, /Create your workspace/);
-  assert.match(landing, /var\\(--core-color-accent\\)/);
-  assert.match(landing, /var\\(--core-color-text-primary\\)/);
+  assert.ok(landing.includes("var(--core-color-accent)"));
+  assert.ok(landing.includes("var(--core-color-text-primary)"));
   assert.match(landing, /From first conversation/);
 });
 
