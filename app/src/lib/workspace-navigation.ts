@@ -1,5 +1,6 @@
 export const WORKSPACE_SECTIONS = [
   "Today",
+  "Overview",
   "Leads",
   "Clients",
   "History",
@@ -10,6 +11,9 @@ export const WORKSPACE_SECTIONS = [
   "Proposals",
   "Commerce",
   "More",
+  "Scope Control",
+  "Expenses",
+  "Website Connect",
 ] as const;
 
 export type WorkspaceSection = (typeof WORKSPACE_SECTIONS)[number];
