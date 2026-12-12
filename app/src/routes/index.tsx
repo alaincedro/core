@@ -442,7 +442,7 @@ function Index() {
           <div className="grid gap-3 sm:grid-cols-2">
             <article className="rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-6">
               <p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--core-color-text-secondary)]">Free</p>
-              <p className="mt-4 text-4xl font-semibold tracking-[-.05em]">RWF 0</p>
+              <p className="mt-4 text-4xl font-semibold tracking-[-.05em]">Free</p>
               <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">Client records, quotes, projects, tasks and essential business tools.</p>
             </article>
             <article className="rounded-2xl border border-[var(--core-color-accent-hover)] bg-[var(--core-color-surface)] p-6">
