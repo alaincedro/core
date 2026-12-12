@@ -145,7 +145,7 @@ export function DataTable<T>({
         </button>
         <button
           type="button"
-          onClick={() => setDensity((current) => current === "compact" ? "comfortable" : "compact")
+          onClick={() => setDensity((current) => current === "compact" ? "comfortable" : "compact")}
           className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold text-[#475569] hover:bg-[#F8F8F6]"
           aria-label={density === "compact" ? "Use comfortable row spacing" : "Use compact row spacing"}
         >
