@@ -185,7 +185,7 @@ function Index() {
           </details>
           <div className="flex items-center gap-3">
             <a href="/account" className="hidden px-3 py-2 text-[13px] font-semibold text-[var(--core-color-text-secondary)] transition hover:text-[var(--core-color-text-primary)] sm:inline-flex">Sign in</a>
-            <a href="/account?mode=register" className="fos-primary-button inline-flex items-center gap-2 rounded-full px-5 py-3 text-[13px] font-bold">
+            <a href="/account?mode=register" className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-5 py-3 text-[13px] font-bold">
               Create workspace <span aria-hidden="true">↗</span>
             </a>
           </div>
@@ -436,7 +436,7 @@ function Index() {
           <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Make room for better work.</h2>
           <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">Create your workspace, bring in the information you need and build a clearer way to move work forward.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <a href="/account?mode=register" className="fos-primary-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">Create your workspace <span aria-hidden="true">↗</span></a>
+            <a href="/account?mode=register" className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">Create your workspace <span aria-hidden="true">↗</span></a>
             <a href="/account" className="inline-flex items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-7 py-4 text-sm font-semibold text-[var(--core-color-text-secondary)] transition hover:bg-[var(--core-color-canvas)]">Sign in</a>
           </div>
           <p className="mx-auto mt-6 max-w-2xl text-[11px] leading-5 text-[#8995A7]">
