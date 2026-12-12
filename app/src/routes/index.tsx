@@ -136,7 +136,7 @@ function Index() {
             <a href="/pricing" onMouseEnter={() => setActiveMenu(null)} onFocus={() => setActiveMenu(null)} onClick={() => setActiveMenu(null)} className="rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)]">Pricing</a>
           </nav>
           <details className="relative lg:hidden">
-            <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-[var(--core-color-border-default)] px-3.5 text-xs font-semibold text-[#30332F] marker:hidden">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-[var(--core-color-border-default)] px-3.5 text-xs font-semibold text-[var(--core-color-text-primary)] marker:hidden">
               Explore <span aria-hidden="true">⌄</span>
             </summary>
             <nav aria-label="Mobile main navigation" className="absolute right-0 top-full z-50 mt-2 grid max-h-[75dvh] w-72 gap-1 overflow-y-auto rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-3 shadow-xl">
@@ -239,11 +239,11 @@ function Index() {
               Unified Revenue & Operations OS
             </div>
             <h1 className="max-w-2xl text-[2.8rem] font-semibold leading-[1.04] tracking-[-.055em] sm:text-6xl lg:text-[4.35rem]">
-              Know what matters
+              Everything runs
               <br />
-              <span className="text-[var(--core-color-accent)]">today.</span>
+              <span className="text-[var(--core-color-accent)]">from the Core.</span>
             </h1>
-            <p className="mt-7 max-w-xl text-base leading-8 text-[#C0CAD9] sm:text-lg">
+            <p className="mt-7 max-w-xl text-base leading-8 text-white/70 sm:text-lg">
               Bring client relationships, proposals, projects, revenue records and daily operations into one connected workspace. See what matters and move the work forward.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -261,7 +261,6 @@ function Index() {
           </div>
 
           <div className="relative mx-auto w-full max-w-[660px]">
-            <div className="absolute -inset-5 rounded-[2rem] bg-[var(--core-color-accent)]/10 blur-2xl" />
             <div className="relative overflow-hidden rounded-[1.35rem] border border-white/15 bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)] shadow-[0_35px_100px_rgba(0,0,0,.38)]">
               <div className="flex items-center justify-between border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-4 py-3.5 sm:px-5">
                 <div className="flex items-center gap-3">
@@ -275,18 +274,18 @@ function Index() {
               </div>
               <div className="grid grid-cols-[112px_1fr] sm:grid-cols-[148px_1fr]">
                 <aside className="border-r border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-3 py-4 sm:px-4">
-                  <p className="px-2 text-[9px] font-bold uppercase tracking-[.15em] text-[#A0AABC]">Workspace</p>
+                  <p className="px-2 text-[9px] font-bold uppercase tracking-[.15em] text-[var(--core-color-text-secondary)]">Workspace</p>
                   <div className="mt-3 space-y-1">
                     {["My Day", "Leads", "Clients", "Projects", "Tasks", "Time & Profit"].map((item, index) => (
                       <div key={item} className={`flex items-center gap-2 rounded-lg px-2 py-2 text-[10px] font-semibold ${index === 0 ? "bg-[#F0F0EC] text-[var(--core-color-accent-hover)]" : "text-[var(--core-color-text-secondary)]"}`}>
-                        <span className={`h-1.5 w-1.5 rounded-sm ${index === 0 ? "bg-[var(--core-color-accent)]" : "bg-[#C5CEDA]"}`} />
+                        <span className={`h-1.5 w-1.5 rounded-sm ${index === 0 ? "bg-[var(--core-color-accent)]" : "bg-[var(--core-color-border-default)]"}`} />
                         {item}
                       </div>
                     ))}
                   </div>
                   <div className="mt-8 rounded-lg bg-[var(--core-color-canvas)] p-2.5">
                     <p className="text-[9px] font-bold text-[var(--core-color-text-secondary)]">Your organization</p>
-                    <p className="mt-1 text-[8px] leading-4 text-[#8A97A9]">People and work in one place</p>
+                    <p className="mt-1 text-[8px] leading-4 text-[var(--core-color-text-secondary)]">People and work in one place</p>
                   </div>
                 </aside>
                 <div className="min-w-0 p-3 sm:p-5">
@@ -327,7 +326,7 @@ function Index() {
                             <p className="text-[10px] font-bold sm:text-[11px]">{title}</p>
                             <p className="mt-0.5 truncate text-[8px] text-[var(--core-color-text-secondary)] sm:text-[9px]">{detail}</p>
                           </div>
-                          {index < 3 && <span className="text-[10px] text-[#A2AEC0]">↗</span>}
+                          {index < 3 && <span className="text-[10px] text-[var(--core-color-text-secondary)]">↗</span>}
                         </div>
                       ))}
                     </div>
@@ -339,7 +338,7 @@ function Index() {
                 </div>
               </div>
             </div>
-            <p className="relative mt-3 text-center text-[10px] text-[#8F9DB1]">Illustrative interface preview. Product areas shown are subject to the features available in your workspace.</p>
+            <p className="relative mt-3 text-center text-[10px] text-[var(--core-color-text-secondary)]">Illustrative interface preview. Product areas shown are subject to the features available in your workspace.</p>
           </div>
         </div>
       </section>
@@ -401,7 +400,7 @@ function Index() {
               <article key={item.number} className="relative rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-6 sm:p-7">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold tracking-[.16em] text-[var(--core-color-accent-hover)]">{item.number}</span>
-                  <span className="rounded-full bg-[var(--core-color-surface-muted)] px-2.5 py-1 text-[9px] font-bold tracking-[.1em] text-[#78869A]">{item.label}</span>
+                  <span className="rounded-full bg-[var(--core-color-surface-muted)] px-2.5 py-1 text-[9px] font-bold tracking-[.1em] text-[var(--core-color-text-secondary)]">{item.label}</span>
                 </div>
                 <h3 className="mt-8 text-lg font-semibold">{item.title}</h3>
                 <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">{item.description}</p>
@@ -409,7 +408,7 @@ function Index() {
               </article>
             ))}
           </div>
-          <p className="mt-6 text-center text-xs text-[#8995A7]">Use the areas you need. Your organization does not have to follow a fixed sequence.</p>
+          <p className="mt-6 text-center text-xs text-[var(--core-color-text-secondary)]">Use the areas you need. Your organization does not have to follow a fixed sequence.</p>
         </div>
       </section>
 
@@ -440,7 +439,7 @@ function Index() {
           <div className="max-w-2xl">
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#059669]">A clearer operating picture</p>
             <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.04em] sm:text-4xl">Less switching between tools.<br />More visibility across the work.</h2>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-[#B8C4D5]">Bring your customer records, agreements, delivery and business tracking into one workspace that can grow with the way you work.</p>
+            <p className="mt-4 max-w-xl text-sm leading-7 text-white/70">Bring your customer records, agreements, delivery and business tracking into one workspace that can grow with the way you work.</p>
           </div>
           <a href={accountActionHref} className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-[var(--core-color-surface)] px-7 py-4 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:-translate-y-0.5 hover:bg-[#F0F0EC]">{registrationEnabled ? "Get started with Core" : "Sign in to Core"} <span aria-hidden="true">↗</span></a>
         </div>
