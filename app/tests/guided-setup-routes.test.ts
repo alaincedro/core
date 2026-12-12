@@ -96,8 +96,7 @@ test("Personal Onboarding cannot show or save stale progress after a workspace s
 
 test("Personal setup history returns the progress version shown in the decision timeline", () => {
   const code = source("../src/routes/api/guided-setup.ts");
-  const personalEvents = code.slice(code.indexOf("scope='personal' AND actor_user_id"), code.indexOf("return json({", code.indexOf("scope='personal' AND actor_user_id")));
-  assert.match(personalEvents, /progress_version AS progressVersion/);
+  assert.match(code, /SELECT event_type AS eventType,recommendation_key AS recommendationKey,progress_version AS progressVersion,created_at AS createdAt FROM guided_setup_events WHERE scope='personal'/);
   const component = source("../src/components/guided-setup-panel.tsx");
   assert.match(component, /event\.progressVersion/);
 });
