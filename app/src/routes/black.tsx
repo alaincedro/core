@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 
-const OWNER_EMAIL = "alain@crt.rw";
 
 type AccountRow = { id: string; email: string; emailVerified: number; plan: string; createdAt: string; workspaceUpdatedAt: string | null; activeSessions: number; organizationCount: number };
 type OrganizationRow = { id: string; name: string; type: string; createdAt: string; ownerEmail: string; members: number; workspaceUpdatedAt: string | null };
@@ -111,6 +110,7 @@ function BlackConsole() {
   const [accountPage, setAccountPage] = useState(1);
   const [organizationPage, setOrganizationPage] = useState(1);
   const [loginBusy, setLoginBusy] = useState(false);
+  const [adminEmail, setAdminEmail] = useState("");
   const [linkSent, setLinkSent] = useState(false);
   const [loading, setLoading] = useState(true);
   const [signedOut, setSignedOut] = useState(false);
@@ -225,7 +225,7 @@ function BlackConsole() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ email: OWNER_EMAIL }),
+        body: JSON.stringify({ email: adminEmail.trim().toLowerCase() }),
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "We could not send your secure sign-in email. Please try again.");
@@ -266,13 +266,13 @@ function BlackConsole() {
             <h1 className="mt-3 text-3xl font-semibold tracking-tight">Welcome back.</h1>
             <p className="mt-2 text-sm leading-6 text-[#718096]">Sign in to manage Core. This console is reserved for the verified platform owner.</p>
             <form onSubmit={signIn} className="mt-7 space-y-4">
-              <label className="block text-xs font-semibold text-[#536176]">Admin email
-                <input value={OWNER_EMAIL} readOnly className="mt-2 w-full rounded-xl border border-[#DCE3EC] bg-[#F5F7FA] px-4 py-3 text-sm text-[#344156]" />
+              <label className="block text-xs font-semibold text-[#536176]">Authorized admin email
+                <input type="email" required autoComplete="email" maxLength={254} value={adminEmail} onChange={(event) => setAdminEmail(event.target.value)} placeholder="Enter your admin email" className="mt-2 w-full rounded-xl border border-[#DCE3EC] bg-[#F5F7FA] px-4 py-3 text-sm text-[#344156]" />
               </label>
               {error && <p role="alert" className="rounded-xl bg-[#FFF0F0] px-4 py-3 text-xs leading-5 text-[#A43D3D]">{error}</p>}
               {linkSent && <p role="status" className="rounded-xl bg-[#EDF7F0] px-4 py-3 text-xs leading-5 text-[#24623A]">Check the owner inbox for a secure sign-in or email-verification link. It expires after a short time and can only be used once.</p>}
               {signedOut && <p className="text-xs text-[#718096]">You have been signed out.</p>}
-              <button disabled={loginBusy} className="w-full rounded-xl bg-[#172033] px-5 py-3.5 text-sm font-semibold text-white hover:bg-[#2D3D57] disabled:opacity-50">{loginBusy ? "Sending secure link…" : "Email me a sign-in link"}</button>
+              <button disabled={loginBusy || !adminEmail.trim()} className="w-full rounded-xl bg-[#172033] px-5 py-3.5 text-sm font-semibold text-white hover:bg-[#2D3D57] disabled:opacity-50">{loginBusy ? "Sending secure link…" : "Email me a sign-in link"}</button>
             </form>
             <p className="mt-5 text-[11px] leading-5 text-[#8A95A8]">No password required. The link is sent only to the verified platform-owner email address. If the address still needs verification, the email will contain a verification link first.</p>
             <p className="mt-5 text-[11px] leading-5 text-[#8A95A8]">Use the password for the verified owner account. If you need to change it, use the secure password recovery process.</p>
@@ -295,14 +295,14 @@ function BlackConsole() {
             <span>{item.label}</span>{item.id === "accounts" && data?.metrics.totalAccounts != null && <span className="ml-auto text-xs opacity-70">{data.metrics.totalAccounts}</span>}{item.id === "organizations" && data?.metrics.totalOrganizations != null && <span className="ml-auto text-xs opacity-70">{data.metrics.totalOrganizations}</span>}
           </button>)}
         </nav>
-        <div className="mt-auto rounded-2xl bg-[#F4F6F8] p-4"><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#7B8799]">Signed in as owner</p><p className="mt-2 text-xs font-semibold text-[#344156]">{OWNER_EMAIL}</p><p className="mt-1 text-[11px] leading-5 text-[#8A95A8]">Platform-level administration. Customer workspace records remain private.</p></div>
+        <div className="mt-auto rounded-2xl bg-[#F4F6F8] p-4"><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#7B8799]">Signed in as owner</p><p className="mt-2 text-xs font-semibold text-[#344156]">Authorized platform owner</p><p className="mt-1 text-[11px] leading-5 text-[#8A95A8]">Platform-level administration. Customer workspace records remain private.</p></div>
       </aside>
 
       <div className="lg:pl-[252px]">
         <header className="sticky top-0 z-10 flex min-h-[70px] items-center gap-4 border-b border-[#E4E9F0] bg-white/95 px-5 backdrop-blur sm:px-8">
           <div className="flex items-center gap-2 lg:hidden"><BrandLogo markSize={30}/><span className="text-[10px] font-bold tracking-[.2em] text-[#68768A]">BLACK</span></div>
           <div className="hidden text-xs text-[#8290A3] lg:block">Core / Platform administration</div>
-          <div className="ml-auto flex items-center gap-2"><span className="hidden text-xs text-[#8290A3] sm:block">{OWNER_EMAIL}</span><button onClick={() => void loadOverview()} disabled={loading} className="rounded-full border border-[#DCE3EC] px-4 py-2 text-xs font-semibold hover:bg-[#F5F7FA] disabled:opacity-50">{loading ? "Refreshing…" : "Refresh"}</button><button onClick={() => void signOut()} className="rounded-full bg-[#172033] px-4 py-2 text-xs font-semibold text-white">Sign out</button></div>
+          <div className="ml-auto flex items-center gap-2"><span className="hidden text-xs text-[#8290A3] sm:block">Private platform console</span><button onClick={() => void loadOverview()} disabled={loading} className="rounded-full border border-[#DCE3EC] px-4 py-2 text-xs font-semibold hover:bg-[#F5F7FA] disabled:opacity-50">{loading ? "Refreshing…" : "Refresh"}</button><button onClick={() => void signOut()} className="rounded-full bg-[#172033] px-4 py-2 text-xs font-semibold text-white">Sign out</button></div>
         </header>
         <div className="mx-auto max-w-[1500px] px-5 py-8 sm:px-8 sm:py-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
