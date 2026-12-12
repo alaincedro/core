@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { filterAndSortRows, type DataTableColumn } from "@/lib/data-table-model";
+import { toCsv } from "@/lib/csv-export";
 export type { DataTableColumn } from "@/lib/data-table-model";
 type DataTableProps<T> = {
   rows: T[];
@@ -10,6 +11,7 @@ type DataTableProps<T> = {
   emptyMessage?: string;
   ariaLabel: string;
   preferenceKey?: string;
+  exportFilename?: string;
 };
 
 export function DataTable<T>({
@@ -20,6 +22,7 @@ export function DataTable<T>({
   emptyMessage = "No records match this view.",
   ariaLabel,
   preferenceKey,
+  exportFilename = "records.csv",
 }: DataTableProps<T>) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<{ key: string; direction: "asc" | "desc" }>({
@@ -123,7 +126,26 @@ export function DataTable<T>({
         </details>
         <button
           type="button"
-          onClick={() => setDensity((current) => current === "compact" ? "comfortable" : "compact")}
+          disabled={!filteredRows.length}
+          onClick={() => {
+            const csv = "\\uFEFF" + toCsv(
+              visibleColumns.map((column) => column.label),
+              filteredRows.map((row) => visibleColumns.map((column) => column.getValue(row))),
+            );
+            const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = exportFilename;
+            link.click();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }}
+          className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold text-[#475569] hover:bg-[#F8F8F6] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Export CSV
+        </button>
+        <button
+          type="button"
+          onClick={() => setDensity((current) => current === "compact" ? "comfortable" : "compact")
           className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold text-[#475569] hover:bg-[#F8F8F6]"
           aria-label={density === "compact" ? "Use comfortable row spacing" : "Use compact row spacing"}
         >
