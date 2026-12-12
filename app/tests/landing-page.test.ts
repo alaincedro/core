@@ -9,7 +9,7 @@ test("Core landing page explains its value in concrete customer language", () =>
   assert.match(landing, /Not around it/);
   assert.match(landing, /customer conversation to the proposal, project, tasks and business records/);
   assert.match(landing, /Create your workspace/);
-  assert.match(landing, /From the first conversation/);
+  assert.match(landing, /From first conversation/);
 });
 
 test("Core landing page provides responsive product discovery and clear capability boundaries", () => {
