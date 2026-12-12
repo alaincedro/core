@@ -5,7 +5,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     links: [{ rel: "canonical", href: "https://core.crt.rw/" }],
     meta: [
-      { title: "Core — Run your work in one connected workspace" },
+      { title: "Core — Everything runs from the Core." },
       {
         name: "description",
         content:
@@ -158,20 +158,20 @@ const faqs = [
 
 function Index() {
   return (
-    <main className="min-h-dvh overflow-hidden bg-white text-[#14233B]">
+    <main className="min-h-dvh overflow-hidden bg-white text-[#090A0C]">
       <header className="sticky top-0 z-40 border-b border-[#E8EDF4] bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8 lg:px-10">
           <a href="/" aria-label="Core home" className="shrink-0 transition-opacity hover:opacity-80">
             <BrandLogo markSize={38} />
           </a>
-          <nav className="hidden items-center gap-8 text-[13px] font-semibold text-[#65748A] lg:flex" aria-label="Main navigation">
-            <a href="#platform" className="transition hover:text-[#14233B]">Platform</a>
-            <a href="#workflow" className="transition hover:text-[#14233B]">How it works</a>
-            <a href="#who-its-for" className="transition hover:text-[#14233B]">Who it’s for</a>
-            <a href="#questions" className="transition hover:text-[#14233B]">FAQ</a>
+          <nav className="hidden items-center gap-8 text-[13px] font-semibold text-[#62635F] lg:flex" aria-label="Main navigation">
+            <a href="#platform" className="transition hover:text-[#090A0C]">Platform</a>
+            <a href="#workflow" className="transition hover:text-[#090A0C]">How it works</a>
+            <a href="#who-its-for" className="transition hover:text-[#090A0C]">Who it’s for</a>
+            <a href="#questions" className="transition hover:text-[#090A0C]">FAQ</a>
           </nav>
           <div className="flex items-center gap-3">
-            <a href="/account" className="hidden px-3 py-2 text-[13px] font-semibold text-[#52627A] transition hover:text-[#14233B] sm:inline-flex">Sign in</a>
+            <a href="/account" className="hidden px-3 py-2 text-[13px] font-semibold text-[#62635F] transition hover:text-[#090A0C] sm:inline-flex">Sign in</a>
             <a href="/account?mode=register" className="fos-primary-button inline-flex items-center gap-2 rounded-full px-5 py-3 text-[13px] font-bold">
               Create workspace <span aria-hidden="true">↗</span>
             </a>
@@ -179,25 +179,25 @@ function Index() {
         </div>
       </header>
 
-      <section className="relative isolate overflow-hidden bg-[#101D32] text-white">
-        <div className="pointer-events-none absolute -right-40 -top-48 h-[34rem] w-[34rem] rounded-full bg-[#4968E8]/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-72 left-[28%] h-[36rem] w-[36rem] rounded-full bg-[#2A8F83]/10 blur-3xl" />
+      <section className="relative isolate overflow-hidden bg-[#090A0C] text-white">
+        <div className="pointer-events-none absolute -right-40 -top-48 h-[34rem] w-[34rem] rounded-full bg-[#059669]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-72 left-[28%] h-[36rem] w-[36rem] rounded-full bg-[#059669]/10 blur-3xl" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-16 sm:px-8 sm:pb-24 sm:pt-20 lg:grid-cols-[.92fr_1.08fr] lg:px-10 lg:pb-28 lg:pt-24">
           <div className="max-w-2xl">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.06] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[.18em] text-[#B9C8FF]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#91A5FF]" />
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.06] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[.18em] text-[#A7E4CC]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
               A connected workspace for business
             </div>
             <h1 className="max-w-2xl text-[2.8rem] font-semibold leading-[1.04] tracking-[-.055em] sm:text-6xl lg:text-[4.35rem]">
               Run your work.
               <br />
-              <span className="text-[#9EAEFF]">Not around it.</span>
+              <span className="text-[#059669]">Not around it.</span>
             </h1>
             <p className="mt-7 max-w-xl text-base leading-8 text-[#C0CAD9] sm:text-lg">
-              Core brings customers, proposals, projects, tasks, teams and business records into one connected workspace—so your organization can move from the first opportunity to the finished work with less fragmentation.
+              Core is the Unified Revenue & Operations OS. Everything runs from the Core—customers, revenue, delivery and operations, connected in one workspace.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
-              <a href="/account?mode=register" className="inline-flex items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-bold text-[#14233B] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#EEF2FF]">
+              <a href="/account?mode=register" className="inline-flex items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-bold text-[#090A0C] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#E6F4EF]">
                 Get started with Core <span aria-hidden="true">↗</span>
               </a>
               <a href="#platform" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-4 text-sm font-semibold text-white transition hover:bg-white/10">
@@ -205,47 +205,47 @@ function Index() {
               </a>
             </div>
             <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-xs text-[#AAB8CA]">
-              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#70C7A1]" /> Start with a private workspace</span>
-              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#70C7A1]" /> Add your team when ready</span>
+              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#059669]" /> Start with a private workspace</span>
+              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#059669]" /> Add your team when ready</span>
             </div>
           </div>
 
           <div className="relative mx-auto w-full max-w-[660px]">
-            <div className="absolute -inset-5 rounded-[2rem] bg-[#8EA2FF]/10 blur-2xl" />
-            <div className="relative overflow-hidden rounded-[1.35rem] border border-white/15 bg-[#F7F9FC] text-[#14233B] shadow-[0_35px_100px_rgba(0,0,0,.38)]">
-              <div className="flex items-center justify-between border-b border-[#E6EBF2] bg-white px-4 py-3.5 sm:px-5">
+            <div className="absolute -inset-5 rounded-[2rem] bg-[#059669]/10 blur-2xl" />
+            <div className="relative overflow-hidden rounded-[1.35rem] border border-white/15 bg-[#F8F8F6] text-[#090A0C] shadow-[0_35px_100px_rgba(0,0,0,.38)]">
+              <div className="flex items-center justify-between border-b border-[#E2E1DC] bg-white px-4 py-3.5 sm:px-5">
                 <div className="flex items-center gap-3">
-                  <div className="grid h-8 w-8 place-items-center rounded-lg bg-[#17243A] text-xs font-bold text-white">C</div>
+                  <BrandLogo compact markSize={28} />
                   <div>
                     <p className="text-xs font-bold">Workspace overview</p>
-                    <p className="mt-0.5 text-[10px] text-[#8793A4]">Illustrative product view</p>
+                    <p className="mt-0.5 text-[10px] text-[#62635F]">Illustrative product view</p>
                   </div>
                 </div>
                 <span className="rounded-full bg-[#EDF7F2] px-3 py-1.5 text-[10px] font-semibold text-[#287653]">All areas connected</span>
               </div>
               <div className="grid grid-cols-[112px_1fr] sm:grid-cols-[148px_1fr]">
-                <aside className="border-r border-[#E6EBF2] bg-white px-3 py-4 sm:px-4">
+                <aside className="border-r border-[#E2E1DC] bg-white px-3 py-4 sm:px-4">
                   <p className="px-2 text-[9px] font-bold uppercase tracking-[.15em] text-[#A0AABC]">Workspace</p>
                   <div className="mt-3 space-y-1">
                     {["Overview", "Customers", "Proposals", "Projects", "Tasks", "Reports"].map((item, index) => (
-                      <div key={item} className={`flex items-center gap-2 rounded-lg px-2 py-2 text-[10px] font-semibold ${index === 0 ? "bg-[#EEF1FF] text-[#4968E8]" : "text-[#718096]"}`}>
-                        <span className={`h-1.5 w-1.5 rounded-sm ${index === 0 ? "bg-[#4968E8]" : "bg-[#C5CEDA]"}`} />
+                      <div key={item} className={`flex items-center gap-2 rounded-lg px-2 py-2 text-[10px] font-semibold ${index === 0 ? "bg-[#E6F4EF] text-[#059669]" : "text-[#62635F]"}`}>
+                        <span className={`h-1.5 w-1.5 rounded-sm ${index === 0 ? "bg-[#059669]" : "bg-[#C5CEDA]"}`} />
                         {item}
                       </div>
                     ))}
                   </div>
-                  <div className="mt-8 rounded-lg bg-[#F4F6FA] p-2.5">
-                    <p className="text-[9px] font-bold text-[#52627A]">Your organization</p>
+                  <div className="mt-8 rounded-lg bg-[#F8F8F6] p-2.5">
+                    <p className="text-[9px] font-bold text-[#62635F]">Your organization</p>
                     <p className="mt-1 text-[8px] leading-4 text-[#8A97A9]">People and work in one place</p>
                   </div>
                 </aside>
                 <div className="min-w-0 p-3 sm:p-5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-[9px] font-bold uppercase tracking-[.14em] text-[#8793A4]">Good morning</p>
+                      <p className="text-[9px] font-bold uppercase tracking-[.14em] text-[#62635F]">Good morning</p>
                       <h2 className="mt-1 text-base font-bold tracking-[-.03em] sm:text-xl">Your work, at a glance.</h2>
                     </div>
-                    <span className="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1.5 text-[8px] font-semibold text-[#718096]">My workspace</span>
+                    <span className="rounded-lg border border-[#E2E1DC] bg-white px-2 py-1.5 text-[8px] font-semibold text-[#62635F]">My workspace</span>
                   </div>
                   <div className="mt-4 grid grid-cols-3 gap-2">
                     {[
@@ -253,16 +253,16 @@ function Index() {
                       ["Projects", "Delivery"],
                       ["Tasks", "Next actions"],
                     ].map(([name, detail]) => (
-                      <div key={name} className="rounded-xl border border-[#E5EAF1] bg-white p-2.5 sm:p-3">
-                        <p className="text-[9px] text-[#8793A4]">{name}</p>
+                      <div key={name} className="rounded-xl border border-[#E2E1DC] bg-white p-2.5 sm:p-3">
+                        <p className="text-[9px] text-[#62635F]">{name}</p>
                         <p className="mt-1 text-[11px] font-bold sm:text-sm">{detail}</p>
                       </div>
                     ))}
                   </div>
-                  <div className="mt-3 rounded-xl border border-[#E5EAF1] bg-white p-3 sm:p-4">
+                  <div className="mt-3 rounded-xl border border-[#E2E1DC] bg-white p-3 sm:p-4">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-[10px] font-bold sm:text-xs">A connected workflow</p>
-                      <span className="text-[8px] font-semibold uppercase tracking-[.1em] text-[#8793A4]">From start to finish</span>
+                      <span className="text-[8px] font-semibold uppercase tracking-[.1em] text-[#62635F]">From start to finish</span>
                     </div>
                     <div className="mt-4 space-y-2.5">
                       {[
@@ -272,19 +272,19 @@ function Index() {
                         ["04", "Business records", "Review costs and recorded payments"],
                       ].map(([number, title, detail], index) => (
                         <div key={number} className="flex items-center gap-2.5">
-                          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#EEF1FF] text-[9px] font-bold text-[#4968E8]">{number}</span>
+                          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#E6F4EF] text-[9px] font-bold text-[#059669]">{number}</span>
                           <div className="min-w-0 flex-1">
                             <p className="text-[10px] font-bold sm:text-[11px]">{title}</p>
-                            <p className="mt-0.5 truncate text-[8px] text-[#8793A4] sm:text-[9px]">{detail}</p>
+                            <p className="mt-0.5 truncate text-[8px] text-[#62635F] sm:text-[9px]">{detail}</p>
                           </div>
                           {index < 3 && <span className="text-[10px] text-[#A2AEC0]">↗</span>}
                         </div>
                       ))}
                     </div>
                   </div>
-                  <div className="mt-3 flex items-center justify-between rounded-xl bg-[#17243A] px-3 py-2.5 text-white">
+                  <div className="mt-3 flex items-center justify-between rounded-xl bg-[#14161B] px-3 py-2.5 text-white">
                     <span className="text-[9px] text-white/75">One view. Shared context.</span>
-                    <span className="text-[9px] font-bold">CORE</span>
+                    <span className="text-[9px] font-bold">Core</span>
                   </div>
                 </div>
               </div>
@@ -302,9 +302,9 @@ function Index() {
             ["DELIVERY", "Projects, tasks and milestones"],
             ["OVERVIEW", "Business and financial records"],
           ].map(([label, description]) => (
-            <div key={label} className="border-l-2 border-[#4968E8] pl-3">
-              <p className="text-[10px] font-bold tracking-[.14em] text-[#4968E8]">{label}</p>
-              <p className="mt-1.5 text-xs leading-5 text-[#64748B]">{description}</p>
+            <div key={label} className="border-l-2 border-[#059669] pl-3">
+              <p className="text-[10px] font-bold tracking-[.14em] text-[#059669]">{label}</p>
+              <p className="mt-1.5 text-xs leading-5 text-[#62635F]">{description}</p>
             </div>
           ))}
         </div>
@@ -314,10 +314,10 @@ function Index() {
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
-              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#4968E8]">One connected platform</p>
+              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#059669]">One connected platform</p>
               <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">The work is connected.<br />Your tools should be too.</h2>
             </div>
-            <p className="max-w-md text-sm leading-7 text-[#64748B]">
+            <p className="max-w-md text-sm leading-7 text-[#62635F]">
               Core brings the essential parts of running and delivering work into one place. Each area has a purpose—and the context carries through.
             </p>
           </div>
@@ -325,11 +325,11 @@ function Index() {
             {platformAreas.map((area) => (
               <article key={area.number} className="group rounded-2xl border border-[#E4EAF2] bg-white p-6 transition duration-200 hover:-translate-y-1 hover:border-[#C9D4F8] hover:shadow-[0_18px_50px_rgba(25,45,85,.08)] sm:p-7">
                 <div className="flex items-center justify-between">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#EEF1FF] text-xs font-bold text-[#4968E8]">{area.number}</span>
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#E6F4EF] text-xs font-bold text-[#059669]">{area.number}</span>
                   <span className="text-[9px] font-bold tracking-[.15em] text-[#9AA6B7]">{area.eyebrow}</span>
                 </div>
                 <h3 className="mt-7 text-lg font-semibold tracking-[-.025em]">{area.name}</h3>
-                <p className="mt-3 min-h-[5.5rem] text-sm leading-6 text-[#64748B]">{area.description}</p>
+                <p className="mt-3 min-h-[5.5rem] text-sm leading-6 text-[#62635F]">{area.description}</p>
                 <div className="mt-5 border-t border-[#EDF1F6] pt-4">
                   <p className="text-xs font-semibold leading-5 text-[#34445D]">{area.outcome}</p>
                 </div>
@@ -339,23 +339,23 @@ function Index() {
         </div>
       </section>
 
-      <section id="workflow" className="scroll-mt-24 bg-[#F4F6FA] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+      <section id="workflow" className="scroll-mt-24 bg-[#F8F8F6] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#4968E8]">How Core connects the work</p>
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#059669]">How Core connects the work</p>
             <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">From first conversation<br />to work well delivered.</h2>
-            <p className="mt-5 text-sm leading-7 text-[#64748B] sm:text-base">A practical flow that keeps the customer, agreement, delivery and business context close together.</p>
+            <p className="mt-5 text-sm leading-7 text-[#62635F] sm:text-base">A practical flow that keeps the customer, agreement, delivery and business context close together.</p>
           </div>
           <div className="mt-14 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
             {workflow.map((item, index) => (
               <article key={item.number} className="relative rounded-2xl border border-[#E1E7F0] bg-white p-6 sm:p-7">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold tracking-[.16em] text-[#4968E8]">{item.number}</span>
+                  <span className="text-xs font-bold tracking-[.16em] text-[#059669]">{item.number}</span>
                   <span className="rounded-full bg-[#F1F4F8] px-2.5 py-1 text-[9px] font-bold tracking-[.1em] text-[#78869A]">{item.label}</span>
                 </div>
                 <h3 className="mt-8 text-lg font-semibold">{item.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-[#64748B]">{item.description}</p>
-                {index < workflow.length - 1 && <span className="absolute -right-2.5 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 place-items-center rounded-full border border-[#DCE4EF] bg-white text-[10px] text-[#4968E8] lg:grid">→</span>}
+                <p className="mt-3 text-sm leading-6 text-[#62635F]">{item.description}</p>
+                {index < workflow.length - 1 && <span className="absolute -right-2.5 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 place-items-center rounded-full border border-[#E2E1DC] bg-white text-[10px] text-[#059669] lg:grid">→</span>}
               </article>
             ))}
           </div>
@@ -366,65 +366,65 @@ function Index() {
       <section id="who-its-for" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.8fr_1.2fr]">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#4968E8]">Built to be flexible</p>
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#059669]">Built to be flexible</p>
             <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Your organization.<br />Your way of working.</h2>
-            <p className="mt-6 max-w-md text-sm leading-7 text-[#64748B]">
+            <p className="mt-6 max-w-md text-sm leading-7 text-[#62635F]">
               A service business, an internal team, a growing company or a project-based organization should not need to force its work into someone else’s template.
             </p>
-            <a href="/account?mode=register" className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[#4968E8] transition hover:gap-3">Build your workspace <span aria-hidden="true">→</span></a>
+            <a href="/account?mode=register" className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[#059669] transition hover:gap-3">Build your workspace <span aria-hidden="true">→</span></a>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {audiences.map((item, index) => (
               <article key={item.title} className="rounded-2xl border border-[#E4EAF2] p-6 sm:p-7">
-                <span className="text-[10px] font-bold tracking-[.16em] text-[#4968E8]">0{index + 1}</span>
+                <span className="text-[10px] font-bold tracking-[.16em] text-[#059669]">0{index + 1}</span>
                 <h3 className="mt-5 text-lg font-semibold">{item.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-[#64748B]">{item.description}</p>
+                <p className="mt-3 text-sm leading-6 text-[#62635F]">{item.description}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="bg-[#101D32] px-5 py-16 text-white sm:px-8 lg:px-10 lg:py-20">
+      <section className="bg-[#090A0C] px-5 py-16 text-white sm:px-8 lg:px-10 lg:py-20">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#AAB8FF]">A clearer operating picture</p>
             <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.04em] sm:text-4xl">Less switching between tools.<br />More visibility across the work.</h2>
             <p className="mt-4 max-w-xl text-sm leading-7 text-[#B8C4D5]">Bring your customer records, agreements, delivery and business tracking into one workspace that can grow with the way you work.</p>
           </div>
-          <a href="/account?mode=register" className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-bold text-[#14233B] transition hover:-translate-y-0.5 hover:bg-[#EEF2FF]">Get started with Core <span aria-hidden="true">↗</span></a>
+          <a href="/account?mode=register" className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-bold text-[#090A0C] transition hover:-translate-y-0.5 hover:bg-[#E6F4EF]">Get started with Core <span aria-hidden="true">↗</span></a>
         </div>
       </section>
 
       <section id="questions" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.7fr_1.3fr]">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#4968E8]">Good to know</p>
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#059669]">Good to know</p>
             <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">A few things<br />you may be asking.</h2>
-            <p className="mt-5 max-w-sm text-sm leading-7 text-[#64748B]">Clear answers about what Core is designed to do today.</p>
+            <p className="mt-5 max-w-sm text-sm leading-7 text-[#62635F]">Clear answers about what Core is designed to do today.</p>
           </div>
-          <div className="divide-y divide-[#E6EBF2] border-y border-[#E6EBF2]">
+          <div className="divide-y divide-[#E2E1DC] border-y border-[#E2E1DC]">
             {faqs.map((faq) => (
               <details key={faq.question} className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-sm font-semibold text-[#23334B] marker:hidden">
                   {faq.question}
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#F1F4F8] text-base font-normal text-[#4968E8] transition group-open:rotate-45">+</span>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#F1F4F8] text-base font-normal text-[#059669] transition group-open:rotate-45">+</span>
                 </summary>
-                <p className="max-w-2xl pt-4 pr-10 text-sm leading-7 text-[#64748B]">{faq.answer}</p>
+                <p className="max-w-2xl pt-4 pr-10 text-sm leading-7 text-[#62635F]">{faq.answer}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="border-t border-[#E6EBF2] bg-[#F5F7FA] px-5 py-16 text-center sm:px-8 lg:py-20">
+      <section className="border-t border-[#E2E1DC] bg-[#F8F8F6] px-5 py-16 text-center sm:px-8 lg:py-20">
         <div className="mx-auto max-w-3xl">
-          <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#4968E8]">Start with what matters</p>
+          <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#059669]">Start with what matters</p>
           <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Make room for better work.</h2>
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#64748B] sm:text-base">Create your workspace, bring in the information you need and build a clearer way to move work forward.</p>
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#62635F] sm:text-base">Create your workspace, bring in the information you need and build a clearer way to move work forward.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a href="/account?mode=register" className="fos-primary-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">Create your workspace <span aria-hidden="true">↗</span></a>
-            <a href="/account" className="inline-flex items-center rounded-full border border-[#DCE4EF] bg-white px-7 py-4 text-sm font-semibold text-[#52627A] transition hover:bg-[#F7F9FC]">Sign in</a>
+            <a href="/account" className="inline-flex items-center rounded-full border border-[#E2E1DC] bg-white px-7 py-4 text-sm font-semibold text-[#62635F] transition hover:bg-[#F8F8F6]">Sign in</a>
           </div>
           <p className="mx-auto mt-6 max-w-2xl text-[11px] leading-5 text-[#8995A7]">
             Core currently records payments and expenses for business visibility; it does not process card payments. Quotation calculations use the tax rate entered by the user and do not certify a tax invoice.
@@ -441,12 +441,12 @@ function Index() {
               <p className="mt-1 text-[10px] text-[#8995A7]">Work, connected.</p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-[#718096]">
-            <a href="#platform" className="hover:text-[#14233B]">Platform</a>
-            <a href="#workflow" className="hover:text-[#14233B]">How it works</a>
-            <a href="/resources" className="hover:text-[#14233B]">Resources</a>
-            <a href="/account" className="hover:text-[#14233B]">Sign in</a>
-            <a href="/account?mode=register" className="hover:text-[#14233B]">Create account</a>
+          <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-[#62635F]">
+            <a href="#platform" className="hover:text-[#090A0C]">Platform</a>
+            <a href="#workflow" className="hover:text-[#090A0C]">How it works</a>
+            <a href="/resources" className="hover:text-[#090A0C]">Resources</a>
+            <a href="/account" className="hover:text-[#090A0C]">Sign in</a>
+            <a href="/account?mode=register" className="hover:text-[#090A0C]">Create account</a>
           </div>
           <p className="text-[10px] text-[#9AA5B5]">© {new Date().getFullYear()} Core. All rights reserved.</p>
         </div>
