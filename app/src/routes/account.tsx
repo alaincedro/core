@@ -14,6 +14,8 @@ type SystemStatus = {
   billingEnabled?: boolean;
   monthlyPlanEnabled?: boolean;
   yearlyPlanEnabled?: boolean;
+  proMonthlyPrice?: string | null;
+  proYearlyPrice?: string | null;
 };
 type SubscriptionInfo = { status: string; current_period_end: string | null; updated_at: string };
 
@@ -284,7 +286,7 @@ function AccountPage() {
                         disabled={busy}
                         className="fos-primary-button rounded-full px-5 py-3 text-sm font-bold disabled:opacity-50"
                       >
-                        Choose monthly Pro
+                        {`Choose monthly Pro${status.proMonthlyPrice ? ` · ${status.proMonthlyPrice}` : ""}`}
                       </button>
                     )}
                     {status.yearlyPlanEnabled && (
@@ -293,7 +295,7 @@ function AccountPage() {
                         disabled={busy}
                         className="fos-secondary-button rounded-full border-[#059669]/40 px-5 py-3 text-sm font-semibold text-[#059669] disabled:opacity-50"
                       >
-                        Choose annual Pro
+                        {`Choose annual Pro${status.proYearlyPrice ? ` · ${status.proYearlyPrice}` : ""}`}
                       </button>
                     )}
                   </div>
