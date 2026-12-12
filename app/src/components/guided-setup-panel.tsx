@@ -368,7 +368,7 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
     <section className="rounded-2xl border border-[#E2E1DC] bg-white p-5 sm:p-6" aria-labelledby={scope + "-guided-setup-title"}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#059669]">
+          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">
             {scope === "platform" ? "BLACK ADMIN · PLATFORM SETUP" : "PERSONAL ONBOARDING"}
           </p>
           <h2 id={scope + "-guided-setup-title"} className="mt-2 text-xl font-semibold">
