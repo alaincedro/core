@@ -24,7 +24,7 @@ Internal product standard for the public site and workspace. This is an original
 | Royal Blue | `#1745D8` | Primary actions, links and active state |
 | Blue Hover | `#1238B2` | Primary action hover |
 | Cyan | `#12BDB5` | Supporting accent, highlights and brand gradient |
-| Soft Slate | `#EAF0F8` | Secondary surfaces and grouping |
+| Cyan tint | `rgba(18,189,181,.12)` | Subtle brand highlight and selected states |
 | Border | `#DCE4EF` | Dividers, fields and card outlines |
 
 Royal Blue is the primary action color. Cyan is a supporting accent and part of the Core Aperture mark; it is not a competing primary CTA. Keep semantic success, warning and error colors distinct from brand colors. Use the darker blue hover state to preserve white-text contrast. Do not reintroduce fluorescent lime or make every panel a saturated color.
