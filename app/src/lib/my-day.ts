@@ -69,7 +69,6 @@ export function buildMyDayActions({
   const compareTasks = (a: MyDayTask, b: MyDayTask) =>
     (priorityRank[a.priority || "Normal"] - priorityRank[b.priority || "Normal"]) ||
     (a.due || "9999-12-31").localeCompare(b.due || "9999-12-31") ||
-    a.title.localeCompare(b.title) ||
     a.id - b.id;
   const openTasks = tasks.filter((task) => !task.done);
   const overdueTasks = openTasks.filter((task) => task.due && task.due < today).sort(compareTasks);
