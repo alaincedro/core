@@ -43,3 +43,6 @@ jobs:
         env:
           HF_DESIGN_INSPECTOR: "1"
         run: bun run build
+      - name: Enforce client performance budgets
+        working-directory: app
+        run: bun run check:performance
