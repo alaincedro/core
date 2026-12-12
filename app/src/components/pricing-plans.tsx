@@ -72,7 +72,7 @@ function PlanGlyph({ kind }: { kind: string }) {
 function formatMonthlyEquivalent(value: number, region: Region) {
   return region === "rwanda"
     ? `RWF ${Math.round(value).toLocaleString("en-US")}`
-    : `${value.toFixed(2)}`;
+    : "$" + value.toFixed(2);
 }
 
 function formatPrice(value: number, region: Region) {
