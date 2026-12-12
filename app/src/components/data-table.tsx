@@ -1,14 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 
-export type DataTableColumn<T> = {
-  key: string;
-  label: string;
-  getValue: (row: T) => string | number | null | undefined;
-  render?: (row: T) => ReactNode;
-  searchable?: boolean;
-  sortable?: boolean;
-};
-
+import { filterAndSortRows, type DataTableColumn } from "@/lib/data-table-model";
+export type { DataTableColumn } from "@/lib/data-table-model";
 type DataTableProps<T> = {
   rows: T[];
   columns: DataTableColumn<T>[];
@@ -35,25 +28,10 @@ export function DataTable<T>({
   const [density, setDensity] = useState<"compact" | "comfortable">("comfortable");
 
   const visibleColumns = columns.filter((column) => !hidden.includes(column.key));
-  const filteredRows = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase();
-    const filtered = rows.filter((row) =>
-      !needle || columns.some((column) => {
-        if (column.searchable === false) return false;
-        return String(column.getValue(row) ?? "").toLocaleLowerCase().includes(needle);
-      }),
-    );
-    const activeColumn = columns.find((column) => column.key === sort.key);
-    if (!activeColumn || activeColumn.sortable === false) return filtered;
-    return [...filtered].sort((a, b) => {
-      const left = activeColumn.getValue(a);
-      const right = activeColumn.getValue(b);
-      const comparison = typeof left === "number" && typeof right === "number"
-        ? left - right
-        : String(left ?? "").localeCompare(String(right ?? ""), undefined, { numeric: true, sensitivity: "base" });
-      return sort.direction === "asc" ? comparison : -comparison;
-    });
-  }, [columns, query, rows, sort]);
+  const filteredRows = useMemo(
+    () => filterAndSortRows(rows, columns, query, sort),
+    [columns, query, rows, sort],
+  );
 
   return (
     <section className="min-w-0" aria-label={ariaLabel}>
