@@ -57,7 +57,7 @@ These are display labels only, not Paddle identifiers or payment configuration. 
 ## 5. Truthful product claims
 
 - Core records payments; it does not process payments from a user's customers.
-- Pro cloud synchronization must be described only as available when the account and storage infrastructure are configured and tested.
+- Do not market cloud sync as a Pro-exclusive feature until the server enforces that entitlement and existing customer data is protected.
 - Do not claim background notifications, automatic email reminders, legally binding e-signatures, certified tax invoices, or durable private file storage unless the relevant capability is implemented and verified.
 - Do not claim a team-seat allowance, advanced role-based access, dedicated support or enterprise customization until those commitments are operational.
 
