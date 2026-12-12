@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const assetsDir = fileURLToPath(new URL("../dist/client/assets/", import.meta.url));
 const files = await readdir(assetsDir);
 const cssFiles = files.filter((file) => file.endsWith(".css"));
-const workspaceChunks = files.filter((file) => /^app\\.lazy-.+\\.js$/.test(file));
+const workspaceChunks = files.filter((file) => /^app\.lazy-.+\.js$/.test(file));
 
 if (cssFiles.length === 0) throw new Error("No production CSS assets found. Run the production build first.");
 if (workspaceChunks.length !== 1) throw new Error(`Expected one lazy workspace chunk, found ${workspaceChunks.length}.`);
