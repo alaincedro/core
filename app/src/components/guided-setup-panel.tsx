@@ -9,7 +9,7 @@ type ProgressState = {
 };
 type Question = { id: string; title: string; help: string; optional?: boolean; options: { value: string; label: string }[] };
 type Recommendation = { key: string; title: string; reason: string; impact: string; target: string; targetLabel: string };
-type SetupEvent = { eventType: string; recommendationKey: string | null; createdAt: string };
+type SetupEvent = { eventType: string; recommendationKey: string | null; progressVersion: number; createdAt: string };
 
 const personalQuestions: Question[] = [
   {
@@ -455,7 +455,7 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
               <ul className="mt-2 space-y-2">
                 {events.map((event, index) => (
                   <li key={event.eventType + event.createdAt + index} className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#62635F]">
-                    <span>{event.eventType.replaceAll("_", " ")}{event.recommendationKey ? " · " + event.recommendationKey.replaceAll("_", " ") : ""}</span>
+                    <span>{event.eventType.replaceAll("_", " ")}{event.recommendationKey ? " · " + event.recommendationKey.replaceAll("_", " ") : ""} · v{event.progressVersion}</span>
                     <time>{new Date(event.createdAt.replace(" ", "T") + (event.createdAt.includes("Z") ? "" : "Z")).toLocaleString()}</time>
                   </li>
                 ))}
