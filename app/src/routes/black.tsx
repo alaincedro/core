@@ -78,8 +78,8 @@ function BlackConsole() {
   const [system, setSystem] = useState<SystemStatus | null>(null);
   const [section, setSection] = useState<Section>("overview");
   const [search, setSearch] = useState("");
-  const [password, setPassword] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
+  const [linkSent, setLinkSent] = useState(false);
   const [loading, setLoading] = useState(true);
   const [signedOut, setSignedOut] = useState(false);
   const [error, setError] = useState("");
@@ -116,26 +116,19 @@ function BlackConsole() {
     event.preventDefault();
     setLoginBusy(true);
     setError("");
+    setLinkSent(false);
     try {
-      const response = await fetch("/api/auth/login", {
+      const response = await fetch("/api/auth/magic-link", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ email: OWNER_EMAIL, password }),
+        body: JSON.stringify({ email: OWNER_EMAIL }),
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "Admin sign-in failed. Check your password and try again.");
-      setPassword("");
-      await loadOverview();
-      const check = await fetch("/api/black/overview", { cache: "no-store", credentials: "same-origin" });
-      if (!check.ok) {
-        await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
-        throw new Error("This account is not authorized for Black. Use the verified platform-owner account.");
-      }
-      setAuthenticated(true);
-      setSignedOut(false);
+      if (!response.ok) throw new Error(result.error || "We could not send your secure sign-in email. Please try again.");
+      setLinkSent(true);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Admin sign-in is temporarily unavailable.");
+      setError(reason instanceof Error ? reason.message : "Secure email sign-in is temporarily unavailable.");
     } finally {
       setLoginBusy(false);
     }
@@ -174,13 +167,12 @@ function BlackConsole() {
               <label className="block text-xs font-semibold text-[#536176]">Admin email
                 <input value={OWNER_EMAIL} readOnly className="mt-2 w-full rounded-xl border border-[#DCE3EC] bg-[#F5F7FA] px-4 py-3 text-sm text-[#344156]" />
               </label>
-              <label className="block text-xs font-semibold text-[#536176]">Password
-                <input required type="password" autoComplete="current-password" minLength={1} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} autoFocus className="mt-2 w-full rounded-xl border border-[#DCE3EC] bg-white px-4 py-3 text-sm outline-none focus:border-[#4267E8] focus:ring-2 focus:ring-[#4267E8]/15" placeholder="Enter your admin password" />
-              </label>
               {error && <p role="alert" className="rounded-xl bg-[#FFF0F0] px-4 py-3 text-xs leading-5 text-[#A43D3D]">{error}</p>}
+              {linkSent && <p role="status" className="rounded-xl bg-[#EDF7F0] px-4 py-3 text-xs leading-5 text-[#24623A]">Check the owner inbox for a secure sign-in or email-verification link. It expires after a short time and can only be used once.</p>}
               {signedOut && <p className="text-xs text-[#718096]">You have been signed out.</p>}
-              <button disabled={loginBusy || !password} className="w-full rounded-xl bg-[#172033] px-5 py-3.5 text-sm font-semibold text-white hover:bg-[#2D3D57] disabled:opacity-50">{loginBusy ? "Signing in…" : "Sign in to Black"}</button>
+              <button disabled={loginBusy} className="w-full rounded-xl bg-[#172033] px-5 py-3.5 text-sm font-semibold text-white hover:bg-[#2D3D57] disabled:opacity-50">{loginBusy ? "Sending secure link…" : "Email me a sign-in link"}</button>
             </form>
+            <p className="mt-5 text-[11px] leading-5 text-[#8A95A8]">No password required. The link is sent only to the verified platform-owner email address. If the address still needs verification, the email will contain a verification link first.</p>
             <p className="mt-5 text-[11px] leading-5 text-[#8A95A8]">Use the password for the verified owner account. If you need to change it, use the secure password recovery process.</p>
           </div>
           <p className="mt-6 text-center text-[10px] tracking-wide text-[#738198]">CORE PLATFORM · PRIVATE ADMINISTRATION</p>
