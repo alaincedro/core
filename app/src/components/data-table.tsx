@@ -128,7 +128,7 @@ export function DataTable<T>({
           type="button"
           disabled={!filteredRows.length}
           onClick={() => {
-            const csv = "\\uFEFF" + toCsv(
+            const csv = "\uFEFF" + toCsv(
               visibleColumns.map((column) => column.label),
               filteredRows.map((row) => visibleColumns.map((column) => column.getValue(row))),
             );
