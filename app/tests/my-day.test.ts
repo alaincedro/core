@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildMyDayActions } from "../src/lib/my-day.ts";
+import { buildMyDayActions, getMyDayQueueTarget } from "../src/lib/my-day.ts";
 
 const formatMoney = (amount: number) => `$${amount.toFixed(2)}`;
 const getProjectValue = (project: { value: number }) => project.value;
@@ -130,4 +130,11 @@ test("puts urgent undated work before lower-priority future tasks", () => {
   });
 
   assert.deepEqual(actions.map((action) => action.taskId), [2, 1]);
+});
+
+test("My Day queue shortcut opens the first visible priority instead of always opening Tasks", () => {
+  assert.equal(getMyDayQueueTarget(2, [{ key: "lead", eyebrow: "LEAD FOLLOW-UP", title: "Follow up", detail: "", target: "Leads", label: "Open", tone: "attention" }]), "Leads");
+  assert.equal(getMyDayQueueTarget(0, [{ key: "scope", eyebrow: "CLIENT APPROVAL", title: "Approve", detail: "", target: "Scope Control", label: "Review", tone: "attention" }]), "Scope Control");
+  assert.equal(getMyDayQueueTarget(0, [{ key: "payment", eyebrow: "PAYMENT FOLLOW-UP", title: "Collect", detail: "", target: "Projects", label: "Review", tone: "attention" }]), "Projects");
+  assert.equal(getMyDayQueueTarget(0, []), null);
 });
