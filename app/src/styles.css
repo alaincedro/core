@@ -44,9 +44,9 @@
   --color-ring-offset-background: var(--hf-color-background-primary);
   --color-chart-1: #1745D8;
   --color-chart-2: #1745D8;
-  --color-chart-3: #62635F;
-  --color-chart-4: #14161B;
-  --color-chart-5: #E2E1DC;
+  --color-chart-3: #62738B;
+  --color-chart-4: #1B2A41;
+  --color-chart-5: #DCE4EF;
   --color-sidebar: var(--hf-color-background-secondary);
   --color-sidebar-foreground: var(--hf-color-text-primary);
   --color-sidebar-primary: var(--hf-color-button-brand);
@@ -58,26 +58,26 @@
 }
 
 :root {
-  --core-obsidian-void: #090A0C;
-  --core-warm-alabaster: #F8F8F6;
-  --core-elevated-slate: #14161B;
-  --core-hairline-stone: #E2E1DC;
+  --core-obsidian-void: #1B2A41;
+  --core-warm-alabaster: #F4F7FB;
+  --core-elevated-slate: #1B2A41;
+  --core-hairline-stone: #DCE4EF;
   --core-emerald-signal: #1745D8;
   --core-emerald-hover: #1238B2;
   --core-emerald-subtle: rgba(18,189,181,.12);
   --core-font-sans: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --core-font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
   /* Semantic roles: components consume roles, never raw palette names. */
-  --core-color-canvas: #F8F8F6;
+  --core-color-canvas: #F4F7FB;
   --core-color-surface: #FFFFFF;
   --core-color-surface-raised: #FFFFFF;
-  --core-color-surface-muted: #F0F0EC;
-  --core-color-text-primary: #090A0C;
-  --core-color-text-secondary: #62635F;
-  --core-color-text-muted: #62635F;
+  --core-color-surface-muted: #EAF0F8;
+  --core-color-text-primary: #1B2A41;
+  --core-color-text-secondary: #62738B;
+  --core-color-text-muted: #62738B;
   --core-color-text-inverse: #FFFFFF;
   --core-color-border-subtle: #EEEDE8;
-  --core-color-border-default: #E2E1DC;
+  --core-color-border-default: #DCE4EF;
   --core-color-border-strong: #B7B6AF;
   --core-color-accent: #1745D8;
   --core-color-accent-hover: #1238B2;
@@ -134,13 +134,13 @@
   --radius: 0.75rem;
   --fos-bg: var(--core-warm-alabaster);
   --fos-surface: #FFFFFF;
-  --fos-surface-soft: #F0F0EC;
+  --fos-surface-soft: #EAF0F8;
   --fos-ink: var(--core-obsidian-void);
-  --fos-muted: #62635F;
+  --fos-muted: #62738B;
   --fos-brand: var(--core-emerald-signal);
   --fos-brand-hover: var(--core-emerald-hover);
   --fos-teal: #1745D8;
-  --fos-lavender: #14161B;
+  --fos-lavender: #1B2A41;
   --fos-type-meta: 0.75rem;
   --fos-type-label: 0.8125rem;
   --fos-type-body: 0.9375rem;
@@ -152,16 +152,16 @@
   --fos-leading-tight: 1.2;
   --fos-leading-normal: 1.5;
   --fos-leading-relaxed: 1.65;
-  --hf-color-background-primary: #F8F8F6;
+  --hf-color-background-primary: #F4F7FB;
   --hf-color-background-secondary: #FFFFFF;
-  --hf-color-background-tertiary: #F0F0EC;
+  --hf-color-background-tertiary: #EAF0F8;
   --hf-color-overlay-hover: rgba(18,189,181,.08);
-  --hf-color-text-primary: #090A0C;
-  --hf-color-text-secondary: #62635F;
+  --hf-color-text-primary: #1B2A41;
+  --hf-color-text-secondary: #62738B;
   --hf-color-button-brand: #1745D8;
   --hf-color-button-label-brand: #FFFFFF;
   --hf-color-border-focus: #1745D8;
-  --hf-color-border-default: #E2E1DC;
+  --hf-color-border-default: #DCE4EF;
   --hf-color-state-error-bg: #FCE8E8;
   --hf-color-state-error-fg: #B42318;
 }
@@ -201,7 +201,7 @@
 
 html { scroll-behavior: auto; font-family: var(--core-font-sans); }
 /* Keep browser scroll restoration immediate on reload; anchor navigation remains native. */
-::selection { background: rgba(73, 104, 232, .18); color: #090A0C; }
+::selection { background: rgba(73, 104, 232, .18); color: #1B2A41; }
 
 /* Product-wide interaction and surface language. */
 .workspace-sidebar {
@@ -340,8 +340,8 @@ label:has(input, select, textarea) { font-size: var(--fos-type-label); line-heig
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  background: #F8F8F6;
-  color: #090A0C;
+  background: #F4F7FB;
+  color: #1B2A41;
   animation: core-startup-fallback 220ms ease 8s forwards;
 }
 #core-startup-screen.is-ready { animation: core-startup-exit 180ms ease forwards; }
@@ -356,7 +356,7 @@ label:has(input, select, textarea) { font-size: var(--fos-type-label); line-heig
   height: 3px;
   overflow: hidden;
   border-radius: 999px;
-  background: #E2E1DC;
+  background: #DCE4EF;
   position: relative;
 }
 .core-startup-indicator::after {
@@ -387,13 +387,13 @@ label:has(input, select, textarea) { font-size: var(--fos-type-label); line-heig
 :where(h1,h2,h3,h4,.fos-type-display,.fos-type-page) { font-family: var(--core-font-sans); font-weight: 700; letter-spacing: -.035em; }
 :where(button,a,input,select,textarea,body) { font-family: var(--core-font-sans); }
 :where([data-metric],.metric,.kpi,.currency,.financial-value) { font-variant-numeric: tabular-nums; }
-:where(.workspace-sidebar,[data-theme="default-dark"]) { --hf-color-background-secondary: #14161B; }
+:where(.workspace-sidebar,[data-theme="default-dark"]) { --hf-color-background-secondary: #1B2A41; }
 
 /* Dark surfaces follow the same Core V5 semantic palette. */
 [data-theme="default-dark"] {
   color-scheme: dark;
-  --hf-color-background-primary: #090A0C;
-  --hf-color-background-secondary: #14161B;
+  --hf-color-background-primary: #1B2A41;
+  --hf-color-background-secondary: #1B2A41;
   --hf-color-background-tertiary: #1C1F25;
   --hf-color-overlay-hover: #20242B;
   --hf-color-text-primary: #FFFFFF;
@@ -402,21 +402,21 @@ label:has(input, select, textarea) { font-size: var(--fos-type-label); line-heig
   --hf-color-button-label-brand: #FFFFFF;
   --hf-color-border-focus: #1745D8;
   --hf-color-border-default: #262932;
-  --fos-bg: #090A0C;
-  --fos-surface: #14161B;
+  --fos-bg: #1B2A41;
+  --fos-surface: #1B2A41;
   --fos-surface-soft: #1C1F25;
   --fos-ink: #FFFFFF;
   --fos-muted: #A5A7A2;
 
   /* Dark-mode semantic aliases retain the same component contract. */
-  --core-color-canvas: #090A0C;
-  --core-color-surface: #14161B;
+  --core-color-canvas: #1B2A41;
+  --core-color-surface: #1B2A41;
   --core-color-surface-raised: #1C1F25;
   --core-color-surface-muted: #20242B;
   --core-color-text-primary: #FFFFFF;
   --core-color-text-secondary: #C3C5C0;
   --core-color-text-muted: #A5A7A2;
-  --core-color-text-inverse: #090A0C;
+  --core-color-text-inverse: #1B2A41;
   --core-color-border-subtle: #20232A;
   --core-color-border-default: #343842;
   --core-color-border-strong: #555B66;
@@ -433,6 +433,6 @@ label:has(input, select, textarea) { font-size: var(--fos-type-label); line-heig
   --core-color-info-text: #84CAFF;
   --core-color-info-bg: #102A56;
 }
-[data-theme="default-dark"] body { background: #090A0C; color: #FFFFFF; }
+[data-theme="default-dark"] body { background: #1B2A41; color: #FFFFFF; }
 [data-theme="default-dark"] .fos-card,
-[data-theme="default-dark"] .fos-secondary-button { background: #14161B; border-color: #262932; color: #FFFFFF; }
+[data-theme="default-dark"] .fos-secondary-button { background: #1B2A41; border-color: #262932; color: #FFFFFF; }
