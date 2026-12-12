@@ -1,0 +1,25 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { blackSessionCookie, consumeRateLimit, createSession, db, json, readJson, sameOrigin, sha256 } from "@/lib/accounts.server";
+import { bindings } from "@/lib/bindings.server";
+import { recordPlatformAudit } from "@/lib/platform-audit.server";
+
+export const Route = createFileRoute("/api/black/consume-link")({
+  server: { handlers: { POST: async ({ request }) => {
+    if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
+    if (!(await consumeRateLimit(request, "black-consume-link", 8))) return json({ error: "Too many attempts. Try again later." }, 429);
+    const body = await readJson(request, 2_000);
+    const token = typeof body?.token === "string" ? body.token : "";
+    if (token.length < 30 || token.length > 128) return json({ error: "This Black sign-in link is invalid or expired." }, 400);
+    try {
+      const hash = await sha256(token), now = Math.floor(Date.now() / 1000);
+      const consumed = await db().prepare("DELETE FROM black_magic_links WHERE token_hash=? AND expires_at>? RETURNING user_id").bind(hash, now).first<{user_id:string}>();
+      if (!consumed) return json({ error: "This Black sign-in link is invalid or expired." }, 400);
+      const ownerEmail = (bindings() as ReturnType<typeof bindings> & {BLACK_OWNER_EMAIL?:string}).BLACK_OWNER_EMAIL?.trim().toLowerCase();
+      const actor = await db().prepare("SELECT email,email_verified,plan FROM users WHERE id=?").bind(consumed.user_id).first<{email:string;email_verified:number;plan:string}>();
+      if (!ownerEmail || !actor || actor.email.toLowerCase() !== ownerEmail || actor.email_verified !== 1 || actor.plan === "demo") return json({ error: "This Black sign-in link is not authorized." }, 403);
+      const session = await createSession(consumed.user_id);
+      await recordPlatformAudit({ actorUserId: consumed.user_id, actorEmail: actor.email, eventType: "owner.signed_in", metadata: { method: "black_magic_link" } });
+      return json({ ok: true }, 200, { "Set-Cookie": blackSessionCookie(session) });
+    } catch { return json({ error: "Secure Black sign-in is temporarily unavailable." }, 503); }
+  } } }
+});
