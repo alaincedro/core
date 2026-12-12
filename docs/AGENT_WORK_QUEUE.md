@@ -155,3 +155,13 @@ The active direction is now documented in `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIV
 | P1 | QA/Security + Product Design | Complete rendered accessibility and responsive testing | Keyboard, focus, screen reader, zoom, mobile layouts and WCAG 2.2 AA checks documented | Open — source/CI checks are not rendered acceptance |
 | P1 | Product + Engineering | Add durable scheduled reminders only after delivery architecture is approved | Idempotent scheduling, timezone handling, consent/preferences, retries and email delivery evidence | Open — current notifications are in-app and evaluated while workspace is open |
 | P0 | Authorized adult business owner + Finance | Complete merchant and legal readiness for paid subscriptions | Provider approval, accurate legal policies, payout verification, live credentials and controlled transaction/refund test | Blocked — external approval and owner actions required |
+
+
+## Commercial release build — 13 December 2026
+
+| Priority | Owner | Work | Acceptance | Status |
+|---|---|---|---|---|
+| P0 | Product + Engineering | Build public Free/Pro pricing, monthly/annual display, account upgrade labels and truthful checkout gating as part of the landing-page release | Public and signed-in pricing stay consistent; only enabled Paddle intervals appear purchasable; no unsupported plan, price or payment claim | In progress — PR #117 branch updated; CI pending |
+| P0 | CTO + QA/Security | Verify existing Paddle checkout, webhook, subscription status and portal against the commercial release spec | Sandbox lifecycle, duplicate/out-of-order events, cancellation, failure, portal and entitlement tests pass | Blocked on sandbox credentials and merchant configuration |
+| P0 | Authorized adult business owner + legal reviewer | Complete Paddle seller eligibility, legal policies, payout and live website approval | Owner-approved policies, provider approval, payout route and one controlled live transaction/refund | Human action required; do not bypass |
+| P1 | Product + Engineering | Implement Studio/Team/Business packages only after validated demand and server-enforced entitlements/permissions | Explicit plan matrix, server-side enforcement, customer evidence and migration-safe implementation | Deferred; not part of initial sale |
