@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
+
+type PublicBillingStatus = { monthlyPlanEnabled?: boolean; yearlyPlanEnabled?: boolean; proMonthlyPrice?: string | null; proYearlyPrice?: string | null };
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -157,6 +160,22 @@ const faqs = [
 ];
 
 function Index() {
+  const [billing, setBilling] = useState<PublicBillingStatus>({});
+  useEffect(() => {
+    let active = true;
+    fetch("/api/system/status", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Pricing status unavailable");
+        return (await response.json()) as PublicBillingStatus;
+      })
+      .then((value) => { if (active) setBilling(value); })
+      .catch(() => { if (active) setBilling({}); });
+    return () => { active = false; };
+  }, []);
+  const monthlyEnabled = Boolean(billing.monthlyPlanEnabled);
+  const yearlyEnabled = Boolean(billing.yearlyPlanEnabled);
+  const paidCheckoutEnabled = monthlyEnabled || yearlyEnabled;
+
   return (
     <main className="min-h-dvh overflow-hidden bg-[var(--core-color-surface)] text-[var(--core-color-text-primary)]">
       <header className="sticky top-0 z-40 border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)]/95 backdrop-blur-xl">
@@ -168,6 +187,7 @@ function Index() {
             <a href="#platform" className="transition hover:text-[var(--core-color-text-primary)]">Platform</a>
             <a href="#workflow" className="transition hover:text-[var(--core-color-text-primary)]">How it works</a>
             <a href="#who-its-for" className="transition hover:text-[var(--core-color-text-primary)]">Who it’s for</a>
+            <a href="#pricing" className="transition hover:text-[var(--core-color-text-primary)]">Pricing</a>
             <a href="/resources" className="transition hover:text-[var(--core-color-text-primary)]">Resources</a>
             <a href="#questions" className="transition hover:text-[var(--core-color-text-primary)]">FAQ</a>
           </nav>
@@ -179,6 +199,7 @@ function Index() {
               <a href="#platform" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">Platform</a>
               <a href="#workflow" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">How it works</a>
               <a href="#who-its-for" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">Who it’s for</a>
+              <a href="#pricing" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">Pricing</a>
               <a href="/resources" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">Resources</a>
               <a href="#questions" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[var(--core-color-canvas)]">FAQ</a>
             </nav>
@@ -409,6 +430,60 @@ function Index() {
         </div>
       </section>
 
+
+      <section id="pricing" className="scroll-mt-24 bg-[var(--core-color-canvas)] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Straightforward plans</p>
+            <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">Start with the essentials.<br />Upgrade when you need more.</h2>
+            <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">Use Core at your own pace. Keep your workspace free, or choose Pro for account-based cloud access when it is available.</p>
+          </div>
+          <div className="mx-auto mt-12 grid max-w-5xl gap-5 lg:grid-cols-2">
+            <article className="flex flex-col rounded-3xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-7 sm:p-9">
+              <p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--core-color-text-secondary)]">Free</p>
+              <h3 className="mt-4 text-3xl font-semibold tracking-tight">A useful place to start.</h3>
+              <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">Build your customer-to-delivery workflow in a private workspace, with no subscription required.</p>
+              <p className="mt-7 text-4xl font-semibold tracking-tight">RWF 0</p>
+              <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">Always free</p>
+              <ul className="mt-8 flex-1 space-y-3 text-sm text-[var(--core-color-text-primary)]">
+                <li>✓ Customer, client and project records</li>
+                <li>✓ Proposals, quotations, tasks and milestones</li>
+                <li>✓ Pricing, time and project-cost tools</li>
+                <li>✓ Local workspace with export and restore</li>
+              </ul>
+              <a href="/account?mode=register" className="core-cta-button mt-9 inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm font-bold">Start for free ↗</a>
+            </article>
+            <article className="relative flex flex-col rounded-3xl border border-[var(--core-color-accent-hover)] bg-[var(--core-color-surface)] p-7 shadow-[0_20px_70px_rgba(10,35,28,.08)] sm:p-9">
+              <span className="absolute right-7 top-7 rounded-full bg-[var(--core-color-accent)]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-[var(--core-color-accent-hover)]">For ongoing work</span>
+              <p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">Pro</p>
+              <h3 className="mt-4 text-3xl font-semibold tracking-tight">Keep your work connected.</h3>
+              <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">For people who want their workspace available through their Core account, with cloud sync.</p>
+              <div className="mt-7 grid gap-3 sm:grid-cols-2">
+                <div className="rounded-2xl bg-[var(--core-color-canvas)] p-4">
+                  <p className="text-xs text-[var(--core-color-text-secondary)]">Monthly</p>
+                  <p className="mt-1 text-lg font-semibold">{billing.proMonthlyPrice || (monthlyEnabled ? "Price at checkout" : "Not yet available")}</p>
+                  <p className="mt-1 text-[10px] text-[var(--core-color-text-secondary)]">{monthlyEnabled ? "Billed monthly" : "Awaiting launch approval"}</p>
+                </div>
+                <div className="rounded-2xl bg-[var(--core-color-canvas)] p-4">
+                  <p className="text-xs text-[var(--core-color-text-secondary)]">Annual</p>
+                  <p className="mt-1 text-lg font-semibold">{billing.proYearlyPrice || (yearlyEnabled ? "Price at checkout" : "Not yet available")}</p>
+                  <p className="mt-1 text-[10px] text-[var(--core-color-text-secondary)]">{yearlyEnabled ? "Billed annually" : "Awaiting launch approval"}</p>
+                </div>
+              </div>
+              <ul className="mt-7 flex-1 space-y-3 text-sm text-[var(--core-color-text-primary)]">
+                <li>✓ Everything in Free</li>
+                <li>✓ Account-based cloud workspace and sync</li>
+                <li>✓ Monthly or annual subscription options</li>
+                <li>✓ Subscription management through the billing provider</li>
+              </ul>
+              <a href="/account" className="mt-9 inline-flex min-h-12 items-center justify-center rounded-full border border-[var(--core-color-border-strong)] px-6 py-3 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:bg-[var(--core-color-canvas)]">{paidCheckoutEnabled ? "Sign in to choose Pro ↗" : "Explore account options ↗"}</a>
+              <p className="mt-3 text-xs leading-5 text-[var(--core-color-text-secondary)]">{paidCheckoutEnabled ? "Checkout availability depends on the selected billing interval." : "Paid checkout is not enabled yet. No payment will be requested until the provider and account are approved."}</p>
+            </article>
+          </div>
+          <p className="mx-auto mt-7 max-w-3xl text-center text-xs leading-6 text-[var(--core-color-text-secondary)]">Team and enterprise packages will be introduced only when shared-workspace permissions, administration and support commitments are ready. Core records payments; it does not process payments from your customers.</p>
+        </div>
+      </section>
+
       <section id="questions" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.7fr_1.3fr]">
           <div>
@@ -457,6 +532,7 @@ function Index() {
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-[var(--core-color-text-secondary)]">
             <a href="#platform" className="hover:text-[var(--core-color-text-primary)]">Platform</a>
             <a href="#workflow" className="hover:text-[var(--core-color-text-primary)]">How it works</a>
+            <a href="#pricing" className="hover:text-[var(--core-color-text-primary)]">Pricing</a>
             <a href="/resources" className="hover:text-[var(--core-color-text-primary)]">Resources</a>
             <a href="/account" className="hover:text-[var(--core-color-text-primary)]">Sign in</a>
             <a href="/account?mode=register" className="hover:text-[var(--core-color-text-primary)]">Create account</a>
