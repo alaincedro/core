@@ -47,7 +47,10 @@ export function DataTable<T>({
         };
         const allowedKeys = new Set(columnSignature.split("|").filter(Boolean));
         if (Array.isArray(parsed.hidden)) {
-          setHidden(parsed.hidden.filter((key): key is string => typeof key === "string" && allowedKeys.has(key)));
+          const validHidden = parsed.hidden.filter((key): key is string => typeof key === "string" && allowedKeys.has(key));
+          setHidden(validHidden.length >= allowedKeys.size
+            ? validHidden.slice(0, Math.max(0, allowedKeys.size - 1))
+            : validHidden);
         }
         if (parsed.sort && typeof parsed.sort.key === "string" && allowedKeys.has(parsed.sort.key) &&
             (parsed.sort.direction === "asc" || parsed.sort.direction === "desc")) {
