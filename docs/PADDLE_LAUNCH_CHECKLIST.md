@@ -85,3 +85,14 @@ The public pricing section and signed-in account upgrade controls may display op
 - `PADDLE_PRO_YEARLY_DISPLAY_PRICE`
 
 Set each label to the exact amount and currency shown for the matching live Paddle price. These labels do not enable billing and do not replace the corresponding `PADDLE_PRICE_PRO_*` identifiers. The system-status endpoint exposes a label only when that live billing interval is fully enabled. If the display label is absent, the interface uses a neutral checkout-price message rather than inventing an amount.
+
+
+## Pro entitlement release gate
+
+The current workspace API allows verified non-demo accounts to read and write cloud workspaces regardless of their subscription plan. Cloud sync must not be marketed as a Pro-exclusive benefit until a server-enforced entitlement model exists and existing customer data is protected.
+
+The live billing readiness check also requires the non-secret Worker environment flag:
+
+- `CORE_PRO_ENTITLEMENTS_READY=true`
+
+Leave this unset until the Pro feature/limit matrix is implemented, tested on synthetic accounts, and accepted. The checkout API independently checks the same flag; changing only the public website cannot enable purchases.
