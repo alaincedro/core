@@ -1,8 +1,10 @@
+import type { ReactNode } from "react";
+
 export type DataTableColumn<T> = {
   key: string;
   label: string;
   getValue: (row: T) => string | number | null | undefined;
-  render?: (row: T) => unknown;
+  render?: (row: T) => ReactNode;
   searchable?: boolean;
   sortable?: boolean;
 };
