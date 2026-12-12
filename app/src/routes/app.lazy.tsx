@@ -111,9 +111,11 @@ const localDateKey = (date = new Date()) => {
 };
 
 function Workspace() {
-  const [section, setSectionState] = useState(() =>
-    getWorkspaceSection(typeof window === "undefined" ? "" : window.location.search),
-  );
+  const [section, setSectionState] = useState("Today");
+
+  useEffect(() => {
+    setSectionState(getWorkspaceSection(window.location.search));
+  }, []);
 
   function setSection(next: string | ((current: string) => string)) {
     setSectionState((current) => {
