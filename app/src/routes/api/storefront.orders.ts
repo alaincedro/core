@@ -28,7 +28,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
           ).bind(organizationId).all<OrderRow>();
           return json({ orders: rows.results || [] });
         } catch {
-          return json({ error: "Orders could not be loaded." }, 503);
+          return serviceUnavailable("Orders could not be loaded.");
         }
       },
       POST: async ({ request }) => {
@@ -72,7 +72,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
           ).bind(id, organizationId, productId, product.name.slice(0, 200), customerName, customerEmail, customerNote, product.price, product.currency, matchedClient?.id ?? null).run();
           return json({ order: { id, productName: product.name, amount: product.price, currency: product.currency, paymentStatus: "unpaid" } }, 201);
         } catch {
-          return json({ error: "Your order request could not be submitted. Please try again." }, 503);
+          return serviceUnavailable("Your order request could not be submitted. Please try again.");
         }
       },
       PATCH: async ({ request }) => {
@@ -175,7 +175,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
           if (!result.meta.changes) return json({ error: "This order could not be found." }, 404);
           return json({ updated: true });
         } catch {
-          return json({ error: "The order could not be updated." }, 503);
+          return serviceUnavailable("The order could not be updated.");
         }
       },
     },
