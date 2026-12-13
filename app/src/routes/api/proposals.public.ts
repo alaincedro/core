@@ -20,7 +20,6 @@ function quotationExpired(snapshot: Record<string, unknown>) {
     validUntil < new Date().toISOString().slice(0, 10);
 }
 
-// @ts-expect-error New file route is registered in routeTree.gen.ts during the build.
 export const Route = createFileRoute("/api/proposals/public")({
   server: {
     handlers: {
