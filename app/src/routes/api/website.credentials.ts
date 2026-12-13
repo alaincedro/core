@@ -21,7 +21,7 @@ export const Route = createFileRoute("/api/website/credentials")({
             "SELECT id,name,token_prefix,token_last_four,created_at,last_used_at,revoked_at FROM website_api_keys WHERE form_id=? ORDER BY created_at DESC",
           ).bind(formId).all();
           return json({ keys: result.results || [] });
-        } catch { return json({ error: "API credentials could not be loaded." }, 503); }
+        } catch { return serviceUnavailable("API credentials could not be loaded."); }
       },
       POST: async ({ request }) => {
         if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/api/website/credentials")({
           await db().prepare("INSERT INTO website_api_keys (id,organization_id,form_id,name,token_hash,token_prefix,token_last_four) VALUES (?,?,?,?,?,?,?)")
             .bind(id, organizationId, formId, name, hash, token.slice(0, 14), token.slice(-4)).run();
           return json({ key: { id, name, token, tokenPrefix: token.slice(0, 14), lastFour: token.slice(-4) } }, 201);
-        } catch { return json({ error: "The API credential could not be created." }, 503); }
+        } catch { return serviceUnavailable("The API credential could not be created."); }
       },
       DELETE: async ({ request }) => {
         if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
@@ -61,7 +61,7 @@ export const Route = createFileRoute("/api/website/credentials")({
           ).bind(keyId, organizationId).run();
           if (!result.meta.changes) return json({ error: "Active API key not found." }, 404);
           return json({ revoked: true });
-        } catch { return json({ error: "The API credential could not be revoked." }, 503); }
+        } catch { return serviceUnavailable("The API credential could not be revoked."); }
       },
     },
   },
