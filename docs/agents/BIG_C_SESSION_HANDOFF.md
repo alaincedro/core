@@ -1,15 +1,17 @@
-## Verified repository state — 13 December 2026, 03:xx UTC
+## Verified repository state — 13 December 2026
 
 This section supersedes conflicting status statements in older historical snapshots below. Live GitHub state is authoritative.
 
-- **Default branch:** `main`; verified HEAD `b1d47e5344eac96d5ad73cbdfe28bb3e19527bfc`.
-- **PR #117:** merged at `ade80e0a8274ea8f6f8f91c975a75adcc7b3d083`. Its landing-page and refresh-persistence work is part of the merged history; it is not open or awaiting merge.
-- **PRs #123 and #124:** closed without merging. Do not merge either as a recovery step.
-- **Disputed files:** all seven files previously listed as accidental additions remain in the current main tree. In particular, `website-submission.ts` imports `isValidEmail` and `normalizeEmail`, both exported by `accounts.server.ts`. Do not remove these files without a fresh dependency and regression analysis.
-- **Current open PRs:** #114 planner/specifications; #115 Lead Pipeline table; #116 Guided Setup; #118 deployment-trigger safeguards; #119 My Day queue navigation. Verify each PR's live head, CI and mergeability before acting; the old snapshot below is stale.
-- **CI/deployment:** the current main commit's Core CI and Cloudflare deployment were reported successful in the live audit. Production visual/browser acceptance is not established by that result. Direct web access to `https://core.crt.rw` failed during this audit, so do not claim independent visual production verification.
-- **Duplicate-code status:** no complete current-main clone report was generated in this session. The historical jscpd baseline/gate is not proof that all existing duplication has been removed. Do not claim the duplication task is complete.
-- **Next task:** audit current-main duplicate-code tooling and results, then inspect and consolidate only confirmed duplicated responsibilities behind shared implementations. Preserve intentional test fixtures, schema mirrors, and distinct domain rules. Add or retain a CI gate that rejects newly introduced clones. Run the full validation suite and open a focused PR; do not commit directly to main.
+- **Default branch:** `main`; latest verified HEAD `3f10d444bc1dbdc88f89b02a972fe094678f2e12`.
+- **PR #153:** merged as `088a2e3d4668c9c608f19244799584fb355bb76c`. Shared callback-based authentication guards and organization request parsing replaced repeated API-handler boilerplate. Core CI and public-site validation both passed, including the duplicate-code gate.
+- **PR #151:** merged as `3f10d444bc1dbdc88f89b02a972fe094678f2e12`; corrected the work queue and handoff against live GitHub state.
+- **PR #117:** merged. **PRs #123 and #124:** closed without merging. **PR #150:** closed without merging; do not revive its failed call-site implementation.
+- **Disputed files:** all seven files previously listed as accidental additions remain in `main`. `website-submission.ts` depends on exports in `accounts.server.ts`; do not roll back these files without a fresh dependency and regression analysis.
+- **Open implementation PRs:** #114 planner/specifications; #115 Lead Pipeline table; #116 Guided Setup; #118 deployment-trigger safeguards; #119 My Day queue navigation. Verify live heads and checks before acting.
+- **Duplicate-code audit:** the current scan for PR #153 reported 23 matches (0.6%) and zero new clones. Inspection shows the remaining matches are generated Quanta token CSS/theme output, repeated font-face declarations for distinct weights/subsets, and bundled OFL license text—not duplicated application logic. Preserve these outputs and license notices. Keep the existing jscpd gate at zero allowed new clones; do not weaken thresholds or add broad exclusions.
+- **CI/deployment:** Core CI on the latest main commit passed. The app commit `088a2e3` has built, passed performance and migration safety gates, deployed the Worker, passed endpoint verification and Lighthouse; final release-recording step was still running at the last check. Do not claim final deployment completion until that step succeeds.
+- **Production visual acceptance:** independent browser review of desktop/mobile, keyboard navigation and screen-reader behavior remains outstanding. A successful deployment and endpoint check do not replace that acceptance.
+- **Next task:** finish production release verification, then continue the manual duplicate-code audit only where evidence identifies genuine repeated implementation. Do not delete generated theme/font output or license notices to force a zero scanner count.
 
 # BIG C — Live Project Handoff
 
