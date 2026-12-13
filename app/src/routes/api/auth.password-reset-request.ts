@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { consumeRateLimit, db, findUserByEmail, issueEmailToken, json, readJson, sameOrigin, sendAccountEmail } from "@/lib/accounts.server";
+import { consumeRateLimit, db, findUserByEmail, issueEmailToken, json, readValidatedEmail, sameOrigin, sendAccountEmail } from "@/lib/accounts.server";
 
 export const Route = createFileRoute("/api/auth/password-reset-request")({ server: { handlers: { POST: async ({ request }) => {
   if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
