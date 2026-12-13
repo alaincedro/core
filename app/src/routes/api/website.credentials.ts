@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { withSignedInUser, withSameOriginUser, db, getOrganizationMembership, json, readJson, sha256 } from "@/lib/accounts.server";
+import { withSignedInUser, withSameOriginUser, db, getOrganizationMembership, json, readJson, readOrganizationRequest, sha256 } from "@/lib/accounts.server";
 
 export const Route = createFileRoute("/api/website/credentials")({
   server: {
@@ -26,8 +26,7 @@ export const Route = createFileRoute("/api/website/credentials")({
       POST: async ({ request }) => {
         try {
           return await withSameOriginUser(request, async (user) => {
-            const body = await readJson(request, 4_000);
-            const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
+            const { body, organizationId } = await readOrganizationRequest(request, 4_000);
             const formId = typeof body?.formId === "string" ? body.formId : "";
             const name = typeof body?.name === "string" ? body.name.trim() : "Server integration";
             if (name.length < 2 || name.length > 80) return json({ error: "Enter a credential name between 2 and 80 characters." }, 400);
