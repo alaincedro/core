@@ -38,9 +38,10 @@ jobs:
       - name: Fetch the duplicate-code baseline branch
         run: git fetch origin main:refs/remotes/origin/main
 
+      # Keep the clone gate focused on authored logic. Quanta token CSS is generated from Figma variables; font-face blocks are declarative subset/weight registrations; OFL copies are required licence text. The two CSS manifests repeat relative import names but resolve to different directories.
       - name: Detect duplicated source code
         working-directory: app
-        run: bunx --bun jscpd@5.3.3 src tests packages scripts --min-lines 8 --min-tokens 60 --baseline-from-ref origin/main --fail-on-new-clones 0 --reporters ai,json --output reports/jscpd --ignore "**/node_modules/**,**/dist/**,**/.output/**,**/routeTree.gen.ts,**/app.lazy.tsx"
+        run: bunx --bun jscpd@5.3.3 src tests packages scripts --min-lines 8 --min-tokens 60 --baseline-from-ref origin/main --fail-on-new-clones 0 --reporters ai,json --output reports/jscpd --ignore "**/node_modules/**,**/dist/**,**/.output/**,**/routeTree.gen.ts,**/app.lazy.tsx,**/quanta/src/css/components/**,**/quanta/src/css/primitives/**,**/quanta/src/css/tailwind/index.css,**/quanta/src/css/tailwind/typography.css,**/quanta/src/css/theme/color.css,**/quanta/src/css/theme/fonts.css,**/quanta/src/css/theme/fonts/**/OFL.txt"
 
       - name: Preserve duplicate scan report
         if: always()
