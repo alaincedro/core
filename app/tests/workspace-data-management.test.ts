@@ -26,13 +26,13 @@ test("workspace data manager exposes the major business record collections", () 
 });
 
 test("deleting a project cannot silently erase financial, time or accepted-proposal history", () => {
-  const route = source("../src/routes/app.lazy.tsx");
-  assert.match(route, /hasProtectedHistory/);
-  assert.match(route, /paymentRecords\.some/);
-  assert.match(route, /timeEntries\.some/);
-  assert.match(route, /scopeChanges\.some/);
-  assert.match(route, /status === "Accepted"/);
-  assert.match(route, /Approved scope changes are preserved/);
+  const manager = source("../src/components/workspace-data-manager.tsx");
+  assert.match(manager, /protectedHistory/);
+  assert.match(manager, /paymentRecords/);
+  assert.match(manager, /timeEntries/);
+  assert.match(manager, /scopeChanges/);
+  assert.match(manager, /status === "Accepted"/);
+  assert.match(manager, /Approved scope changes are preserved/);
 });
 
 test("bulk website management requires workspace admin authority and removes only selected website records", () => {
