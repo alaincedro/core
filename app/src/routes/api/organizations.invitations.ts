@@ -47,9 +47,7 @@ export const Route = createFileRoute("/api/organizations/invitations")({
           if (!organizationId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || !role) {
             return json({ error: "Enter a valid email address and invitation role." }, 400);
           }
-          const membership = await db().prepare(
-            "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
-          ).bind(organizationId, user.id).first<MembershipRow>();
+          const membership = await getOrganizationMembership(organizationId, user.id);
           if (!membership || !["owner", "admin"].includes(membership.role)) {
             return json({ error: "Only organization owners and admins can invite people." }, 403);
           }
