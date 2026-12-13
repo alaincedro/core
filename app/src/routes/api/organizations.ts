@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, json, readJson, sameOrigin } from "@/lib/accounts.server";
+import { requireSignedInUser, requireSameOriginUser, db, json, readJson, } from "@/lib/accounts.server";
 
 type OrganizationRow = {
   id: string;
@@ -27,8 +27,8 @@ export const Route = createFileRoute("/api/organizations")({
     handlers: {
       GET: async ({ request }) => {
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+          const user = await requireSignedInUser(request);
+          if (user instanceof Response) return user;
 
           const database = db();
           // A personal organization is created lazily for accounts registered after
@@ -78,10 +78,9 @@ export const Route = createFileRoute("/api/organizations")({
       },
 
       POST: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+          const user = await requireSameOriginUser(request);
+          if (user instanceof Response) return user;
 
           const body = await readJson(request, 4_000);
           const name = typeof body?.name === "string" ? body.name.trim() : "";
