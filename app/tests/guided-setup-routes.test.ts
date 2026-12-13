@@ -108,7 +108,8 @@ test("Guided Setup questions and decisions expose accessible names and progress"
   assert.ok(component.includes('aria-label={scope === "platform" ? "Platform setup progress" : "Personal onboarding progress"}'));
   assert.ok(component.includes("aria-valuetext="));
   assert.ok(component.includes("<fieldset className=\"mt-6 max-w-2xl min-w-0 border-0 p-0\""));
-  assert.ok(component.includes('<legend className="text-base font-semibold">{currentQuestion.title}</legend>'));
+  assert.ok(component.includes('<legend className="text-base font-semibold" aria-live="polite" aria-atomic="true">{currentQuestion.title}</legend>'));
+  assert.ok(component.includes("aria-pressed={progress.decisions[item.key] === decision}"));
   assert.ok(component.includes('aria-label={`${decision} recommendation: ${item.title}`}'));
   assert.ok(component.includes("currentQuestion.optional &&"));
   assert.ok(component.includes("Skip for now"));
