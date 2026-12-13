@@ -1,12 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
-  consumeRateLimit,
   db,
   findUserByEmail,
   issueEmailToken,
   issueMagicLink,
   json,
-  readValidatedEmail,
+  readRateLimitedEmail,
   sameOrigin,
   sendAccountEmail,
 } from "@/lib/accounts.server";
@@ -20,11 +19,13 @@ export const Route = createFileRoute("/api/auth/magic-link")({
     handlers: {
       POST: async ({ request }) => {
         if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-        if (!(await consumeRateLimit(request, "magic-link", 5)))
-          return json({ error: "Too many attempts. Try again later." }, 429);
-
-        const email = await readValidatedEmail(request, 2_000);
-        if (!email) return json({ error: "Enter a valid email address." }, 400);
+        const emailResult = await readRateLimitedEmail(request, "magic-link", 5);
+        if (!emailResult.ok) {
+          return emailResult.reason === "rate_limited"
+            ? json({ error: "Too many attempts. Try again later." }, 429)
+            : json({ error: "Enter a valid email address." }, 400);
+        }
+        const email = emailResult.email;
 
         try {
           const ownerEmail = (bindings() as ReturnType<typeof bindings> & BlackEnv)
