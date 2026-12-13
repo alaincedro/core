@@ -5,14 +5,14 @@ type MarketingHeaderProps = { activePath?: string };
 
 const productLinks = [
   { title: "Overview", description: "See how CORE connects the work.", href: "/product" },
-  { title: "Enquiries and clients", description: "Keep relationships and follow-ups together.", href: "/product#enquiries" },
-  { title: "Proposals and projects", description: "Move from agreement to delivery.", href: "/product#workflow" },
-  { title: "Business visibility", description: "Keep costs, records and next actions in view.", href: "/product#visibility" },
+  { title: "Enquiries and clients", description: "Keep relationships and follow-ups together.", href: "/product/enquiries" },
+  { title: "Proposals and projects", description: "Move from agreement to delivery.", href: "/product/workflow" },
+  { title: "Business visibility", description: "Keep costs, records and next actions in view.", href: "/product/visibility" },
 ];
 const solutionLinks = [
-  { title: "Creative professionals", description: "A clearer way to run independent client work.", href: "/solutions#creative-professionals" },
-  { title: "Creative studios", description: "Coordinate clients, delivery and operations.", href: "/solutions#creative-studios" },
-  { title: "Service teams", description: "Bring project-based work into one system.", href: "/solutions#service-teams" },
+  { title: "Creative professionals", description: "A clearer way to run independent client work.", href: "/solutions/creative-professionals" },
+  { title: "Creative studios", description: "Coordinate clients, delivery and operations.", href: "/solutions/creative-studios" },
+  { title: "Service teams", description: "Bring project-based work into one system.", href: "/solutions/service-teams" },
   { title: "All solutions", description: "Explore who CORE is designed to support.", href: "/solutions" },
 ];
 const primaryLinks = [
