@@ -1,6 +1,7 @@
 import type { MediaRef } from '../../types'
 import { describe, expect, it } from 'vitest'
 import { resolveMediaMeta } from '../../media-meta'
+import { stubDom } from '../../testing/dom'
 import { checkMedia, dimensionsWithin, durationsWithin } from '../media'
 
 function ref(id: string, meta?: MediaRef['meta']): MediaRef {
@@ -134,35 +135,6 @@ describe('createDomMediaMetaResolver outside a DOM', () => {
 
 describe('createDomMediaMetaResolver in a DOM', () => {
   /** Stub the structural DOM the resolver probes; `loads[n]` scripts attempt n. */
-  function stubDom(loads: boolean[]) {
-    const attempts = { count: 0 }
-    class FakeImage {
-      naturalWidth = 800
-      naturalHeight = 600
-      onload: (() => void) | null = null
-      onerror: (() => void) | null = null
-      #src = ''
-
-      get src() {
-        return this.#src
-      }
-
-      set src(value: string) {
-        this.#src = value
-        const ok = loads[Math.min(attempts.count++, loads.length - 1)]
-        queueMicrotask(() => (ok ? this.onload?.() : this.onerror?.()))
-      }
-    }
-    ;(globalThis as Record<string, unknown>).Image = FakeImage
-    ;(globalThis as Record<string, unknown>).document = { createElement: () => ({}) }
-    return {
-      attempts,
-      restore: () => {
-        delete (globalThis as Record<string, unknown>).Image
-        delete (globalThis as Record<string, unknown>).document
-      },
-    }
-  }
 
   function imageRef(): MediaRef {
     return { id: 'frame', type: 'image', url: 'blob:frame' }
