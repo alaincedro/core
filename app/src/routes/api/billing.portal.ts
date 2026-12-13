@@ -18,7 +18,7 @@ export const Route = createFileRoute("/api/billing/portal")({
         try {
           const subscription = await bindings()
             .DB!.prepare(
-              "SELECT paddle_customer_id,paddle_subscription_id FROM subscriptions WHERE user_id=? ORDER BY CASE WHEN status IN ('active','trialing','past_due') THEN 0 ELSE 1 END, updated_at DESC LIMIT 1",
+              "SELECT paddle_customer_id,paddle_subscription_id FROM subscriptions WHERE user_id=? AND plan='pro' ORDER BY CASE WHEN status IN ('active','trialing','past_due') THEN 0 ELSE 1 END, updated_at DESC LIMIT 1",
             )
             .bind(user.id)
             .first<{ paddle_customer_id: string | null; paddle_subscription_id: string }>();
