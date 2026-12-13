@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, getOrganizationAccess, getOrganizationMembership, isValidEmail, json, normalizeEmail, randomToken, readJson, sameOrigin, sendAccountEmail, sha256 } from "@/lib/accounts.server";
+import { currentUser, db, getOrganizationMembership, requireOrganizationAccess, isValidEmail, json, normalizeEmail, randomToken, readJson, sameOrigin, sendAccountEmail, sha256 } from "@/lib/accounts.server";
 
 type InvitationRow = {
   id: string;
@@ -19,16 +19,14 @@ export const Route = createFileRoute("/api/organizations/invitations")({
     handlers: {
       GET: async ({ request }) => {
         try {
-          const access = await getOrganizationAccess(request, new URL(request.url).searchParams.get("organizationId"));
-          if (!access.ok) {
-            if (access.reason === "unauthenticated") return json({ error: "Sign in required." }, 401);
-            if (access.reason === "organization_required") return json({ error: "Organization is required." }, 400);
+          const access = await requireOrganizationAccess(request, {
+            notMemberMessage: "Only organization owners and admins can manage invitations.",
+          });
+          if (access instanceof Response) return access;
+          const { organizationId, membership } = access;
+          if (!["owner", "admin"].includes(membership.role)) {
             return json({ error: "Only organization owners and admins can manage invitations." }, 403);
           }
-          if (!["owner", "admin"].includes(access.membership.role)) {
-            return json({ error: "Only organization owners and admins can manage invitations." }, 403);
-          }
-          const organizationId = new URL(request.url).searchParams.get("organizationId")!;
           const result = await db().prepare(
             "SELECT id,email,role,expires_at,created_at FROM organization_invitations WHERE organization_id=? AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at>? ORDER BY created_at DESC",
           ).bind(organizationId, Math.floor(Date.now() / 1000)).all<InvitationRow>();
