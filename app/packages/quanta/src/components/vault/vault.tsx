@@ -4,6 +4,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { createContext, useContext } from 'react'
 import { Drawer as Primitive } from '@base-ui/react/drawer'
 import { cx } from '../utils/cx.ts'
+import { createPrimitiveCloseButton, createStyledPart } from '../utils/styled-part.tsx'
 
 /**
  * Vault — an edge-docked, swipeable drawer / sheet on Base UI Drawer (the Vaul
