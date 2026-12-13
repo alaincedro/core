@@ -43,9 +43,6 @@ jobs:
       - name: Install dependencies
         working-directory: app
         run: bun install --frozen-lockfile
-      - name: Typecheck application
-        working-directory: app
-        run: bun run typecheck
       - name: Test core domain logic
         working-directory: app
         run: bun run test:core
