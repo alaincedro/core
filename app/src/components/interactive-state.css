@@ -1,0 +1,16 @@
+/** Shared interactive hover, focus and disabled states for builder controls. */
+@utility q-interactive-hover-state {
+  transition-property: background-color, background-image, border-color, color, box-shadow;
+
+  &:hover {
+    background-image: linear-gradient(var(--hf-color-overlay-hover), var(--hf-color-overlay-hover));
+  }
+
+  @apply q-focus-ring;
+
+  &:disabled,
+  &[data-disabled] {
+    pointer-events: none;
+    opacity: var(--hf-opacity-disabled);
+  }
+}
