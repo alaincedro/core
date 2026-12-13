@@ -29,7 +29,6 @@ type PublicProposalResponse = {
   expiresAt: number;
 };
 
-// @ts-expect-error New file route is registered in routeTree.gen.ts during the build.
 export const Route = createFileRoute("/proposal/$token")({
   component: PublicProposalPage,
 });

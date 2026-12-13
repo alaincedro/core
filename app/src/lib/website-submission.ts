@@ -11,6 +11,10 @@ export type WebsiteSubmissionInput = {
   idempotencyKey: string;
 };
 
+export function normalizeWebsiteDomain(value: string): string {
+  return value.toLowerCase().replace(/^www\./, "");
+}
+
 export function parseWebsiteSubmission(
   body: Record<string, unknown> | null,
   idempotencyKey: string,

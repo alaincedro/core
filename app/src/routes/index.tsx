@@ -1,10 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { usePublicSystemStatus } from "@/hooks/use-public-system-status";
 import { BrandLogo } from "@/components/brand-logo";
 import { PricingPlans } from "@/components/pricing-plans";
 import { MarketingFooter } from "@/components/marketing-footer";
-
-type PublicBillingStatus = { accountRegistrationEnabled?: boolean };
+import { MarketingHeader } from "@/components/marketing-header";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -94,247 +93,58 @@ function AreaGlyph({ number }: { number: string }) {
 }
 
 function Index() {
-  const [billing, setBilling] = useState<PublicBillingStatus>({});
-  const [activeMenu, setActiveMenu] = useState<"product" | "solutions" | null>(null);
-  useEffect(() => {
-    let active = true;
-    fetch("/api/system/status", { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Pricing status unavailable");
-        return (await response.json()) as PublicBillingStatus;
-      })
-      .then((value) => { if (active) setBilling(value); })
-      .catch(() => { if (active) setBilling({}); });
-    return () => { active = false; };
-  }, []);
-  const registrationEnabled = Boolean(billing.accountRegistrationEnabled);
-  const accountActionHref = registrationEnabled ? "/account?mode=register" : "/account";
+  const { registrationEnabled, accountHref } = usePublicSystemStatus();
+  const accountActionHref = accountHref;
   const accountActionLabel = registrationEnabled ? "Create your workspace" : "Sign in to Core";
   return (
     <main className="min-h-dvh overflow-hidden bg-[var(--core-color-surface)] text-[var(--core-color-text-primary)]">
-      <header
-        className="sticky top-0 z-40 border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)]/95 backdrop-blur-xl"
-        onMouseLeave={() => setActiveMenu(null)}
-        onKeyDown={(event) => { if (event.key === "Escape") setActiveMenu(null); }}
-      >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8 lg:px-10">
-          <a href="/" aria-label="Core home" className="shrink-0 transition-opacity hover:opacity-80" onClick={() => setActiveMenu(null)}>
-            <BrandLogo markSize={38} />
-          </a>
-          <nav className="hidden items-center gap-1 text-[13px] font-semibold text-[var(--core-color-text-secondary)] lg:flex" aria-label="Main navigation">
-            <button type="button" aria-expanded={activeMenu === "product"} aria-haspopup="true" aria-controls="core-product-menu" onMouseEnter={() => setActiveMenu("product")} onFocus={() => setActiveMenu("product")} onClick={() => setActiveMenu(activeMenu === "product" ? null : "product")} className={`rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)] ${activeMenu === "product" ? "bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]" : ""}`}>
-              Product <span className="ml-1 text-[10px]">⌄</span>
-            </button>
-            <button type="button" aria-expanded={activeMenu === "solutions"} aria-haspopup="true" aria-controls="core-solutions-menu" onMouseEnter={() => setActiveMenu("solutions")} onFocus={() => setActiveMenu("solutions")} onClick={() => setActiveMenu(activeMenu === "solutions" ? null : "solutions")} className={`rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)] ${activeMenu === "solutions" ? "bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]" : ""}`}>
-              Solutions <span className="ml-1 text-[10px]">⌄</span>
-            </button>
-            <a href="/resources" onMouseEnter={() => setActiveMenu(null)} onFocus={() => setActiveMenu(null)} className="rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)]">Resources</a>
-            <a href="/pricing" onMouseEnter={() => setActiveMenu(null)} onFocus={() => setActiveMenu(null)} onClick={() => setActiveMenu(null)} className="rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)]">Pricing</a>
-          </nav>
-          <details className="relative lg:hidden">
-            <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-[var(--core-color-border-default)] px-3.5 text-xs font-semibold text-[var(--core-color-text-primary)] marker:hidden">
-              Explore <span aria-hidden="true">⌄</span>
-            </summary>
-            <nav aria-label="Mobile main navigation" className="absolute right-0 top-full z-50 mt-2 grid max-h-[75dvh] w-72 gap-1 overflow-y-auto rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-3 shadow-xl">
-              <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-secondary)]">Product</p>
-              {platformAreas.map((area) => (
-                <a key={area.number} href={`#platform-area-${area.number}`} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">
-                  {area.name}
-                </a>
-              ))}
-              <a href="/product" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-[var(--core-color-accent-hover)] hover:bg-[var(--core-color-canvas)]">Explore the product ↗</a>
-              <a href="#workflow" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">See how it works</a>
-              <div className="my-1 border-t border-[var(--core-color-border-default)]" />
-              <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-secondary)]">Solutions</p>
-              {audiences.map((item, index) => (
-                <a key={item.title} href={`#audience-${index + 1}`} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">{item.title}</a>
-              ))}
-              <a href="/solutions" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-[var(--core-color-accent-hover)] hover:bg-[var(--core-color-canvas)]">Explore all solutions ↗</a>
-              <a href="/resources" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Resources</a>
-              <a href="/pricing" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Pricing</a>
-              <a href="/account" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Sign in</a>
-            </nav>
-          </details>
-          <div className="flex items-center gap-3">
-            <a href="/account" className="hidden px-3 py-2 text-[13px] font-semibold text-[var(--core-color-text-secondary)] transition hover:text-[var(--core-color-text-primary)] sm:inline-flex">Sign in</a>
-            <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-5 py-3 text-[13px] font-bold">
-              {registrationEnabled ? "Create workspace" : "Sign in"} <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </div>
-
-        {activeMenu && (
-          <div className="absolute left-0 right-0 top-full hidden px-5 pb-5 lg:block" onMouseEnter={() => setActiveMenu(activeMenu)}>
-            <div id={activeMenu === "product" ? "core-product-menu" : "core-solutions-menu"} className="mx-auto max-w-6xl overflow-hidden rounded-[1.5rem] border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] shadow-[0_24px_80px_rgba(9,10,12,.16)]">
-              {activeMenu === "product" ? (
-                <div className="grid grid-cols-[1fr_280px]">
-                  <div className="p-7 xl:p-9">
-                    <div className="mb-6 flex items-end justify-between gap-4">
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[var(--core-color-accent-hover)]">Explore the platform</p>
-                        <h2 className="mt-2 text-xl font-semibold tracking-[-.035em]">Everything connected to the work.</h2>
-                      </div>
-                      <a href="/product" onClick={() => setActiveMenu(null)} className="text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Explore the product ↗</a>
-                    </div>
-                    <div className="grid grid-cols-2 gap-x-6 gap-y-2">
-                      {platformAreas.map((area) => (
-                        <a key={area.number} href={`#platform-area-${area.number}`} onClick={() => setActiveMenu(null)} className="group rounded-xl p-3 transition hover:bg-[var(--core-color-canvas)]">
-                          <div className="flex items-center gap-2">
-                            <span className="grid h-8 w-8 place-items-center rounded-lg bg-[var(--core-color-accent-subtle)] text-[10px] font-bold text-[var(--core-color-accent-hover)]">{area.number}</span>
-                            <span className="text-[13px] font-semibold text-[var(--core-color-text-primary)] group-hover:text-[var(--core-color-accent-hover)]">{area.name}</span>
-                          </div>
-                          <p className="mt-2 pl-10 text-[11px] leading-5 text-[var(--core-color-text-secondary)]">{area.outcome}</p>
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                  <aside className="flex flex-col justify-between bg-[var(--core-obsidian-void)] p-7 text-white xl:p-9">
-                    <div>
-                      <span className="inline-flex rounded-full border border-white/15 bg-white/[.06] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.16em] text-[#059669]">The CORE advantage</span>
-                      <h3 className="mt-5 text-2xl font-semibold leading-tight tracking-[-.04em]">The handoff is where work gets lost. CORE keeps the context connected.</h3>
-                      <p className="mt-4 text-xs leading-6 text-white/70">Move from customer conversations to agreements, delivery and business records without losing the thread.</p>
-                    </div>
-                    <a href="/product" onClick={() => setActiveMenu(null)} className="mt-8 inline-flex items-center gap-2 text-xs font-bold text-[#059669] hover:text-white">Explore the product <span aria-hidden="true">↗</span></a>
-                  </aside>
-                </div>
-              ) : (
-                <div className="grid grid-cols-[1fr_280px]">
-                  <div className="p-7 xl:p-9">
-                    <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[var(--core-color-accent-hover)]">Built around the way work happens</p>
-                    <h2 className="mt-2 text-xl font-semibold tracking-[-.035em]">A clearer operating picture for every kind of team.</h2>
-                    <div className="mt-6 grid grid-cols-2 gap-3">
-                      {audiences.map((item, index) => (
-                        <a key={item.title} href={`#audience-${index + 1}`} onClick={() => setActiveMenu(null)} className="group rounded-xl border border-[var(--core-color-border-default)] p-4 transition hover:border-[var(--core-color-accent)] hover:bg-[var(--core-color-canvas)]">
-                          <span className="text-[10px] font-bold text-[var(--core-color-accent-hover)]">0{index + 1}</span>
-                          <h3 className="mt-2 text-sm font-semibold group-hover:text-[var(--core-color-accent-hover)]">{item.title}</h3>
-                          <p className="mt-1.5 text-[11px] leading-5 text-[var(--core-color-text-secondary)]">{item.description}</p>
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                  <aside className="flex flex-col justify-between bg-[var(--core-color-canvas)] p-7 xl:p-9">
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">Designed around client work</p>
-                      <h3 className="mt-4 text-2xl font-semibold leading-tight tracking-[-.04em]">A clearer day starts with a connected client journey.</h3>
-                      <p className="mt-4 text-xs leading-6 text-[var(--core-color-text-secondary)]">Explore the workflows Core is designed to support for independent creative professionals.</p>
-                    </div>
-                    <a href="/solutions" onClick={() => setActiveMenu(null)} className="mt-8 inline-flex items-center gap-2 text-xs font-bold text-[var(--core-color-accent-hover)]">Explore solutions <span aria-hidden="true">↗</span></a>
-                  </aside>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-      </header>
+      <MarketingHeader activePath="/" />
 
       <section className="relative isolate overflow-hidden bg-[var(--core-obsidian-void)] text-[var(--core-color-text-inverse)]">
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-16 sm:px-8 sm:pb-24 sm:pt-20 lg:grid-cols-[.92fr_1.08fr] lg:px-10 lg:pb-28 lg:pt-24">
-          <div className="max-w-2xl">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[var(--core-color-surface)]/[.06] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[.18em] text-[#059669]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--core-color-accent)]" />
-              Unified Revenue & Operations OS
-            </div>
-            <h1 className="max-w-2xl text-[2.8rem] font-semibold leading-[1.04] tracking-[-.055em] sm:text-6xl lg:text-[4.35rem]">
-              Everything runs
-              <br />
-              <span className="text-[var(--core-color-accent)]">from the Core.</span>
-            </h1>
-            <p className="mt-7 max-w-xl text-base leading-8 text-white/70 sm:text-lg">
-              Bring client relationships, proposals, projects, revenue records and daily operations into one connected workspace. See what matters and move the work forward.
-            </p>
-            <div className="mt-9 flex flex-wrap items-center gap-3">
-              <a href={accountActionHref} className="inline-flex items-center gap-3 rounded-full bg-[var(--core-color-surface)] px-7 py-4 text-sm font-bold text-[var(--core-color-text-primary)] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#F0F0EC]">
-                {accountActionLabel} <span aria-hidden="true">↗</span>
-              </a>
-              <a href="#workflow" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-4 text-sm font-semibold text-[var(--core-color-text-inverse)] transition hover:bg-[var(--core-color-surface)]/10">
-                See how it works
-              </a>
-            </div>
-            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/55">
-              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[var(--core-color-accent)]" /> Start with a private workspace</span>
-              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[var(--core-color-accent)]" /> Add your team when ready</span>
-            </div>
+        <div className="mx-auto max-w-7xl px-5 pb-14 pt-24 text-center sm:px-8 sm:pb-20 sm:pt-32 lg:px-10 lg:pt-36">
+          <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-[.2em] text-white/65">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--core-color-accent)]" /> The workspace for client work
+          </p>
+          <h1 className="mx-auto mt-9 max-w-5xl font-serif text-5xl font-medium leading-[1.02] tracking-[-.055em] sm:text-7xl lg:text-[6.5rem]">
+            Run your work.<br /><span className="text-[var(--core-color-accent)]">Not around it.</span>
+          </h1>
+          <p className="mx-auto mt-8 max-w-2xl text-base leading-8 text-white/70 sm:text-lg">
+            From the customer conversation to the proposal, project, tasks and business records, CORE keeps the work connected—so you can focus on moving it forward.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">
+              {accountActionLabel} <span aria-hidden="true">↗</span>
+            </a>
+            <a href="#workflow" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-7 py-4 text-sm font-semibold text-white transition hover:bg-white/10">
+              Explore the connected workflow <span aria-hidden="true">↓</span>
+            </a>
           </div>
+          <p className="mt-6 text-xs text-white/45">Start focused. Expand when your work does.</p>
 
-          <div className="relative mx-auto w-full max-w-[660px]">
-            <div className="relative overflow-hidden rounded-[1.35rem] border border-white/15 bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)] shadow-[0_35px_100px_rgba(0,0,0,.38)]">
-              <div className="flex items-center justify-between border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-4 py-3.5 sm:px-5">
-                <div className="flex items-center gap-3">
-                  <BrandLogo compact markSize={28} />
-                  <div>
-                    <p className="text-xs font-bold">My Day</p>
-                    <p className="mt-0.5 text-[10px] text-[var(--core-color-text-secondary)]">Illustrative product view</p>
-                  </div>
-                </div>
-                <span className="rounded-full bg-[#F0F0EC] px-3 py-1.5 text-[10px] font-semibold text-[var(--core-color-accent-hover)]">Your day, in focus</span>
+          <div className="mx-auto mt-16 max-w-6xl text-left sm:mt-20">
+            <div className="overflow-hidden rounded-[1.35rem] border border-white/15 bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)] shadow-[0_36px_110px_rgba(0,0,0,.38)] sm:rounded-[1.8rem]">
+              <div className="flex items-center justify-between border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-5 py-4 sm:px-7">
+                <div className="flex items-center gap-3"><BrandLogo compact markSize={30} /><div><p className="text-xs font-semibold">My Day</p><p className="mt-0.5 text-[10px] text-[var(--core-color-text-secondary)]">Illustrative workspace preview</p></div></div>
+                <span className="rounded-full border border-[var(--core-color-border-default)] px-3 py-1.5 text-[10px] font-medium text-[var(--core-color-text-secondary)]">Your work, in one view</span>
               </div>
-              <div className="grid grid-cols-[112px_1fr] sm:grid-cols-[148px_1fr]">
-                <aside className="border-r border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-3 py-4 sm:px-4">
-                  <p className="px-2 text-[9px] font-bold uppercase tracking-[.15em] text-[var(--core-color-text-secondary)]">Workspace</p>
-                  <div className="mt-3 space-y-1">
-                    {["My Day", "Leads", "Clients", "Projects", "Tasks", "Time & Profit"].map((item, index) => (
-                      <div key={item} className={`flex items-center gap-2 rounded-lg px-2 py-2 text-[10px] font-semibold ${index === 0 ? "bg-[#F0F0EC] text-[var(--core-color-accent-hover)]" : "text-[var(--core-color-text-secondary)]"}`}>
-                        <span className={`h-1.5 w-1.5 rounded-sm ${index === 0 ? "bg-[var(--core-color-accent)]" : "bg-[var(--core-color-border-default)]"}`} />
-                        {item}
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-8 rounded-lg bg-[var(--core-color-canvas)] p-2.5">
-                    <p className="text-[9px] font-bold text-[var(--core-color-text-secondary)]">Your organization</p>
-                    <p className="mt-1 text-[8px] leading-4 text-[var(--core-color-text-secondary)]">People and work in one place</p>
-                  </div>
+              <div className="grid md:grid-cols-[190px_1fr]">
+                <aside className="hidden border-r border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-5 md:block">
+                  <p className="mb-4 text-[9px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-secondary)]">Workspace</p>
+                  {["My Day", "Enquiries", "Clients", "Proposals", "Projects", "Tasks", "Time & Profit"].map((item, index) => <div key={item} className={`mb-1 flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs ${index === 0 ? "bg-[var(--core-color-surface-muted)] font-semibold text-[var(--core-color-text-primary)]" : "text-[var(--core-color-text-secondary)]"}`}><span className="h-1.5 w-1.5 rounded-full bg-current opacity-50" />{item}</div>)}
                 </aside>
-                <div className="min-w-0 p-3 sm:p-5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-[9px] font-bold uppercase tracking-[.14em] text-[var(--core-color-text-secondary)]">Good morning</p>
-                      <h2 className="mt-1 text-base font-bold tracking-[-.03em] sm:text-xl">Know what needs attention.</h2>
-                    </div>
-                    <span className="rounded-lg border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-2 py-1.5 text-[8px] font-semibold text-[var(--core-color-text-secondary)]">My workspace</span>
+                <div className="min-w-0 p-5 sm:p-8">
+                  <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[.15em] text-[var(--core-color-text-secondary)]">Workspace overview</p><h2 className="mt-2 text-2xl font-semibold tracking-[-.04em] sm:text-3xl">A clearer place to start.</h2></div><span className="text-xs text-[var(--core-color-text-secondary)]">My Day</span></div>
+                  <div className="mt-7 grid gap-3 sm:grid-cols-3">
+                    {[["Client follow-ups","Next conversations"],["Active projects","Delivery in progress"],["Payment records","Balances to review"]].map(([title,detail])=><div key={title} className="rounded-xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-4"><p className="text-xs font-semibold">{title}</p><p className="mt-2 text-[11px] text-[var(--core-color-text-secondary)]">{detail}</p></div>)}
                   </div>
-                  <div className="mt-4 grid grid-cols-3 gap-2">
-                    {[
-                      ["Follow-ups", "Client next steps"],
-                      ["Projects", "Delivery"],
-                      ["Balances", "Payment follow-up"],
-                    ].map(([name, detail]) => (
-                      <div key={name} className="rounded-xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-2.5 sm:p-3">
-                        <p className="text-[9px] text-[var(--core-color-text-secondary)]">{name}</p>
-                        <p className="mt-1 text-[11px] font-bold sm:text-sm">{detail}</p>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-3 rounded-xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-3 sm:p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-[10px] font-bold sm:text-xs">One connected client journey</p>
-                      <span className="text-[8px] font-semibold uppercase tracking-[.1em] text-[var(--core-color-text-secondary)]">From enquiry to payment</span>
-                    </div>
-                    <div className="mt-4 space-y-2.5">
-                      {[
-                        ["01", "Enquiry", "Capture the lead and next follow-up"],
-                        ["02", "Quote", "Agree on scope, price and deliverables"],
-                        ["03", "Delivery", "Manage work, time and scope changes"],
-                        ["04", "Money", "Track costs and recorded payments"],
-                      ].map(([number, title, detail], index) => (
-                        <div key={number} className="flex items-center gap-2.5">
-                          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#F0F0EC] text-[9px] font-bold text-[var(--core-color-accent-hover)]">{number}</span>
-                          <div className="min-w-0 flex-1">
-                            <p className="text-[10px] font-bold sm:text-[11px]">{title}</p>
-                            <p className="mt-0.5 truncate text-[8px] text-[var(--core-color-text-secondary)] sm:text-[9px]">{detail}</p>
-                          </div>
-                          {index < 3 && <span className="text-[10px] text-[var(--core-color-text-secondary)]">↗</span>}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="mt-3 flex items-center justify-between rounded-xl bg-[#090A0C] px-3 py-2.5 text-[var(--core-color-text-inverse)]">
-                    <span className="text-[9px] text-[var(--core-color-text-inverse)]/75">One client record. Connected work.</span>
-                    <span className="text-[9px] font-bold">Core</span>
+                  <div className="mt-5 grid gap-4 lg:grid-cols-[1.25fr_.75fr]">
+                    <div className="rounded-xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-4"><div className="flex items-center justify-between"><h3 className="text-xs font-semibold">What needs attention</h3><span className="text-[10px] text-[var(--core-color-text-secondary)]">Today</span></div>{["Follow up on a new enquiry","Review a project proposal","Confirm the next delivery milestone"].map((item,index)=><div key={item} className="flex items-center gap-3 border-t border-[var(--core-color-border-default)] py-3 first:mt-3"><span className="grid h-6 w-6 place-items-center rounded-full bg-[var(--core-color-surface-muted)] text-[10px] font-semibold">{index+1}</span><span className="text-xs text-[var(--core-color-text-secondary)]">{item}</span><span className="ml-auto text-[10px] text-[var(--core-color-text-secondary)]">Next</span></div>)}</div>
+                    <div className="rounded-xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-4"><h3 className="text-xs font-semibold">One connected workflow</h3><div className="mt-4 space-y-3">{["Enquiry","Agreement","Project","Recorded payment"].map((item,index)=><div key={item} className="flex items-center gap-3"><span className="grid h-7 w-7 place-items-center rounded-full border border-[var(--core-color-border-default)] text-[10px] font-semibold">{index+1}</span><span className="text-xs text-[var(--core-color-text-secondary)]">{item}</span></div>)}</div></div>
                   </div>
                 </div>
               </div>
             </div>
-            <p className="relative mt-3 text-center text-[10px] text-[var(--core-color-text-secondary)]">Illustrative interface preview. Product areas shown are subject to the features available in your workspace.</p>
+            <p className="mt-4 text-center text-[10px] text-white/40">Illustrative interface. Available features depend on your workspace and plan.</p>
           </div>
         </div>
       </section>
@@ -360,15 +170,15 @@ function Index() {
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
               <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">The work behind a healthy client business</p>
-              <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">From first enquiry<br />to work well delivered.</h2>
+              <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">From first conversation<br />to work well delivered.</h2>
             </div>
             <p className="max-w-md text-sm leading-7 text-[var(--core-color-text-secondary)]">
               Keep the original agreement, approved changes, delivery progress, time and costs close together—so you can understand the work and make the next decision with context.
             </p>
           </div>
-          <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-12 grid gap-0 border-t border-[var(--core-color-border-default)] sm:grid-cols-2 lg:grid-cols-3">
             {platformAreas.map((area) => (
-              <article id={`platform-area-${area.number}`} key={area.number} className="group rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-6 transition duration-200 hover:-translate-y-1 hover:border-[#F0F0EC] hover:shadow-[0_18px_50px_rgba(9,10,12,.08)] sm:p-7">
+              <article id={`platform-area-${area.number}`} key={area.number} className="group border-b border-[var(--core-color-border-default)] bg-transparent p-6 transition-colors hover:bg-[var(--core-color-canvas)] sm:p-7">
                 <div className="flex items-center justify-between">
                   <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--core-color-surface-muted)] text-[var(--core-color-text-primary)]"><AreaGlyph number={area.number} /></span>
                   <span className="text-[9px] font-bold tracking-[.15em] text-[var(--core-color-text-secondary)]">{area.eyebrow}</span>
@@ -391,9 +201,9 @@ function Index() {
             <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">Capture. Agree. Deliver. Get paid.</h2>
             <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">Move from a new enquiry to a clear agreement, deliver against the agreed scope, and keep the money trail visible.</p>
           </div>
-          <div className="mt-14 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-14 grid gap-0 border-y border-[var(--core-color-border-default)] md:grid-cols-2 lg:grid-cols-4">
             {workflow.map((item, index) => (
-              <article key={item.number} className="relative rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-6 sm:p-7">
+              <article key={item.number} className="relative border-r border-[var(--core-color-border-default)] p-6 sm:p-7">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold tracking-[.16em] text-[var(--core-color-accent-hover)]">{item.number}</span>
                   <span className="rounded-full bg-[var(--core-color-surface-muted)] px-2.5 py-1 text-[9px] font-bold tracking-[.1em] text-[var(--core-color-text-secondary)]">{item.label}</span>
@@ -420,7 +230,7 @@ function Index() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {audiences.map((item, index) => (
-              <article id={`audience-${index + 1}`} key={item.title} className="scroll-mt-24 rounded-2xl border border-[var(--core-color-border-default)] p-6 sm:p-7">
+              <article id={`audience-${index + 1}`} key={item.title} className="scroll-mt-24 border-t border-[var(--core-color-border-default)] p-6 sm:p-7">
                 <span className="text-[10px] font-bold tracking-[.16em] text-[var(--core-color-accent-hover)]">0{index + 1}</span>
                 <h3 className="mt-5 text-lg font-semibold">{item.title}</h3>
                 <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">{item.description}</p>

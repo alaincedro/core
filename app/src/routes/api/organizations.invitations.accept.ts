@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { currentUser, db, json, readJson, sameOrigin, sha256 } from "@/lib/accounts.server";
 
-// @ts-expect-error This file route is registered when the route tree is generated during build.
 export const Route = createFileRoute("/api/organizations/invitations/accept")({
   server: {
     handlers: {

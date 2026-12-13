@@ -1,10 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { consumeRateLimit, db, json, readJson, sha256 } from "@/lib/accounts.server";
+import { normalizeWebsiteDomain, parseWebsiteSubmission } from "@/lib/website-submission";
 
-const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-const normalizeDomain = (value: string) => value.toLowerCase().replace(/^www\./, "");
 
-// @ts-expect-error The generated route tree is refreshed during the build.
 export const Route = createFileRoute("/api/website/v1/submissions")({
   server: {
     handlers: {
@@ -20,24 +18,18 @@ export const Route = createFileRoute("/api/website/v1/submissions")({
           if (!key || !key.is_active || !key.verified_at) return json({ error: "This API credential is invalid, revoked or inactive." }, 401);
           if (!(await consumeRateLimit(request, "website-api:" + key.id, 60))) return json({ error: "API rate limit reached. Retry later." }, 429);
           const body = await readJson(request, 8_000);
-          const name = typeof body?.name === "string" ? body.name.trim() : "";
-          const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
-          const company = typeof body?.company === "string" ? body.company.trim() : "";
-          const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
-          const message = typeof body?.message === "string" ? body.message.trim() : "";
-          const sourceUrl = typeof body?.sourceUrl === "string" ? body.sourceUrl.trim() : "";
-          const consent = body?.consent === true;
           const idempotencyKey = request.headers.get("idempotency-key") || "";
-          if (name.length < 2 || name.length > 120 || (email && (!validEmail(email) || email.length > 254)) ||
-              company.length > 120 || phone.length > 40 || message.length < 2 || message.length > 3000 ||
-              (sourceUrl && sourceUrl.length > 1000) || !consent ||
-              (idempotencyKey && !/^[a-zA-Z0-9_-]{12,100}$/.test(idempotencyKey))) {
-            return json({ error: "Enter a name, message and valid contact details, and confirm privacy consent." }, 400);
-          }
+          const parsed = parseWebsiteSubmission(
+            body,
+            idempotencyKey,
+            "Enter a name, message and valid contact details, and confirm privacy consent.",
+          );
+          if (!parsed.ok) return json({ error: parsed.error }, 400);
+          const { name, email, company, phone, message, sourceUrl } = parsed.value;
           if (sourceUrl) {
             try {
               const parsed = new URL(sourceUrl);
-              if (!["https:", "http:"].includes(parsed.protocol) || normalizeDomain(parsed.hostname) !== normalizeDomain(key.website_domain)) {
+              if (!["https:", "http:"].includes(parsed.protocol) || normalizeWebsiteDomain(parsed.hostname) !== normalizeWebsiteDomain(key.website_domain)) {
                 return json({ error: "The source page must belong to the connected website." }, 400);
               }
             } catch { return json({ error: "Enter a valid source page URL." }, 400); }

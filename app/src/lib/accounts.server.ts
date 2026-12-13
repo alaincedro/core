@@ -5,6 +5,7 @@ const encoder = new TextEncoder();
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
 
 type UserRow = { id: string; email: string; email_verified: number; plan: string };
+export type OrganizationMembership = { role: "owner" | "admin" | "member" };
 type EnvWithMail = { RESEND_API_KEY?: string; MAIL_FROM?: string };
 
 export function json(data: unknown, status = 200, headers: HeadersInit = {}) {
@@ -17,10 +18,10 @@ export function db() {
   return database;
 }
 
-export async function readJson(
+export async function readBoundedBody(
   request: Request,
-  maxBytes = 12_000,
-): Promise<Record<string, unknown> | null> {
+  maxBytes: number,
+): Promise<Uint8Array | null> {
   const declaredLength = Number(request.headers.get("content-length") || 0);
   if (declaredLength > maxBytes || !request.body) return null;
   const reader = request.body.getReader();
@@ -43,9 +44,7 @@ export async function readJson(
       bytes.set(chunk, offset);
       offset += chunk.byteLength;
     }
-    const body: unknown = JSON.parse(new TextDecoder().decode(bytes));
-    if (!body || typeof body !== "object" || Array.isArray(body)) return null;
-    return body as Record<string, unknown>;
+    return bytes;
   } catch {
     try {
       await reader.cancel();
@@ -54,6 +53,36 @@ export async function readJson(
     }
     return null;
   }
+}
+
+export async function readJson(
+  request: Request,
+  maxBytes = 12_000,
+): Promise<Record<string, unknown> | null> {
+  const bytes = await readBoundedBody(request, maxBytes);
+  if (!bytes) return null;
+  try {
+    const body: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    if (!body || typeof body !== "object" || Array.isArray(body)) return null;
+    return body as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+export function normalizeEmail(value: unknown): string {
+  return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
+
+export function isValidEmail(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 254 &&
+    /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);
+}
+
+export async function readValidatedEmail(request: Request, maxBytes = 2_000): Promise<string | null> {
+  const body = await readJson(request, maxBytes);
+  const email = normalizeEmail(body?.email);
+  return isValidEmail(email) ? email : null;
 }
 
 export function sameOrigin(request: Request) {
@@ -177,6 +206,15 @@ export async function currentUser(request: Request) {
     .bind(tokenHash, Math.floor(Date.now() / 1000))
     .first<{ id: string; email: string; plan: string; email_verified: number }>();
   return user || null;
+}
+
+export async function getOrganizationMembership(
+  organizationId: string,
+  userId: string,
+): Promise<OrganizationMembership | null> {
+  return db().prepare(
+    "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
+  ).bind(organizationId, userId).first<OrganizationMembership>();
 }
 
 export async function currentBlackUser(request: Request) {

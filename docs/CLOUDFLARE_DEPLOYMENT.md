@@ -25,6 +25,21 @@ Add these secrets to the GitHub Actions environment named `production` in GitHub
 
 Never commit these values or place them in client-side code.
 
+## Deployment safety rules
+
+Production deployments must be made from the protected `main` branch only. Manual workflow dispatch from any other branch is rejected. Feature branches and pull requests are review/preview surfaces; they must never deploy to the production Worker.
+
+Every production change must be additive to the current repository state. Do not replace the application with a partial export, starter template, generated scaffold, or a clean-slate copy. Work from the latest `main`, preserve existing routes, components, APIs, database migrations, assets, configuration and integrations, and make only the requested scoped changes. If a requested change requires removing or replacing existing functionality, identify the affected behavior and preserve unrelated behavior.
+
+The deployment workflow must:
+- Build and typecheck the complete application before deployment.
+- Reject unreviewed destructive SQL migrations.
+- Retain the pre-migration D1 restore point.
+- Deploy only the reviewed `main` commit.
+- Verify the public marketing routes, account routes and protected application shells after deployment.
+
+A successful deployment is not permission to delete or rewrite repository source. The Git repository remains the source of truth; the Worker deployment publishes a built version of that source. For any data/schema rollback, use the documented D1 recovery process rather than deleting or recreating the database.
+
 ## Deploy
 
 The `Deploy Core to Cloudflare` workflow supports both manual `workflow_dispatch` and automatic deployment on pushes to `main` that change `app/**` or the deployment workflow. It builds the app, typechecks it, guards against destructive SQL, records a D1 restore point, applies migrations and deploys the Worker.

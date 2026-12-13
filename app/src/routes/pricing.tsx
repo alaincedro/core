@@ -1,10 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { BrandLogo } from "@/components/brand-logo";
+import { usePublicSystemStatus } from "@/hooks/use-public-system-status";
 import { PricingPlans, PricingComparison } from "@/components/pricing-plans";
 import { MarketingFooter } from "@/components/marketing-footer";
-
-type PublicStatus = { accountRegistrationEnabled?: boolean };
+import { MarketingHeader } from "@/components/marketing-header";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
@@ -18,44 +16,11 @@ export const Route = createFileRoute("/pricing")({
 });
 
 function Pricing() {
-  const [registrationEnabled, setRegistrationEnabled] = useState(false);
-  useEffect(() => {
-    let active = true;
-    fetch("/api/system/status", { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Account status unavailable");
-        return (await response.json()) as PublicStatus;
-      })
-      .then((value) => { if (active) setRegistrationEnabled(Boolean(value.accountRegistrationEnabled)); })
-      .catch(() => { if (active) setRegistrationEnabled(false); });
-    return () => { active = false; };
-  }, []);
-  const accountHref = registrationEnabled ? "/account?mode=register" : "/account";
+  const { registrationEnabled, accountHref } = usePublicSystemStatus();
 
   return (
     <main className="min-h-dvh bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]">
-      <header className="sticky top-0 z-30 border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)]/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-4 sm:px-8 lg:px-10">
-          <a href="/" aria-label="Core home"><BrandLogo markSize={36} /></a>
-          <nav className="hidden items-center gap-6 text-[13px] font-semibold text-[var(--core-color-text-secondary)] md:flex" aria-label="Main navigation">
-            <a href="/product" className="hover:text-[var(--core-color-text-primary)]">Product</a>
-            <a href="/solutions" className="hover:text-[var(--core-color-text-primary)]">Solutions</a>
-            <a href="/resources" className="hover:text-[var(--core-color-text-primary)]">Resources</a>
-            <a href="/pricing" aria-current="page" className="text-[var(--core-color-accent-hover)]">Pricing</a>
-          </nav>
-          <details className="relative md:hidden">
-            <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-[var(--core-color-border-default)] px-3.5 text-xs font-semibold marker:hidden">Explore <span aria-hidden="true">⌄</span></summary>
-            <nav aria-label="Mobile main navigation" className="absolute right-0 top-full z-50 mt-2 grid w-64 gap-1 rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-3 shadow-xl">
-              <a href="/product" className="rounded-xl px-3 py-2.5 text-sm hover:bg-[var(--core-color-surface-muted)]">Product</a>
-              <a href="/solutions" className="rounded-xl px-3 py-2.5 text-sm hover:bg-[var(--core-color-surface-muted)]">Solutions</a>
-              <a href="/resources" className="rounded-xl px-3 py-2.5 text-sm hover:bg-[var(--core-color-surface-muted)]">Resources</a>
-              <a href="/pricing" className="rounded-xl px-3 py-2.5 text-sm hover:bg-[var(--core-color-surface-muted)]">Pricing</a>
-              <a href="/account" className="rounded-xl px-3 py-2.5 text-sm hover:bg-[var(--core-color-surface-muted)]">Sign in</a>
-            </nav>
-          </details>
-          <a href={accountHref} className="core-cta-button inline-flex min-h-10 items-center rounded-full px-5 text-[13px] font-semibold">{registrationEnabled ? "Create workspace" : "Sign in"} <span className="ml-2">↗</span></a>
-        </div>
-      </header>
+      <MarketingHeader activePath="/pricing" />
 
       <section className="bg-[var(--core-color-surface)] px-5 pb-12 pt-16 sm:px-8 lg:px-10 lg:pb-16 lg:pt-20">
         <div className="mx-auto max-w-7xl">

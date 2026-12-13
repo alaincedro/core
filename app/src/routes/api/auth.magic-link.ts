@@ -6,7 +6,7 @@ import {
   issueEmailToken,
   issueMagicLink,
   json,
-  readJson,
+  readValidatedEmail,
   sameOrigin,
   sendAccountEmail,
 } from "@/lib/accounts.server";

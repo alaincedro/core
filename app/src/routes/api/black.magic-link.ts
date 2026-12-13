@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { consumeRateLimit, db, findUserByEmail, issueBlackMagicLink, issueEmailToken, json, readJson, sameOrigin, sendAccountEmail } from "@/lib/accounts.server";
+import { consumeRateLimit, db, findUserByEmail, issueBlackMagicLink, issueEmailToken, json, readValidatedEmail, sameOrigin, sendAccountEmail } from "@/lib/accounts.server";
 import { bindings } from "@/lib/bindings.server";
 import { recordPlatformAudit } from "@/lib/platform-audit.server";
 

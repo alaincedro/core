@@ -1,12 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, json, readJson, sameOrigin, sha256 } from "@/lib/accounts.server";
+import { currentUser, db, getOrganizationMembership, json, readJson, sameOrigin, sha256 } from "@/lib/accounts.server";
 
 async function membership(organizationId: string, userId: string) {
   return db().prepare("SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?")
     .bind(organizationId, userId).first<{ role: string }>();
 }
 
-// @ts-expect-error The generated route tree is refreshed during the build.
 export const Route = createFileRoute("/api/website/credentials")({
   server: {
     handlers: {
@@ -17,7 +16,7 @@ export const Route = createFileRoute("/api/website/credentials")({
           const url = new URL(request.url);
           const organizationId = url.searchParams.get("organizationId") || "";
           const formId = url.searchParams.get("formId") || "";
-          const role = await membership(organizationId, user.id);
+          const role = await getOrganizationMembership(organizationId, user.id);
           if (!role) return json({ error: "Choose a workspace you belong to." }, 403);
           if (!["owner", "admin"].includes(role.role)) return json({ keys: [] });
           const form = await db().prepare("SELECT id FROM website_forms WHERE id=? AND organization_id=?")
@@ -39,7 +38,7 @@ export const Route = createFileRoute("/api/website/credentials")({
           const formId = typeof body?.formId === "string" ? body.formId : "";
           const name = typeof body?.name === "string" ? body.name.trim() : "Server integration";
           if (name.length < 2 || name.length > 80) return json({ error: "Enter a credential name between 2 and 80 characters." }, 400);
-          const role = await membership(organizationId, user.id);
+          const role = await getOrganizationMembership(organizationId, user.id);
           if (!role || !["owner", "admin"].includes(role.role)) return json({ error: "Only workspace owners and admins can create website API keys." }, 403);
           const form = await db().prepare("SELECT id,verified_at,is_active FROM website_forms WHERE id=? AND organization_id=?")
             .bind(formId, organizationId).first<{ id: string; verified_at: string | null; is_active: number }>();
@@ -60,7 +59,7 @@ export const Route = createFileRoute("/api/website/credentials")({
           const body = await readJson(request, 4_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const keyId = typeof body?.keyId === "string" ? body.keyId : "";
-          const role = await membership(organizationId, user.id);
+          const role = await getOrganizationMembership(organizationId, user.id);
           if (!role || !["owner", "admin"].includes(role.role)) return json({ error: "Only workspace owners and admins can revoke website API keys." }, 403);
           const result = await db().prepare(
             "UPDATE website_api_keys SET revoked_at=COALESCE(revoked_at,datetime('now')) WHERE id=? AND organization_id=? AND revoked_at IS NULL",

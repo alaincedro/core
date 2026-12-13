@@ -80,19 +80,6 @@
   color: var(--hf-color-text-secondary);
   cursor: pointer;
   outline: none;
-  transition-property: background-color, background-image, color, box-shadow;
-
-  &:hover {
-    background-image: linear-gradient(var(--hf-color-overlay-hover), var(--hf-color-overlay-hover));
-  }
-
-  @apply q-focus-ring;
-
-  &:disabled,
-  &[data-disabled] {
-    pointer-events: none;
-    opacity: var(--hf-opacity-disabled);
-  }
 }
 
 @utility q-prompt-box-mode-active {

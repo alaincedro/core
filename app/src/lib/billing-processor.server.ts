@@ -1,6 +1,6 @@
 import { db } from "@/lib/accounts.server";
 
-type PaddleEvent = {
+export type PaddleEvent = {
   event_id?: string;
   event_type?: string;
   occurred_at?: string;

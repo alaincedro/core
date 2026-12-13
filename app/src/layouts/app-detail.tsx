@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import IconAddPhoto from '@material-symbols/svg-400/outlined/add_photo_alternate.svg?react'
 import IconCloudUpload from '@material-symbols/svg-400/outlined/cloud_upload.svg?react'
 import IconDownload from '@material-symbols/svg-400/outlined/download.svg?react'
@@ -16,6 +16,8 @@ import { Typography } from '@higgsfield/quanta/typography'
 import { AssetLibraryModal } from '@/components/asset-library'
 import { Dropzone, DropzonePreview } from '@/components/dropzone'
 import { GenerationCard } from '@/components/generation-card'
+import { HowItWorksGrid } from '@/components/how-it-works'
+import { useStageTimer } from '@/hooks/use-stage-timer'
 import type { TemplateOption } from '@/components/template-modal'
 import { TemplateModal } from '@/components/template-modal'
 
@@ -132,23 +134,9 @@ function Hero() {
   const [image, setImage] = useState<string | null>(null)
   const [animal, setAnimal] = useState<TemplateOption | null>(null)
 
-  // Right pane state machine: idle preview → generating (animated card) → result.
-  // The transition is a simulated backend (no real job); the timer is created in
-  // a handler and cleared on unmount, so nothing touches `window` during SSR.
-  const [stage, setStage] = useState<HeroStage>('idle')
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(() => () => {
-    if (timerRef.current != null)
-      clearTimeout(timerRef.current)
-  }, [])
-
-  const handleGenerate = () => {
-    if (timerRef.current != null)
-      clearTimeout(timerRef.current)
-    setStage('generating')
-    timerRef.current = setTimeout(() => setStage('result'), 2000)
-  }
+  // Right pane state machine: idle preview → generating → result.
+  const { stage, scheduleStage } = useStageTimer<HeroStage>('idle')
+  const handleGenerate = () => scheduleStage('generating', 'result', 2000)
 
   return (
     <Card
@@ -259,32 +247,17 @@ function Steps() {
     <section className="flex flex-col gap-8">
       <header className="flex items-center justify-between gap-4">
         <Typography as="h2" variant="accent-lg-bold" color="primary" className="uppercase">
-          How it works
-          {' '}
+          How it works{" "}
           <span className="text-q-text-brand">in 3 steps</span>
         </Typography>
         <Button variant="tertiary" size="sm" start={<Icon as={IconVisibilityOff} size="sm" />}>
           Hide tip
         </Button>
       </header>
-
-      <div className="grid gap-10 md:grid-cols-3">
-        {STEPS.map((step, index) => (
-          <div key={step.title} className="flex flex-col gap-4">
-            <div className="h-60 overflow-hidden rounded-q-400 bg-q-background-secondary">
-              {step.preview}
-            </div>
-            <div className="flex flex-col gap-2">
-              <Typography as="h3" variant="accent-xs-bold" color="primary" className="uppercase">
-                {`${index + 1}. ${step.title}`}
-              </Typography>
-              <Typography as="p" variant="body-sm-regular" color="secondary">
-                {step.description}
-              </Typography>
-            </div>
-          </div>
-        ))}
-      </div>
+      <HowItWorksGrid
+        steps={STEPS}
+        previewClassName="h-60 overflow-hidden rounded-q-400 bg-q-background-secondary"
+      />
     </section>
   )
 }
