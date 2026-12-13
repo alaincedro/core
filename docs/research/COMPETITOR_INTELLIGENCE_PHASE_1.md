@@ -148,6 +148,67 @@ Sources:
 - https://productive.io/pricing/
 - https://productive.io/profitability/
 
+### 7. SuiteDash — broad native client-operations suite
+
+**What it does well:** SuiteDash lists more than 25 native toolkits, including CRM, client portal, onboarding, project/task management, time tracking, invoicing, estimates, proposals, contracts/e-signing, subscriptions, scheduling, marketing, forms, automation, documents, file exchange, support tickets, messaging, LMS and reporting. It emphasizes shared client records and a single export/audit surface across its toolkits.
+
+**Public pricing snapshot:** the official page shows Start at $19/month or $180/year, Thrive at $49/month or $480/year, and Pinnacle at $99/month, with differences in workflow automation, storage, proposals and advanced capabilities. The pricing model advertises unlimited staff and clients, subject to plan features and fair-use/technical limits.
+
+**Strength:** broad white-label client operations at a flat subscription price rather than conventional per-seat pricing.  
+**Risk/limitation to learn from:** breadth and configurability can create onboarding and maintenance complexity. A low entry price should not be confused with low implementation effort.
+
+**CORE decision:** Adapt the shared-record and client-portal concepts. Avoid reproducing the full toolkit breadth until one repeatable CORE workflow is proven.
+
+Sources:
+- https://suitedash.com/features/
+- https://suitedash.com/pricing/
+
+### 8. Teamwork.com — client-service project operations
+
+**What it does well:** Teamwork positions itself as professional-services automation. Its plan matrix distinguishes client collaboration, work intake, budgets/invoicing, utilization targets, forecasting and profitability. Its client management view aggregates project profit/budget, time split and team activity across projects. The quote-to-project workflow and resource planning are particularly relevant to service businesses.
+
+**Public pricing snapshot:** the official pricing page lists a free tier, Basics at $9.99/user/month billed yearly, and higher tiers with more advanced budgeting, quotes, profitability and forecasting. Enterprise adds advanced security and controls. Feature availability varies by plan.
+
+**Strength:** a useful bridge between project management and professional-services financial operations.  
+**Risk/limitation to learn from:** important financial and resource features are plan-gated, and per-user pricing can increase as teams grow.
+
+**CORE decision:** Adapt project/client roll-up reporting and the staged progression from delivery visibility to profitability. Prioritize client-project continuity before adding forecasting.
+
+Sources:
+- https://www.teamwork.com/pricing/
+- https://support.teamwork.com/projects/subscription/compare-teamwork-plans
+- https://www.teamwork.com/product/client-management/
+
+### 9. Moxie — freelancer workflow continuity
+
+**What it does well:** Moxie connects website forms and scheduler to a sales pipeline, then moves an approved proposal into a digital contract and automatically creates a project with deliverables, deadlines and payment structure. It also describes a branded client portal with approvals, agreements, invoices, files and proactive nudges.
+
+**Public pricing snapshot:** the official product page shows Starter at $12/month ($10/month annually), Pro at $25/month ($20 annually), and Teams at $40/month ($32 annually). Plan-specific functionality differs.
+
+**Strength:** a clear proposal-to-contract-to-project transition and a client portal focused on the freelancer relationship.  
+**Risk/limitation to learn from:** some communication features are region-limited; verify availability before assuming global suitability.
+
+**CORE decision:** Strong workflow benchmark. Adapt the state transition from accepted offer to project creation and the portal's single-home principle. Do not copy region-limited phone/email features.
+
+Sources:
+- https://www.withmoxie.com/
+- https://www.withmoxie.com/product
+- https://www.withmoxie.com/product-pages/proposals-and-contracts-for-freelancers
+
+### 10. ManyRequests — creative-agency client portal and request operations
+
+**What it does well:** ManyRequests focuses on agencies and productized services. Its platform combines a branded client portal, request intake and queues, design/video proofing, time tracking, subscriptions/invoicing, CRM and reporting. Its pricing page says it is trusted by 1,800+ agency owners; this is a vendor-reported customer/owner claim, not independently audited in this phase. The annual Core price is shown as $39/month equivalent, with Pro at $79/month equivalent; monthly prices are higher. Seat limits and integrations vary by plan.
+
+**Strength:** directly relevant to creative-service businesses with recurring requests, client feedback and retainer billing. Its proofing and request-management focus is a sharper niche than generic project management.
+
+**Risk/limitation to learn from:** its portal-centric scope and agency subscription model may not cover all of CORE's intended business operations. Pricing and seat limits should be compared against the actual team's usage.
+
+**CORE decision:** Add to the high-priority direct cohort. Adapt request intake, versioned creative proofing and recurring-service visibility if interviews confirm those are painful workflows. Do not build a full proofing system before validating demand.
+
+Sources:
+- https://manyrequests.com/
+- https://www.manyrequests.com/pricing
+
 ### 7. Zoho One — integrated suite architecture
 
 **What it does well:** a broad family of apps for sales, marketing, service, finance, HR, operations, commerce, collaboration, analytics and custom applications. Its onboarding guidance explicitly recommends choosing one priority business function first, then expanding gradually. It also provides centralized user/app access management, integration and customization tooling.
@@ -214,7 +275,7 @@ Community sources reviewed:
 - https://www.reddit.com/r/CRMSoftware/comments/1yevl8m/whats_the_one_crm_agency_owners_would_happily_pay/
 - https://www.reddit.com/r/Freelancers/comments/1qaptxt/what_client_management_tools_do_you_use/
 - https://www.reddit.com/r/growmybusiness/comments/1s93zov/building_a_deadsimple_client_management_tool_for/
-- https://www.reddit.com/r/projectmanagement/comments/1ujaj1s/agencyservice_business_os_insights_scoro/
+- https://www.reddit.com/r/projectmanagement/comments/1ujaj1s/agencyservice_business_os_insights_scoro/\n\nAdditional official sources reviewed in Phase 1B:\n- Teamwork.com: https://www.teamwork.com/pricing/ and https://www.teamwork.com/product/client-management/\n- Moxie: https://www.withmoxie.com/product\n- ManyRequests: https://manyrequests.com/ and https://www.manyrequests.com/pricing\n- SuiteDash: https://suitedash.com/features/ and https://suitedash.com/pricing/
 
 ## CORE capability gap analysis
 
