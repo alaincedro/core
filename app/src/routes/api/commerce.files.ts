@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { withSignedInUser, withSameOriginUser, db, getOrganizationMembership, json, readJson, } from "@/lib/accounts.server";
+import { withSignedInUser, withSameOriginUser, db, getOrganizationMembership, json, readOrganizationRequest, } from "@/lib/accounts.server";
 import { bindings } from "@/lib/bindings.server";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -147,8 +147,7 @@ export const Route = createFileRoute("/api/commerce/files")({
       DELETE: async ({ request }) => {
         try {
           return await withSameOriginUser(request, async (user) => {
-            const body = await readJson(request, 8_000);
-            const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
+            const { body, organizationId } = await readOrganizationRequest(request, 8_000);
             const productIds = Array.isArray(body?.productIds) ? body.productIds : [];
             if (!organizationId || organizationId.length > 128 || !productIds.length || productIds.length > 100 ||
               !productIds.every((id) => Number.isSafeInteger(id) && Number(id) > 0)) {
