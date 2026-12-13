@@ -2,42 +2,44 @@
 
 This section supersedes conflicting status statements in older historical snapshots below. Live GitHub state is authoritative.
 
-- **Default branch:** `main`; latest verified HEAD `3f10d444bc1dbdc88f89b02a972fe094678f2e12`.
-- **PR #153:** merged as `088a2e3d4668c9c608f19244799584fb355bb76c`. Shared callback-based authentication guards and organization request parsing replaced repeated API-handler boilerplate. Core CI and public-site validation both passed, including the duplicate-code gate.
-- **PR #151:** merged as `3f10d444bc1dbdc88f89b02a972fe094678f2e12`; corrected the work queue and handoff against live GitHub state.
-- **PR #117:** merged. **PRs #123 and #124:** closed without merging. **PR #150:** closed without merging; do not revive its failed call-site implementation.
+- **Default branch:** `main`; latest verified HEAD `152da5559ab038a115710d149489d1e77501c549`.
+- **PR #153:** merged as `088a2e3d4668c9c608f19244799584fb355bb76c`. Shared callback-based authentication guards and organization request parsing replaced repeated API-handler boilerplate. Core CI and public-site validation passed, including the duplicate-code gate.
+- **PR #154:** merged; handoff and work-queue state reconciled.
+- **PR #155:** merged as `1ab47984a24bdcbf265a96ce929d7d552149cfef`. Production deployment trigger excludes test-only changes while retaining application and deployment-workflow triggers.
+- **PR #156:** merged as `152da5559ab038a115710d149489d1e77501c549`. Added Guided Setup and information-dense workspace specifications, competitive benchmark, browser acceptance checklist, current work-queue state and bounded BIG C planner output. Core CI passed.
+- **PR #157:** merged as `2e8d014170d262e68e861e2b3577d9b7e3565d81`. My Day now includes lead follow-ups in the ordered action queue and routes shortcuts to the first visible priority. Core CI and public-site validation passed.
+- **Production deployment:** run `49061953163` completed successfully for app commit `2e8d014`; build, performance budget, migration safety, D1 restore point, Worker deployment, endpoint checks, Lighthouse and signed release recording all passed. Main Core CI run `49062085065` passed for the latest main state.
+- **Other merged work:** #117 landing-page/refresh changes; #151 queue/handoff reconciliation.
+- **Open implementation PRs:** #115 Lead Pipeline table and #116 Guided Setup. Both have passing automated CI on their recorded heads, but manual browser, keyboard, screen-reader and responsive acceptance remains outstanding. PR #116 migration `0021_guided_setup.sql` has not been applied to production.
+- **Closed without merging:** #114 (superseded by #156), #118 (superseded by #155), #119 (superseded by #157), #152 (broad duplicate-scan exclusions rejected), #123, #124 and #150.
 - **Disputed files:** all seven files previously listed as accidental additions remain in `main`. `website-submission.ts` depends on exports in `accounts.server.ts`; do not roll back these files without a fresh dependency and regression analysis.
-- **Open implementation PRs:** #114 planner/specifications; #115 Lead Pipeline table; #116 Guided Setup; #118 deployment-trigger safeguards; #119 My Day queue navigation. Verify live heads and checks before acting.
-- **Duplicate-code audit:** the current scan for PR #153 reported 23 matches (0.6%) and zero new clones. Inspection shows the remaining matches are generated Quanta token CSS/theme output, repeated font-face declarations for distinct weights/subsets, and bundled OFL license text—not duplicated application logic. Preserve these outputs and license notices. Keep the existing jscpd gate at zero allowed new clones; do not weaken thresholds or add broad exclusions.
-- **CI/deployment:** Core CI on the latest main commit passed. The app commit `088a2e3` has built, passed performance and migration safety gates, deployed the Worker, passed endpoint verification and Lighthouse; final release-recording step was still running at the last check. Do not claim final deployment completion until that step succeeds.
-- **Production visual acceptance:** independent browser review of desktop/mobile, keyboard navigation and screen-reader behavior remains outstanding. A successful deployment and endpoint check do not replace that acceptance.
-- **Next task:** finish production release verification, then continue the manual duplicate-code audit only where evidence identifies genuine repeated implementation. Do not delete generated theme/font output or license notices to force a zero scanner count.
+- **Duplicate-code audit:** PR #153's scan reported 23 baseline matches (0.6%) and zero new clones. They are generated Quanta token/theme CSS, distinct font-face subset/weight declarations and bundled OFL licence text—not duplicated application logic. Preserve these assets and licence notices. Keep the existing jscpd gate at zero allowed new clones; do not weaken thresholds or add broad exclusions.
+- **Production visual acceptance:** independent browser review of desktop/mobile, keyboard navigation and screen-reader behavior remains outstanding. Successful deployment and endpoint checks do not replace that acceptance.
+- **Next task:** reconcile #115 and #116 against current main without overwriting intervening work; keep their human acceptance and production migration gates intact. Then continue the source-level public-site and duplicate-code audit.
 
 # BIG C — Live Project Handoff
 
 ## Active commercial packaging work — 13 December 2026
 
 - **Task ID:** CORE-COMMERCIAL-PRICING-001
-- **Status:** IN_PROGRESS — implementation is committed and full Core CI passed; rendered browser/accessibility acceptance remains open.
-- **Branch:** `feat/landing-refresh-final`
-- **PR:** #117 — https://github.com/alaincedro/core/pull/117
+- **Status:** MERGED AND DEPLOYED — PR #117 is merged; its implementation is included in the current production release. Independent rendered desktop/mobile, keyboard and screen-reader acceptance remains open.
 - **Scope:** Keep Free + Pro as the only initial subscription path; preview Enterprise and Business as planned/non-purchasable; document proposed international and Rwanda prices as internal hypotheses; preserve dynamic Paddle price display and all merchant/legal/payment gates.
-- **Acceptance:** public page does not publish unverified prices or sell future packages; future tiers are labelled planned; tests cover this distinction; commercial release spec records payment terms and entitlement blockers; full CI passes; rendered desktop/mobile, keyboard and screen-reader acceptance is recorded.
-- **Next:** complete rendered desktop/mobile, keyboard and screen-reader acceptance; then reassess merge readiness. Latest PR head `972527216fb25744257c40320bc1f262024c0b9f` passed Core CI run `49038823586` (typecheck, core/workspace tests, production build and performance budgets).
+- **Acceptance still outstanding:** record rendered desktop/mobile, keyboard and screen-reader review. Do not enable paid checkout or claim entitlement readiness until server-side enforcement and merchant/legal/payment gates are implemented and accepted.
 - **Human blockers:** owner/provider eligibility, legal approval, Paddle credentials, payout verification and controlled live payment remain outside assistant authority.
+
 
 
 ## Operating mode — updated 13 December 2026
 
 - **Execution mode:** Chat-led. The assistant works directly in the active ChatGPT conversation and uses connected tools to inspect, implement and verify project changes.
-- **External BIG C execution:** Paused. The GitHub Actions autonomous runner and scheduled checkpoint coordinator were removed from `main` on 13 December 2026. They must not be re-enabled unless the project owner explicitly requests it.
-- **Capabilities retained:** BIG C's in-chat project-management profile, queue, roadmap, handoff, planning/policy scripts, tests and MAIL C reporting remain available. MAIL C is not being disabled by this change.
+- **External BIG C execution:** Paused. The GitHub Actions autonomous runner and scheduled checkpoint coordinator were removed from `main` on 13 December 2026. Do not re-enable them unless explicitly requested.
+- **Capabilities retained:** BIG C's in-chat project-management profile, queue, roadmap, handoff, planning/policy scripts, tests and MAIL C reporting remain available.
 - **Important limitation:** No work continues in the background after the active ChatGPT conversation ends, and BIG C cannot create or transfer ChatGPT conversations.
-- **Open implementation PRs:** #114 (planner and product specifications), #115 (Lead Pipeline table), #116 (Guided Setup), #117 (landing page and refresh preservation), #118 (deployment trigger safeguards) and #119 (My Day priority queue). All remain open and not merged. PRs #114, #115, #117, #118 and #119 have successful full CI on their current recorded heads. PR #116 has a new accessibility/persistence revision under CI; its earlier revision passed. None of these PRs is deployed.
-- **Current work:** PR #117 — [Preserve current workspace page and finish Core landing page](https://github.com/alaincedro/core/pull/117), branch `feat/landing-refresh-final`, head `3d0bb459fcb0a7ab1a0ce4ad89d850a4a1db8bb6`. Full Core CI passed in run #49033286181. PR is open, not merged or deployed.
-- **Additional open work:** PR #118 — [Prevent test-only changes from triggering production deploys](https://github.com/alaincedro/core/pull/118), CI passed; PR #119 — [Route My Day queue shortcut to the actual top priority](https://github.com/alaincedro/core/pull/119), CI passed.
-
-- **Deployment note:** Main-branch update to `app/tests/continuation-agent-docs.test.ts` triggered the existing `app/**` production deployment path. Run #49032386213 deployed main SHA `acbc7e91c0e7701c40da93911f1157da67b2bc78`; build, D1 migration step, Worker deployment and endpoint checks passed. This did not include PR #117's landing/refresh changes or PR #116's migration 0021. The deployed main tree contains migrations through 0020 only.
+- **Open implementation PRs:** #115 (Lead Pipeline table) and #116 (Guided Setup). Both have passing automated CI on their recorded heads, but neither is merged or deployed. Browser/accessibility acceptance remains outstanding; PR #116's migration 0021 is not applied to production.
+- **Recently merged:** #117 landing page, #153 shared API auth/request helpers, #154 handoff update, #155 deployment trigger policy, #156 product specifications/planner output, and #157 My Day priority queue.
+- **Recently closed as superseded or rejected:** #114, #118, #119 and #152. The earlier #123, #124 and #150 attempts also remain closed without merging.
+- **Current production app:** PR #157's app commit `2e8d014` is deployed; its full Cloudflare deployment run `49061953163` completed successfully, including endpoint checks, Lighthouse and signed release recording. Main Core CI passed after the merge.
+- **Next:** Reconcile #115 and #116 with current main, preserve their existing work, and do not bypass the required human browser/accessibility acceptance or production migration approval.
 
 ## Historical runner checkpoint
 
