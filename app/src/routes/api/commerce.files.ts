@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, getOrganizationMembership, json, sameOrigin } from "@/lib/accounts.server";
+import { withSignedInUser, withSameOriginUser, db, getOrganizationMembership, json, } from "@/lib/accounts.server";
 import { bindings } from "@/lib/bindings.server";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -29,106 +29,104 @@ export const Route = createFileRoute("/api/commerce/files")({
     handlers: {
       GET: async ({ request }) => {
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
-          const url = new URL(request.url);
-          const organizationId = url.searchParams.get("organizationId") || "";
-          const productId = Number(url.searchParams.get("productId"));
-          if (!organizationId || organizationId.length > 128 || !Number.isSafeInteger(productId) || productId <= 0) {
-            return json({ error: "Choose a valid product and workspace." }, 400);
-          }
-          if (!(await getOrganizationMembership(organizationId, user.id))) {
-            return json({ error: "You do not have access to this workspace." }, 403);
-          }
-          const row = await db().prepare(
-            "SELECT id,object_key,file_name,content_type,size_bytes FROM commerce_product_files WHERE organization_id=? AND product_id=?",
-          ).bind(organizationId, productId).first<ProductFileRow>();
-          if (!row) return json({ error: "No file is attached to this product." }, 404);
-          const bucket = bindings().STORAGE;
-          if (!bucket) return json({ error: "Private file storage is not configured." }, 503);
-          const object = await bucket.get(row.object_key);
-          if (!object) return json({ error: "The stored product file is unavailable." }, 404);
-          const safeName = row.file_name.replace(/[\r\n"]/g, "_");
-          return new Response(await object.arrayBuffer(), {
-            headers: {
-              "Content-Type": row.content_type,
-              "Content-Length": String(row.size_bytes),
-              "Content-Disposition": `attachment; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(row.file_name)}`,
-              "Cache-Control": "private, no-store",
-              "X-Content-Type-Options": "nosniff",
-            },
+          return await withSignedInUser(request, async (user) => {
+            const url = new URL(request.url);
+            const organizationId = url.searchParams.get("organizationId") || "";
+            const productId = Number(url.searchParams.get("productId"));
+            if (!organizationId || organizationId.length > 128 || !Number.isSafeInteger(productId) || productId <= 0) {
+              return json({ error: "Choose a valid product and workspace." }, 400);
+            }
+            if (!(await getOrganizationMembership(organizationId, user.id))) {
+              return json({ error: "You do not have access to this workspace." }, 403);
+            }
+            const row = await db().prepare(
+              "SELECT id,object_key,file_name,content_type,size_bytes FROM commerce_product_files WHERE organization_id=? AND product_id=?",
+            ).bind(organizationId, productId).first<ProductFileRow>();
+            if (!row) return json({ error: "No file is attached to this product." }, 404);
+            const bucket = bindings().STORAGE;
+            if (!bucket) return json({ error: "Private file storage is not configured." }, 503);
+            const object = await bucket.get(row.object_key);
+            if (!object) return json({ error: "The stored product file is unavailable." }, 404);
+            const safeName = row.file_name.replace(/[\r\n"]/g, "_");
+            return new Response(await object.arrayBuffer(), {
+              headers: {
+                "Content-Type": row.content_type,
+                "Content-Length": String(row.size_bytes),
+                "Content-Disposition": `attachment; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(row.file_name)}`,
+                "Cache-Control": "private, no-store",
+                "X-Content-Type-Options": "nosniff",
+              },
+          });
           });
         } catch {
           return json({ error: "The product file could not be retrieved." }, 503);
         }
       },
       POST: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
-          const organizationId = request.headers.get("x-core-organization") || "";
-          const productId = Number(request.headers.get("x-core-product"));
-          let fileName = request.headers.get("x-core-file-name") || "";
-          try { fileName = decodeURIComponent(fileName).trim(); } catch { return json({ error: "Use a valid file name." }, 400); }
-          const contentType = (request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
-          const contentLength = Number(request.headers.get("content-length"));
-          if (!organizationId || organizationId.length > 128 || !Number.isSafeInteger(productId) || productId <= 0) {
-            return json({ error: "Choose a valid product and workspace." }, 400);
-          }
-          if (!fileName || fileName.length > 180 || /[\r\n\\/]/.test(fileName)) {
-            return json({ error: "Use a valid file name of 180 characters or fewer." }, 400);
-          }
-          if (!allowedTypes.has(contentType)) return json({ error: "This file type is not supported." }, 415);
-          if (!Number.isSafeInteger(contentLength) || contentLength <= 0 || contentLength > MAX_FILE_BYTES) {
-            return json({ error: "Files must be between 1 byte and 25 MB." }, 413);
-          }
-          if (!request.body) return json({ error: "Choose a file to upload." }, 400);
-          if (!(await getOrganizationMembership(organizationId, user.id))) {
-            return json({ error: "You do not have access to this workspace." }, 403);
-          }
-          const workspace = await db().prepare(
-            "SELECT data_json FROM organization_workspaces WHERE organization_id=?",
-          ).bind(organizationId).first<{ data_json: string }>();
-          if (!workspace) return json({ error: "Workspace data was not found." }, 404);
-          let data: Record<string, unknown>;
-          try {
-            data = JSON.parse(workspace.data_json) as Record<string, unknown>;
-          } catch {
-            return json({ error: "Workspace data could not be read." }, 500);
-          }
-          const products = Array.isArray(data.digitalProducts) ? data.digitalProducts : [];
-          const productExists = products.some((item) =>
-            item && typeof item === "object" && Number((item as { id?: unknown }).id) === productId,
-          );
-          if (!productExists) return json({ error: "This product does not exist in the selected workspace." }, 404);
-          const bucket = bindings().STORAGE;
-          if (!bucket) return json({ error: "Private file storage is not configured." }, 503);
-
-          const previous = await db().prepare(
-            "SELECT object_key FROM commerce_product_files WHERE organization_id=? AND product_id=?",
-          ).bind(organizationId, productId).first<{ object_key: string }>();
-          const objectKey = `commerce/${organizationId}/${productId}/${crypto.randomUUID()}`;
-          const reader = request.body.getReader();
-          const chunks: Uint8Array[] = [];
-          let streamedBytes = 0;
-          while (true) {
-            const part = await reader.read();
-            if (part.done) break;
-            streamedBytes += part.value.byteLength;
-            if (streamedBytes > MAX_FILE_BYTES) {
-              await reader.cancel();
-              return json({ error: "Product files cannot exceed 25 MB." }, 413);
+          return await withSameOriginUser(request, async (user) => {
+            const organizationId = request.headers.get("x-core-organization") || "";
+            const productId = Number(request.headers.get("x-core-product"));
+            let fileName = request.headers.get("x-core-file-name") || "";
+            try { fileName = decodeURIComponent(fileName).trim(); } catch { return json({ error: "Use a valid file name." }, 400); }
+            const contentType = (request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+            const contentLength = Number(request.headers.get("content-length"));
+            if (!organizationId || organizationId.length > 128 || !Number.isSafeInteger(productId) || productId <= 0) {
+              return json({ error: "Choose a valid product and workspace." }, 400);
             }
-            chunks.push(part.value);
-          }
-          if (streamedBytes !== contentLength) return json({ error: "The uploaded file size did not match the request." }, 400);
-          const fileBytes = new Uint8Array(streamedBytes);
-          let offset = 0;
-          for (const chunk of chunks) { fileBytes.set(chunk, offset); offset += chunk.byteLength; }
-          await bucket.put(objectKey, fileBytes, {
-            httpMetadata: { contentType },
-            customMetadata: { organizationId, productId: String(productId), uploadedBy: user.id },
+            if (!fileName || fileName.length > 180 || /[\r\n\\/]/.test(fileName)) {
+              return json({ error: "Use a valid file name of 180 characters or fewer." }, 400);
+            }
+            if (!allowedTypes.has(contentType)) return json({ error: "This file type is not supported." }, 415);
+            if (!Number.isSafeInteger(contentLength) || contentLength <= 0 || contentLength > MAX_FILE_BYTES) {
+              return json({ error: "Files must be between 1 byte and 25 MB." }, 413);
+            }
+            if (!request.body) return json({ error: "Choose a file to upload." }, 400);
+            if (!(await getOrganizationMembership(organizationId, user.id))) {
+              return json({ error: "You do not have access to this workspace." }, 403);
+            }
+            const workspace = await db().prepare(
+              "SELECT data_json FROM organization_workspaces WHERE organization_id=?",
+            ).bind(organizationId).first<{ data_json: string }>();
+            if (!workspace) return json({ error: "Workspace data was not found." }, 404);
+            let data: Record<string, unknown>;
+            try {
+              data = JSON.parse(workspace.data_json) as Record<string, unknown>;
+            } catch {
+              return json({ error: "Workspace data could not be read." }, 500);
+            }
+            const products = Array.isArray(data.digitalProducts) ? data.digitalProducts : [];
+            const productExists = products.some((item) =>
+              item && typeof item === "object" && Number((item as { id?: unknown }).id) === productId,
+            );
+            if (!productExists) return json({ error: "This product does not exist in the selected workspace." }, 404);
+            const bucket = bindings().STORAGE;
+            if (!bucket) return json({ error: "Private file storage is not configured." }, 503);
+
+            const previous = await db().prepare(
+              "SELECT object_key FROM commerce_product_files WHERE organization_id=? AND product_id=?",
+            ).bind(organizationId, productId).first<{ object_key: string }>();
+            const objectKey = `commerce/${organizationId}/${productId}/${crypto.randomUUID()}`;
+            const reader = request.body.getReader();
+            const chunks: Uint8Array[] = [];
+            let streamedBytes = 0;
+            while (true) {
+              const part = await reader.read();
+              if (part.done) break;
+              streamedBytes += part.value.byteLength;
+              if (streamedBytes > MAX_FILE_BYTES) {
+                await reader.cancel();
+                return json({ error: "Product files cannot exceed 25 MB." }, 413);
+              }
+              chunks.push(part.value);
+            }
+            if (streamedBytes !== contentLength) return json({ error: "The uploaded file size did not match the request." }, 400);
+            const fileBytes = new Uint8Array(streamedBytes);
+            let offset = 0;
+            for (const chunk of chunks) { fileBytes.set(chunk, offset); offset += chunk.byteLength; }
+            await bucket.put(objectKey, fileBytes, {
+              httpMetadata: { contentType },
+              customMetadata: { organizationId, productId: String(productId), uploadedBy: user.id },
           });
           try {
             const fileId = `cpf_${crypto.randomUUID().replace(/-/g, "")}`;
@@ -141,6 +139,7 @@ export const Route = createFileRoute("/api/commerce/files")({
           }
           if (previous?.object_key) await bucket.delete(previous.object_key);
           return json({ file: { name: fileName, contentType, sizeBytes: contentLength } });
+          });
         } catch {
           return json({ error: "The product file could not be uploaded." }, 503);
         }
