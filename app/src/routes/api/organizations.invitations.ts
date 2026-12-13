@@ -32,7 +32,7 @@ export const Route = createFileRoute("/api/organizations/invitations")({
           ).bind(organizationId, Math.floor(Date.now() / 1000)).all<InvitationRow>();
           return json({ invitations: result.results || [] });
         } catch {
-          return json({ error: "Invitations could not be loaded." }, 503);
+          return serviceUnavailable("Invitations could not be loaded.");
         }
       },
       POST: async ({ request }) => {
@@ -92,7 +92,7 @@ export const Route = createFileRoute("/api/organizations/invitations")({
             emailSent,
           }, 201);
         } catch {
-          return json({ error: "Invitation could not be created." }, 503);
+          return serviceUnavailable("Invitation could not be created.");
         }
       },
       DELETE: async ({ request }) => {
@@ -116,7 +116,7 @@ export const Route = createFileRoute("/api/organizations/invitations")({
           ).bind(invitationId).run();
           return json({ ok: true });
         } catch {
-          return json({ error: "Invitation could not be revoked." }, 503);
+          return serviceUnavailable("Invitation could not be revoked.");
         }
       },
     },
