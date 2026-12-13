@@ -16,8 +16,10 @@ test("member role changes re-check actor permissions inside the atomic update", 
 });
 
 test("member removal re-checks actor permissions and target role in the delete statement", () => {
-  assert.match(route, /DELETE FROM organization_memberships WHERE organization_id=\? AND user_id=\? AND role!='owner'[\s\S]*?EXISTS \(SELECT 1 FROM organization_memberships actor/);
-  assert.match(route, /if \(!removed\.meta\.changes\)/);
+  assert.match(route, /DELETE FROM organization_memberships WHERE organization_id=\? AND user_id IN \(/);
+  assert.match(route, /targets\.role!='owner' AND \(\?='owner' OR targets\.role='member'\)\)=\?/);
+  assert.match(route, /EXISTS \(SELECT 1 FROM organization_memberships actor/);
+  assert.match(route, /if \(removed\.meta\.changes !== userIds\.length\)/);
 });
 
 test("the owner cannot be demoted or removed and admins cannot manage other admins", () => {
