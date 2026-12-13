@@ -3,6 +3,7 @@
 import type { ComponentProps } from 'react'
 import { Field } from '@base-ui/react/field'
 import { FieldFrame, type FieldPresentationProps } from '../field-frame.tsx'
+import { cx } from '../../utils/cx.ts'
 
 /**
  * Textarea — a multi-line labelled field on Base UI `Field`. Shares the
@@ -52,7 +53,7 @@ export function Textarea({
     >
       <Field.Control
         render={render ?? <textarea rows={rows} />}
-        className={['q-field-input q-field-input-multiline', inputClassName].filter(Boolean).join(' ')}
+        className={cx('q-field-input q-field-input-multiline', inputClassName)}
         aria-invalid={invalid || undefined}
         {...(controlProps as unknown as ComponentProps<typeof Field.Control>)}
       />
