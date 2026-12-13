@@ -1,5 +1,5 @@
 import type { GenerationInput, JobEntry } from '@higgsfield/fnf'
-import { ApiJobError, buildRegistry, buildWireParams } from '@higgsfield/fnf'
+import { ApiJobError, buildRegistry, buildWireParams, toApiJobErrorJSON } from '@higgsfield/fnf'
 import { useMemo } from 'react'
 import { useFnfJobs } from './provider'
 
@@ -28,9 +28,7 @@ export function getWirePreview(input: GenerationInput, jobs: readonly JobEntry[]
     }
   }
   catch (err) {
-    if (err instanceof ApiJobError)
-      return { ok: false, error: err.toJSON() }
-    return { ok: false, error: { code: 'unexpected', message: err instanceof Error ? err.message : String(err) } }
+    return { ok: false, error: toApiJobErrorJSON(err) }
   }
 }
 

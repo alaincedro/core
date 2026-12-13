@@ -3,7 +3,7 @@ import type { ApiJobErrorJSON } from '../errors'
 import type { JobResponse } from '../spec'
 import type { Generation, GenerationInput } from '../types'
 import type { GenerationContext } from './context'
-import { ApiJobError, ConfirmationRejectedError, UnknownSubmitResponseError } from '../errors'
+import { ApiJobError, ConfirmationRejectedError, toApiJobErrorJSON, UnknownSubmitResponseError } from '../errors'
 import { observeAsync } from '../observability'
 import { buildWireParams, parseGeneration } from '../spec'
 import { entryFor } from './context'
@@ -101,9 +101,7 @@ export async function safeSubmit(ctx: GenerationContext, input: GenerationInput)
     }
   }
   catch (err) {
-    if (err instanceof ApiJobError)
-      return { ok: false, error: err.toJSON() }
-    return { ok: false, error: { code: 'unexpected', message: err instanceof Error ? err.message : String(err) } }
+    return { ok: false, error: toApiJobErrorJSON(err) }
   }
 }
 

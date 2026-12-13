@@ -8,6 +8,7 @@ import {
   BillingError,
   errorFromJSON,
   errorFromResponse,
+  toApiJobErrorJSON,
   GraceDailyLimitError,
   IpCheckRateLimitError,
   IpDetectedError,
@@ -364,5 +365,24 @@ describe('.is() type-guard sugar', () => {
     expect(OutOfCreditsError.is(new Error('x'))).toBe(false)
     expect(OutOfCreditsError.is(oc.toJSON())).toBe(false) // serialized form is not an instance
     expect(ApiJobError.is(undefined)).toBe(false)
+  })
+})
+
+
+describe('toApiJobErrorJSON', () => {
+  it('preserves typed API job errors', () => {
+    const error = new ApiJobError('invalid_input', 'Invalid input', { status: 422, data: { field: 'prompt' } })
+    expect(toApiJobErrorJSON(error)).toEqual(error.toJSON())
+  })
+
+  it('normalizes ordinary and non-Error throws', () => {
+    expect(toApiJobErrorJSON(new Error('Unexpected failure'))).toEqual({
+      code: 'unexpected',
+      message: 'Unexpected failure',
+    })
+    expect(toApiJobErrorJSON('plain rejection')).toEqual({
+      code: 'unexpected',
+      message: 'plain rejection',
+    })
   })
 })
