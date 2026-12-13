@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, json, randomToken, readJson, sameOrigin, sendAccountEmail, sha256 } from "@/lib/accounts.server";
+import { currentUser, db, getOrganizationMembership, isValidEmail, json, normalizeEmail, randomToken, readJson, sameOrigin, sendAccountEmail, sha256 } from "@/lib/accounts.server";
 
-type MembershipRow = { role: "owner" | "admin" | "member" };
 type InvitationRow = {
   id: string;
   email: string;
@@ -45,7 +44,7 @@ export const Route = createFileRoute("/api/organizations/invitations")({
           if (!user) return json({ error: "Sign in required." }, 401);
           const body = await readJson(request, 4_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
-          const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+          const email = normalizeEmail(body?.email);
           const role = body?.role === "admin" ? "admin" : body?.role === "member" ? "member" : "";
           if (!organizationId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || !role) {
             return json({ error: "Enter a valid email address and invitation role." }, 400);
