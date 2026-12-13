@@ -2,6 +2,7 @@
 
 import type { ComponentProps, KeyboardEvent, PointerEvent as ReactPointerEvent, Ref } from 'react'
 import { useCallback, useRef, useState } from 'react'
+import { mergeRefs } from '../utils/merge-refs.ts'
 import { cx } from '../utils/cx.ts'
 
 /**
@@ -81,16 +82,6 @@ export type SliderProps = SteppedSliderProps | ContinuousSliderProps
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
 
 // Fan a single node out to several refs (internal measuring ref + caller ref).
-function mergeRefs<T>(...refs: (Ref<T> | undefined)[]) {
-  return (node: T | null) => {
-    for (const ref of refs) {
-      if (typeof ref === 'function')
-        ref(node)
-      else if (ref)
-        (ref as { current: T | null }).current = node
-    }
-  }
-}
 
 export function Slider(rawProps: SliderProps) {
   const {

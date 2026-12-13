@@ -1,11 +1,12 @@
 'use client'
 
-import type { ComponentProps, ReactNode, Ref } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { IconChevronLeftMediumOutlined as ChevronLeftIcon } from '@higgsfield-ai/icons/IconChevronLeftMediumOutlined'
 import { IconMagnifyingGlass2Outlined as SearchIcon } from '@higgsfield-ai/icons/IconMagnifyingGlass2Outlined'
 import { Children, isValidElement, useRef } from 'react'
 import { Dialog as Primitive } from '@base-ui/react/dialog'
 import type { ClassValue } from '../utils/cx.ts'
+import { mergeRefs } from '../utils/merge-refs.ts'
 import { cx } from '../utils/cx.ts'
 import { CloseIcon, closeButton } from '../close-button/index.ts'
 import { Icon } from '../icon/index.ts'
@@ -67,16 +68,6 @@ export function modal(options: ModalOptions = {}, ...extra: ClassValue[]): strin
 }
 
 /** Populate every ref in `refs` with the same node (object or callback refs). */
-function mergeRefs<T>(...refs: (Ref<T> | undefined)[]) {
-  return (node: T | null) => {
-    for (const ref of refs) {
-      if (typeof ref === 'function')
-        ref(node)
-      else if (ref)
-        (ref as { current: T | null }).current = node
-    }
-  }
-}
 
 /* ── Passthrough parts (Base UI owns behavior; quanta only names them). ─────── */
 const Root = Primitive.Root
