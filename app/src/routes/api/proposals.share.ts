@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   consumeRateLimit,
   currentUser,
+  requireSameOriginUser,
   requireOrganizationAccess,
   db,
   json,
@@ -222,10 +223,9 @@ export const Route = createFileRoute("/api/proposals/share")({
         }
       },
       DELETE: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+          const user = await requireSameOriginUser(request);
+          if (user instanceof Response) return user;
           const body = await readJson(request, 4_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const proposalId = Number(body?.proposalId);
