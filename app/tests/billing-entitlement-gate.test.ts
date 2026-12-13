@@ -34,7 +34,9 @@ test("account page refreshes its displayed plan from authoritative billing statu
 test("paid access is derived from any active or trialing Pro subscription", () => {
   assert.match(entitlementPolicy, /active_pro\.status IN \('active', 'trialing'\)/);
   assert.match(accounts, /\$\{EFFECTIVE_PLAN_SQL\} AS plan/);
-  assert.doesNotMatch(accounts, /SELECT u\.id, u\.email, u\.plan, u\.email_verified/);
+  const currentUserSource = accounts.slice(accounts.indexOf("export async function currentUser"), accounts.indexOf("type AuthenticatedUser"));
+  assert.match(currentUserSource, /\$\{EFFECTIVE_PLAN_SQL\} AS plan/);
+  assert.doesNotMatch(currentUserSource, /u\.plan/);
   assert.match(processor, /WHERE user_id=\? AND plan='pro' AND status IN \('active','trialing'\)/);
   assert.match(processor, /\.bind\(userId, userId\)/);
 });
