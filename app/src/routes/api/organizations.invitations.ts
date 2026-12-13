@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, getOrganizationMembership, isValidEmail, json, normalizeEmail, randomToken, readJson, sameOrigin, sendAccountEmail, sha256 } from "@/lib/accounts.server";
+import { currentUser, db, getOrganizationAccess, getOrganizationMembership, isValidEmail, json, normalizeEmail, randomToken, readJson, sameOrigin, sendAccountEmail, sha256 } from "@/lib/accounts.server";
 
 type InvitationRow = {
   id: string;
@@ -19,14 +19,16 @@ export const Route = createFileRoute("/api/organizations/invitations")({
     handlers: {
       GET: async ({ request }) => {
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
-          const organizationId = new URL(request.url).searchParams.get("organizationId");
-          if (!organizationId) return json({ error: "Organization is required." }, 400);
-          const membership = await getOrganizationMembership(organizationId, user.id);
-          if (!membership || !["owner", "admin"].includes(membership.role)) {
+          const access = await getOrganizationAccess(request, new URL(request.url).searchParams.get("organizationId"));
+          if (!access.ok) {
+            if (access.reason === "unauthenticated") return json({ error: "Sign in required." }, 401);
+            if (access.reason === "organization_required") return json({ error: "Organization is required." }, 400);
             return json({ error: "Only organization owners and admins can manage invitations." }, 403);
           }
+          if (!["owner", "admin"].includes(access.membership.role)) {
+            return json({ error: "Only organization owners and admins can manage invitations." }, 403);
+          }
+          const organizationId = new URL(request.url).searchParams.get("organizationId")!;
           const result = await db().prepare(
             "SELECT id,email,role,expires_at,created_at FROM organization_invitations WHERE organization_id=? AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at>? ORDER BY created_at DESC",
           ).bind(organizationId, Math.floor(Date.now() / 1000)).all<InvitationRow>();
