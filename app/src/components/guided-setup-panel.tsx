@@ -402,7 +402,7 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
 
           {!isReview && currentQuestion && (
             <fieldset className="mt-6 max-w-2xl min-w-0 border-0 p-0" aria-describedby={scope + "-guided-setup-question-help"}>
-              <legend className="text-base font-semibold">{currentQuestion.title}</legend>
+              <legend className="text-base font-semibold" aria-live="polite" aria-atomic="true">{currentQuestion.title}</legend>
               <p id={scope + "-guided-setup-question-help"} className="mt-2 text-sm leading-6 text-[#62635F]">{currentQuestion.help}</p>
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 {currentQuestion.options.map((option) => (
@@ -465,6 +465,7 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
                         key={decision}
                         type="button"
                         aria-label={`${decision} recommendation: ${item.title}`}
+                        aria-pressed={progress.decisions[item.key] === decision}
                         disabled={saving || progress.decisions[item.key] === decision}
                         onClick={() => {
                           const next = { ...progress, decisions: { ...progress.decisions, [item.key]: decision } };
