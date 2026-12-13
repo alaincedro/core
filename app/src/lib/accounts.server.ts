@@ -223,6 +223,18 @@ export async function currentUser(request: Request) {
   return user || null;
 }
 
+/** Resolve a signed-in user or return the standard authentication response. */
+export async function requireSignedInUser(request: Request) {
+  const user = await currentUser(request);
+  return user || json({ error: "Sign in required." }, 401);
+}
+
+/** Enforce same-origin writes and a signed-in user using one shared guard. */
+export async function requireSameOriginUser(request: Request) {
+  if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
+  return requireSignedInUser(request);
+}
+
 export async function getOrganizationMembership(
   organizationId: string,
   userId: string,
