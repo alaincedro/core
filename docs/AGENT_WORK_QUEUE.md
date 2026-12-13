@@ -6,19 +6,17 @@
 
 ## Current engineering PRs — verified 13 December 2026
 
-- **#115** Lead Pipeline table and reusable data table — open; automated CI passed; browser acceptance remains.
-- **#116** Persisted Guided Setup for workspaces and Black Admin — open; automated CI passed; configuration inventory and browser acceptance remain; production migration not applied.
-- **#117** Landing page and refresh-safe workspace navigation — merged.
-- **#151** Handoff and work-queue reconciliation — merged.
+- **#117** Public landing-page and refresh-safe navigation changes — merged.
+- **#151, #154, #156** Handoff/queue reconciliation, product specifications and BIG C planner output — merged.
 - **#153** Shared API authentication and organization request parsing — merged; Core CI and duplicate-code validation passed.
-- **#154** Handoff update after API deduplication — merged.
-- **#155** Exclude test-only changes from production deployment triggers — merged; Core CI and public-site validation passed.
-- **#156** CORE product specifications and BIG C planner output — merged; Core CI passed.
-- **#157** My Day highest-priority queue navigation — merged; Core CI and public-site validation passed; production deployment succeeded.
-- **#114, #118, #119 and #152** closed without merging; their relevant work was superseded or deliberately rejected.
+- **#155** Exclude test-only changes from production deployment triggers while retaining application/workflow triggers — merged.
+- **#157** My Day priority queue navigation — merged; Core CI, public-site validation and production deployment passed.
+- **#159** Table-first Lead Pipeline and reusable data table — merged as `1e6c953d37cce8f5bb4fed040d81019f706eb2dc`; Core CI, duplicate-code gate, public-site validation and Cloudflare production deployment all passed.
+- **#162** Persisted Guided Setup for workspace users and Black Admin — open. Public-site validation and duplicate-code scan passed; Core CI is still running. Migration 0021 is not applied to production; manual browser/accessibility acceptance remains.
+- **#114, #115, #116, #118, #119, #152, #160, #161** closed without merging. Relevant work was superseded by fresh-base PRs or deliberately rejected.
 - **#123, #124 and #150** closed without merging.
 
-The duplicate-code gate remains strict: zero new clones, no broad exclusions. Its 23 baseline matches were reviewed as generated Quanta tokens/theme CSS, declarative font-face registrations and required licence text. Preserve these files and keep the new-clone gate enabled.
+The duplicate-code gate remains strict: zero new clones, no broad exclusions. Its 23 baseline matches were reviewed as generated Quanta token/theme CSS, declarative font-face registrations and required licence text. Preserve these files and keep the new-clone gate enabled.
 
 ## Automatic continuation agent
 
@@ -70,20 +68,21 @@ The COO coordinates this queue, roadmap, deadlines and dependencies. Specialist 
 The 10 December audit found that feature completeness was prioritized over coherent product experience. The council charter, audit and working experience blueprint are saved in `DESIGN_COUNCIL_CHARTER.md`, `DESIGN_FAILURE_AUDIT.md` and `EXPERIENCE_BLUEPRINT.md`. The workspace has nine equal navigation destinations, an un-guided zero-state, generic positioning, 17 unique hard-coded color literals in the main workspace route and a 2,213-line route component combining application logic and presentation. White/30, white/35 and white/40 text opacity classes calculate to 2.63:1, 3.16:1 and 3.79:1 against the main workspace background, below the 4.5:1 small-text target. The strongest project-scope/time/cost/profit workflow is not the primary product story. Full details and evidence are in `DESIGN_FAILURE_AUDIT.md`.
 
 
-## Commercial packaging — active within PR #117
+## Commercial packaging — merged in PR #117
 
 - Public pricing presents the current Free and Pro path plus clearly non-purchasable Enterprise and Business roadmap previews.
 - Proposed USD/RWF prices, annual savings, trial and founding-customer offer are internal hypotheses only; none may be published or charged before entitlement, customer-validation and provider gates pass.
 - Pro's final entitlement matrix remains a release blocker. Current verified-account cloud access is not Pro-exclusive.
-- Current branch: `feat/landing-refresh-final`; PR #117. Do not create a competing pricing branch or duplicate landing-page implementation.
+- PR #117 is merged and deployed. Do not create a competing pricing branch or duplicate landing-page implementation.
 
 ## Active queue
 
 | Priority | Accountable role | Next action | Acceptance evidence | Status |
 |---|---|---|---|---|
-| P0 | Product + Engineering | Build Guided Setup for Platform Setup and Personal Onboarding (`docs/product/GUIDED_SETUP_SPEC.md`) | Adaptive role-aware questions; assess existing configuration; explain recommendations and impacts; require explicit approval; enforce essential steps; save progress; isolate personal onboarding per user/organisation; record decisions; show application and human-action status; respect permissions | In progress — PR #116 open; full CI passed; configuration inventory and browser acceptance remain; production migration not applied |
-| P1 | Product Design + Frontend + Backend + QA | Build reusable information-dense workspace views (`docs/product/INFORMATION_DENSE_WORKSPACE_SPEC.md`) | Overview and data modes; searchable/filterable/sortable tables; personal/shared saved views; column and density preferences; contextual record panel; server-enforced access; bounded large-data loading; accessible mobile alternative; audited guarded bulk/inline actions | In progress — PR #115 Leads pilot open; full CI passed; browser acceptance required before expansion |
-| P1 | Product + Design + Engineering | Apply the cross-category benchmark in `docs/product/COMPETITIVE_PRODUCT_BENCHMARK.md` to the CORE experience roadmap | Curated workflow starters; role-relevant views; stronger first-value journey; safe automation foundations; preserve canonical records, permissions and trust boundaries; validate with users before expansion | Open — benchmark documented; implementation sequenced after Guided Setup foundations |
+| P0 | Product + Engineering | Complete Guided Setup for Platform Setup and Personal Onboarding (`docs/product/GUIDED_SETUP_SPEC.md`) | Adaptive role-aware questions; assess existing configuration; explain recommendations and impacts; explicit decisions; enforce permissions; persist progress per user/organisation; atomic audit history; migration safety; accessibility | In progress — PR #162 open; public-site build, route validation and duplicate scan passed; Core CI running; migration not applied; manual browser acceptance remains |
+| P1 | Product Design + Frontend + Backend + QA | Expand reusable information-dense workspace views (`docs/product/INFORMATION_DENSE_WORKSPACE_SPEC.md`) | Overview and data modes; searchable/filterable/sortable tables; personal/shared saved views; contextual record panels; server-enforced access; bounded large-data loading; accessible mobile alternative; audited guarded bulk/inline actions | Leads pilot merged in PR #159 and deployed; manual keyboard, screen-reader and responsive acceptance remains; expand only after pilot review |
+| P1 | Product + Design + Engineering | Apply the cross-category benchmark in `docs/product/COMPETITIVE_PRODUCT_BENCHMARK.md` to the CORE experience roadmap | Curated workflow starters; role-relevant views; stronger first-value journey; safe automation foundations; preserve canonical records, permissions and trust boundaries; validate with users before expansion | Open — benchmark documented; sequence after Guided Setup foundations and Leads pilot acceptance |
+
 
 | P0 | COO + ChatGPT project assistant | Maintain the in-chat BIG C operating profile, task queue, handoff and evidence-based task continuation | Each task has a clear owner, acceptance criteria, branch/PR, tests and truthful release status; no work claimed outside the active conversation | Active — external runner and scheduled coordinator removed on 13 Dec 2026; MAIL C and planning/policy capabilities retained |
 | P0 | COO | Maintain one roadmap, dependencies, task owners and decision register | Every major task has one owner, due date/timebox, dependency, acceptance test and status | Active — initial integration complete |

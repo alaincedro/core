@@ -2,20 +2,19 @@
 
 This section supersedes conflicting status statements in older historical snapshots below. Live GitHub state is authoritative.
 
-- **Default branch:** `main`; latest verified HEAD `152da5559ab038a115710d149489d1e77501c549`.
+- **Default branch:** `main`; latest verified HEAD `1e6c953d37cce8f5bb4fed040d81019f706eb2dc`.
 - **PR #153:** merged as `088a2e3d4668c9c608f19244799584fb355bb76c`. Shared callback-based authentication guards and organization request parsing replaced repeated API-handler boilerplate. Core CI and public-site validation passed, including the duplicate-code gate.
 - **PR #154:** merged; handoff and work-queue state reconciled.
 - **PR #155:** merged as `1ab47984a24bdcbf265a96ce929d7d552149cfef`. Production deployment trigger excludes test-only changes while retaining application and deployment-workflow triggers.
-- **PR #156:** merged as `152da5559ab038a115710d149489d1e77501c549`. Added Guided Setup and information-dense workspace specifications, competitive benchmark, browser acceptance checklist, current work-queue state and bounded BIG C planner output. Core CI passed.
-- **PR #157:** merged as `2e8d014170d262e68e861e2b3577d9b7e3565d81`. My Day now includes lead follow-ups in the ordered action queue and routes shortcuts to the first visible priority. Core CI and public-site validation passed.
-- **Production deployment:** run `49061953163` completed successfully for app commit `2e8d014`; build, performance budget, migration safety, D1 restore point, Worker deployment, endpoint checks, Lighthouse and signed release recording all passed. Main Core CI run `49062085065` passed for the latest main state.
-- **Other merged work:** #117 landing-page/refresh changes; #151 queue/handoff reconciliation.
-- **Open implementation PRs:** #115 Lead Pipeline table and #116 Guided Setup. Both have passing automated CI on their recorded heads, but manual browser, keyboard, screen-reader and responsive acceptance remains outstanding. PR #116 migration `0021_guided_setup.sql` has not been applied to production.
-- **Closed without merging:** #114 (superseded by #156), #118 (superseded by #155), #119 (superseded by #157), #152 (broad duplicate-scan exclusions rejected), #123, #124 and #150.
+- **PR #156:** merged as `152da5559ab038a115710d149489d1e77501c549`. Added Guided Setup and information-dense workspace specifications, competitive benchmark, browser acceptance checklist, queue state and bounded BIG C planner output.
+- **PR #157:** merged as `2e8d014170d262e68e861e2b3577d9b7e3565d81`. My Day includes lead follow-ups in its ordered action queue and routes shortcuts to the first visible priority.
+- **PR #159:** merged as `1e6c953d37cce8f5bb4fed040d81019f706eb2dc`. Added a reusable searchable, sortable, paginated and CSV-exportable data table with scoped preferences, plus the Leads Table/Cards switch. Core CI, public-site validation, duplicate-code gate and Cloudflare deployment run `49062616498` all passed. Main Core CI passed.
+- **PR #162:** fresh-base Guided Setup implementation for workspace users and Black Admin. Public-site validation and duplicate-code scan passed; Core CI is running. The route enforces same-origin writes, signed-in user and workspace membership, verified Black Admin access, strict state/decision validation and optimistic version checks. Progress and event writes are batched. Migration `0021_guided_setup.sql` is not applied to production.
+- **Closed/superseded PRs:** #114, #115, #116, #118, #119, #152, #160 and #161. #123, #124 and #150 remain closed without merging. Do not reopen stale feature branches; use the current-main replacement PRs.
 - **Disputed files:** all seven files previously listed as accidental additions remain in `main`. `website-submission.ts` depends on exports in `accounts.server.ts`; do not roll back these files without a fresh dependency and regression analysis.
 - **Duplicate-code audit:** PR #153's scan reported 23 baseline matches (0.6%) and zero new clones. They are generated Quanta token/theme CSS, distinct font-face subset/weight declarations and bundled OFL licence text—not duplicated application logic. Preserve these assets and licence notices. Keep the existing jscpd gate at zero allowed new clones; do not weaken thresholds or add broad exclusions.
-- **Production visual acceptance:** independent browser review of desktop/mobile, keyboard navigation and screen-reader behavior remains outstanding. Successful deployment and endpoint checks do not replace that acceptance.
-- **Next task:** reconcile #115 and #116 against current main without overwriting intervening work; keep their human acceptance and production migration gates intact. Then continue the source-level public-site and duplicate-code audit.
+- **Production visual acceptance:** independent browser review of desktop/mobile, keyboard navigation and screen-reader behavior remains outstanding, including the new Leads table pilot. Successful deployment and endpoint checks do not replace this acceptance.
+- **Next task:** complete PR #162 Core CI and migration review; keep migration 0021 and Guided Setup rollout behind browser/accessibility acceptance. Then continue the manual public-site UX and duplicate-code audit.
 
 # BIG C — Live Project Handoff
 
@@ -35,8 +34,8 @@ This section supersedes conflicting status statements in older historical snapsh
 - **External BIG C execution:** Paused. The GitHub Actions autonomous runner and scheduled checkpoint coordinator were removed from `main` on 13 December 2026. Do not re-enable them unless explicitly requested.
 - **Capabilities retained:** BIG C's in-chat project-management profile, queue, roadmap, handoff, planning/policy scripts, tests and MAIL C reporting remain available.
 - **Important limitation:** No work continues in the background after the active ChatGPT conversation ends, and BIG C cannot create or transfer ChatGPT conversations.
-- **Open implementation PRs:** #115 (Lead Pipeline table) and #116 (Guided Setup). Both have passing automated CI on their recorded heads, but neither is merged or deployed. Browser/accessibility acceptance remains outstanding; PR #116's migration 0021 is not applied to production.
-- **Recently merged:** #117 landing page, #153 shared API auth/request helpers, #154 handoff update, #155 deployment trigger policy, #156 product specifications/planner output, and #157 My Day priority queue.
+- **Open implementation PR:** #162 (Guided Setup) is under validation on current main. Public-site validation passed; Core CI is running. Migration 0021 is not applied to production; browser/accessibility acceptance remains outstanding. The Leads pilot is merged in #159 and deployed; manual browser/accessibility acceptance remains outstanding.
+- **Recently merged:** #117 landing page, #153 shared API auth/request helpers, #154 handoff update, #155 deployment triggers, #159 Leads table piloter policy, #156 product specifications/planner output, and #157 My Day priority queue.
 - **Recently closed as superseded or rejected:** #114, #118, #119 and #152. The earlier #123, #124 and #150 attempts also remain closed without merging.
 - **Current production app:** PR #157's app commit `2e8d014` is deployed; its full Cloudflare deployment run `49061953163` completed successfully, including endpoint checks, Lighthouse and signed release recording. Main Core CI passed after the merge.
 - **Next:** Reconcile #115 and #116 with current main, preserve their existing work, and do not bypass the required human browser/accessibility acceptance or production migration approval.
