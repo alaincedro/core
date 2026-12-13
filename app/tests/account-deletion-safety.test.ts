@@ -10,6 +10,10 @@ const migration = readFileSync(
   new URL("../migrations/0020_invitation_issuer_set_null.sql", import.meta.url),
   "utf8",
 );
+const accounts = readFileSync(
+  new URL("../src/lib/accounts.server.ts", import.meta.url),
+  "utf8",
+);
 
 test("account deletion blocks owned organizations and shared personal workspaces, not historical invitations", () => {
   assert.match(route, /organizations WHERE created_by=\? AND is_personal=0/);
@@ -56,6 +60,8 @@ test("account deletion removes an unshared personal organization before deleting
 });
 
 test("account deletion keeps same-origin and explicit confirmation safeguards", () => {
-  assert.match(route, /if \(!sameOrigin\(request\)\)/);
+  assert.match(route, /withSameOriginUser\(request\)/);
+  assert.match(accounts, /export async function withSameOriginUser[\s\S]*?if \(!sameOrigin\(request\)\)/);
+  assert.match(accounts, /export async function withSignedInUser[\s\S]*?currentUser\(request\)/);
   assert.match(route, /body\?\.confirm !== "DELETE"/);
 });
