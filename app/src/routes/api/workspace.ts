@@ -18,11 +18,11 @@ export const Route = createFileRoute("/api/workspace")({
           const database = db();
           const row = organizationId
             ? await database
-                .prepare("SELECT u.id AS user_id, u.email, ${EFFECTIVE_PLAN_SQL} AS plan, u.email_verified, w.data_json, w.updated_at, w.version, m.user_id AS member_user_id FROM sessions s JOIN users u ON u.id=s.user_id LEFT JOIN organization_memberships m ON m.organization_id=? AND m.user_id=u.id LEFT JOIN organization_workspaces w ON w.organization_id=m.organization_id WHERE s.token_hash=? AND s.expires_at>? AND u.plan!='demo' AND u.email_verified=1")
+                .prepare(`SELECT u.id AS user_id, u.email, ${EFFECTIVE_PLAN_SQL} AS plan, u.email_verified, w.data_json, w.updated_at, w.version, m.user_id AS member_user_id FROM sessions s JOIN users u ON u.id=s.user_id LEFT JOIN organization_memberships m ON m.organization_id=? AND m.user_id=u.id LEFT JOIN organization_workspaces w ON w.organization_id=m.organization_id WHERE s.token_hash=? AND s.expires_at>? AND u.plan!='demo' AND u.email_verified=1`)
                 .bind(organizationId, tokenHash, now)
                 .first<{ user_id: string; email: string; plan: string; email_verified: number; data_json: string | null; updated_at: string | null; version: number | null; member_user_id: string | null }>()
             : await database
-                .prepare("SELECT u.id AS user_id, u.email, ${EFFECTIVE_PLAN_SQL} AS plan, u.email_verified, w.data_json, w.updated_at, w.version FROM sessions s JOIN users u ON u.id=s.user_id LEFT JOIN workspaces w ON w.user_id=u.id WHERE s.token_hash=? AND s.expires_at>? AND u.plan!='demo' AND u.email_verified=1")
+                .prepare(`SELECT u.id AS user_id, u.email, ${EFFECTIVE_PLAN_SQL} AS plan, u.email_verified, w.data_json, w.updated_at, w.version FROM sessions s JOIN users u ON u.id=s.user_id LEFT JOIN workspaces w ON w.user_id=u.id WHERE s.token_hash=? AND s.expires_at>? AND u.plan!='demo' AND u.email_verified=1`)
                 .bind(tokenHash, now)
                 .first<{ user_id: string; email: string; plan: string; email_verified: number; data_json: string | null; updated_at: string | null; version: number | null }>();
           if (!row) return json({ error: "Sign in required." }, 401);
