@@ -1,4 +1,6 @@
 import { db } from "@/lib/accounts.server";
+import { bindings } from "@/lib/bindings.server";
+import { isConfiguredProPrice } from "@/lib/plan-entitlements";
 
 export type PaddleEvent = {
   event_id?: string;
@@ -79,9 +81,20 @@ async function processPaddleEvent(database: Database, event: PaddleEvent) {
     return;
   }
 
-  const plan = event.data.custom_data?.plan === "pro" || prior?.plan === "pro" ? "pro" : "free";
   const status = event.data.status || "unknown";
   const priceId = event.data.items?.[0]?.price?.id || null;
+  const env = bindings() as ReturnType<typeof bindings> & {
+    PADDLE_PRICE_PRO_MONTHLY?: string;
+    PADDLE_PRICE_PRO_YEARLY?: string;
+  };
+  const hasConfiguredProPrices = Boolean(env.PADDLE_PRICE_PRO_MONTHLY || env.PADDLE_PRICE_PRO_YEARLY);
+  const plan = hasConfiguredProPrices
+    ? isConfiguredProPrice(priceId, env.PADDLE_PRICE_PRO_MONTHLY, env.PADDLE_PRICE_PRO_YEARLY)
+      ? "pro"
+      : priceId
+        ? "free"
+        : prior?.plan === "pro" ? "pro" : "free"
+    : prior?.plan === "pro" ? "pro" : "free";
   const periodEnd = event.data.current_billing_period?.ends_at || null;
 
   await database.batch([
