@@ -8,6 +8,7 @@ import { Dialog as Primitive } from '@base-ui/react/dialog'
 import type { ClassValue } from '../utils/cx.ts'
 import { mergeRefs } from '../utils/merge-refs.ts'
 import { cx } from '../utils/cx.ts'
+import { createPrimitiveCloseButton, createStyledPart } from '../utils/styled-part.tsx'
 import { closeButton } from '../close-button/index.ts'
 import { Icon } from '../icon/index.ts'
 
