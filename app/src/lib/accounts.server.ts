@@ -223,6 +223,28 @@ export async function currentUser(request: Request) {
   return user || null;
 }
 
+type AuthenticatedUser = NonNullable<Awaited<ReturnType<typeof currentUser>>>;
+type AuthenticatedHandler<T> = (user: AuthenticatedUser) => Promise<T> | T;
+
+/** Run a route handler only after resolving its signed-in user. */
+export async function withSignedInUser<T>(
+  request: Request,
+  handler: AuthenticatedHandler<T>,
+): Promise<T | Response> {
+  const user = await currentUser(request);
+  if (!user) return json({ error: "Sign in required." }, 401);
+  return handler(user);
+}
+
+/** Run a write handler only after enforcing same-origin and authentication. */
+export async function withSameOriginUser<T>(
+  request: Request,
+  handler: AuthenticatedHandler<T>,
+): Promise<T | Response> {
+  if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
+  return withSignedInUser(request, handler);
+}
+
 export async function getOrganizationMembership(
   organizationId: string,
   userId: string,
