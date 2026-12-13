@@ -50,7 +50,7 @@ test("bulk team removal is scoped to the organization and protects owners and th
   assert.match(route, /body\?\.userIds/);
   assert.match(route, /userIds\.includes\(user\.id\)/);
   assert.match(route, /target\.role === "owner"/);
-  assert.match(route, /actor\.role === "owner" OR organization_memberships\.role='member'/);
+  assert.match(route, /actor.role='owner' OR organization_memberships.role='member'/);
 });
 
 test("bulk proposal deletion revokes outstanding share links and product deletion cleans private files", () => {
