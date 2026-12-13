@@ -1,9 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { consumeRateLimit, db, json, readJson, sha256 } from "@/lib/accounts.server";
-import { parseWebsiteSubmission } from "@/lib/website-submission";
+import { normalizeWebsiteDomain, parseWebsiteSubmission } from "@/lib/website-submission";
 
-const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-const normalizeDomain = (value: string) => value.toLowerCase().replace(/^www\./, "");
 
 export const Route = createFileRoute("/api/website/v1/submissions")({
   server: {
@@ -20,6 +18,7 @@ export const Route = createFileRoute("/api/website/v1/submissions")({
           if (!key || !key.is_active || !key.verified_at) return json({ error: "This API credential is invalid, revoked or inactive." }, 401);
           if (!(await consumeRateLimit(request, "website-api:" + key.id, 60))) return json({ error: "API rate limit reached. Retry later." }, 429);
           const body = await readJson(request, 8_000);
+          const idempotencyKey = request.headers.get("idempotency-key") || "";
           const parsed = parseWebsiteSubmission(
             body,
             idempotencyKey,
@@ -30,7 +29,7 @@ export const Route = createFileRoute("/api/website/v1/submissions")({
           if (sourceUrl) {
             try {
               const parsed = new URL(sourceUrl);
-              if (!["https:", "http:"].includes(parsed.protocol) || normalizeDomain(parsed.hostname) !== normalizeDomain(key.website_domain)) {
+              if (!["https:", "http:"].includes(parsed.protocol) || normalizeWebsiteDomain(parsed.hostname) !== normalizeWebsiteDomain(key.website_domain)) {
                 return json({ error: "The source page must belong to the connected website." }, 400);
               }
             } catch { return json({ error: "Enter a valid source page URL." }, 400); }
