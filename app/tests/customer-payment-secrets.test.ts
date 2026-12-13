@@ -78,7 +78,7 @@ test("customer payment secret encryption uses a fresh IV and detects ciphertext 
 
   const tampered = {
     ...first,
-    ciphertext: `${first.ciphertext.slice(0, -4)}AAAA`,
+    ciphertext: `${first.ciphertext[0] === "A" ? "B" : "A"}${first.ciphertext.slice(1)}`,
   };
   await assert.rejects(() => decryptCustomerPaymentSecret(tampered, input), /Unable to decrypt/);
 });
