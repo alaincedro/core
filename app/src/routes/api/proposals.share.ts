@@ -1,16 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  consumeRateLimit,
-  currentUser,
-  requireOrganizationAccess,
-  db,
-  json,
-  randomToken,
-  readJson,
-  sameOrigin,
-  sendAccountEmail,
-  sha256,
-} from "@/lib/accounts.server";
+import { consumeRateLimit, requireOrganizationAccess, db, json, randomToken, readJson, sendAccountEmail, sha256, withAuthenticatedUser } from "@/lib/accounts.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 import { calculateQuotationTotals } from "@/lib/quotations";
 
@@ -64,14 +53,10 @@ export const Route = createFileRoute("/api/proposals/share")({
           return json({ error: "Proposal sharing records could not be loaded." }, 503);
         }
       },
-      POST: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-        try {
+      POST: withAuthenticatedUser(async ({ request, user }) => {        try {
           if (!(await consumeRateLimit(request, "proposal-share", 20))) {
             return json({ error: "Too many sharing attempts. Try again later." }, 429);
           }
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
           const body = await readJson(request, 8_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const proposalId = Number(body?.proposalId);
@@ -220,12 +205,8 @@ export const Route = createFileRoute("/api/proposals/share")({
         } catch {
           return json({ error: "A secure proposal link could not be created." }, 503);
         }
-      },
-      DELETE: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-        try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+      }, { sameOrigin: true, errorMessage: "A secure proposal link could not be created." }),
+      DELETE: withAuthenticatedUser(async ({ request, user }) => {        try {
           const body = await readJson(request, 4_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const proposalId = Number(body?.proposalId);
@@ -242,7 +223,7 @@ export const Route = createFileRoute("/api/proposals/share")({
         } catch {
           return json({ error: "The proposal link could not be revoked." }, 503);
         }
-      },
+      }, { sameOrigin: true, errorMessage: "The proposal link could not be revoked." }),
     },
   },
 });
