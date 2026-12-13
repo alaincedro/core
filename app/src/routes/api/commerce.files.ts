@@ -30,7 +30,6 @@ async function workspaceMembership(organizationId: string, userId: string) {
   ).bind(organizationId, userId).first<{ allowed: number }>();
 }
 
-// @ts-expect-error New file route is registered in routeTree.gen.ts during the build.
 export const Route = createFileRoute("/api/commerce/files")({
   server: {
     handlers: {
