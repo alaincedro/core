@@ -49,14 +49,20 @@ export const Route = createFileRoute("/api/website/credentials")({
           return await withSameOriginUser(request, async (user) => {
             const body = await readJson(request, 4_000);
             const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
-            const keyId = typeof body?.keyId === "string" ? body.keyId : "";
+            const rawIds = Array.isArray(body?.keyIds) ? body.keyIds : [body?.keyId];
+            if (!organizationId || !rawIds.length || rawIds.length > 100 ||
+              !rawIds.every((id) => typeof id === "string" && /^wck_[a-f0-9]{32}$/i.test(id))) {
+              return json({ error: "Choose between 1 and 100 valid API keys." }, 400);
+            }
+            const keyIds = [...new Set(rawIds as string[])];
             const role = await getOrganizationMembership(organizationId, user.id);
             if (!role || !["owner", "admin"].includes(role.role)) return json({ error: "Only workspace owners and admins can revoke website API keys." }, 403);
+            const placeholders = keyIds.map(() => "?").join(",");
             const result = await db().prepare(
-              "UPDATE website_api_keys SET revoked_at=COALESCE(revoked_at,datetime('now')) WHERE id=? AND organization_id=? AND revoked_at IS NULL",
-            ).bind(keyId, organizationId).run();
-            if (!result.meta.changes) return json({ error: "Active API key not found." }, 404);
-            return json({ revoked: true });
+              "UPDATE website_api_keys SET revoked_at=COALESCE(revoked_at,datetime('now')) WHERE id IN (" + placeholders + ") AND organization_id=? AND revoked_at IS NULL",
+            ).bind(...keyIds, organizationId).run();
+            if (!result.meta.changes) return json({ error: "No active API keys were found." }, 404);
+            return json({ revoked: result.meta.changes });
           });
         } catch { return json({ error: "The API credential could not be revoked." }, 503); }
       },

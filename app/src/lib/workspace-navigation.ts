@@ -12,6 +12,7 @@ export const WORKSPACE_SECTIONS = [
   "Commerce",
   "More",
   "Guides",
+  "Data Management",
   "Scope Control",
   "Expenses",
   "Website Connect",

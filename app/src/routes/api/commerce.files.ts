@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { withSignedInUser, withSameOriginUser, db, getOrganizationMembership, json, } from "@/lib/accounts.server";
+import { withSignedInUser, withSameOriginUser, db, getOrganizationMembership, json, readOrganizationRequest, } from "@/lib/accounts.server";
 import { bindings } from "@/lib/bindings.server";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -142,6 +142,49 @@ export const Route = createFileRoute("/api/commerce/files")({
           });
         } catch {
           return json({ error: "The product file could not be uploaded." }, 503);
+        }
+      },
+      DELETE: async ({ request }) => {
+        try {
+          return await withSameOriginUser(request, async (user) => {
+            const { body, organizationId } = await readOrganizationRequest(request, 8_000);
+            const productIds = Array.isArray(body?.productIds) ? body.productIds : [];
+            if (!organizationId || organizationId.length > 128 || !productIds.length || productIds.length > 100 ||
+              !productIds.every((id) => Number.isSafeInteger(id) && Number(id) > 0)) {
+              return json({ error: "Choose between 1 and 100 valid products." }, 400);
+            }
+            if (!(await getOrganizationMembership(organizationId, user.id))) {
+              return json({ error: "You do not have access to this workspace." }, 403);
+            }
+            const workspace = await db().prepare(
+              "SELECT data_json FROM organization_workspaces WHERE organization_id=?",
+            ).bind(organizationId).first<{ data_json: string }>();
+            if (!workspace) return json({ error: "Workspace data was not found." }, 404);
+            let products: unknown[] = [];
+            try {
+              const data = JSON.parse(workspace.data_json) as { digitalProducts?: unknown };
+              products = Array.isArray(data.digitalProducts) ? data.digitalProducts : [];
+            } catch { return json({ error: "Workspace data could not be read." }, 500); }
+            const selected = [...new Set(productIds as number[])];
+            if (selected.some((id) => !products.some((item) => item && typeof item === "object" && Number((item as { id?: unknown }).id) === id))) {
+              return json({ error: "One or more products no longer exist. Refresh and try again." }, 409);
+            }
+            const placeholders = selected.map(() => "?").join(",");
+            const files = await db().prepare(
+              "SELECT product_id,object_key FROM commerce_product_files WHERE organization_id=? AND product_id IN (" + placeholders + ")",
+            ).bind(organizationId, ...selected).all<{ product_id: number; object_key: string }>();
+            const bucket = bindings().STORAGE;
+            if ((files.results || []).length && !bucket) return json({ error: "Private file storage is not configured. Product files were not removed." }, 503);
+            if (bucket) {
+              for (const file of files.results || []) await bucket.delete(file.object_key);
+            }
+            await db().prepare(
+              "DELETE FROM commerce_product_files WHERE organization_id=? AND product_id IN (" + placeholders + ")",
+            ).bind(organizationId, ...selected).run();
+            return json({ deletedFiles: (files.results || []).length });
+          });
+        } catch {
+          return json({ error: "Product files could not be removed." }, 503);
         }
       },
     },

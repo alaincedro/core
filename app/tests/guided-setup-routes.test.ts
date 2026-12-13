@@ -85,7 +85,7 @@ test("Personal Onboarding is discoverable from the main workspace dashboard", ()
   assert.match(today, /Open Personal Onboarding/);
   assert.match(today, /setSection\("Guides"\)/);
   const guideCenter = source("../src/components/workspace-guide-center.tsx");
-  assert.match(workspace, /<WorkspaceGuideCenter organizationId=\{activeOrganizationId\}/);
+  assert.match(workspace, /<LazyWorkspaceGuideCenter organizationId=\{activeOrganizationId\}/);
   assert.match(guideCenter, /<GuidedSetupPanel scope="personal" organizationId=\{organizationId\}/);
 });
 

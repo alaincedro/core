@@ -28,6 +28,7 @@ const groups: NavigationGroup[] = [
   { title: "Connections & Workspace", description: "Configure and extend your workspace", items: [
     { label: "Website Connect", target: "Website Connect", description: "Bring website enquiries into CORE" },
     { label: "Setup & Guides", target: "Guides", description: "Onboarding, tutorials and how-to help" },
+    { label: "Data management", target: "Data Management", description: "Edit, select and remove workspace records" },
     { label: "More tools", target: "More", description: "Additional workspace utilities" },
   ]},
 ];

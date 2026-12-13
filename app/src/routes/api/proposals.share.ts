@@ -227,17 +227,22 @@ export const Route = createFileRoute("/api/proposals/share")({
         try {
           return await withSameOriginUser(request, async (user) => {
             const { body, organizationId } = await readOrganizationRequest(request, 4_000);
-            const proposalId = Number(body?.proposalId);
-            if (!organizationId || !Number.isSafeInteger(proposalId) || proposalId <= 0) return json({ error: "Choose a valid proposal and workspace." }, 400);
+            const rawIds = Array.isArray(body?.proposalIds) ? body.proposalIds : [body?.proposalId];
+            if (!organizationId || !rawIds.length || rawIds.length > 100 ||
+              !rawIds.every((value) => Number.isSafeInteger(value) && Number(value) > 0)) {
+              return json({ error: "Choose between 1 and 100 valid proposals and a workspace." }, 400);
+            }
+            const proposalIds = [...new Set(rawIds as number[])];
             const database = db();
             const membership = await database.prepare(
               "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
             ).bind(organizationId, user.id).first<{ role: string }>();
             if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
-            await database.prepare(
-              "UPDATE shared_proposals SET revoked_at=datetime('now') WHERE organization_id=? AND proposal_id=? AND response_status IS NULL AND revoked_at IS NULL",
-            ).bind(organizationId, proposalId).run();
-            return json({ ok: true });
+            const placeholders = proposalIds.map(() => "?").join(",");
+            const result = await database.prepare(
+              "UPDATE shared_proposals SET revoked_at=datetime('now') WHERE organization_id=? AND proposal_id IN (" + placeholders + ") AND response_status IS NULL AND revoked_at IS NULL",
+            ).bind(organizationId, ...proposalIds).run();
+            return json({ ok: true, revoked: result.meta.changes || 0 });
           });
         } catch {
           return json({ error: "The proposal link could not be revoked." }, 503);

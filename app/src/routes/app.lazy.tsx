@@ -1,5 +1,5 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { CURRENCIES, type Currency } from "@/lib/currencies";
 import {
   calculatePricing,
@@ -9,7 +9,8 @@ import {
 import { validWorkspaceData } from "@/lib/workspace-validation";
 import { BrandLogo } from "@/components/brand-logo";
 import { WorkspaceMegaMenu } from "@/components/workspace-mega-menu";
-import { WorkspaceGuideCenter } from "@/components/workspace-guide-center";
+
+import type { ManagedRecord } from "@/components/workspace-data-manager";
 import { DataTable } from "@/components/data-table";
 import { buildWorkspaceSectionUrl, getWorkspaceSection, resolveWorkspaceSection } from "@/lib/workspace-navigation";
 import { buildMyDayActions, getMyDayQueueTarget } from "@/lib/my-day";
@@ -18,6 +19,9 @@ import { calculateQuotationTotals } from "@/lib/quotations";
 import { buildQuotationInvoiceHtml } from "@/lib/quotation-invoice";
 
 export const Route = createLazyFileRoute("/app")({ component: Workspace });
+
+const LazyWorkspaceDataManager = lazy(() => import("@/components/workspace-data-manager").then((module) => ({ default: module.WorkspaceDataManager })));
+const LazyWorkspaceGuideCenter = lazy(() => import("@/components/workspace-guide-center").then((module) => ({ default: module.WorkspaceGuideCenter })));
 
 
 type WorkspaceIconName = "home" | "clients" | "projects" | "tasks" | "money" | "documents" | "more" | "commerce";
@@ -149,6 +153,9 @@ function Workspace() {
   const [digitalProducts, setDigitalProducts] = useState<DigitalProduct[]>([]);
   const [commerceOrders, setCommerceOrders] = useState<CommerceOrder[]>([]);
   const [websiteForms, setWebsiteForms] = useState<WebsiteForm[]>([]);
+  const [selectedWebsiteFormIds, setSelectedWebsiteFormIds] = useState<string[]>([]);
+  const [selectedWebsiteKeyIds, setSelectedWebsiteKeyIds] = useState<string[]>([]);
+  const [websiteEditDraft, setWebsiteEditDraft] = useState<{ id: string; name: string; domain: string } | null>(null);
   const [websiteSubmissions, setWebsiteSubmissions] = useState<WebsiteSubmission[]>([]);
   const [websiteApiKeys, setWebsiteApiKeys] = useState<WebsiteApiKey[]>([]);
   const [websiteIssuedApiKey, setWebsiteIssuedApiKey] = useState<{ formId: string; token: string; name: string } | null>(null);
@@ -198,6 +205,7 @@ function Workspace() {
   const [newOrganization, setNewOrganization] = useState({ name: "", type: "business", industry: "" });
   const [invitations, setInvitations] = useState<OrganizationInvitation[]>([]);
   const [members, setMembers] = useState<OrganizationMember[]>([]);
+  const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
   const [memberError, setMemberError] = useState("");
   const [memberBusyId, setMemberBusyId] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
@@ -259,6 +267,33 @@ function Workspace() {
   });
   const [notice, setNotice] = useState("Loading your workspace…");
   const activeOrganization = organizations.find((organization) => organization.id === activeOrganizationId) ?? null;
+  const dataManagerCollections = [
+    { key: "clients", label: "Clients", description: "Customer records", items: clients as unknown as ManagedRecord[] },
+    { key: "leads", label: "Leads", description: "Sales opportunities", items: leads as unknown as ManagedRecord[] },
+    { key: "savedProposals", label: "Proposals & quotations", description: "Client documents and decisions", items: savedProposals as unknown as ManagedRecord[] },
+    { key: "projects", label: "Projects", description: "Client work and delivery records", items: projects as unknown as ManagedRecord[] },
+    { key: "tasks", label: "Tasks", description: "Assigned work and dependencies", items: tasks as unknown as ManagedRecord[] },
+    { key: "expenses", label: "Expenses", description: "Business and project costs", items: expenses as unknown as ManagedRecord[] },
+    { key: "timeEntries", label: "Time entries", description: "Tracked work sessions", items: timeEntries as unknown as ManagedRecord[] },
+    { key: "scopeChanges", label: "Scope changes", description: "Additional work and approvals", items: scopeChanges as unknown as ManagedRecord[] },
+    { key: "paymentRecords", label: "Payment records", description: "Manually recorded project payments", items: paymentRecords as unknown as ManagedRecord[] },
+    { key: "digitalProducts", label: "Digital products", description: "Storefront catalogue records", items: digitalProducts as unknown as ManagedRecord[] },
+  ];
+  function setManagedCollection(collection: string, updater: (items: ManagedRecord[]) => ManagedRecord[]) {
+    switch (collection) {
+      case "clients": setClients((items) => updater(items as unknown as ManagedRecord[]) as unknown as Client[]); break;
+      case "leads": setLeads((items) => updater(items as unknown as ManagedRecord[]) as unknown as Lead[]); break;
+      case "savedProposals": setSavedProposals((items) => updater(items as unknown as ManagedRecord[]) as unknown as SavedProposal[]); break;
+      case "projects": setProjects((items) => updater(items as unknown as ManagedRecord[]) as unknown as Project[]); break;
+      case "tasks": setTasks((items) => updater(items as unknown as ManagedRecord[]) as unknown as Task[]); break;
+      case "expenses": setExpenses((items) => updater(items as unknown as ManagedRecord[]) as unknown as Expense[]); break;
+      case "timeEntries": setTimeEntries((items) => updater(items as unknown as ManagedRecord[]) as unknown as TimeEntry[]); break;
+      case "scopeChanges": setScopeChanges((items) => updater(items as unknown as ManagedRecord[]) as unknown as ScopeChange[]); break;
+      case "paymentRecords": setPaymentRecords((items) => updater(items as unknown as ManagedRecord[]) as unknown as PaymentRecord[]); break;
+      case "digitalProducts": setDigitalProducts((items) => updater(items as unknown as ManagedRecord[]) as unknown as DigitalProduct[]); break;
+      default: throw new Error("This record collection cannot be changed here.");
+    }
+  }
   const quotationTotals = calculateQuotationTotals(proposal.lineItems || [], proposal.discountPercent || 0, proposal.taxPercent || 0, ["RWF", "UGX", "TZS"].includes(currency) ? 0 : 2);
   const quotationSubtotal = quotationTotals.subtotal;
   const quotationDiscountPercent = quotationTotals.discountPercent;
@@ -324,6 +359,7 @@ function Workspace() {
   useEffect(() => {
     if (activeOrganization?.role !== "owner") setInviteRole("member");
   }, [activeOrganizationId, activeOrganization?.role]);
+  useEffect(() => { setSelectedMemberIds([]); }, [activeOrganizationId]);
 
   useEffect(() => {
     if (!activeOrganizationId || !activeOrganization || activeOrganization.isPersonal) { setMembers([]); return; }
@@ -414,6 +450,23 @@ function Workspace() {
       if (!response.ok) throw new Error(payload.error || "Member could not be removed.");
       setMembers((current) => current.filter((item) => item.userId !== member.userId));
     } catch (error) { setMemberError(error instanceof Error ? error.message : "Member could not be removed."); }
+    finally { setMemberBusyId(""); }
+  }
+
+  async function bulkRemoveOrganizationMembers() {
+    const eligible = members.filter((member) => member.role !== "owner" && (activeOrganization?.role === "owner" || member.role === "member"));
+    const ids = selectedMemberIds.filter((id) => eligible.some((member) => member.userId === id));
+    if (!activeOrganizationId || !ids.length || !confirm(`Remove ${ids.length} selected team member(s)? They will lose access to this organization and its workspace. Their user accounts and memberships in other organizations will remain.`)) return;
+    setMemberError(""); setMemberBusyId("__bulk__");
+    try {
+      const response = await fetch("/api/organizations/members", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, userIds: ids }) });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Selected members could not be removed.");
+      const removed = new Set(ids);
+      setMembers((current) => current.filter((member) => !removed.has(member.userId)));
+      setSelectedMemberIds([]);
+      setNotice(`${payload.removed || ids.length} team member(s) removed from this organization.`);
+    } catch (error) { setMemberError(error instanceof Error ? error.message : "Selected members could not be removed."); }
     finally { setMemberBusyId(""); }
   }
 
@@ -2076,10 +2129,11 @@ function Workspace() {
                     <h3 className="text-sm font-semibold">Team access</h3>
                     <p className="mt-1 text-xs leading-5 text-[#65758B]">Members and their access to this organization.</p>
                     {memberError && <p role="alert" className="mt-3 text-xs text-[#B54747]">{memberError}</p>}
+                    {["owner", "admin"].includes(activeOrganization.role) && <div className="mt-4 flex flex-wrap items-center gap-2"><button type="button" onClick={() => { const eligible = members.filter((member) => member.role !== "owner" && (activeOrganization.role === "owner" || member.role === "member")); setSelectedMemberIds(selectedMemberIds.length === eligible.length ? [] : eligible.map((member) => member.userId)); }} disabled={!members.some((member) => member.role !== "owner" && (activeOrganization.role === "owner" || member.role === "member"))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Select all eligible</button><span className="text-xs text-[#65758B]">{selectedMemberIds.length} selected</span><button type="button" onClick={() => void bulkRemoveOrganizationMembers()} disabled={!selectedMemberIds.length || memberBusyId !== ""} className="ml-auto rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-40">Remove selected</button></div>}
                     <div className="mt-4 space-y-2">
                       {members.map((member) => (
                         <div key={member.userId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E4EAF2] px-3 py-3">
-                          <div className="min-w-0"><p className="truncate text-xs font-semibold">{member.email}</p><p className="mt-1 text-[11px] text-[#65758B]">Joined {new Date(member.joinedAt).toLocaleDateString()}</p></div>
+                          <div className="flex min-w-0 items-center gap-3">{member.role !== "owner" && ["owner", "admin"].includes(activeOrganization.role) && (activeOrganization.role === "owner" || member.role === "member") && <input type="checkbox" aria-label={`Select team member ${member.email}`} checked={selectedMemberIds.includes(member.userId)} onChange={(event) => setSelectedMemberIds((current) => event.target.checked ? [...current, member.userId] : current.filter((id) => id !== member.userId))} />}<div className="min-w-0"><p className="truncate text-xs font-semibold">{member.email}</p><p className="mt-1 text-[11px] text-[#65758B]">Joined {new Date(member.joinedAt).toLocaleDateString()}</p></div></div>
                           <div className="flex items-center gap-2">
                             {member.role === "owner" ? <span className="rounded-full bg-[#E6F4EF] px-2.5 py-1 text-[10px] font-semibold text-[#059669]">Owner</span>
                               : activeOrganization.role === "owner" ? (
@@ -2616,13 +2670,16 @@ function Workspace() {
                   <p className="mt-3 text-sm leading-6 text-[#62635F]">The main workflow stays focused on projects. Open these supporting tools when a specific job calls for them.</p>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                  {[{title:"Proposals & documents",body:"Prepare client proposals and print-ready project documents.",target:"Proposals"},{title:"Time & project performance",body:"Track work sessions, labour cost and estimated project contribution.",target:"Time & Profit"},{title:"Pricing setup",body:"Set your hourly floor, project estimate and margin assumptions.",target:"Pricing"},{title:"Scope control",body:"Record extra requests and track approval evidence.",target:"Scope Control"},{title:"Business expenses",body:"Record direct project costs and overheads.",target:"Expenses"},{title:"Website Connect",body:"Connect website enquiries to one shared inbox and your CRM.",target:"Website Connect"}].map((item) => <button key={item.target} onClick={() => setSection(item.target)} className="rounded-2xl border border-[#E2E1DC] bg-white p-6 text-left transition hover:border-[#059669]/30"><span className="text-base font-semibold">{item.title}</span><span className="mt-2 block text-sm leading-6 text-[#62635F]">{item.body}</span><span className="mt-5 block text-xs font-semibold text-[#059669]">Open tool ↗</span></button>)}
+                  {[{title:"Proposals & documents",body:"Prepare client proposals and print-ready project documents.",target:"Proposals"},{title:"Time & project performance",body:"Track work sessions, labour cost and estimated project contribution.",target:"Time & Profit"},{title:"Pricing setup",body:"Set your hourly floor, project estimate and margin assumptions.",target:"Pricing"},{title:"Scope control",body:"Record extra requests and track approval evidence.",target:"Scope Control"},{title:"Business expenses",body:"Record direct project costs and overheads.",target:"Expenses"},{title:"Website Connect",body:"Connect website enquiries to one shared inbox and your CRM.",target:"Website Connect"},{title:"Data management",body:"Edit individual records and select all matching records for safe bulk actions.",target:"Data Management"}].map((item) => <button key={item.target} onClick={() => setSection(item.target)} className="rounded-2xl border border-[#E2E1DC] bg-white p-6 text-left transition hover:border-[#059669]/30"><span className="text-base font-semibold">{item.title}</span><span className="mt-2 block text-sm leading-6 text-[#62635F]">{item.body}</span><span className="mt-5 block text-xs font-semibold text-[#059669]">Open tool ↗</span></button>)}
                 </div>
               </div>
             )}
 
             {section === "Guides" && (
-              <WorkspaceGuideCenter organizationId={activeOrganizationId} canSetup={Boolean(account && account.plan !== "demo")} onNavigate={(target) => setSection(target)} />
+              <Suspense fallback={<div className="rounded-xl border border-[#E2E1DC] bg-white p-5 text-sm text-[#68736B]">Loading guides…</div>}><LazyWorkspaceGuideCenter organizationId={activeOrganizationId} canSetup={Boolean(account && account.plan !== "demo")} onNavigate={(target) => setSection(target)} /></Suspense>
+            )}
+            {section === "Data Management" && (
+              <Suspense fallback={<div className="rounded-xl border border-[#E2E1DC] bg-white p-5 text-sm text-[#68736B]">Loading data management tools…</div>}><LazyWorkspaceDataManager collections={dataManagerCollections} organizationId={activeOrganizationId} setCollection={setManagedCollection} /></Suspense>
             )}
 
             {section === "Website Connect" && (
@@ -2653,14 +2710,15 @@ function Workspace() {
                   {websiteConnectError && <p role="alert" className="mt-3 text-sm text-red-600">{websiteConnectError}</p>}
                 </div>
                 <div className={panelClass}>
-                  <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-semibold">Connected websites</h3><p className="mt-1 text-sm text-[#62635F]">Verify domain ownership before accepting public submissions.</p></div><button onClick={async () => {
+                  <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-semibold">Connected websites</h3><p className="mt-1 text-sm text-[#62635F]">Edit a connection, or select individual/all websites to remove them and their related API keys and inbox submissions.</p></div><div className="flex flex-wrap gap-2"><button type="button" onClick={() => setSelectedWebsiteFormIds(selectedWebsiteFormIds.length === websiteForms.length ? [] : websiteForms.map((form) => form.id))} disabled={!websiteForms.length} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">{selectedWebsiteFormIds.length === websiteForms.length && websiteForms.length ? "Clear selection" : "Select all"}</button><button type="button" disabled={!selectedWebsiteFormIds.length || websiteConnectBusy} onClick={async () => { if (!confirm("Delete " + selectedWebsiteFormIds.length + " website connection(s)? This also permanently deletes their API keys and website inbox submissions. Linked client records are not deleted.")) return; setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formIds: selectedWebsiteFormIds }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Websites could not be deleted."); const removed = new Set(selectedWebsiteFormIds); setWebsiteForms((items) => items.filter((item) => !removed.has(item.id))); setWebsiteApiKeys((items) => items.filter((item) => !removed.has(item.form_id))); setSelectedWebsiteKeyIds((items) => items.filter((id) => websiteApiKeys.some((key) => key.id === id && !removed.has(key.form_id)))); setWebsiteSubmissions((items) => items.filter((item) => !removed.has(item.form_id))); setSelectedWebsiteFormIds([]); setWebsiteEditDraft(null); setNotice(payload.deleted + " website connection(s) deleted with their API keys and inbox submissions."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Websites could not be deleted."); } finally { setWebsiteConnectBusy(false); } }} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-40">Delete selected ({selectedWebsiteFormIds.length})</button><button onClick={async () => {
                     setWebsiteConnectError("");
                     try { const response = await fetch("/api/website/connect?organizationId=" + encodeURIComponent(activeOrganizationId)); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Connections could not be loaded."); setWebsiteForms(payload.forms || []); setWebsiteSubmissions(payload.submissions || []); }
                     catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Connections could not be loaded."); }
-                  }} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Refresh</button></div>
+                  }} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Refresh</button></div></div>
                   <div className="mt-4 space-y-4">
                     {websiteForms.map((form) => <article key={form.id} className="rounded-xl border border-[#E2E1DC] p-4">
-                      <div className="flex flex-wrap items-start justify-between gap-3"><div><h4 className="font-semibold">{form.name}</h4><p className="mt-1 text-sm text-[#62635F]">{form.website_domain}</p></div><span className={"rounded-full px-3 py-1 text-xs font-semibold " + (form.verified_at ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700")}>{form.verified_at ? "Verified" : "Verification required"}</span></div>
+                      <div className="flex flex-wrap items-start justify-between gap-3"><div className="flex items-start gap-3"><input type="checkbox" aria-label={"Select website " + form.name} checked={selectedWebsiteFormIds.includes(form.id)} onChange={(event) => setSelectedWebsiteFormIds((current) => event.target.checked ? [...current, form.id] : current.filter((id) => id !== form.id))} className="mt-1" /><div><h4 className="font-semibold">{form.name}</h4><p className="mt-1 text-sm text-[#62635F]">{form.website_domain}</p></div></div><div className="flex items-center gap-2"><span className={"rounded-full px-3 py-1 text-xs font-semibold " + (form.verified_at ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700")}>{form.verified_at ? "Verified" : "Verification required"}</span><button type="button" onClick={() => setWebsiteEditDraft({ id: form.id, name: form.name, domain: form.website_domain })} className="rounded-lg border border-[#DDE3DD] px-3 py-2 text-xs font-semibold text-[#047857]">Edit</button></div></div>
+                      {websiteEditDraft?.id === form.id && <div className="mt-4 grid gap-3 rounded-xl bg-[#F8FAF8] p-3 sm:grid-cols-[1fr_1fr_auto_auto]"><label className="text-xs font-semibold text-[#62635F]">Connection name<input className="fos-field mt-1" maxLength={80} value={websiteEditDraft.name} onChange={(event) => setWebsiteEditDraft((current) => current ? { ...current, name: event.target.value } : current)} /></label><label className="text-xs font-semibold text-[#62635F]">Domain<input className="fos-field mt-1" maxLength={253} value={websiteEditDraft.domain} onChange={(event) => setWebsiteEditDraft((current) => current ? { ...current, domain: event.target.value } : current)} /></label><button type="button" disabled={websiteConnectBusy} onClick={async () => { setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: form.id, action: "update", name: websiteEditDraft.name, domain: websiteEditDraft.domain }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Website could not be updated."); setWebsiteForms((items) => items.map((item) => item.id === form.id ? { ...item, name: payload.name, website_domain: payload.domain, verified_at: payload.verified ? item.verified_at : null } : item)); if (payload.keysRevoked) setWebsiteApiKeys((items) => items.map((key) => key.form_id === form.id ? { ...key, revoked_at: key.revoked_at || new Date().toISOString() } : key)); setWebsiteEditDraft(null); setNotice(payload.keysRevoked ? "Website updated, domain verification reset and existing API keys revoked. Create new keys after verifying the new domain." : "Website connection updated. A changed domain must be verified again."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Website could not be updated."); } finally { setWebsiteConnectBusy(false); } }} className="self-end rounded-lg bg-[#047857] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Save</button><button type="button" disabled={websiteConnectBusy} onClick={() => setWebsiteEditDraft(null)} className="self-end rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Cancel</button></div>}
                       {!form.verified_at && <div className="mt-4 rounded-lg bg-[#F5F7FB] p-3 text-sm"><p className="font-semibold">Add this DNS TXT record</p><p className="mt-2 text-xs text-[#62635F]">Name / Host</p><code className="block break-all text-xs">_core-verify.{form.website_domain}</code><p className="mt-2 text-xs text-[#62635F]">Value</p><code className="block break-all text-xs">core-verification={form.verification_token}</code><button onClick={async () => { try { await navigator.clipboard.writeText("Name: _core-verify." + form.website_domain + "\nValue: core-verification=" + form.verification_token); setNotice("DNS verification record copied."); } catch { setWebsiteConnectError("Clipboard access was blocked. Copy the DNS values manually."); } }} className="mt-3 rounded-lg border border-[#E2E1DC] bg-white px-3 py-2 text-xs font-semibold">Copy DNS record</button><button onClick={async () => { setWebsiteConnectBusy(true); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: form.id, action: "verify" }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Domain could not be verified."); setWebsiteForms((current) => current.map((item) => item.id === form.id ? { ...item, verified_at: new Date().toISOString() } : item)); setNotice("Website domain verified."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Domain could not be verified."); } finally { setWebsiteConnectBusy(false); } }} className="ml-2 mt-3 rounded-lg bg-[#059669] px-3 py-2 text-xs font-semibold text-white">Verify domain</button></div>}
                       {form.verified_at && <div className="mt-4 rounded-lg bg-[#F5F7FB] p-3"><p className="text-sm font-semibold">Website submission endpoint</p><code className="mt-2 block break-all text-xs">https://core.crt.rw/api/website/submit</code><p className="mt-2 text-xs text-[#62635F]">Public form ID</p><code className="block break-all text-xs">{form.public_id}</code><button onClick={async () => { const snippet = 'fetch("https://core.crt.rw/api/website/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ formId: "' + form.public_id + '", name, email, company, phone, message, sourceUrl: window.location.href, consent: true, website: "" }) });'; try { await navigator.clipboard.writeText(snippet); setNotice("Website integration example copied."); } catch { setWebsiteConnectError("Clipboard access was blocked. Copy the public form ID manually."); } }} className="mt-3 rounded-lg border border-[#E2E1DC] bg-white px-3 py-2 text-xs font-semibold">Copy integration example</button><button onClick={async () => { const snippet = '<iframe src="https://core.crt.rw/website/' + form.public_id + '" title="Contact form" width="100%" height="620" style="border:0;max-width:100%" loading="lazy"></iframe>'; try { await navigator.clipboard.writeText(snippet); setNotice("Hosted enquiry form embed copied."); } catch { setWebsiteConnectError("Clipboard access was blocked. Copy the public form ID manually."); } }} className="ml-2 mt-3 rounded-lg border border-[#E2E1DC] bg-white px-3 py-2 text-xs font-semibold">Copy hosted form embed</button>
                         {(activeOrganization?.role === "owner" || activeOrganization?.role === "admin") && (<>
@@ -2676,7 +2734,8 @@ function Workspace() {
                             finally { setWebsiteConnectBusy(false); }
                           }} className="rounded-lg bg-[#059669] px-3 py-2 text-xs font-semibold text-white">Create server API key</button></div>
                           {websiteIssuedApiKey?.formId === form.id && <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3"><p className="text-xs font-semibold text-amber-900">Copy this key now. It will not be shown again.</p><code className="mt-2 block break-all text-xs text-amber-950">{websiteIssuedApiKey.token}</code><button onClick={async () => { try { await navigator.clipboard.writeText(websiteIssuedApiKey.token); setNotice("Server API key copied."); } catch { setWebsiteConnectError("Clipboard access was blocked. Copy the key manually."); } }} className="mt-2 rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-semibold">Copy API key</button></div>}
-                          <div className="mt-3 space-y-2">{websiteApiKeys.filter((key) => key.form_id === form.id).map((key) => <div key={key.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2E1DC] bg-white p-3"><div><p className="text-xs font-semibold">{key.name}</p><p className="mt-1 text-xs text-[#62635F]">{key.token_prefix}…{key.token_last_four} · {key.revoked_at ? "Revoked" : key.last_used_at ? "Used " + new Date(key.last_used_at.replace(" ", "T") + "Z").toLocaleString() : "Not used yet"}</p></div>{!key.revoked_at && <button onClick={async () => { setWebsiteConnectBusy(true); try { const response = await fetch("/api/website/credentials", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, keyId: key.id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "API key could not be revoked."); setWebsiteApiKeys((current) => current.map((item) => item.id === key.id ? { ...item, revoked_at: new Date().toISOString() } : item)); if (websiteIssuedApiKey?.formId === form.id) setWebsiteIssuedApiKey(null); setNotice("API key revoked."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "API key could not be revoked."); } finally { setWebsiteConnectBusy(false); } }} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700">Revoke</button>}</div>)}</div>
+                          <div className="mt-3 flex flex-wrap items-center gap-2"><button type="button" onClick={() => { const activeKeys = websiteApiKeys.filter((key) => key.form_id === form.id && !key.revoked_at); const activeIds = activeKeys.map((key) => key.id); setSelectedWebsiteKeyIds((current) => activeIds.every((id) => current.includes(id)) ? current.filter((id) => !activeIds.includes(id)) : [...new Set([...current, ...activeIds])]); }} disabled={!websiteApiKeys.some((key) => key.form_id === form.id && !key.revoked_at)} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-[11px] font-semibold">Select all active keys</button><span className="text-[11px] text-[#68736B]">{selectedWebsiteKeyIds.filter((id) => websiteApiKeys.some((key) => key.id === id && key.form_id === form.id)).length} selected</span><button type="button" disabled={websiteConnectBusy || !selectedWebsiteKeyIds.some((id) => websiteApiKeys.some((key) => key.id === id && key.form_id === form.id && !key.revoked_at))} onClick={async () => { const keyIds = selectedWebsiteKeyIds.filter((id) => websiteApiKeys.some((key) => key.id === id && key.form_id === form.id && !key.revoked_at)); if (!keyIds.length || !confirm("Revoke " + keyIds.length + " selected API key(s)? Connected integrations using these credentials will stop authenticating.")) return; setWebsiteConnectBusy(true); try { const response = await fetch("/api/website/credentials", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, keyIds }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "API keys could not be revoked."); const revoked = new Set(keyIds); setWebsiteApiKeys((current) => current.map((item) => revoked.has(item.id) ? { ...item, revoked_at: new Date().toISOString() } : item)); setSelectedWebsiteKeyIds((current) => current.filter((id) => !revoked.has(id))); setNotice(payload.revoked + " API key(s) revoked."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "API keys could not be revoked."); } finally { setWebsiteConnectBusy(false); } }} className="ml-auto rounded-lg border border-red-200 px-3 py-2 text-[11px] font-semibold text-red-700 disabled:opacity-40">Revoke selected</button></div>
+                          <div className="mt-2 space-y-2">{websiteApiKeys.filter((key) => key.form_id === form.id).map((key) => <div key={key.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2E1DC] bg-white p-3"><div className="flex items-center gap-2">{!key.revoked_at && <input type="checkbox" aria-label={"Select API key " + key.name} checked={selectedWebsiteKeyIds.includes(key.id)} onChange={(event) => setSelectedWebsiteKeyIds((current) => event.target.checked ? [...current, key.id] : current.filter((id) => id !== key.id))} />}<div><p className="text-xs font-semibold">{key.name}</p><p className="mt-1 text-xs text-[#62635F]">{key.token_prefix}…{key.token_last_four} · {key.revoked_at ? "Revoked" : key.last_used_at ? "Used " + new Date(key.last_used_at.replace(" ", "T") + "Z").toLocaleString() : "Not used yet"}</p></div></div>{!key.revoked_at && <button onClick={async () => { setWebsiteConnectBusy(true); try { const response = await fetch("/api/website/credentials", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, keyId: key.id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "API key could not be revoked."); setWebsiteApiKeys((current) => current.map((item) => item.id === key.id ? { ...item, revoked_at: new Date().toISOString() } : item)); if (websiteIssuedApiKey?.formId === form.id) setWebsiteIssuedApiKey(null); setNotice("API key revoked."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "API key could not be revoked."); } finally { setWebsiteConnectBusy(false); } }} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700">Revoke</button>}</div>)}</div>
                         </div>
                         </>)}
 </div>}
