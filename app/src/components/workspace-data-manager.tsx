@@ -80,7 +80,7 @@ export function WorkspaceDataManager({ collections, onUpdate, onDelete }: {
     if (!collection || !selected.length || busy) return;
     const ids = selected.filter((id) => collection.items.some((item) => item.id === id));
     if (!ids.length) { setSelected([]); return; }
-    const scope = ids.length === filtered.length ? "all matching records" : `${ids.length} selected records`;
+    const scope = selectedInView === filtered.length && ids.length === filtered.length ? "all matching records" : `${ids.length} selected records`;
     if (!window.confirm(`Delete ${scope} from ${collection.label}? Related references will be detached or removed where necessary. This cannot be undone. Export a workspace backup first if you may need these records.`)) return;
     setBusy(true); setError(""); setNotice("");
     try {
@@ -107,7 +107,7 @@ export function WorkspaceDataManager({ collections, onUpdate, onDelete }: {
           </select>
         </label>
         <label className="text-xs font-semibold text-[#62635F]">Search this collection
-          <input className="fos-field mt-2" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search records…" />
+          <input className="fos-field mt-2" type="search" value={query} onChange={(event) => { setQuery(event.target.value); setSelected([]); }} placeholder="Search records…" />
         </label>
       </div>
       {collection && <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -143,8 +143,9 @@ export function WorkspaceDataManager({ collections, onUpdate, onDelete }: {
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           {Object.entries(draft).filter(([key]) => key !== "id").map(([key,value]) => <label key={key} className="block min-w-0 text-xs font-semibold text-[#62635F]">{labelFor(key)}
             {value !== null && typeof value === "object" ? <textarea rows={4} value={complexFields[key] ?? JSON.stringify(value,null,2)} onChange={(event) => setComplexFields((current) => ({ ...current, [key]: event.target.value }))} className="fos-field mt-2 font-mono text-[11px]" /> :
+              key === "file" ? <p className="mt-2 rounded-lg bg-[#F8F8F6] p-3 text-[11px] font-normal text-[#68736B]">File metadata is managed by the secure upload controls and cannot be edited here.</p> :
               typeof value === "boolean" ? <select className="fos-field mt-2" value={String(value)} onChange={(event) => setDraft((current) => ({ ...current, [key]: event.target.value === "true" }))}><option value="true">Yes</option><option value="false">No</option></select> :
-              <input className="fos-field mt-2" type={typeof value === "number" ? "number" : "text"} value={value === null || value === undefined ? "" : String(value)} onChange={(event) => setDraft((current) => ({ ...current, [key]: typeof value === "number" ? Number(event.target.value) : event.target.value }))} />}
+              <input className="fos-field mt-2" type={typeof value === "number" || /(?:Id|amount|value|fee|hours|price|paid|quantity|unitPrice|sizeBytes|revisions|count|rate)$/i.test(key) ? "number" : "text"} value={value === null || value === undefined ? "" : String(value)} onChange={(event) => setDraft((current) => ({ ...current, [key]: event.target.value === "" ? (value === null ? null : "") : (typeof value === "number" || /(?:Id|amount|value|fee|hours|price|paid|quantity|unitPrice|sizeBytes|revisions|count|rate)$/i.test(key) ? Number(event.target.value) : event.target.value) }))} />}
           </label>)}
         </div>
         <div className="mt-6 flex flex-wrap justify-end gap-2"><button type="button" disabled={busy} onClick={() => setEditing(null)} className="rounded-lg border border-[#E2E1DC] px-4 py-2.5 text-xs font-semibold">Cancel</button><button type="button" disabled={busy} onClick={() => void saveEdit()} className="rounded-lg bg-[#047857] px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-50">{busy ? "Saving…" : "Save changes"}</button></div>
