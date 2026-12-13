@@ -6,14 +6,14 @@
 
 ## Current engineering PRs — verified 13 December 2026
 
-- **#117** Public landing-page and refresh-safe navigation changes — merged.
-- **#151, #154, #156** Handoff/queue reconciliation, product specifications and BIG C planner output — merged.
-- **#153** Shared API authentication and organization request parsing — merged; Core CI and duplicate-code validation passed.
-- **#155** Exclude test-only changes from production deployment triggers while retaining application/workflow triggers — merged.
-- **#157** My Day priority queue navigation — merged; Core CI, public-site validation and production deployment passed.
-- **#159** Table-first Lead Pipeline and reusable data table — merged as `1e6c953d37cce8f5bb4fed040d81019f706eb2dc`; Core CI, duplicate-code gate, public-site validation and Cloudflare production deployment all passed.
-- **#164** Persisted Guided Setup for workspace users and Black Admin — open on current main. Core CI, public-site validation and duplicate-code scan passed. Migration 0021 is not applied to production; manual browser/accessibility acceptance remains.
-- **#114, #115, #116, #118, #119, #152, #160, #161, #162** closed without merging. Relevant work was superseded by fresh-base PRs or deliberately rejected.
+- **#168** Guided Setup for workspace users and Black Admin — merged as `3cf9c92`; includes migration `0021_guided_setup.sql`, personal onboarding, progress persistence, recommendation decisions and restricted Black Admin setup.
+- **#171** Server-authoritative Pro entitlement resolution — merged as `0f1732162c22e08c2141ddad6b08c2302cb3362f`; account plan derives from active/trialing Pro subscription records. Production CI and deployment passed.
+- **#172** Workspace plan-resolution consistency — merged as `5bebb0cc0b16c62d2441b6dbb1f4f680c8883445`; personal and organization workspace queries use the same subscription-backed policy. PR CI and public-site validation passed; production deployment passed in run `49074642453`.
+- **#173** Paddle Pro price validation — merged as `4bf20bc9ca39aee10dd872a59afd5e1cd73e60ed`; new/updated Pro access requires an exact configured monthly/yearly price ID. CI and public-site validation passed; production CI/deployment are running.
+- **#170** Phase 1 competitor intelligence — open and preliminary; non-blocking, not complete.
+- **#164** Earlier Guided Setup attempt — superseded by merged PR #168.
+- **#117, #151, #154, #156, #153, #155, #157, #159** remain merged as previously recorded.
+- **#114, #115, #116, #118, #119, #152, #160, #161, #162** closed without merging; relevant work was superseded or rejected.
 - **#123, #124 and #150** closed without merging.
 
 The duplicate-code gate remains strict: zero new clones, no broad exclusions. Its 23 baseline matches were reviewed as generated Quanta token/theme CSS, declarative font-face registrations and required licence text. Preserve these files and keep the new-clone gate enabled.
@@ -198,11 +198,10 @@ The active direction is now documented in `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIV
 
 | Priority | Owner | Work | Acceptance | Status |
 |---|---|---|---|---|
-| P0 | Product + CTO + QA/Security | Define and implement a real Free/Pro entitlement boundary before selling Pro | A documented capability/limit matrix; server-side enforcement on every relevant API; safe handling of existing free-account data; customer-visible upgrade/downgrade/export behavior; regression tests | Open — current workspace API permits cloud access to all verified non-demo accounts; checkout now has an explicit entitlement-readiness gate |
-
+| P0 | Product + CTO + QA/Security | Define and implement a real Free/Pro entitlement boundary before selling Pro | A documented capability/limit matrix; server-side enforcement on every relevant API; safe handling of existing free-account data; customer-visible upgrade/downgrade/export behavior; regression tests | In progress — #171 makes subscription rows authoritative; #172 aligns workspace queries; #173 validates configured Paddle price IDs. Actual Free/Pro capability and limit matrix remains undefined. Cloud workspace access remains available to Free and must not be marketed as Pro-exclusive. Keep `CORE_PRO_ENTITLEMENTS_READY` unset. |
 
 ## Strategic market intelligence — CORE-STRATEGY-COMPETITOR-INTELLIGENCE-001
 
 | Priority | Owner | Work | Acceptance | Status |
 |---|---|---|---|---|
-| High (non-blocking) | Product Strategy + Market Research | Research established competitors whose products overlap with CORE's client-to-project-to-cash business operations workflow; prioritize commercially scaled companies and verify scale claims | Source-backed competitor profiles; workflow, UX, pricing, packaging, integrations, trust and customer-evidence comparison; CORE gap analysis; ranked Build / Adapt / Integrate / Defer / Avoid decisions; dated source register | Queued — intentionally does not block current engineering, release acceptance or customer validation. Research brief: `docs/research/COMPETITOR_INTELLIGENCE_BRIEF.md`; Black Admin roadmap entry is included in PR #169. |
+| High (non-blocking) | Product Strategy + Market Research | Research established competitors whose products overlap with CORE's client-to-project-to-cash business operations workflow; prioritize commercially scaled companies and verify scale claims | Source-backed competitor profiles; workflow, UX, pricing, packaging, integrations, trust and customer-evidence comparison; CORE gap analysis; ranked Build / Adapt / Integrate / Defer / Avoid decisions; dated source register | In progress, non-blocking — preliminary desk research is documented in PR #170 at `docs/research/COMPETITOR_INTELLIGENCE_PHASE_1.md`. Product walkthroughs, independent customer evidence and primary customer interviews remain open. Do not mark complete. |

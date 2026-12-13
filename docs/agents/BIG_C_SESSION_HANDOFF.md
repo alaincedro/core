@@ -1,20 +1,17 @@
 ## Verified repository state — 13 December 2026
 
-This section supersedes conflicting status statements in older historical snapshots below. Live GitHub state is authoritative.
+This block supersedes older historical snapshots below. Verify live GitHub and production state before relying on any workflow status.
 
-- **Default branch:** `main`; latest verified HEAD `6cd19b11678774fd4b8a81f90f32fb57643ba253`.
-- **PR #153:** merged as `088a2e3d4668c9c608f19244799584fb355bb76c`. Shared callback-based authentication guards and organization request parsing replaced repeated API-handler boilerplate. Core CI and public-site validation passed, including the duplicate-code gate.
-- **PR #154:** merged; handoff and work-queue state reconciled.
-- **PR #155:** merged as `1ab47984a24bdcbf265a96ce929d7d552149cfef`. Production deployment trigger excludes test-only changes while retaining application and deployment-workflow triggers.
-- **PR #156:** merged as `152da5559ab038a115710d149489d1e77501c549`. Added Guided Setup and information-dense workspace specifications, competitive benchmark, browser acceptance checklist, queue state and bounded BIG C planner output.
-- **PR #157:** merged as `2e8d014170d262e68e861e2b3577d9b7e3565d81`. My Day includes lead follow-ups in its ordered action queue and routes shortcuts to the first visible priority.
-- **PR #159:** merged as `1e6c953d37cce8f5bb4fed040d81019f706eb2dc`. Added a reusable searchable, sortable, paginated and CSV-exportable data table with scoped preferences, plus the Leads Table/Cards switch. Core CI, public-site validation, duplicate-code gate and Cloudflare deployment run `49062616498` all passed. Main Core CI passed.
-- **PR #164:** fresh-base Guided Setup implementation for workspace users and Black Admin. Core CI, public-site validation and duplicate-code scan passed. The route enforces same-origin writes, signed-in user and workspace membership, verified Black Admin access, strict state/decision validation (including own-property answer-key validation) and optimistic version checks. Progress and event writes are batched. Migration `0021_guided_setup.sql` is not applied to production; browser/accessibility acceptance remains.
-- **Closed/superseded PRs:** #114, #115, #116, #118, #119, #152, #160, #161 and #162. #123, #124 and #150 remain closed without merging. Do not reopen stale feature branches; use the current-main replacement PRs.
-- **Disputed files:** all seven files previously listed as accidental additions remain in `main`. `website-submission.ts` depends on exports in `accounts.server.ts`; do not roll back these files without a fresh dependency and regression analysis.
-- **Duplicate-code audit:** PR #153's scan reported 23 baseline matches (0.6%) and zero new clones. They are generated Quanta token/theme CSS, distinct font-face subset/weight declarations and bundled OFL licence text—not duplicated application logic. Preserve these assets and licence notices. Keep the existing jscpd gate at zero allowed new clones; do not weaken thresholds or add broad exclusions.
-- **Production visual acceptance:** independent browser review of desktop/mobile, keyboard navigation and screen-reader behavior remains outstanding, including the new Leads table pilot. Successful deployment and endpoint checks do not replace this acceptance.
-- **Next task:** complete PR #164's human browser/accessibility acceptance and migration review; keep migration 0021 and Guided Setup rollout behind explicit owner approval. Then continue the manual public-site UX and duplicate-code audit.
+- **Default branch:** `main`; latest verified HEAD: `4bf20bc9ca39aee10dd872a59afd5e1cd73e60ed`.
+- **PR #168:** merged as `3cf9c92`; Guided Setup and migration `0021_guided_setup.sql` are in main and deployed. Personal onboarding, saved progress, recommendation decisions, and restricted Black Admin Platform Setup are implemented.
+- **PR #171:** merged as `0f1732162c22e08c2141ddad6b08c2302cb3362f`; effective Pro access derives from active/trialing Pro subscription rows. Legacy `users.plan` is maintained as a projection across all subscriptions. Core CI and production deployment passed.
+- **PR #172:** merged as `5bebb0cc0b16c62d2441b6dbb1f4f680c8883445`; personal and organization workspace queries use the same subscription-backed plan policy. PR CI/public validation and production deployment passed.
+- **PR #173:** merged as `4bf20bc9ca39aee10dd872a59afd5e1cd73e60ed`; new/updated Pro entitlement grants require a configured monthly/yearly Paddle price ID. PR Core CI and public-site validation passed; main Core CI and production deployment were running at this checkpoint.
+- **PR #170:** open preliminary competitor intelligence; non-blocking and not complete.
+- **Manual acceptance policy:** the Founder explicitly directed that full manual platform acceptance testing happens only after the platform is fully built. Do not ask for repetitive feature-by-feature browser testing during development. Continue automated CI, typechecking, build, security checks and deployment safeguards; do not claim manual acceptance has passed.
+- **R2 storage:** `app/app.manifest.json` declares `"r2": true`; `/api/commerce/files` implements private organization-scoped upload/download through the `STORAGE` binding. Production binding and real-file acceptance still require confirmation.
+- **Remaining trust/release gates:** actual Free/Pro capability matrix, final permissions/security hardening, reliable scheduled reminders, rendered accessibility/responsive acceptance, real two-account organization acceptance, live billing/legal/provider approval and final platform-wide manual acceptance.
+- **Next engineering task:** complete post-merge CI/deployment verification for #173, then define the Free/Pro capability matrix from implemented capabilities and customer evidence before enabling checkout. Do not invent arbitrary quotas or gate existing Free workflows.
 
 # BIG C — Live Project Handoff
 
