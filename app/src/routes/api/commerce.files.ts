@@ -24,12 +24,6 @@ type ProductFileRow = {
   size_bytes: number;
 };
 
-async function workspaceMembership(organizationId: string, userId: string) {
-  return db().prepare(
-    "SELECT 1 AS allowed FROM organization_memberships WHERE organization_id=? AND user_id=?",
-  ).bind(organizationId, userId).first<{ allowed: number }>();
-}
-
 export const Route = createFileRoute("/api/commerce/files")({
   server: {
     handlers: {
