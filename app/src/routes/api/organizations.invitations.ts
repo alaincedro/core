@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { withSameOriginUser, db, getOrganizationMembership, requireOrganizationAccess, isValidEmail, json, normalizeEmail, randomToken, readJson, sendAccountEmail, sha256 } from "@/lib/accounts.server";
+import { withSameOriginUser, db, getOrganizationMembership, requireOrganizationAccess, isValidEmail, json, normalizeEmail, randomToken, readJson, readOrganizationRequest, sendAccountEmail, sha256 } from "@/lib/accounts.server";
 
 type InvitationRow = {
   id: string;
@@ -38,8 +38,7 @@ export const Route = createFileRoute("/api/organizations/invitations")({
       POST: async ({ request }) => {
         try {
           return await withSameOriginUser(request, async (user) => {
-            const body = await readJson(request, 4_000);
-            const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
+            const { body, organizationId } = await readOrganizationRequest(request, 4_000);
             const email = normalizeEmail(body?.email);
             const role = body?.role === "admin" ? "admin" : body?.role === "member" ? "member" : "";
             if (!organizationId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || !role) {
