@@ -85,6 +85,21 @@ export async function readValidatedEmail(request: Request, maxBytes = 2_000): Pr
   return isValidEmail(email) ? email : null;
 }
 
+export async function readRateLimitedEmail(
+  request: Request,
+  action: string,
+  limit = 5,
+  maxBytes = 2_000,
+) {
+  if (!(await consumeRateLimit(request, action, limit))) {
+    return { ok: false as const, reason: "rate_limited" as const };
+  }
+  const email = await readValidatedEmail(request, maxBytes);
+  return email
+    ? { ok: true as const, email }
+    : { ok: false as const, reason: "invalid_email" as const };
+}
+
 export function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
   return !!origin && origin === new URL(request.url).origin;
@@ -217,6 +232,14 @@ export async function getOrganizationMembership(
   ).bind(organizationId, userId).first<OrganizationMembership>();
 }
 
+export async function getOrganizationAccess(request: Request, organizationId: string) {
+  const user = await currentUser(request);
+  if (!user) return { ok: false as const, reason: "unauthenticated" as const };
+  const membership = await getOrganizationMembership(organizationId, user.id);
+  if (!membership) return { ok: false as const, reason: "not_member" as const };
+  return { ok: true as const, user, membership };
+}
+
 export async function currentBlackUser(request: Request) {
   const token = readSessionCookie(request, "core_black_session");
   if (!token || token.length > 128) return null;
@@ -228,6 +251,11 @@ export async function currentBlackUser(request: Request) {
   const ownerEmail = (bindings() as ReturnType<typeof bindings> & { BLACK_OWNER_EMAIL?: string }).BLACK_OWNER_EMAIL;
   if (!isAuthorizedBlackPrincipal(user, ownerEmail)) return null;
   return user;
+}
+
+export async function requireBlackUser(request: Request) {
+  const user = await currentBlackUser(request);
+  return user || json({ error: "Not found." }, 404);
 }
 
 export async function issueBlackMagicLink(userId: string) {
