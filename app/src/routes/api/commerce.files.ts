@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, json, sameOrigin } from "@/lib/accounts.server";
+import { currentUser, db, getOrganizationMembership, json, sameOrigin } from "@/lib/accounts.server";
 import { bindings } from "@/lib/bindings.server";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -43,7 +43,7 @@ export const Route = createFileRoute("/api/commerce/files")({
           if (!organizationId || organizationId.length > 128 || !Number.isSafeInteger(productId) || productId <= 0) {
             return json({ error: "Choose a valid product and workspace." }, 400);
           }
-          if (!(await workspaceMembership(organizationId, user.id))) {
+          if (!(await getOrganizationMembership(organizationId, user.id))) {
             return json({ error: "You do not have access to this workspace." }, 403);
           }
           const row = await db().prepare(
@@ -90,7 +90,7 @@ export const Route = createFileRoute("/api/commerce/files")({
             return json({ error: "Files must be between 1 byte and 25 MB." }, 413);
           }
           if (!request.body) return json({ error: "Choose a file to upload." }, 400);
-          if (!(await workspaceMembership(organizationId, user.id))) {
+          if (!(await getOrganizationMembership(organizationId, user.id))) {
             return json({ error: "You do not have access to this workspace." }, 403);
           }
           const workspace = await db().prepare(
