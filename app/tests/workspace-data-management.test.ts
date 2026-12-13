@@ -53,6 +53,15 @@ test("bulk team removal is scoped to the organization and protects owners and th
   assert.match(route, /actor.role='owner' OR organization_memberships.role='member'/);
 });
 
+test("website domain changes reset verification and revoke existing integration credentials", () => {
+  const route = source("../src/routes/api/website.connect.ts");
+  const credentials = source("../src/routes/api/website.credentials.ts");
+  assert.match(route, /const domainChanged = domain !== form\.website_domain/);
+  assert.match(route, /UPDATE website_api_keys SET revoked_at/);
+  assert.match(credentials, /body\?\.keyIds/);
+  assert.match(credentials, /UPDATE website_api_keys SET revoked_at/);
+});
+
 test("bulk proposal deletion revokes outstanding share links and product deletion cleans private files", () => {
   const proposals = source("../src/routes/api/proposals.share.ts");
   const files = source("../src/routes/api/commerce.files.ts");
