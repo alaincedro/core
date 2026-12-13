@@ -119,4 +119,6 @@ test("deployment marks the implemented Pro entitlement policy ready without enab
   assert.match(checkout, /isValidPaddleDefaultPaymentLink\(/);
   assert.match(checkout, /!isPaddleClientTokenForEnvironment\(/);
   assert.match(status, /const paddleConfigured = Boolean/);
+  assert.match(status, /proEntitlementsReady/);
+  assert.match(deployment, /\.proEntitlementsReady == true/);
 });
