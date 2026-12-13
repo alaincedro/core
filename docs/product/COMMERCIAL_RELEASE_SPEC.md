@@ -8,19 +8,19 @@
 
 ### Free
 - No subscription fee.
-- Core customer, client, proposal, quotation, project, task, time, pricing and other currently shipped workflows.
-- Verified account access to the private cloud workspace, including cross-device synchronization, is currently available on Free.
+- Core customer, client, proposal, quotation, project, task and daily workflows.
+- Verified account access to the private cloud workspace and cross-device synchronization.
+- Per-workspace starter capacity: 25 clients, 50 leads, 5 active projects, 100 tasks, 25 proposals, 50 expenses, 1,000 time entries, 50 scope changes, 1,000 payment records and 10 digital products.
 - Local export and restore.
-- Existing features remain available on Free until a validated, implemented and migration-safe plan boundary is approved.
+- Existing records remain accessible if a workspace is already above a Free limit after a downgrade. New records that increase an over-limit count are blocked until the count is reduced or the workspace upgrades.
 
 ### Pro
-- Paid plan definition is not yet approved for sale.
-- The exact included capabilities, usage limits, and support commitments must be implemented and enforced server-side before a price is published.
-- Monthly or annual billing may be enabled only after the final entitlement matrix and provider catalog match.
+- Everything in Free.
+- Expanded per-workspace capacity: 500 clients, 2,000 leads, 500 active projects, 2,000 tasks, 2,000 proposals, 500 expenses, 10,000 time entries, 2,000 scope changes, 10,000 payment records and 500 digital products.
+- Monthly or annual billing only.
 - Subscription management through the payment provider's customer portal.
-- Access is activated or changed only after a verified provider webhook is processed.
-
-**Important:** The current workspace API permits cloud access for all verified non-demo accounts. Cloud sync is therefore a current Free capability, not a Pro-exclusive benefit. Do not advertise it as one or remove it from existing Free accounts.
+- Access is activated or changed only after a verified provider webhook.
+- Existing data is never deleted or hidden on downgrade.
 
 ### Later packages
 Enterprise and Business are the two named future package previews. Do not introduce separate Studio or Team subscriptions without a deliberate product decision. Neither future package may be advertised as purchasable yet. Shared-workspace memberships exist, but package entitlements, role-specific restrictions, administration, support commitments and customer willingness to pay require further implementation and validation. Do not advertise seat counts or feature limits until the server enforces them.
@@ -28,7 +28,7 @@ Enterprise and Business are the two named future package previews. Do not introd
 ## Public pricing experience
 
 - The homepage and `/pricing` page show all four packages together: Free, Pro, Enterprise and Business. Both pages use the same shared package cards, regional price selector and monthly/annual selector.
-- Proposed Pro, Enterprise and Business price hypotheses are explicitly labelled as proposed and not available to purchase. They are planning figures, not live checkout prices, purchase offers or commitments.
+- Enterprise and Business remain proposed and unavailable. Pro is presented as product-ready, but its live price and checkout button are enabled only when the production status endpoint confirms the corresponding live Paddle interval and price label.
 - The dedicated `/pricing` page includes an indicative capability comparison and explains which capabilities are available, proposed or planned.
 - `/product`, `/solutions` and `/resources` use the same V5 Core identity, shared navigation pattern and consistent marketing footer.
 - If a paid package is approved for sale later, its checkout amount must come from verified live Paddle configuration and match the displayed amount exactly.
@@ -73,7 +73,7 @@ These are display labels only, not Paddle identifiers or payment configuration. 
 ## 6. Release gates
 
 Paid checkout remains disabled until all are true:
-- The Pro entitlement matrix is defined, implemented and enforced by the server; existing customer data is protected during any plan transition.\n- `CORE_PRO_ENTITLEMENTS_READY=true` is set only after entitlement acceptance.\n- The authorized adult business owner confirms seller eligibility and completes merchant onboarding using accurate legal/business information.
+- The Pro capacity matrix is implemented and enforced by the server; existing customer data is protected during any plan transition.\n- `CORE_PRO_ENTITLEMENTS_READY=true` is set only after entitlement acceptance.\n- The authorized adult business owner confirms seller eligibility and completes merchant onboarding using accurate legal/business information.
 - Paddle approves the live website and product.
 - Final Terms, Privacy Policy, cancellation/refund policy and support contact are reviewed and approved by the authorized owner and appropriate legal reviewer.
 - Live product/price IDs, API key, client token, webhook secret and default payment link are configured in the hosting secret manager.
@@ -87,8 +87,8 @@ An assistant or automated workflow must not complete merchant identity verificat
 
 ## 7. Acceptance tests
 
-- Public pricing shows all four packages together, with Free marked available and paid packages marked proposed/not for sale.
-- Monthly and annual labels appear only when their corresponding live checkout intervals are enabled.
+- Public pricing shows Free as available, Pro as ready but gateway-dependent, and Enterprise and Business as future packages.
+- Pro price labels and checkout buttons appear only when their corresponding live checkout intervals are enabled.
 - Account upgrade buttons show the same configured labels as the public site.
 - A disabled interval cannot be selected through the API.
 - Checkout never grants access before a valid provider webhook.
