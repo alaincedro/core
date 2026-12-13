@@ -1,14 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentBlackUser, db, json } from "@/lib/accounts.server";
+import { db, json, requireBlackUser } from "@/lib/accounts.server";
 
 export const Route = createFileRoute("/api/black/audit")({
   server: { handlers: {
     GET: async ({ request }) => {
       try {
-        const user = await currentBlackUser(request);
-        if (!user) {
-          return json({ error: "Not found." }, 404);
-        }
+        const user = await requireBlackUser(request);
+        if (user instanceof Response) return user;
         const params = new URL(request.url).searchParams;
         const rawPage = Number(params.get("page") || 1);
         const page = Number.isFinite(rawPage) ? Math.max(1, Math.min(10_000, Math.floor(rawPage))) : 1;
