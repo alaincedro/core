@@ -9,9 +9,8 @@ export const Route = createFileRoute("/api/black/magic-link")({
   server: { handlers: { POST: async ({ request }) => {
     if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
     if (!(await consumeRateLimit(request, "black-magic-link", 5))) return json({ error: "Too many attempts. Try again later." }, 429);
-    const body = await readJson(request, 2_000);
-    const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return json({ error: "Enter a valid email address." }, 400);
+    const email = await readValidatedEmail(request, 2_000);
+    if (!email) return json({ error: "Enter a valid email address." }, 400);
     try {
       const ownerEmail = (bindings() as ReturnType<typeof bindings> & BlackEnv).BLACK_OWNER_EMAIL?.trim().toLowerCase();
       const user = await findUserByEmail(email);
