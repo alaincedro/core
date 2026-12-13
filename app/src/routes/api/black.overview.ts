@@ -1,9 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { bindings } from "@/lib/bindings.server";
-import { currentBlackUser, db, json } from "@/lib/accounts.server";
+import { db, json, requireBlackUser } from "@/lib/accounts.server";
 import { BLACK_DIRECTORY_PAGE_SIZE, buildDirectoryPagination, normalizeDirectorySearch, parseDirectoryPage } from "@/lib/black-directory";
-
-type BlackEnv = { BLACK_OWNER_EMAIL?: string };
 async function safeFirst<T>(label: string, query: Promise<T | null>): Promise<T | null> {
   try {
     return await query;
@@ -28,12 +25,8 @@ export const Route = createFileRoute("/api/black/overview")({
     handlers: {
       GET: async ({ request }) => {
         try {
-          const user = await currentBlackUser(request);
-          const ownerEmail = (bindings() as ReturnType<typeof bindings> & BlackEnv)
-            .BLACK_OWNER_EMAIL?.trim().toLowerCase();
-          if (!ownerEmail || !user || user.email_verified !== 1 || user.email.toLowerCase() !== ownerEmail) {
-            return json({ error: "Not found." }, 404);
-          }
+          const user = await requireBlackUser(request);
+          if (user instanceof Response) return user;
 
           const params = new URL(request.url).searchParams;
           const requestedAccountsPage = parseDirectoryPage(params.get("accountsPage"));

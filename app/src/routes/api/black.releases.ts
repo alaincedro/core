@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentBlackUser, db, json } from "@/lib/accounts.server";
+import { db, json, requireBlackUser } from "@/lib/accounts.server";
 import { bindings } from "@/lib/bindings.server";
 import { recordPlatformAudit } from "@/lib/platform-audit.server";
 
-type ReleaseEnv = { BLACK_OWNER_EMAIL?: string; BLACK_RELEASE_WEBHOOK_SECRET?: string };
+type ReleaseEnv = { BLACK_RELEASE_WEBHOOK_SECRET?: string };
 type ReleasePayload = {
   run_id: number;
   run_number: number;
@@ -79,12 +79,9 @@ export const Route = createFileRoute("/api/black/releases")({
   server: { handlers: {
     GET: async ({ request }) => {
       try {
-        const user = await currentBlackUser(request);
+        const access = await requireBlackUser(request);
+        if (access instanceof Response) return access;
         const env = bindings() as ReturnType<typeof bindings> & ReleaseEnv;
-        const ownerEmail = env.BLACK_OWNER_EMAIL?.trim().toLowerCase();
-        if (!ownerEmail || !user || user.email_verified !== 1 || user.email.toLowerCase() !== ownerEmail) {
-          return json({ error: "Not found." }, 404);
-        }
         const params = new URL(request.url).searchParams;
         const rawPage = Number(params.get("page") || 1);
         const page = Number.isFinite(rawPage) ? Math.max(1, Math.min(10_000, Math.floor(rawPage))) : 1;

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BrandLogo } from "@/components/brand-logo";
+import { usePublicSystemStatus } from "@/hooks/use-public-system-status";
 import { MarketingFooter } from "@/components/marketing-footer";
+import { MarketingHeader } from "@/components/marketing-header";
 
 export const Route = createFileRoute("/resources")({
   head: () => ({
@@ -62,39 +63,16 @@ const guides = [
 ];
 
 function Resources() {
+  const { registrationEnabled, accountHref } = usePublicSystemStatus();
   return (
     <main className="min-h-dvh bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]">
-      <header className="sticky top-0 z-30 border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)]/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-4 sm:px-8 lg:px-10">
-          <a href="/" aria-label="Core home" className="shrink-0"><BrandLogo markSize={36} /></a>
-          <nav className="hidden items-center gap-6 text-[13px] font-semibold text-[var(--core-color-text-secondary)] md:flex" aria-label="Main navigation">
-            <a href="/product" className="transition hover:text-[var(--core-color-text-primary)]">Product</a>
-            <a href="/solutions" className="transition hover:text-[var(--core-color-text-primary)]">Solutions</a>
-            <a href="/resources" aria-current="page" className="text-[var(--core-color-accent-hover)]">Resources</a>
-            <a href="/pricing" className="transition hover:text-[var(--core-color-text-primary)]">Pricing</a>
-          </nav>
-          <details className="relative md:hidden">
-            <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-[var(--core-color-border-default)] px-3.5 text-xs font-semibold text-[var(--core-color-text-primary)] marker:hidden">Explore <span aria-hidden="true">⌄</span></summary>
-            <nav aria-label="Mobile main navigation" className="absolute right-0 top-full z-50 mt-2 grid w-64 gap-1 rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-3 shadow-xl">
-              <a href="/product" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Product</a>
-              <a href="/solutions" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Solutions</a>
-              <a href="/resources" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Resources</a>
-              <a href="/pricing" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Pricing</a>
-              <a href="/account" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Sign in</a>
-            </nav>
-          </details>
-          <div className="flex items-center gap-3">
-            <a href="/account" className="hidden text-[13px] font-semibold text-[var(--core-color-text-secondary)] transition hover:text-[var(--core-color-text-primary)] sm:inline-flex">Sign in</a>
-            <a href="/account?mode=register" className="core-cta-button inline-flex min-h-10 items-center rounded-full px-5 text-[13px] font-bold">Create workspace <span className="ml-2">↗</span></a>
-          </div>
-        </div>
-      </header>
+      <MarketingHeader activePath="/resources" />
 
       <section className="border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-5 pb-16 pt-16 sm:px-8 lg:px-10 lg:pb-24 lg:pt-24">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-3xl">
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">The Core field notes</p>
-            <h1 className="mt-5 text-4xl font-semibold leading-[1.06] tracking-[-.055em] sm:text-6xl">Better client work starts with a clearer system.</h1>
+            <h1 className="mt-5 font-serif text-4xl font-medium leading-[1.06] tracking-[-.055em] sm:text-6xl">Better client work starts with a clearer system.</h1>
             <p className="mt-6 max-w-2xl text-base leading-8 text-[var(--core-color-text-secondary)] sm:text-lg">Practical guidance for independent creative professionals who want to price with confidence, agree on the work and keep delivery and cash flow under control.</p>
           </div>
           <div className="mt-10 flex flex-wrap gap-2">
@@ -141,7 +119,7 @@ function Resources() {
             <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Make the next step clear.</h2>
             <p className="mt-5 max-w-xl text-sm leading-7 text-white/70">Bring enquiries, agreements, delivery and project money into one connected workspace.</p>
           </div>
-          <a href="/account?mode=register" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-white px-7 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:bg-[#F0F0EC]">Create your workspace <span className="ml-2">↗</span></a>
+          <a href={accountHref} className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-white px-7 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:bg-[#F0F0EC]">{registrationEnabled ? "Create your workspace" : "Sign in to CORE"} <span className="ml-2">↗</span></a>
         </div>
       </section>
 

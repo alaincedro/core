@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 type PublicForm = { name: string; websiteDomain: string; publicId: string };
 type FormValues = { name: string; email: string; company: string; phone: string; message: string; consent: boolean; website: string };
 
-// @ts-expect-error The generated route tree is refreshed during the build.
 export const Route = createFileRoute("/website/$publicId")({
   head: () => ({ meta: [{ title: "Contact — Core" }, { name: "description", content: "Send an enquiry to this business." }] }),
   component: WebsiteEnquiryForm,

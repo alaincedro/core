@@ -5,6 +5,7 @@ import type { ComponentProps, ComponentPropsWithRef, ReactElement, ReactNode, Re
 import { useRender } from '@base-ui/react/use-render'
 import SparklesGlyph from '@material-symbols/svg-400/outlined/star_shine.svg?react'
 import { cn as cx } from '@/lib/utils'
+import '../interactive-state.css'
 
 /**
  * PromptBox — the Studio "prompt dock" (Figma Marketing-Studio node 7259:51362,
@@ -137,7 +138,7 @@ function Mode({ active = false, hidden = false, start, children, render, classNa
     defaultTagName: 'button',
     ref: ref as Ref<Element> | undefined,
     props: {
-      className: cx('q-prompt-box-mode', active && 'q-prompt-box-mode-active', className),
+      className: cx('q-prompt-box-mode q-interactive-hover-state', active && 'q-prompt-box-mode-active', className),
       ...(render == null ? { type: 'button' as const } : {}),
       ...(active ? { 'aria-pressed': true } : {}),
       children: (

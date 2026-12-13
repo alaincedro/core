@@ -1,12 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { consumeRateLimit, db, findUserByEmail, issueEmailToken, json, readJson, sameOrigin, sendAccountEmail } from "@/lib/accounts.server";
+import { db, findUserByEmail, issueEmailToken, json, readRateLimitedEmail, sameOrigin, sendAccountEmail } from "@/lib/accounts.server";
 
 export const Route = createFileRoute("/api/auth/password-reset-request")({ server: { handlers: { POST: async ({ request }) => {
   if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-  if (!(await consumeRateLimit(request, "password-reset-request", 5))) return json({ error: "Too many requests. Try again later." }, 429);
-  const body = await readJson(request, 2_000);
-  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return json({ error: "Enter a valid email address." }, 400);
+  const email = await readRateLimitedEmail(
+    request,
+    "password-reset-request",
+    "Too many requests. Try again later.",
+    "Enter a valid email address.",
+  );
+  if (email instanceof Response) return email;
   try {
     const user = await findUserByEmail(email);
     if (user?.email_verified && user.plan !== "demo") {

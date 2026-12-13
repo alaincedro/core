@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import IconAccessibilityNew from '@material-symbols/svg-400/outlined/accessibility_new.svg?react'
 import IconApparel from '@material-symbols/svg-400/outlined/apparel.svg?react'
 import IconAspectRatio from '@material-symbols/svg-400/outlined/aspect_ratio.svg?react'
@@ -22,11 +22,13 @@ import { Loader } from '@higgsfield/quanta/loader'
 import { Select } from '@higgsfield/quanta/select'
 import { Tabs } from '@higgsfield/quanta/tabs'
 import { Typography } from '@higgsfield/quanta/typography'
+import { AspectRatioSelect } from '@/components/aspect-ratio-select'
 import { AssetLibraryModal } from '@/components/asset-library'
 import type { AssetSelection } from '@/components/asset-library'
 import { GenerationCard } from '@/components/generation-card'
 import { GenerationDetailModal } from '@/components/generation-detail'
-import { HistoryGrid } from '@/components/history-grid'
+import { StudioSecondaryPanels } from '@/components/studio-secondary-panels'
+import { useStageTimer } from '@/hooks/use-stage-timer'
 import { MediaCard } from '@/components/media-card'
 import { RailFooter } from '@/components/rail-footer'
 import { SettingTrigger } from '@/components/setting-trigger'
@@ -180,27 +182,6 @@ function BackgroundSelect() {
 }
 
 /** Aspect-ratio picker — two-line options (3:4 Portrait / 1:1 Square / 9:16 Story). */
-function AspectRatioSelect() {
-  return (
-    <Select.Root defaultValue="3:4">
-      <Select.Trigger bare render={<SettingTrigger label="Aspect Ratio" start={<Icon size="sm" as={IconAspectRatio} />} />}>
-        <Select.Value placeholder="Select ratio" />
-      </Select.Trigger>
-      <Select.Content {...PICKER_POPUP}>
-        {RATIOS.map(ratio => (
-          <Select.Item key={ratio.value} value={ratio.value}>
-            <Select.ItemContent>
-              <Select.ItemText>{ratio.title}</Select.ItemText>
-              <Select.ItemDescription>{ratio.subtitle}</Select.ItemDescription>
-            </Select.ItemContent>
-            <Select.ItemIndicator />
-          </Select.Item>
-        ))}
-      </Select.Content>
-    </Select.Root>
-  )
-}
-
 interface StylistRailProps {
   outfit: TemplateOption
   onOutfitChange: (outfit: TemplateOption) => void
@@ -345,7 +326,7 @@ function StylistRail({ outfit, onOutfitChange, busy, onGenerate }: StylistRailPr
             Aspect ratio
           </Accordion.Trigger>
           <Accordion.Panel contentClassName="flex flex-col gap-3">
-            <AspectRatioSelect />
+            <AspectRatioSelect options={RATIOS} defaultValue="3:4" popupProps={PICKER_POPUP} start={<Icon size="sm" as={IconAspectRatio} />} />
           </Accordion.Panel>
         </Accordion.Item>
       </Accordion.Root>
@@ -503,40 +484,6 @@ const STEPS: { title: string, description: string, preview: ReactNode }[] = [
   },
 ]
 
-function HowItWorks() {
-  return (
-    <Card surface="solid" className="min-h-0 flex-1 overflow-y-auto p-6">
-      <section className="flex flex-col gap-8">
-        <header className="flex items-center justify-between gap-4">
-          <Typography as="h2" variant="accent-lg-bold" color="primary" className="uppercase">
-            How it works
-            {' '}
-            <span className="text-q-text-brand">in 3 steps</span>
-          </Typography>
-        </header>
-
-        <div className="grid gap-10 md:grid-cols-3">
-          {STEPS.map((step, index) => (
-            <div key={step.title} className="flex flex-col gap-4">
-              <div className="h-60 overflow-hidden rounded-q-400 bg-q-transparent-light-05">
-                {step.preview}
-              </div>
-              <div className="flex flex-col gap-2">
-                <Typography as="h3" variant="accent-xs-bold" color="primary" className="uppercase">
-                  {`${index + 1}. ${step.title}`}
-                </Typography>
-                <Typography as="p" variant="body-sm-regular" color="secondary">
-                  {step.description}
-                </Typography>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-    </Card>
-  )
-}
-
 type WorkspaceTab = 'outfits' | 'results' | 'history' | 'how-it-works'
 
 interface StylistGalleryProps {
@@ -582,14 +529,7 @@ function StylistGallery({ tab, onTabChange, stage, outfit, onOutfitSelect }: Sty
         <Tabs.Panel value="results" className="flex min-h-0 flex-1 flex-col pt-0">
           <ResultsPanel stage={stage} outfit={outfit} />
         </Tabs.Panel>
-        <Tabs.Panel value="history" className="flex min-h-0 flex-1 flex-col pt-0">
-          <Card surface="solid" className="min-h-0 flex-1 overflow-y-auto p-4">
-            <HistoryGrid />
-          </Card>
-        </Tabs.Panel>
-        <Tabs.Panel value="how-it-works" className="flex min-h-0 flex-1 flex-col pt-0">
-          <HowItWorks />
-        </Tabs.Panel>
+        <StudioSecondaryPanels steps={STEPS} />
       </Tabs.Root>
     </section>
   )
@@ -598,20 +538,11 @@ function StylistGallery({ tab, onTabChange, stage, outfit, onOutfitSelect }: Sty
 export function AiStylistTemplate() {
   const [outfit, setOutfit] = useState<TemplateOption>(DEFAULT_OUTFIT)
   const [tab, setTab] = useState<WorkspaceTab>('outfits')
-  const [stage, setStage] = useState<Stage>('idle')
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(() => () => {
-    if (timerRef.current != null)
-      clearTimeout(timerRef.current)
-  }, [])
+  const { stage, scheduleStage } = useStageTimer<Stage>('idle')
 
   const handleGenerate = () => {
-    if (timerRef.current != null)
-      clearTimeout(timerRef.current)
-    setStage('generating')
+    scheduleStage('generating', 'result', 2200)
     setTab('results')
-    timerRef.current = setTimeout(() => setStage('result'), 2200)
   }
 
   return (

@@ -5,6 +5,7 @@ import { useRender } from '@base-ui/react/use-render'
 import ChevronIcon from '@material-symbols/svg-400/outlined/chevron_right.svg?react'
 import { Icon } from '@higgsfield/quanta/icon'
 import { cn as cx } from '@/lib/utils'
+import '../interactive-state.css'
 
 /**
  * SettingTrigger — a compact labelled value row that OPENS a picker (Figma
@@ -90,7 +91,7 @@ export function SettingTrigger({
     defaultTagName: 'button',
     ref: ref as Ref<Element> | undefined,
     props: {
-      className: cx('q-setting-trigger', className),
+      className: cx('q-setting-trigger q-interactive-hover-state', className),
       ...(render == null ? { type: 'button' as const } : {}),
       children: content,
       ...props,

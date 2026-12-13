@@ -5,6 +5,7 @@ import { test } from "node:test";
 const checkout = readFileSync(new URL("../src/routes/api/billing.checkout.ts", import.meta.url), "utf8");
 const status = readFileSync(new URL("../src/routes/api/system.status.ts", import.meta.url), "utf8");
 const pricing = readFileSync(new URL("../src/routes/index.tsx", import.meta.url), "utf8");
+const pricingPlans = readFileSync(new URL("../src/components/pricing-plans.tsx", import.meta.url), "utf8");
 
 test("paid checkout requires server-side Pro entitlement readiness", () => {
   assert.match(checkout, /CORE_PRO_ENTITLEMENTS_READY !== "true"/);
@@ -13,8 +14,10 @@ test("paid checkout requires server-side Pro entitlement readiness", () => {
 });
 
 test("public pricing does not claim cloud sync is exclusive to Pro", () => {
-  assert.match(pricing, /A paid plan is being prepared/);
-  assert.doesNotMatch(pricing, /Account-based cloud workspace and sync/);
+  assert.match(pricing, /<PricingPlans/);
+  assert.match(pricingPlans, /Proposed · not available to buy/);
+  assert.match(pricingPlans, /not live checkout prices or purchase offers/);
+  assert.doesNotMatch(pricingPlans, /Account-based cloud workspace and sync/);
 });
 
 test("account page refreshes its displayed plan from authoritative billing status", () => {

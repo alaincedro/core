@@ -1,18 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentBlackUser, db, json } from "@/lib/accounts.server";
-import { bindings } from "@/lib/bindings.server";
-
-type BlackEnv = { BLACK_OWNER_EMAIL?: string };
+import { db, json, requireBlackUser } from "@/lib/accounts.server";
 
 export const Route = createFileRoute("/api/black/audit")({
   server: { handlers: {
     GET: async ({ request }) => {
       try {
-        const user = await currentBlackUser(request);
-        const ownerEmail = (bindings() as ReturnType<typeof bindings> & BlackEnv).BLACK_OWNER_EMAIL?.trim().toLowerCase();
-        if (!ownerEmail || !user || user.email_verified !== 1 || user.email.toLowerCase() !== ownerEmail) {
-          return json({ error: "Not found." }, 404);
-        }
+        const user = await requireBlackUser(request);
+        if (user instanceof Response) return user;
         const params = new URL(request.url).searchParams;
         const rawPage = Number(params.get("page") || 1);
         const page = Number.isFinite(rawPage) ? Math.max(1, Math.min(10_000, Math.floor(rawPage))) : 1;

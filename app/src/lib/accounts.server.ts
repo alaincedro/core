@@ -5,6 +5,7 @@ const encoder = new TextEncoder();
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
 
 type UserRow = { id: string; email: string; email_verified: number; plan: string };
+export type OrganizationMembership = { role: "owner" | "admin" | "member" };
 type EnvWithMail = { RESEND_API_KEY?: string; MAIL_FROM?: string };
 
 export function json(data: unknown, status = 200, headers: HeadersInit = {}) {
@@ -17,10 +18,10 @@ export function db() {
   return database;
 }
 
-export async function readJson(
+export async function readBoundedBody(
   request: Request,
-  maxBytes = 12_000,
-): Promise<Record<string, unknown> | null> {
+  maxBytes: number,
+): Promise<Uint8Array | null> {
   const declaredLength = Number(request.headers.get("content-length") || 0);
   if (declaredLength > maxBytes || !request.body) return null;
   const reader = request.body.getReader();
@@ -43,9 +44,7 @@ export async function readJson(
       bytes.set(chunk, offset);
       offset += chunk.byteLength;
     }
-    const body: unknown = JSON.parse(new TextDecoder().decode(bytes));
-    if (!body || typeof body !== "object" || Array.isArray(body)) return null;
-    return body as Record<string, unknown>;
+    return bytes;
   } catch {
     try {
       await reader.cancel();
@@ -54,6 +53,51 @@ export async function readJson(
     }
     return null;
   }
+}
+
+export async function readJson(
+  request: Request,
+  maxBytes = 12_000,
+): Promise<Record<string, unknown> | null> {
+  const bytes = await readBoundedBody(request, maxBytes);
+  if (!bytes) return null;
+  try {
+    const body: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    if (!body || typeof body !== "object" || Array.isArray(body)) return null;
+    return body as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+export function normalizeEmail(value: unknown): string {
+  return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
+
+export function isValidEmail(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 254 &&
+    /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);
+}
+
+export async function readValidatedEmail(request: Request, maxBytes = 2_000): Promise<string | null> {
+  const body = await readJson(request, maxBytes);
+  const email = normalizeEmail(body?.email);
+  return isValidEmail(email) ? email : null;
+}
+
+export async function readRateLimitedEmail(
+  request: Request,
+  action: string,
+  rateLimitedMessage: string,
+  invalidEmailMessage: string,
+  limit = 5,
+  maxBytes = 2_000,
+): Promise<string | Response> {
+  if (!(await consumeRateLimit(request, action, limit))) {
+    return json({ error: rateLimitedMessage }, 429);
+  }
+  const email = await readValidatedEmail(request, maxBytes);
+  return email ? email : json({ error: invalidEmailMessage }, 400);
 }
 
 export function sameOrigin(request: Request) {
@@ -179,6 +223,54 @@ export async function currentUser(request: Request) {
   return user || null;
 }
 
+export async function getOrganizationMembership(
+  organizationId: string,
+  userId: string,
+): Promise<OrganizationMembership | null> {
+  return db().prepare(
+    "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
+  ).bind(organizationId, userId).first<OrganizationMembership>();
+}
+
+export async function getOrganizationAccess(
+  request: Request,
+  organizationId: string | null,
+  isValidOrganizationId: (value: string) => boolean = (value) => value.length > 0,
+) {
+  const user = await currentUser(request);
+  if (!user) return { ok: false as const, reason: "unauthenticated" as const };
+  if (!organizationId || !isValidOrganizationId(organizationId)) {
+    return { ok: false as const, reason: "organization_required" as const };
+  }
+  const membership = await getOrganizationMembership(organizationId, user.id);
+  if (!membership) return { ok: false as const, reason: "not_member" as const };
+  return { ok: true as const, user, membership, organizationId };
+}
+
+export async function requireOrganizationAccess(
+  request: Request,
+  options: {
+    notMemberMessage: string;
+    organizationRequiredMessage?: string;
+    unauthenticatedMessage?: string;
+    isValidOrganizationId?: (value: string) => boolean;
+  },
+) {
+  const organizationId = new URL(request.url).searchParams.get("organizationId");
+  const access = await getOrganizationAccess(request, organizationId, options.isValidOrganizationId);
+  if (!access.ok) {
+    if (access.reason === "unauthenticated") {
+      return json({ error: options.unauthenticatedMessage || "Sign in required." }, 401);
+    }
+    if (access.reason === "organization_required") {
+      return json({ error: options.organizationRequiredMessage || "Organization is required." }, 400);
+    }
+    return json({ error: options.notMemberMessage }, 403);
+  }
+  return access;
+}
+
+
 export async function currentBlackUser(request: Request) {
   const token = readSessionCookie(request, "core_black_session");
   if (!token || token.length > 128) return null;
@@ -190,6 +282,11 @@ export async function currentBlackUser(request: Request) {
   const ownerEmail = (bindings() as ReturnType<typeof bindings> & { BLACK_OWNER_EMAIL?: string }).BLACK_OWNER_EMAIL;
   if (!isAuthorizedBlackPrincipal(user, ownerEmail)) return null;
   return user;
+}
+
+export async function requireBlackUser(request: Request) {
+  const user = await currentBlackUser(request);
+  return user || json({ error: "Not found." }, 404);
 }
 
 export async function issueBlackMagicLink(userId: string) {

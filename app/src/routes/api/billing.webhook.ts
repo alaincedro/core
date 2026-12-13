@@ -1,59 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { bindings } from "@/lib/bindings.server";
-import { db, json } from "@/lib/accounts.server";
-import { processPendingPaddleEvents } from "@/lib/billing-processor.server";
+import { db, json, readBoundedBody } from "@/lib/accounts.server";
+import { processPendingPaddleEvents, type PaddleEvent } from "@/lib/billing-processor.server";
 import { scheduleBackgroundWork } from "@/lib/worker-context.server";
 import { verifyPaddleSignature } from "@/lib/paddle-signature";
 
 type BillingEnv = { PADDLE_WEBHOOK_SECRET?: string };
-type PaddleEvent = {
-  event_id?: string;
-  event_type?: string;
-  occurred_at?: string;
-  data?: {
-    id?: string;
-    status?: string;
-    customer_id?: string;
-    custom_data?: { user_id?: string; plan?: string } | null;
-    items?: Array<{ price?: { id?: string } }>;
-    current_billing_period?: { ends_at?: string } | null;
-  };
-};
-
-async function readBoundedBody(request: Request, maxBytes: number) {
-  const declaredLength = Number(request.headers.get("content-length") || 0);
-  if (declaredLength > maxBytes || !request.body) return null;
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let totalBytes = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      totalBytes += value.byteLength;
-      if (totalBytes > maxBytes) {
-        await reader.cancel();
-        return null;
-      }
-      chunks.push(value);
-    }
-    const body = new Uint8Array(totalBytes);
-    let offset = 0;
-    for (const chunk of chunks) {
-      body.set(chunk, offset);
-      offset += chunk.byteLength;
-    }
-    return body;
-  } catch {
-    try {
-      await reader.cancel();
-    } catch {
-      /* Request stream already closed. */
-    }
-    return null;
-  }
-}
-
 export const Route = createFileRoute("/api/billing/webhook")({
   server: {
     handlers: {

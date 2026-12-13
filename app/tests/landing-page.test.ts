@@ -3,7 +3,15 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const landing = readFileSync(new URL("../src/routes/index.tsx", import.meta.url), "utf8");
+const header = readFileSync(new URL("../src/components/marketing-header.tsx", import.meta.url), "utf8");
+const footer = readFileSync(new URL("../src/components/marketing-footer.tsx", import.meta.url), "utf8");
+const navigation = readFileSync(new URL("../src/components/marketing-navigation.ts", import.meta.url), "utf8");
+const statusHook = readFileSync(new URL("../src/hooks/use-public-system-status.ts", import.meta.url), "utf8");
+const pricing = readFileSync(new URL("../src/components/pricing-plans.tsx", import.meta.url), "utf8");
+const pricingRoute = readFileSync(new URL("../src/routes/pricing.tsx", import.meta.url), "utf8");
+const resources = readFileSync(new URL("../src/routes/resources.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+const sitemap = readFileSync(new URL("../src/routes/sitemap[.]xml.ts", import.meta.url), "utf8");
 
 function luminance(hex: string) {
   const channels = [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255);
@@ -25,19 +33,19 @@ test("Core landing page explains its value in concrete customer language", () =>
   assert.ok(landing.includes("var(--core-color-text-primary)"));
   assert.equal(landing.split("text-[var(--core-color-accent)]").length - 1, 1);
   assert.ok(landing.includes("text-[var(--core-color-accent-hover)]"));
-  assert.match(landing, /From first conversation/);
+  assert.match(landing, /Everything runs from the Core/);
 });
 
 test("Core landing page provides responsive product discovery and clear capability boundaries", () => {
-  assert.match(landing, /aria-label="Main navigation"/);
-  assert.match(landing, /aria-label="Mobile main navigation"/);
-  assert.match(landing, /href="\/resources"/);
+  assert.match(header, /aria-label="Main navigation"/);
+  assert.match(header, /aria-label="Mobile main navigation"/);
+  assert.ok(navigation.includes('href: "/resources"'));
   assert.match(landing, /Does Core process card payments\?/);
   assert.match(landing, /They do not certify a tax invoice/);
 });
 
 test("landing page accent text meets WCAG AA contrast on light and dark surfaces", () => {
-  assert.ok(styles.includes("--core-color-accent-hover: #047857"));
+  assert.ok(styles.includes("--core-color-accent-hover: var(--core-emerald-hover)"));
   assert.ok(contrast("047857", "FFFFFF") >= 4.5);
   assert.ok(contrast("047857", "E6F4EF") >= 4.5);
   assert.ok(contrast("059669", "090A0C") >= 4.5);
@@ -51,67 +59,121 @@ test("landing page primary CTAs use high-contrast semantic button tokens", () =>
   assert.ok(contrast("090A0C", "FFFFFF") >= 4.5);
 });
 
-
-test("public pricing only advertises the current Free and Pro model with truthful checkout gates", () => {
-  assert.match(landing, /id="pricing"/);
-  assert.match(landing, /Always free/);
-  assert.match(landing, /A paid plan is being prepared/);
-  assert.match(landing, /Not yet available/);
-  assert.match(landing, /paid checkout is not enabled yet/i);
-  assert.match(landing, /More ways to work together are planned/);
+test("landing page presents all proposed packages with truthful purchase gates", () => {
+  assert.match(landing, /<PricingPlans/);
+  assert.match(pricing, /name: "Free"/);
+  assert.match(pricing, /name: "Pro"/);
+  assert.match(pricing, /name: "Enterprise"/);
+  assert.match(pricing, /name: "Business"/);
+  assert.match(pricing, /Proposed · not available to buy/);
+  assert.match(pricing, /Future package · proposed/);
+  assert.match(pricing, /not live checkout prices or purchase offers/);
+  assert.match(pricing, /Not open for purchase/);
 });
 
-test("future organization packages are clearly marked as roadmap previews, not purchasable plans", () => {
-  assert.match(landing, /More ways to work together are planned/);
-  assert.match(landing, /These are roadmap previews, not available subscriptions/);
-  assert.match(landing, />Enterprise<\/h4>/);
-  assert.match(landing, />Business<\/h4>/);
-  assert.match(landing, /No future package is available to purchase today/);
+test("pricing region and billing selectors cover monthly and annual pricing", () => {
+  assert.match(pricing, /aria-label="Pricing region"/);
+  assert.match(pricing, /International/);
+  assert.match(pricing, /Rwanda/);
+  assert.match(pricing, /aria-label="Billing interval"/);
+  assert.match(pricing, /Monthly/);
+  assert.match(pricing, /Annual/);
+  assert.match(pricing, /billed upfront/);
 });
-
 
 test("public account creation calls to action respect live registration readiness", () => {
-  assert.match(landing, /accountRegistrationEnabled/);
-  assert.match(landing, /registrationEnabled \? "\/account\?mode=register" : "\/account"/);
-  assert.doesNotMatch(landing, /href="\/account\?mode=register"/);
+  assert.match(statusHook, /accountRegistrationEnabled/);
+  assert.match(statusHook, /accountHref: registrationEnabled/);
+  for (const source of [landing, header, pricingRoute, resources]) {
+    assert.match(source, /usePublicSystemStatus/);
+    assert.doesNotMatch(source, /fetch\("\/api\/system\/status"/);
+  }
+  assert.match(resources, /href=\{accountHref\}/);
+  assert.doesNotMatch(resources, /href="\/account\?mode=register"/);
 });
-
-test("primary landing page CTAs use sign-in wording when public registration is unavailable", () => {
-  assert.match(landing, /const accountActionLabel = registrationEnabled \? "Create your workspace" : "Sign in to Core"/);
-  assert.match(landing, /registrationEnabled \? "Create workspace" : "Sign in"/);
-  assert.match(landing, /href=\{accountActionHref\}[\s\S]*?\{accountActionLabel\}/);
-});
-
 
 test("landing page refresh does not animate or reset the browser's restored scroll position", () => {
   assert.match(styles, /html \{ scroll-behavior: auto;/);
   assert.doesNotMatch(styles, /html \{ scroll-behavior: smooth;/);
 });
 
-
-test("desktop mega menus expose real product capabilities and audience destinations", () => {
-  assert.match(landing, /aria-controls="core-product-menu"/);
-  assert.match(landing, /aria-controls="core-solutions-menu"/);
-  assert.match(landing, /onKeyDown=\{\(event\) => \{ if \(event\.key === "Escape"\) setActiveMenu\(null\); \}\}/);
-  assert.match(landing, /platformAreas\.map\(\(area\) => \(/);
-  assert.match(landing, /href=\{\`#platform-area-\$\{area\.number\}\`\}/);
-  assert.match(landing, /id=\{\`platform-area-\$\{area\.number\}\`\}/);
-  assert.match(landing, /audiences\.map\(\(item, index\) => \(/);
-  assert.match(landing, /Explore the connected workflow/);
-  assert.match(landing, /Start focused\. Expand when your work does\./);
+test("desktop mega menus expose the shared product and solutions destinations", () => {
+  assert.match(header, /aria-label="Main navigation"/);
+  assert.match(header, /aria-controls=/);
+  assert.match(header, /aria-current=/);
+  assert.match(header, /registrationEnabled \? "Create workspace" : "Open CORE"/);
+  assert.match(header, /productLinks/);
+  assert.match(header, /solutionLinks/);
+  assert.ok(navigation.includes('href: "/product/enquiries"'));
+  assert.ok(navigation.includes('href: "/solutions/creative-professionals"'));
+  assert.match(header, /onKeyDown=/);
+  assert.match(header, /onMouseEnter=/);
 });
 
-test("mobile navigation includes the same product areas and solution audiences", () => {
-  assert.match(landing, /aria-label="Mobile main navigation"/);
-  assert.match(landing, /platformAreas\.map\(\(area\) => \(/);
-  assert.match(landing, /audiences\.map\(\(item, index\) => \(/);
-  assert.match(landing, /max-h-\[75dvh\] w-72/);
+test("mobile navigation mirrors the shared product, solutions and primary destinations", () => {
+  assert.match(header, /aria-label="Mobile main navigation"/);
+  assert.match(header, /productLinks\.map/);
+  assert.match(header, /solutionLinks\.map/);
+  assert.match(header, /primaryLinks\.map/);
+  assert.match(header, /setMobileOpen\(!mobileOpen\)/);
 });
 
+test("all public marketing pages use the same shared navigation component", () => {
+  const routeFiles = ["index.tsx", "product.tsx", "solutions.tsx", "resources.tsx", "pricing.tsx", "about.tsx"];
+  for (const file of routeFiles) {
+    const source = readFileSync(new URL("../src/routes/" + file, import.meta.url), "utf8");
+    assert.match(source, /import \{ MarketingHeader \} from "@\/components\/marketing-header";/);
+    assert.match(source, /<MarketingHeader activePath=/);
+  }
+});
 
-test("mega menu controls expose popup semantics and audience links land on their matching sections", () => {
-  assert.match(landing, /aria-haspopup="true" aria-controls="core-product-menu"/);
-  assert.match(landing, /aria-haspopup="true" aria-controls="core-solutions-menu"/);
-  assert.match(landing, /href=\{\`#audience-\$\{index \+ 1\}\`\}/);
-  assert.match(landing, /id=\{\`audience-\$\{index \+ 1\}\`\}/);
+test("every product and solution mega-menu destination has its own route page", () => {
+  const routeFiles = [
+    "product.enquiries.tsx",
+    "product.workflow.tsx",
+    "product.visibility.tsx",
+    "solutions.creative-professionals.tsx",
+    "solutions.creative-studios.tsx",
+    "solutions.service-teams.tsx",
+  ];
+  for (const file of routeFiles) {
+    const source = readFileSync(new URL("../src/routes/" + file, import.meta.url), "utf8");
+    assert.match(source, /createFileRoute\(/);
+    assert.match(source, /MarketingDetailPage/);
+  }
+  for (const href of [
+    "/product/enquiries",
+    "/product/workflow",
+    "/product/visibility",
+    "/solutions/creative-professionals",
+    "/solutions/creative-studios",
+    "/solutions/service-teams",
+  ]) assert.ok(navigation.includes('href: "' + href + '"'));
+});
+
+test("every standalone menu page is discoverable in the public sitemap", () => {
+  const sitemapEntries = navigation.slice(navigation.indexOf("export const publicSitemapEntries"));
+  for (const href of [
+    "/product/enquiries",
+    "/product/workflow",
+    "/product/visibility",
+    "/solutions/creative-professionals",
+    "/solutions/creative-studios",
+    "/solutions/service-teams",
+  ]) assert.ok(sitemapEntries.includes('href: "' + href + '"'));
+  assert.match(sitemap, /publicSitemapEntries/);
+});
+
+test("marketing navigation and footer share one link registry", () => {
+  assert.ok(header.includes('from "@/components/marketing-navigation"'));
+  assert.match(footer, /footerLinkGroups/);
+  assert.match(navigation, /footerLinkGroups/);
+  assert.match(navigation, /publicSitemapEntries/);
+});
+
+test("public account readiness is fetched from one shared source", () => {
+  assert.equal(statusHook.split('fetch("/api/system/status"').length - 1, 1);
+  for (const source of [landing, header, pricingRoute, resources]) {
+    assert.doesNotMatch(source, /fetch\("\/api\/system\/status"/);
+  }
 });

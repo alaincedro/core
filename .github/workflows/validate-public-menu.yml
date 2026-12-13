@@ -1,0 +1,56 @@
+name: Validate CORE public website
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/validate-public-menu.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-public-website-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Build and verify public routes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        working-directory: app
+        run: bun install --frozen-lockfile
+
+      - name: Build and typecheck the complete application
+        working-directory: app
+        run: bun run build
+
+      - name: Fetch the duplicate-code baseline branch
+        run: git fetch origin main:refs/remotes/origin/main
+
+      - name: Detect duplicated source code
+        working-directory: app
+        run: bunx --bun jscpd@5.3.3 src tests packages scripts --min-lines 8 --min-tokens 60 --baseline-from-ref origin/main --fail-on-new-clones 0 --reporters ai,json --output reports/jscpd --ignore "**/node_modules/**,**/dist/**,**/.output/**,**/routeTree.gen.ts,**/app.lazy.tsx"
+
+      - name: Preserve duplicate scan report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jscpd-report
+          path: app/reports/jscpd/jscpd-report.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Verify public website content and navigation
+        working-directory: app
+        run: bun run test:core

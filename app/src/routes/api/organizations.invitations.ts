@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, json, randomToken, readJson, sameOrigin, sendAccountEmail, sha256 } from "@/lib/accounts.server";
+import { currentUser, db, getOrganizationMembership, requireOrganizationAccess, isValidEmail, json, normalizeEmail, randomToken, readJson, sameOrigin, sendAccountEmail, sha256 } from "@/lib/accounts.server";
 
-type MembershipRow = { role: "owner" | "admin" | "member" };
 type InvitationRow = {
   id: string;
   email: string;
@@ -15,20 +14,17 @@ const htmlEscapes: Record<string, string> = {
 };
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => htmlEscapes[character] || character);
 
-// @ts-expect-error This file route is registered when the route tree is generated during build.
 export const Route = createFileRoute("/api/organizations/invitations")({
   server: {
     handlers: {
       GET: async ({ request }) => {
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
-          const organizationId = new URL(request.url).searchParams.get("organizationId");
-          if (!organizationId) return json({ error: "Organization is required." }, 400);
-          const membership = await db().prepare(
-            "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
-          ).bind(organizationId, user.id).first<MembershipRow>();
-          if (!membership || !["owner", "admin"].includes(membership.role)) {
+          const access = await requireOrganizationAccess(request, {
+            notMemberMessage: "Only organization owners and admins can manage invitations.",
+          });
+          if (access instanceof Response) return access;
+          const { organizationId, membership } = access;
+          if (!["owner", "admin"].includes(membership.role)) {
             return json({ error: "Only organization owners and admins can manage invitations." }, 403);
           }
           const result = await db().prepare(
@@ -46,14 +42,12 @@ export const Route = createFileRoute("/api/organizations/invitations")({
           if (!user) return json({ error: "Sign in required." }, 401);
           const body = await readJson(request, 4_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
-          const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+          const email = normalizeEmail(body?.email);
           const role = body?.role === "admin" ? "admin" : body?.role === "member" ? "member" : "";
           if (!organizationId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || !role) {
             return json({ error: "Enter a valid email address and invitation role." }, 400);
           }
-          const membership = await db().prepare(
-            "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
-          ).bind(organizationId, user.id).first<MembershipRow>();
+          const membership = await getOrganizationMembership(organizationId, user.id);
           if (!membership || !["owner", "admin"].includes(membership.role)) {
             return json({ error: "Only organization owners and admins can invite people." }, 403);
           }
@@ -113,9 +107,7 @@ export const Route = createFileRoute("/api/organizations/invitations")({
             "SELECT organization_id FROM organization_invitations WHERE id=? AND accepted_at IS NULL AND revoked_at IS NULL",
           ).bind(invitationId).first<{ organization_id: string }>();
           if (!invitation) return json({ error: "Pending invitation not found." }, 404);
-          const membership = await db().prepare(
-            "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
-          ).bind(invitation.organization_id, user.id).first<MembershipRow>();
+          const membership = await getOrganizationMembership(invitation.organization_id, user.id);
           if (!membership || !["owner", "admin"].includes(membership.role)) {
             return json({ error: "Only organization owners and admins can revoke invitations." }, 403);
           }
