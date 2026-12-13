@@ -1,5 +1,6 @@
 import type { UploadInput, UploadResult } from '@higgsfield/fnf/media'
 import type { FnfObservationEvent } from '@higgsfield/fnf/observability'
+import { stubDom } from '@higgsfield/fnf/testing/dom'
 import { describe, expect, it } from 'vitest'
 import { AttachmentsController } from '../attachments'
 
@@ -163,36 +164,6 @@ describe('AttachmentsController', () => {
 })
 
 describe('AttachmentsController — the measure path (default on)', () => {
-  /** Stub the structural DOM the SDK resolver probes; `loads` scripts the attempts. */
-  function stubDom(loads: boolean[]) {
-    const attempts = { count: 0 }
-    class FakeImage {
-      naturalWidth = 800
-      naturalHeight = 600
-      onload: (() => void) | null = null
-      onerror: (() => void) | null = null
-      #src = ''
-
-      get src() {
-        return this.#src
-      }
-
-      set src(value: string) {
-        this.#src = value
-        const ok = loads[Math.min(attempts.count++, loads.length - 1)]
-        queueMicrotask(() => (ok ? this.onload?.() : this.onerror?.()))
-      }
-    }
-    ;(globalThis as Record<string, unknown>).Image = FakeImage
-    ;(globalThis as Record<string, unknown>).document = { createElement: () => ({}) }
-    return {
-      attempts,
-      restore: () => {
-        delete (globalThis as Record<string, unknown>).Image
-        delete (globalThis as Record<string, unknown>).document
-      },
-    }
-  }
 
   it('measured intrinsic size lands on the submit-ready ref', async () => {
     const dom = stubDom([true])
