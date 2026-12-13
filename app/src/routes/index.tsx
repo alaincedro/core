@@ -252,7 +252,7 @@ function Index() {
       </section>
 
 
-      <PricingPlans accountHref={accountActionHref} registrationEnabled={registrationEnabled} sectionId="pricing" compact />
+      <PricingPlans accountHref={accountActionHref} registrationEnabled={registrationEnabled} sectionId="pricing" compact monthlyPlanEnabled={Boolean(status.monthlyPlanEnabled)} yearlyPlanEnabled={Boolean(status.yearlyPlanEnabled)} proMonthlyPrice={status.proMonthlyPrice} proYearlyPrice={status.proYearlyPrice} />
 
       <section id="questions" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.7fr_1.3fr]">
