@@ -22,6 +22,7 @@ import { Select } from '@higgsfield/quanta/select'
 import { SettingTrigger } from '@/components/setting-trigger'
 import { Tabs } from '@higgsfield/quanta/tabs'
 import { Typography } from '@higgsfield/quanta/typography'
+import { AspectRatioSelect } from '@/components/aspect-ratio-select'
 import { AssetLibraryModal } from '@/components/asset-library'
 import type { AssetSelection } from '@/components/asset-library'
 import { UploadField } from '@/components/upload-field'
@@ -145,27 +146,6 @@ function VoiceSelect() {
 }
 
 /** Aspect-ratio picker — two-line options (16:9 Horizontal / 9:16 Vertical). */
-function AspectRatioSelect() {
-  return (
-    <Select.Root defaultValue="16:9">
-      <Select.Trigger bare render={<SettingTrigger label="Aspect Ratio" />}>
-        <Select.Value placeholder="Select ratio" />
-      </Select.Trigger>
-      <Select.Content {...PICKER_POPUP}>
-        {RATIOS.map(ratio => (
-          <Select.Item key={ratio.value} value={ratio.value}>
-            <Select.ItemContent>
-              <Select.ItemText>{ratio.title}</Select.ItemText>
-              <Select.ItemDescription>{ratio.subtitle}</Select.ItemDescription>
-            </Select.ItemContent>
-            <Select.ItemIndicator />
-          </Select.Item>
-        ))}
-      </Select.Content>
-    </Select.Root>
-  )
-}
-
 /** Duration picker — the trigger echoes the short value ("1m"), rows the full title. */
 function DurationSelect() {
   return (
@@ -292,7 +272,7 @@ function InputPanel() {
 
       <VoiceSelect />
       <div className="flex w-full gap-2">
-        <AspectRatioSelect />
+        <AspectRatioSelect options={RATIOS} defaultValue="16:9" popupProps={PICKER_POPUP} />
         <DurationSelect />
       </div>
 
