@@ -134,8 +134,6 @@ describe('createDomMediaMetaResolver outside a DOM', () => {
 })
 
 describe('createDomMediaMetaResolver in a DOM', () => {
-  /** Stub the structural DOM the resolver probes; `loads[n]` scripts attempt n. */
-
   function imageRef(): MediaRef {
     return { id: 'frame', type: 'image', url: 'blob:frame' }
   }
