@@ -2397,7 +2397,7 @@ function Workspace() {
                         <h3 className="mt-2 text-lg font-semibold text-[#090A0C]">Make CORE work around your business.</h3>
                         <p className="mt-1 text-sm leading-6 text-[#62635F]">Review your setup, answer a few focused questions and get recommendations based on your role, priorities and existing workspace.</p>
                       </div>
-                      <button type="button" onClick={() => setSection("More")} className="shrink-0 rounded-full bg-[#087A52] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#066744] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A52]">
+                      <button type="button" onClick={() => setSection("Guides")} className="shrink-0 rounded-full bg-[#087A52] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#066744] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A52]">
                         Open Personal Onboarding
                       </button>
                     </section>
