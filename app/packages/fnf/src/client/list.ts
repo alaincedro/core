@@ -2,6 +2,7 @@ import type { Generation, GenerationResults, GenerationStatus, OutputType } from
 import type { GenerationContext } from './context'
 import { observeAsync } from '../observability'
 import { parseGeneration } from '../spec'
+import { buildCursorPage, cursorPageAttributes } from '../pagination'
 
 export interface ListOptions {
   /** Generation kind bucket (the backend expands it into per-type sets). */
@@ -37,10 +38,9 @@ export async function listGenerations(ctx: GenerationContext, opts: ListOptions 
       cursor?: string | number | null
     }
     const items = (body.items ?? body.jobs ?? []).map(item => parseListItem(ctx, item, opts.type))
-    const cursor = body.next_cursor ?? body.cursor ?? undefined
-    return { items, ...(cursor != null ? { cursor } : {}) }
+    return buildCursorPage(items, body.next_cursor ?? body.cursor)
   }, {
-    successAttributes: result => ({ item_count: result.items.length, has_cursor: result.cursor !== undefined }),
+    successAttributes: cursorPageAttributes,
   })
 }
 
