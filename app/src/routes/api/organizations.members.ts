@@ -77,15 +77,11 @@ export const Route = createFileRoute("/api/organizations/members")({
           if (!organizationId || !userId) return json({ error: "Member is required." }, 400);
           if (userId === user.id) return json({ error: "You cannot remove yourself from this screen." }, 400);
           const database = db();
-          const actor = await database.prepare(
-            "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
-          ).bind(organizationId, user.id).first<Membership>();
+          const actor = await getOrganizationMembership(organizationId, user.id);
           if (!actor || !["owner", "admin"].includes(actor.role)) {
             return json({ error: "Only organization owners and admins can remove members." }, 403);
           }
-          const target = await database.prepare(
-            "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
-          ).bind(organizationId, userId).first<Membership>();
+          const target = await getOrganizationMembership(organizationId, userId);
           if (!target) return json({ error: "Organization member not found." }, 404);
           if (target.role === "owner") return json({ error: "The organization owner cannot be removed." }, 403);
           if (actor.role === "admin" && target.role !== "member") {
