@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, getOrganizationMembership, requireOrganizationAccess, json, readJson, sameOrigin } from "@/lib/accounts.server";
+import { db, getOrganizationMembership, requireOrganizationAccess, json, readJson, withAuthenticatedUser } from "@/lib/accounts.server";
 
 type MemberRow = { user_id: string; email: string; role: "owner" | "admin" | "member"; created_at: string };
 
@@ -30,11 +30,7 @@ export const Route = createFileRoute("/api/organizations/members")({
           return json({ error: "Organization members could not be loaded." }, 503);
         }
       },
-      PATCH: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-        try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+      PATCH: withAuthenticatedUser(async ({ request, user }) => {        try {
           const body = await readJson(request, 3_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const userId = typeof body?.userId === "string" ? body.userId : "";
@@ -64,12 +60,8 @@ export const Route = createFileRoute("/api/organizations/members")({
         } catch {
           return json({ error: "Member role could not be updated." }, 503);
         }
-      },
-      DELETE: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-        try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+      }, { sameOrigin: true, errorMessage: "Member role could not be updated." }),
+      DELETE: withAuthenticatedUser(async ({ request, user }) => {        try {
           const body = await readJson(request, 3_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const userId = typeof body?.userId === "string" ? body.userId : "";
@@ -96,7 +88,7 @@ export const Route = createFileRoute("/api/organizations/members")({
         } catch {
           return json({ error: "Member could not be removed." }, 503);
         }
-      },
+      }, { sameOrigin: true, errorMessage: "Member could not be removed." }),
     },
   },
 });
