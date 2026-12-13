@@ -138,3 +138,8 @@ test("Guided Setup prevents answer edits while a progress save is in flight", ()
   const component = source("../src/components/guided-setup-panel.tsx");
   assert.match(component, /checked=\{progress\.answers\[currentQuestion\.id\] === option\.value\}\s+disabled=\{saving\}\s+onChange=/);
 });
+
+test("Guided Setup rejects multi-step progress jumps while allowing backtracking", () => {
+  const code = source("../src/routes/api/guided-setup.ts");
+  assert.match(code, /next\.step <= \(previous\?\.step \?\? 0\) \+ 1/);
+});
