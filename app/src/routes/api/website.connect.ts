@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { consumeRateLimit, currentUser, db, json, readJson, sameOrigin, sha256 } from "@/lib/accounts.server";
+import { consumeRateLimit, currentUser, db, getOrganizationMembership, isValidEmail, json, readJson, sameOrigin, sha256 } from "@/lib/accounts.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 
 type FormRow = {
@@ -15,10 +15,6 @@ type SubmissionRow = {
 const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const normalizeDomain = (value: string) => value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
 const validDomain = (value: string) => value.length <= 253 && /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(value);
-async function membership(organizationId: string, userId: string) {
-  return db().prepare("SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?")
-    .bind(organizationId, userId).first<{ role: string }>();
-}
 async function verifyDomain(domain: string, token: string) {
   try {
     const name = "_core-verify." + domain;
@@ -41,7 +37,7 @@ export const Route = createFileRoute("/api/website/connect")({
           const user = await currentUser(request);
           if (!user) return json({ error: "Sign in required." }, 401);
           const organizationId = new URL(request.url).searchParams.get("organizationId") || "";
-          const role = await membership(organizationId, user.id);
+          const role = await getOrganizationMembership(organizationId, user.id);
           if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !role) {
             return json({ error: "Choose a workspace you belong to." }, 403);
           }
