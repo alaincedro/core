@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { consumeRateLimit, currentUser, db, getOrganizationMembership, isValidEmail, requireOrganizationAccess, json, normalizeEmail, readJson, sameOrigin } from "@/lib/accounts.server";
+import { consumeRateLimit, db, getOrganizationMembership, isValidEmail, requireOrganizationAccess, json, normalizeEmail, readJson, withAuthenticatedUser } from "@/lib/accounts.server";
 
 type Product = { id: number; name: string; kind: string; price: number; currency: string; status: string };
 type OrderRow = {
@@ -75,11 +75,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
           return json({ error: "Your order request could not be submitted. Please try again." }, 503);
         }
       },
-      PATCH: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-        try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+      PATCH: withAuthenticatedUser(async ({ request, user }) => {        try {
           const body = await readJson(request, 4_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const orderId = typeof body?.orderId === "string" ? body.orderId : "";
@@ -177,7 +173,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
         } catch {
           return json({ error: "The order could not be updated." }, 503);
         }
-      },
+      }, { sameOrigin: true, errorMessage: "The order could not be updated." }),
     },
   },
 });
