@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS guided_setup_events (
   organization_id TEXT REFERENCES organizations(id) ON DELETE CASCADE,
   progress_version INTEGER NOT NULL CHECK (progress_version >= 1),
   event_type TEXT NOT NULL CHECK (event_type IN (
-    'progress_saved','step_completed','assessment_completed',
+    'progress_saved','step_completed',
     'recommendation_approved','recommendation_rejected','recommendation_deferred'
   )),
   recommendation_key TEXT,
