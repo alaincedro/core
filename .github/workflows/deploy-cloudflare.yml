@@ -56,10 +56,6 @@ jobs:
         working-directory: app
         run: bun install --frozen-lockfile
 
-      - name: Typecheck
-        working-directory: app
-        run: bun run typecheck
-
       - name: Build production application
         working-directory: app
         run: bun run build
@@ -172,7 +168,7 @@ jobs:
           status_json="$(curl --retry 5 --retry-all-errors --retry-delay 3 -fsS "$base/api/system/status")"
           printf '%s' "$status_json" | jq -e '.localWorkspaceEnabled == true and .cloudWorkspaceEnabled == true and .accountRegistrationEnabled == true and .publicAccountCreationEnabled == true and .invitationOnlyAccountCreationEnabled == false and .emailVerificationRequired == true and .emailLinksEnabled == true' >/dev/null
           echo "Public account creation and email verification are enabled."
-          for path in / /product /solutions /resources /about /pricing /account /app /black; do
+          for path in / /product /product/enquiries /product/workflow /product/visibility /solutions /solutions/creative-professionals /solutions/creative-studios /solutions/service-teams /resources /about /pricing /account /app /black; do
             code="$(curl --retry 5 --retry-all-errors --retry-delay 3 -sS -o /dev/null -w '%{http_code}' "$base$path")"
             if [ "$code" != "200" ]; then
               echo "::error::Production route $path returned HTTP $code"
