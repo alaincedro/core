@@ -7,6 +7,11 @@ const header = readFileSync(new URL("../src/components/marketing-header.tsx", im
 const pricing = readFileSync(new URL("../src/components/pricing-plans.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 const sitemap = readFileSync(new URL("../src/routes/sitemap[.]xml.ts", import.meta.url), "utf8");
+const navigation = readFileSync(new URL("../src/components/marketing-navigation.ts", import.meta.url), "utf8");
+const statusHook = readFileSync(new URL("../src/hooks/use-public-system-status.ts", import.meta.url), "utf8");
+const footer = readFileSync(new URL("../src/components/marketing-footer.tsx", import.meta.url), "utf8");
+const resources = readFileSync(new URL("../src/routes/resources.tsx", import.meta.url), "utf8");
+const pricingRoute = readFileSync(new URL("../src/routes/pricing.tsx", import.meta.url), "utf8");
 
 function luminance(hex: string) {
   const channels = [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255);
@@ -153,5 +158,20 @@ test("every standalone menu page is discoverable in the public sitemap", () => {
     "/solutions/creative-professionals",
     "/solutions/creative-studios",
     "/solutions/service-teams",
-  ]) assert.ok(sitemap.includes("`    <loc>${origin}" + href + "</loc>`,"));
+  ]) assert.ok(navigation.includes(`href: "${href}"`));
+  assert.match(sitemap, /publicSitemapEntries/);
+});
+
+test("marketing navigation and footer share one link registry", () => {
+  assert.match(header, /from "@\\/components\\/marketing-navigation"/);
+  assert.match(footer, /footerLinkGroups/);
+  assert.match(navigation, /footerLinkGroups/);
+  assert.match(navigation, /publicSitemapEntries/);
+});
+
+test("public account readiness is fetched from one shared source", () => {
+  assert.equal(statusHook.split('fetch("/api/system/status"').length - 1, 1);
+  for (const source of [landing, header, pricingRoute, resources]) {
+    assert.doesNotMatch(source, /fetch\\("\\/api\\/system\\/status"/);
+  }
 });
