@@ -2906,7 +2906,7 @@ function Workspace() {
                         ]}
                       />
                     ) : <div className="mt-5 space-y-3">
-
+                      {leads.length ? leads.map((lead) => (
                         <article key={lead.id} className="rounded-xl border border-[#E2E1DC] p-4">
                           <div className="flex flex-wrap items-start justify-between gap-3">
                             <div className="min-w-0">
