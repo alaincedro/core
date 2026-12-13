@@ -72,9 +72,12 @@ export const Route = createFileRoute("/api/organizations/invitations")({
             const tokenHash = await sha256(token);
             const id = `inv_${crypto.randomUUID().replace(/-/g, "")}`;
             const expiresAt = Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60;
-            await db().prepare(
-              "INSERT INTO organization_invitations (id,organization_id,email,role,token_hash,invited_by,expires_at) VALUES (?,?,?,?,?,?,?)",
-            ).bind(id, organizationId, email, role, tokenHash, user.id, expiresAt).run();
+            const inserted = await db().prepare(
+              "INSERT INTO organization_invitations (id,organization_id,email,role,token_hash,invited_by,expires_at) SELECT ?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM organization_memberships actor WHERE actor.organization_id=? AND actor.user_id=? AND actor.role IN ('owner','admin') AND (?!='admin' OR actor.role='owner'))",
+            ).bind(id, organizationId, email, role, tokenHash, user.id, expiresAt, organizationId, user.id, role).run();
+            if (!inserted.meta.changes) {
+              return json({ error: "Your organization permissions changed. Refresh and try again." }, 403);
+            }
 
             const inviteUrl = new URL("/accept-invitation", request.url);
             inviteUrl.searchParams.set("token", token);
@@ -107,9 +110,12 @@ export const Route = createFileRoute("/api/organizations/invitations")({
             if (!membership || !["owner", "admin"].includes(membership.role)) {
               return json({ error: "Only organization owners and admins can revoke invitations." }, 403);
             }
-            await db().prepare(
-              "UPDATE organization_invitations SET revoked_at=datetime('now') WHERE id=? AND accepted_at IS NULL AND revoked_at IS NULL",
-            ).bind(invitationId).run();
+            const revoked = await db().prepare(
+              "UPDATE organization_invitations SET revoked_at=datetime('now') WHERE id=? AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM organization_memberships actor WHERE actor.organization_id=organization_invitations.organization_id AND actor.user_id=? AND actor.role IN ('owner','admin'))",
+            ).bind(invitationId, user.id).run();
+            if (!revoked.meta.changes) {
+              return json({ error: "Your organization permissions changed. Refresh and try again." }, 409);
+            }
             return json({ ok: true });
           });
         } catch {
