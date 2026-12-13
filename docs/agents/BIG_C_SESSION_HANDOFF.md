@@ -1,3 +1,16 @@
+## Verified repository state — 13 December 2026, 03:xx UTC
+
+This section supersedes conflicting status statements in older historical snapshots below. Live GitHub state is authoritative.
+
+- **Default branch:** `main`; verified HEAD `b1d47e5344eac96d5ad73cbdfe28bb3e19527bfc`.
+- **PR #117:** merged at `ade80e0a8274ea8f6f8f91c975a75adcc7b3d083`. Its landing-page and refresh-persistence work is part of the merged history; it is not open or awaiting merge.
+- **PRs #123 and #124:** closed without merging. Do not merge either as a recovery step.
+- **Disputed files:** all seven files previously listed as accidental additions remain in the current main tree. In particular, `website-submission.ts` imports `isValidEmail` and `normalizeEmail`, both exported by `accounts.server.ts`. Do not remove these files without a fresh dependency and regression analysis.
+- **Current open PRs:** #114 planner/specifications; #115 Lead Pipeline table; #116 Guided Setup; #118 deployment-trigger safeguards; #119 My Day queue navigation. Verify each PR's live head, CI and mergeability before acting; the old snapshot below is stale.
+- **CI/deployment:** the current main commit's Core CI and Cloudflare deployment were reported successful in the live audit. Production visual/browser acceptance is not established by that result. Direct web access to `https://core.crt.rw` failed during this audit, so do not claim independent visual production verification.
+- **Duplicate-code status:** no complete current-main clone report was generated in this session. The historical jscpd baseline/gate is not proof that all existing duplication has been removed. Do not claim the duplication task is complete.
+- **Next task:** audit current-main duplicate-code tooling and results, then inspect and consolidate only confirmed duplicated responsibilities behind shared implementations. Preserve intentional test fixtures, schema mirrors, and distinct domain rules. Add or retain a CI gate that rejects newly introduced clones. Run the full validation suite and open a focused PR; do not commit directly to main.
+
 # BIG C — Live Project Handoff
 
 ## Active commercial packaging work — 13 December 2026
