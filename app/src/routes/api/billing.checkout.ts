@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { bindings } from "@/lib/bindings.server";
+import { hasProEntitlement } from "@/lib/plan-entitlements";
 import { consumeRateLimit, currentUser, json, readJson, sameOrigin } from "@/lib/accounts.server";
 import {
   isAllowedPaddleCheckoutUrl,
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
           if (user.plan === "demo") {
             return json({ error: "The demo account cannot start a paid subscription." }, 403);
           }
-          if (user.plan === "pro") {
+          if (hasProEntitlement(user.plan)) {
             return json(
               {
                 error:

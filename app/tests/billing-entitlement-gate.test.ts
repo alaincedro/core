@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
+const accounts = readFileSync(new URL("../src/lib/accounts.server.ts", import.meta.url), "utf8");
+const processor = readFileSync(new URL("../src/lib/billing-processor.server.ts", import.meta.url), "utf8");
+const entitlementPolicy = readFileSync(new URL("../src/lib/plan-entitlements.ts", import.meta.url), "utf8");
 const checkout = readFileSync(new URL("../src/routes/api/billing.checkout.ts", import.meta.url), "utf8");
 const status = readFileSync(new URL("../src/routes/api/system.status.ts", import.meta.url), "utf8");
 const pricing = readFileSync(new URL("../src/routes/index.tsx", import.meta.url), "utf8");
@@ -25,4 +28,18 @@ test("account page refreshes its displayed plan from authoritative billing statu
   assert.match(account, /setAccount\(\(current\) => current \? \{ \.\.\.current, plan: billing\.plan \} : current\)/);
   assert.match(account, /Subscription status:/);
   assert.match(account, /Current billing period ends/);
+});
+
+
+test("paid access is derived from any active or trialing Pro subscription", () => {
+  assert.match(entitlementPolicy, /active_pro\.status IN \('active', 'trialing'\)/);
+  assert.match(accounts, /\$\{EFFECTIVE_PLAN_SQL\} AS plan/);
+  const currentUserSource = accounts.slice(accounts.indexOf("export async function currentUser"), accounts.indexOf("type AuthenticatedUser"));
+  assert.match(currentUserSource, /\$\{EFFECTIVE_PLAN_SQL\} AS plan/);
+  assert.match(processor, /WHERE user_id=\? AND plan='pro' AND status IN \('active','trialing'\)/);
+  assert.match(processor, /\.bind\(userId, userId\)/);
+});
+
+test("checkout consumes the server-resolved Pro entitlement", () => {
+  assert.match(checkout, /hasProEntitlement\(user\.plan\)/);
 });

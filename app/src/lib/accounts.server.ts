@@ -1,4 +1,5 @@
 import { bindings } from "./bindings.server";
+import { EFFECTIVE_PLAN_SQL } from "./plan-entitlements";
 import { isAuthorizedBlackPrincipal, readSessionCookie } from "./black-auth";
 
 const encoder = new TextEncoder();
@@ -227,7 +228,7 @@ export async function currentUser(request: Request) {
   const tokenHash = await sha256(token);
   const user = await db()
     .prepare(
-      `SELECT u.id, u.email, u.plan, u.email_verified FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.plan!='demo' AND u.email_verified=1`,
+      `SELECT u.id, u.email, ${EFFECTIVE_PLAN_SQL} AS plan, u.email_verified FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.plan!='demo' AND u.email_verified=1`,
     )
     .bind(tokenHash, Math.floor(Date.now() / 1000))
     .first<{ id: string; email: string; plan: string; email_verified: number }>();
