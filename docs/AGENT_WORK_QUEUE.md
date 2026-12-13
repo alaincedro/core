@@ -6,22 +6,19 @@
 
 ## Current engineering PRs — verified 13 December 2026
 
-- **#114** BIG C planner output and product specifications — closed without merging; work ported to #156.
 - **#115** Lead Pipeline table and reusable data table — open; automated CI passed; browser acceptance remains.
 - **#116** Persisted Guided Setup for workspaces and Black Admin — open; automated CI passed; configuration inventory and browser acceptance remain; production migration not applied.
 - **#117** Landing page and refresh-safe workspace navigation — merged.
-- **#118** Test-only deployment trigger change — closed; superseded by #155.
-- **#119** My Day queue shortcut — closed without merging; work ported to #157.
 - **#151** Handoff and work-queue reconciliation — merged.
 - **#153** Shared API authentication and organization request parsing — merged; Core CI and duplicate-code validation passed.
 - **#154** Handoff update after API deduplication — merged.
-- **#155** Exclude test-only changes from production deployment triggers — merged; Core CI and public-site validation passed; production deployment succeeded.
-- **#156** CORE product specifications and BIG C planner output — open; Core CI passed before this queue status refresh.
-- **#157** My Day highest-priority queue navigation — merged; Core CI and public-site validation passed.
-- **#152** Broad duplicate-scan exclusions — closed without merging; scanner coverage was preserved.
+- **#155** Exclude test-only changes from production deployment triggers — merged; Core CI and public-site validation passed.
+- **#156** CORE product specifications and BIG C planner output — merged; Core CI passed.
+- **#157** My Day highest-priority queue navigation — merged; Core CI and public-site validation passed; production deployment succeeded.
+- **#114, #118, #119 and #152** closed without merging; their relevant work was superseded or deliberately rejected.
 - **#123, #124 and #150** closed without merging.
 
-The duplicate-code gate remains strict: zero new clones, no broad exclusions. Its 23 baseline matches were reviewed as generated Quanta tokens/theme CSS, declarative font-face registrations and required licence text. Do not delete these or reduce scan coverage to force a zero total.
+The duplicate-code gate remains strict: zero new clones, no broad exclusions. Its 23 baseline matches were reviewed as generated Quanta tokens/theme CSS, declarative font-face registrations and required licence text. Preserve these files and keep the new-clone gate enabled.
 
 ## Automatic continuation agent
 
