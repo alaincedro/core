@@ -1,11 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { usePublicSystemStatus } from "@/hooks/use-public-system-status";
 import { BrandLogo } from "@/components/brand-logo";
 import { PricingPlans } from "@/components/pricing-plans";
 import { MarketingFooter } from "@/components/marketing-footer";
 import { MarketingHeader } from "@/components/marketing-header";
-
-type PublicBillingStatus = { accountRegistrationEnabled?: boolean };
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -95,20 +93,8 @@ function AreaGlyph({ number }: { number: string }) {
 }
 
 function Index() {
-  const [billing, setBilling] = useState<PublicBillingStatus>({});
-  useEffect(() => {
-    let active = true;
-    fetch("/api/system/status", { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Pricing status unavailable");
-        return (await response.json()) as PublicBillingStatus;
-      })
-      .then((value) => { if (active) setBilling(value); })
-      .catch(() => { if (active) setBilling({}); });
-    return () => { active = false; };
-  }, []);
-  const registrationEnabled = Boolean(billing.accountRegistrationEnabled);
-  const accountActionHref = registrationEnabled ? "/account?mode=register" : "/account";
+  const { registrationEnabled, accountHref } = usePublicSystemStatus();
+  const accountActionHref = accountHref;
   const accountActionLabel = registrationEnabled ? "Create your workspace" : "Sign in to Core";
   return (
     <main className="min-h-dvh overflow-hidden bg-[var(--core-color-surface)] text-[var(--core-color-text-primary)]">
