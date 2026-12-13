@@ -1,14 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, json, readJson, sameOrigin, sha256 } from "@/lib/accounts.server";
+import { db, json, readJson, sha256, withAuthenticatedUser } from "@/lib/accounts.server";
 
 export const Route = createFileRoute("/api/organizations/invitations/accept")({
   server: {
     handlers: {
-      POST: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-        try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+      POST: withAuthenticatedUser(async ({ request, user }) => {        try {
           if (!user.email_verified) {
             return json({ error: "Verify your email address before accepting an organization invitation." }, 403);
           }
@@ -43,7 +39,7 @@ export const Route = createFileRoute("/api/organizations/invitations/accept")({
         } catch {
           return json({ error: "Invitation could not be accepted. Please try again." }, 503);
         }
-      },
+      }, { sameOrigin: true, errorMessage: "Invitation could not be accepted. Please try again." }),
     },
   },
 });
