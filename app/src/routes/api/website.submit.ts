@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { consumeRateLimit, db, json, readJson, sha256 } from "@/lib/accounts.server";
+import { consumeRateLimit, db, isValidEmail, json, normalizeEmail, readJson, sha256 } from "@/lib/accounts.server";
 
 const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const headersFor = (origin: string) => ({
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/api/website/submit")({
           const body = await readJson(request, 8_000);
           const publicId = typeof body?.formId === "string" ? body.formId : "";
           const name = typeof body?.name === "string" ? body.name.trim() : "";
-          const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+          const email = normalizeEmail(body?.email);
           const company = typeof body?.company === "string" ? body.company.trim() : "";
           const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
           const message = typeof body?.message === "string" ? body.message.trim() : "";
@@ -47,7 +47,7 @@ export const Route = createFileRoute("/api/website/submit")({
           if (!form || !form.is_active || !form.verified_at || (normalizeDomain(originUrl.hostname) !== normalizeDomain(form.website_domain) && !hostedOnCore)) {
             return respond({ error: "This website connection is not active or verified." }, 403);
           }
-          if (name.length < 2 || name.length > 120 || (email && (!validEmail(email) || email.length > 254)) ||
+          if (name.length < 2 || name.length > 120 || (email && !isValidEmail(email)) ||
               company.length > 120 || phone.length > 40 || message.length < 2 || message.length > 3000 ||
               (sourceUrl && sourceUrl.length > 1000) || !consent ||
               (idempotencyKey && !/^[a-zA-Z0-9_-]{12,100}$/.test(idempotencyKey))) {
