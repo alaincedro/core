@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, getOrganizationMembership, json, sameOrigin } from "@/lib/accounts.server";
+import { db, getOrganizationMembership, json, withAuthenticatedUser } from "@/lib/accounts.server";
 import { bindings } from "@/lib/bindings.server";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -27,10 +27,8 @@ type ProductFileRow = {
 export const Route = createFileRoute("/api/commerce/files")({
   server: {
     handlers: {
-      GET: async ({ request }) => {
+      GET: withAuthenticatedUser(async ({ request, user }) => {
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
           const url = new URL(request.url);
           const organizationId = url.searchParams.get("organizationId") || "";
           const productId = Number(url.searchParams.get("productId"));
@@ -61,12 +59,8 @@ export const Route = createFileRoute("/api/commerce/files")({
         } catch {
           return json({ error: "The product file could not be retrieved." }, 503);
         }
-      },
-      POST: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-        try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+      }, { errorMessage: "The product file could not be retrieved." }),
+      POST: withAuthenticatedUser(async ({ request, user }) => {        try {
           const organizationId = request.headers.get("x-core-organization") || "";
           const productId = Number(request.headers.get("x-core-product"));
           let fileName = request.headers.get("x-core-file-name") || "";
@@ -144,7 +138,7 @@ export const Route = createFileRoute("/api/commerce/files")({
         } catch {
           return json({ error: "The product file could not be uploaded." }, 503);
         }
-      },
+      }, { sameOrigin: true, errorMessage: "Private file storage is not configured." }),
     },
   },
 });
