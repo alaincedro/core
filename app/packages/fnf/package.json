@@ -18,6 +18,7 @@
     "./observability": "./src/observability/index.ts",
     "./workflow-platform": "./src/workflow-platform/index.ts",
     "./errors": "./src/errors.ts",
+    "./testing/dom": "./src/testing/dom.ts",
     "./package.json": "./package.json"
   },
   "files": [
