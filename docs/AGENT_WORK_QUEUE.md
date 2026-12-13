@@ -4,16 +4,18 @@
 
 **Purpose:** Single operational queue for the 14-position AI-assisted leadership model. These are delegated role responsibilities, not claims of separate human employees.
 
-## Current engineering PRs — 13 December 2026
+## Current engineering PRs — verified 13 December 2026
 
-- **#114** BIG C planner output and product specifications — open; latest recorded CI passed.
-- **#115** Lead Pipeline table and reusable data table — open; latest recorded CI passed. Rendered client acceptance remains open.
-- **#116** Personal Onboarding and Black Admin Platform Setup — open; latest accessibility/persistence revision is in CI. No production migration has been applied.
-- **#117** Landing page and refresh-safe workspace navigation — open; latest recorded CI passed. Not deployed.
-- **#118** Exclude test-only changes from production deployment triggers — open; CI passed.
-- **#119** Unify and cap My Day priorities; route shortcuts to the first priority — open; CI passed.
+- **#114** BIG C planner output and product specifications — open.
+- **#115** Lead Pipeline table and reusable data table — open.
+- **#116** Persisted Guided Setup for workspaces and Black Admin — open.
+- **#117** Landing page and refresh-safe workspace navigation — merged; no longer pending.
+- **#118** Prevent test-only changes from triggering production deploys — open.
+- **#119** Route My Day queue shortcut to the actual top priority — open.
+- **#123 and #124** closed without merging; do not treat them as active work.
 
-Opening a PR or passing CI does not mean the feature is merged, deployed or client-accepted. Keep rendered, keyboard, mobile and screen-reader acceptance explicit.
+The current main branch is `b1d47e5344eac96d5ad73cbdfe28bb3e19527bfc`. Always verify live PR heads and required checks before merging. Main CI and deployment were successful in the latest audit, but independent rendered production acceptance remains outstanding. The duplicate-code cleanup is still open: a baseline gate only prevents new clones; it does not prove historical duplication has been removed.
+
 
 
 ## Automatic continuation agent
