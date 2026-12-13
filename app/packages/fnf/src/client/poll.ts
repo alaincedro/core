@@ -3,7 +3,7 @@ import type { JobResponse } from '../spec'
 import type { Generation } from '../types'
 import type { GenerationContext } from './context'
 import { ApiJobError, JobTimeoutError, throwIfAborted } from '../errors'
-import { observeAsync, observeEvent } from '../observability'
+import { generationAttributes, observeAsync, observeEvent } from '../observability'
 import { parseGeneration } from '../spec'
 import { isTerminal } from '../types'
 import { getGeneration } from './get'
@@ -176,15 +176,6 @@ function isTransientPollError(err: unknown): boolean {
   return typeof status === 'number' && (status >= 500 || status === 429)
 }
 
-function generationAttributes(g: Generation): Record<string, string | number | boolean | null> {
-  return {
-    generation_id: g.id,
-    model: g.model,
-    type: g.type,
-    status: g.status,
-    ...(g.jobSetId ? { job_set_id: g.jobSetId } : {}),
-  }
-}
 
 /** Sleep that wakes early on abort and then throws the typed `JobAbortedError`. */
 async function sleepUnlessAborted(sleep: (ms: number) => Promise<void>, ms: number, signal?: AbortSignal): Promise<void> {
