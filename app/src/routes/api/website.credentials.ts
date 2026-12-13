@@ -1,11 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { currentUser, db, getOrganizationMembership, json, readJson, sameOrigin, sha256 } from "@/lib/accounts.server";
 
-async function membership(organizationId: string, userId: string) {
-  return db().prepare("SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?")
-    .bind(organizationId, userId).first<{ role: string }>();
-}
-
 export const Route = createFileRoute("/api/website/credentials")({
   server: {
     handlers: {
