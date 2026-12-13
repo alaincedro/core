@@ -1,7 +1,7 @@
 import type { Generation } from '../types'
 import type { GenerationContext } from './context'
 import { ApiJobError } from '../errors'
-import { observeAsync, observeEvent } from '../observability'
+import { generationAttributes, observeAsync, observeEvent } from '../observability'
 import { isTerminal } from '../types'
 import { pollGeneration, pollJobSetGroup } from './poll'
 
@@ -115,12 +115,3 @@ export async function waitGenerations(ctx: GenerationContext, generations: Gener
   })
 }
 
-function generationAttributes(g: Generation): Record<string, string | number | boolean | null> {
-  return {
-    generation_id: g.id,
-    model: g.model,
-    type: g.type,
-    status: g.status,
-    ...(g.jobSetId ? { job_set_id: g.jobSetId } : {}),
-  }
-}
