@@ -85,7 +85,7 @@ export const Route = createFileRoute("/api/website/connect")({
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const formId = typeof body?.formId === "string" ? body.formId : "";
           const action = body?.action;
-          const role = await membership(organizationId, user.id);
+          const role = await getOrganizationMembership(organizationId, user.id);
           if (!role || !["owner", "admin"].includes(role.role)) return json({ error: "Only workspace owners and admins can manage website connections." }, 403);
           const form = await db().prepare("SELECT id,website_domain,verification_token,verified_at FROM website_forms WHERE id=? AND organization_id=?")
             .bind(formId, organizationId).first<{ id: string; website_domain: string; verification_token: string; verified_at: string | null }>();
