@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { db, json } from "@/lib/accounts.server";
 
-// @ts-expect-error The generated route tree is refreshed during the build.
 export const Route = createFileRoute("/api/website/form")({
   server: {
     handlers: {
