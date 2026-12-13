@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { consumeRateLimit, currentUser, db, getOrganizationMembership, isValidEmail, requireOrganizationAccess, json, normalizeEmail, readJson, sameOrigin } from "@/lib/accounts.server";
+import { consumeRateLimit, requireSameOriginUser, db, getOrganizationMembership, isValidEmail, requireOrganizationAccess, json, normalizeEmail, readJson, sameOrigin } from "@/lib/accounts.server";
 
 type Product = { id: number; name: string; kind: string; price: number; currency: string; status: string };
 type OrderRow = {
@@ -76,10 +76,9 @@ export const Route = createFileRoute("/api/storefront/orders")({
         }
       },
       PATCH: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+          const user = await requireSameOriginUser(request);
+          if (user instanceof Response) return user;
           const body = await readJson(request, 4_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const orderId = typeof body?.orderId === "string" ? body.orderId : "";
