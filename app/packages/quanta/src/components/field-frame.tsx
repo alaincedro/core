@@ -76,3 +76,42 @@ export function FieldFrame({
     </Field.Root>
   )
 }
+
+/** Split shared presentation options from the native input/textarea attributes. */
+export function splitFieldProps<T extends FieldPresentationProps>(props: T) {
+  const {
+    label,
+    description,
+    error,
+    invalid: invalidProp,
+    required,
+    start,
+    end,
+    prefix,
+    suffix,
+    render,
+    className,
+    controlClassName,
+    inputClassName,
+    fieldProps,
+    ...controlProps
+  } = props
+
+  return {
+    frame: {
+      label,
+      description,
+      error,
+      required,
+      invalid: invalidProp ?? error != null,
+      start: start ?? prefix,
+      end: end ?? suffix,
+      className,
+      controlClassName,
+      fieldProps,
+    },
+    render,
+    inputClassName,
+    controlProps,
+  }
+}
