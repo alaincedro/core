@@ -9,6 +9,9 @@ export const Route = createFileRoute("/api/billing/portal")({
     handlers: {
       POST: async ({ request }) => {
         if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
+        if (!(await consumeRateLimit(request, "billing-portal", 5))) {
+          return json({ error: "Too many billing management attempts. Try again later." }, 429);
+        }
         const user = await currentUser(request);
         if (!user) return json({ error: "Sign in required." }, 401);
         if (user.plan === "demo") return json({ error: "Billing is unavailable for the demo account." }, 403);
