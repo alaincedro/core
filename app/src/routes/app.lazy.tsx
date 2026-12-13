@@ -278,6 +278,14 @@ function Workspace() {
   async function updateManagedRecord(collection: string, record: ManagedRecord) {
     const id = Number(record.id);
     if (!Number.isSafeInteger(id) || id <= 0) throw new Error("This record has an invalid identifier.");
+    if (collection === "savedProposals") {
+      const existing = savedProposals.find((item) => item.id === id);
+      if (existing && existing.status !== "Draft") throw new Error("Sent, accepted and declined proposals are preserved as commercial decision records. Reopen or duplicate a draft to make changes.");
+    }
+    if (collection === "scopeChanges") {
+      const existing = scopeChanges.find((item) => item.id === id);
+      if (existing?.status === "Approved") throw new Error("Approved scope changes are preserved as approval records and cannot be edited.");
+    }
     switch (collection) {
       case "clients": setClients((items) => items.map((item) => item.id === id ? record as unknown as Client : item)); break;
       case "leads": setLeads((items) => items.map((item) => item.id === id ? record as unknown as Lead : item)); break;
@@ -296,6 +304,19 @@ function Workspace() {
   async function deleteManagedRecords(collection: string, ids: Array<string | number>) {
     const numericIds = ids.map(Number);
     if (!numericIds.length || numericIds.some((id) => !Number.isSafeInteger(id) || id <= 0)) throw new Error("One or more record identifiers are invalid.");
+    if (collection === "savedProposals" && savedProposals.some((item) => numericIds.includes(item.id) && item.status !== "Draft")) {
+      throw new Error("Sent, accepted and declined proposals are preserved as commercial decision records and cannot be deleted here.");
+    }
+    if (collection === "projects") {
+      const hasProtectedHistory = paymentRecords.some((item) => numericIds.includes(item.projectId))
+        || timeEntries.some((item) => numericIds.includes(item.projectId))
+        || scopeChanges.some((item) => numericIds.includes(item.projectId))
+        || savedProposals.some((item) => numericIds.includes(item.projectId || -1) && item.status === "Accepted");
+      if (hasProtectedHistory) throw new Error("This project has payment, time, approved-scope or accepted-proposal history. Remove eligible records individually first; CORE will not erase that history as a side effect of deleting a project.");
+    }
+    if (collection === "scopeChanges" && scopeChanges.some((item) => numericIds.includes(item.id) && item.status === "Approved")) {
+      throw new Error("Approved scope changes are preserved as commercial approval records and cannot be deleted here.");
+    }
     if (collection === "savedProposals") {
       const response = await fetch("/api/proposals/share", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, proposalIds: numericIds }) });
       const payload = await response.json();
@@ -321,10 +342,8 @@ function Workspace() {
       case "savedProposals": setSavedProposals((items) => items.filter((item) => !removed.has(item.id))); break;
       case "projects":
         setProjects((items) => items.filter((item) => !removed.has(item.id)));
-        setTasks((items) => items.filter((item) => item.projectId === null || !removed.has(item.projectId)));
-        setTimeEntries((items) => items.filter((item) => !removed.has(item.projectId)));
-        setScopeChanges((items) => items.filter((item) => !removed.has(item.projectId)));
-        setPaymentRecords((items) => items.filter((item) => !removed.has(item.projectId)));
+        setTasks((items) => items.map((item) => item.projectId !== null && removed.has(item.projectId) ? { ...item, projectId: null } : item));
+        setExpenses((items) => items.map((item) => item.projectId && removed.has(item.projectId) ? { ...item, projectId: null } : item));
         setSavedProposals((items) => items.map((item) => item.projectId && removed.has(item.projectId) ? { ...item, projectId: undefined } : item));
         break;
       case "tasks":
