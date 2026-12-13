@@ -70,6 +70,17 @@ export async function readJson(
   }
 }
 
+export async function readOrganizationRequest(
+  request: Request,
+  maxBytes = 4_000,
+): Promise<{ body: Record<string, unknown> | null; organizationId: string }> {
+  const body = await readJson(request, maxBytes);
+  return {
+    body,
+    organizationId: typeof body?.organizationId === "string" ? body.organizationId : "",
+  };
+}
+
 export function normalizeEmail(value: unknown): string {
   return typeof value === "string" ? value.trim().toLowerCase() : "";
 }
