@@ -232,6 +232,15 @@ export async function getOrganizationMembership(
   ).bind(organizationId, userId).first<OrganizationMembership>();
 }
 
+export async function getOrganizationAccess(request: Request, organizationId: string | null) {
+  const user = await currentUser(request);
+  if (!user) return { ok: false as const, reason: "unauthenticated" as const };
+  if (!organizationId) return { ok: false as const, reason: "organization_required" as const };
+  const membership = await getOrganizationMembership(organizationId, user.id);
+  if (!membership) return { ok: false as const, reason: "not_member" as const };
+  return { ok: true as const, user, membership };
+}
+
 export async function getOrganizationAccess(request: Request, organizationId: string) {
   const user = await currentUser(request);
   if (!user) return { ok: false as const, reason: "unauthenticated" as const };
