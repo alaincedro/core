@@ -12,6 +12,10 @@ export function json(data: unknown, status = 200, headers: HeadersInit = {}) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store", ...headers } });
 }
 
+export function serviceUnavailable(message: string) {
+  return json({ error: message }, 503);
+}
+
 export function db() {
   const database = bindings().DB;
   if (!database) throw new Error("Account storage is not configured.");
