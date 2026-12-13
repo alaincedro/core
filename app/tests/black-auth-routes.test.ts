@@ -6,7 +6,12 @@ function source(path: string) {
   return readFileSync(new URL(path, import.meta.url), "utf8");
 }
 
-test("Black data APIs fail closed unless the dedicated owner session is verified", () => {
+test("Black data APIs use one shared fail-closed owner authorization check", () => {
+  const authorization = source("../src/lib/black-auth.ts");
+  assert.match(authorization, /user\.email_verified === 1/);
+  assert.match(authorization, /user\.plan !== "demo"/);
+  assert.match(authorization, /user\.email\.trim\(\)\.toLowerCase\(\) === ownerEmail/);
+
   for (const route of [
     "../src/routes/api/black.overview.ts",
     "../src/routes/api/black.audit.ts",
@@ -14,8 +19,6 @@ test("Black data APIs fail closed unless the dedicated owner session is verified
   ]) {
     const code = source(route);
     assert.match(code, /currentBlackUser\(request\)/, route);
-    assert.match(code, /user\.email_verified !== 1/, route);
-    assert.match(code, /user\.email\.toLowerCase\(\) !== ownerEmail/, route);
     assert.match(code, /return json\(\{ error: "Not found\." \}, 404\)/, route);
   }
 });
