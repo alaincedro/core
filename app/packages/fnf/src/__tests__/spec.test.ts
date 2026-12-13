@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defineJob } from '../define-job'
 import { buildWireParams, parseGeneration } from '../spec'
-import { z } from '../z'
+import { createDemoVideoSettings } from './fixtures'
 
 const job = defineJob({
   jobSetType: 'seedance_2_0',
@@ -10,9 +10,7 @@ const job = defineJob({
     prompt: true,
     media: { field: 'medias', format: 'wrapped', roles: ['start_image'] },
     settings: {
-      duration: z.duration({ values: [5, 10] }),
-      aspectRatio: z.aspectRatio(['1:1', '16:9']),
-      resolution: z._default(z.enum(['720p', '1080p']), '720p'),
+      ...createDemoVideoSettings(),
     },
   },
   finalize: wire => ({ ...wire, use_chain: true }),
