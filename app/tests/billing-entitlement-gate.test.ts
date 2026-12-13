@@ -114,6 +114,8 @@ test("deployment marks the implemented Pro entitlement policy ready without enab
   const deployment = readFileSync(new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
   assert.match(deployment, /CORE_PRO_ENTITLEMENTS_READY = "true"/);
   assert.match(checkout, /!env\.PADDLE_API_KEY/);
-  assert.match(checkout, /!env\.PADDLE_PRICE_PRO_MONTHLY/);
+  assert.match(checkout, /if \(!interval\)/);
+  assert.match(checkout, /!priceId/);
+  assert.match(checkout, /!env\.PADDLE_DEFAULT_PAYMENT_LINK/);
   assert.match(status, /const paddleConfigured = Boolean/);
 });
