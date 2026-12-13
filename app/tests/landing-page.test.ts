@@ -4,6 +4,7 @@ import { test } from "node:test";
 
 const landing = readFileSync(new URL("../src/routes/index.tsx", import.meta.url), "utf8");
 const header = readFileSync(new URL("../src/components/marketing-header.tsx", import.meta.url), "utf8");
+const pricing = readFileSync(new URL("../src/components/pricing-plans.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 
 function luminance(hex: string) {
@@ -26,7 +27,7 @@ test("Core landing page explains its value in concrete customer language", () =>
   assert.ok(landing.includes("var(--core-color-text-primary)"));
   assert.equal(landing.split("text-[var(--core-color-accent)]").length - 1, 1);
   assert.ok(landing.includes("text-[var(--core-color-accent-hover)]"));
-  assert.match(landing, /From first conversation/);
+  assert.match(landing, /Everything runs from the Core/);
 });
 
 test("Core landing page provides responsive product discovery and clear capability boundaries", () => {
@@ -53,36 +54,34 @@ test("landing page primary CTAs use high-contrast semantic button tokens", () =>
 });
 
 
-test("public pricing only advertises the current Free and Pro model with truthful checkout gates", () => {
-  assert.match(landing, /id="pricing"/);
-  assert.match(landing, /Always free/);
-  assert.match(landing, /A paid plan is being prepared/);
-  assert.match(landing, /Not yet available/);
-  assert.match(landing, /paid checkout is not enabled yet/i);
-  assert.match(landing, /More ways to work together are planned/);
+test("landing page presents all proposed packages with truthful purchase gates", () => {
+  assert.match(landing, /<PricingPlans/);
+  assert.match(pricing, /name: "Free"/);
+  assert.match(pricing, /name: "Pro"/);
+  assert.match(pricing, /name: "Enterprise"/);
+  assert.match(pricing, /name: "Business"/);
+  assert.match(pricing, /Proposed · not available to buy/);
+  assert.match(pricing, /Future package · proposed/);
+  assert.match(pricing, /not live checkout prices or purchase offers/);
+  assert.match(pricing, /Not open for purchase/);
 });
 
-test("future organization packages are clearly marked as roadmap previews, not purchasable plans", () => {
-  assert.match(landing, /More ways to work together are planned/);
-  assert.match(landing, /These are roadmap previews, not available subscriptions/);
-  assert.match(landing, />Enterprise<\/h4>/);
-  assert.match(landing, />Business<\/h4>/);
-  assert.match(landing, /No future package is available to purchase today/);
+test("pricing region and billing selectors cover monthly and annual pricing", () => {
+  assert.match(pricing, /aria-label="Pricing region"/);
+  assert.match(pricing, /International/);
+  assert.match(pricing, /Rwanda/);
+  assert.match(pricing, /aria-label="Billing interval"/);
+  assert.match(pricing, /Monthly/);
+  assert.match(pricing, /Annual/);
+  assert.match(pricing, /billed upfront/);
 });
-
 
 test("public account creation calls to action respect live registration readiness", () => {
   assert.match(landing, /accountRegistrationEnabled/);
   assert.match(landing, /registrationEnabled \? "\/account\?mode=register" : "\/account"/);
   assert.doesNotMatch(landing, /href="\/account\?mode=register"/);
+  assert.match(pricing, /registrationEnabled \? "Start for free" : "Sign in"/);
 });
-
-test("primary landing page CTAs use sign-in wording when public registration is unavailable", () => {
-  assert.match(landing, /const accountActionLabel = registrationEnabled \? "Create your workspace" : "Sign in to Core"/);
-  assert.match(landing, /registrationEnabled \? "Create workspace" : "Sign in"/);
-  assert.match(landing, /href=\{accountActionHref\}[\s\S]*?\{accountActionLabel\}/);
-});
-
 
 test("landing page refresh does not animate or reset the browser's restored scroll position", () => {
   assert.match(styles, /html \{ scroll-behavior: auto;/);
