@@ -116,7 +116,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
               client = {
                 id: Math.max(Date.now(), maxId + 1),
                 name: order.customer_name.slice(0, 200),
-                email: normalizedEmail(order.customer_email),
+                email: normalizeEmail(order.customer_email),
                 company: "",
                 notes: "Added from Commerce order " + orderId + ".",
               };
