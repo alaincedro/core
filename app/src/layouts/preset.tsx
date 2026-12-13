@@ -26,6 +26,7 @@ import { AssetLibraryModal } from '@/components/asset-library'
 import type { AssetSelection } from '@/components/asset-library'
 import { UploadField } from '@/components/upload-field'
 import { HistoryGrid } from '@/components/history-grid'
+import { HowItWorksPanel } from '@/components/how-it-works'
 import type { TemplateOption } from '@/components/template-modal'
 import { TemplateModal } from '@/components/template-modal'
 
@@ -357,40 +358,6 @@ function PresetGrid({ orientation = 'horizontal' }: { orientation?: PresetOrient
 }
 
 /** "How it works in 3 steps" explainer — the third tab's panel content. */
-function HowItWorks() {
-  return (
-    <Card surface="solid" className="min-h-0 flex-1 overflow-y-auto p-6">
-      <section className="flex flex-col gap-8">
-        <header className="flex items-center justify-between gap-4">
-          <Typography as="h2" variant="accent-lg-bold" color="primary" className="uppercase">
-            How it works
-            {' '}
-            <span className="text-q-text-brand">in 3 steps</span>
-          </Typography>
-        </header>
-
-        <div className="grid gap-10 md:grid-cols-3">
-          {STEPS.map((step, index) => (
-            <div key={step.title} className="flex flex-col gap-4">
-              <div className="h-60 overflow-hidden rounded-q-400 bg-q-transparent-light-05">
-                {step.preview}
-              </div>
-              <div className="flex flex-col gap-2">
-                <Typography as="h3" variant="accent-xs-bold" color="primary" className="uppercase">
-                  {`${index + 1}. ${step.title}`}
-                </Typography>
-                <Typography as="p" variant="body-sm-regular" color="secondary">
-                  {step.description}
-                </Typography>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-    </Card>
-  )
-}
-
 /** Right column — segmented tabs + search over the preset gallery. */
 function PresetGallery({ orientation = 'horizontal' }: { orientation?: PresetOrientation }) {
   return (
@@ -423,7 +390,7 @@ function PresetGallery({ orientation = 'horizontal' }: { orientation?: PresetOri
           </Card>
         </Tabs.Panel>
         <Tabs.Panel value="how-it-works" className="flex min-h-0 flex-1 flex-col pt-0">
-          <HowItWorks />
+          <HowItWorksPanel steps={STEPS} />
         </Tabs.Panel>
       </Tabs.Root>
     </section>
