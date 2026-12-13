@@ -95,11 +95,18 @@ export const Route = createFileRoute("/api/website/connect")({
                 "SELECT id FROM website_forms WHERE organization_id=? AND website_domain=? AND id!=?",
               ).bind(organizationId, domain, formId).first<{ id: string }>();
               if (duplicate) return json({ error: "Another website in this workspace already uses that domain." }, 409);
-              const updated = await db().prepare(
-                "UPDATE website_forms SET name=?,website_domain=?,verified_at=CASE WHEN website_domain=? THEN verified_at ELSE NULL END,updated_at=datetime('now') WHERE id=? AND organization_id=?",
-              ).bind(name, domain, domain, formId, organizationId).run();
-              if (!updated.meta.changes) return json({ error: "Website connection changed elsewhere. Refresh and try again." }, 409);
-              return json({ updated: true, name, domain, verified: domain === form.website_domain && Boolean(form.verified_at) });
+              const domainChanged = domain !== form.website_domain;
+              const statements = [
+                db().prepare(
+                  "UPDATE website_forms SET name=?,website_domain=?,verified_at=CASE WHEN website_domain=? THEN verified_at ELSE NULL END,updated_at=datetime('now') WHERE id=? AND organization_id=?",
+                ).bind(name, domain, domain, formId, organizationId),
+              ];
+              if (domainChanged) statements.push(db().prepare(
+                "UPDATE website_api_keys SET revoked_at=COALESCE(revoked_at,datetime('now')) WHERE organization_id=? AND form_id=? AND revoked_at IS NULL",
+              ).bind(organizationId, formId));
+              const results = await db().batch(statements);
+              if (!(results[0]?.meta?.changes)) return json({ error: "Website connection changed elsewhere. Refresh and try again." }, 409);
+              return json({ updated: true, name, domain, verified: !domainChanged && Boolean(form.verified_at), keysRevoked: domainChanged ? (results[1]?.meta?.changes || 0) : 0 });
             }
             if (action === "verify") {
               if (!(await verifyDomain(form.website_domain, form.verification_token))) {
