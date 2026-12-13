@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const landing = readFileSync(new URL("../src/routes/index.tsx", import.meta.url), "utf8");
+const header = readFileSync(new URL("../src/components/marketing-header.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 
 function luminance(hex: string) {
@@ -29,8 +30,8 @@ test("Core landing page explains its value in concrete customer language", () =>
 });
 
 test("Core landing page provides responsive product discovery and clear capability boundaries", () => {
-  assert.match(landing, /aria-label="Main navigation"/);
-  assert.match(landing, /aria-label="Mobile main navigation"/);
+  assert.match(header, /aria-label="Main navigation"/);
+  assert.match(header, /aria-label="Mobile main navigation"/);
   assert.match(landing, /href="\/resources"/);
   assert.match(landing, /Does Core process card payments\?/);
   assert.match(landing, /They do not certify a tax invoice/);
@@ -89,29 +90,31 @@ test("landing page refresh does not animate or reset the browser's restored scro
 });
 
 
-test("desktop mega menus expose real product capabilities and audience destinations", () => {
-  assert.match(landing, /aria-controls="core-product-menu"/);
-  assert.match(landing, /aria-controls="core-solutions-menu"/);
-  assert.match(landing, /onKeyDown=\{\(event\) => \{ if \(event\.key === "Escape"\) setActiveMenu\(null\); \}\}/);
-  assert.match(landing, /platformAreas\.map\(\(area\) => \(/);
-  assert.match(landing, /href=\{\`#platform-area-\$\{area\.number\}\`\}/);
-  assert.match(landing, /id=\{\`platform-area-\$\{area\.number\}\`\}/);
-  assert.match(landing, /audiences\.map\(\(item, index\) => \(/);
-  assert.match(landing, /Explore the connected workflow/);
-  assert.match(landing, /Start focused\. Expand when your work does\./);
+test("desktop mega menus expose the shared product and solutions destinations", () => {
+  assert.match(header, /aria-label="Main navigation"/);
+  assert.match(header, /aria-controls=\{\`core-\$\{menu\}-menu\`\}/);
+  assert.match(header, /productLinks/);
+  assert.match(header, /solutionLinks/);
+  assert.match(header, /href: "\/product#enquiries"/);
+  assert.match(header, /href: "\/solutions#creative-professionals"/);
+  assert.match(header, /onKeyDown=\{\(event\) => \{ if \(event\.key === "Escape"\) closeMenus\(\); \}\}/);
+  assert.match(header, /onMouseEnter=\{\(\) => setActiveMenu\(menu\)\}/);
 });
 
-test("mobile navigation includes the same product areas and solution audiences", () => {
-  assert.match(landing, /aria-label="Mobile main navigation"/);
-  assert.match(landing, /platformAreas\.map\(\(area\) => \(/);
-  assert.match(landing, /audiences\.map\(\(item, index\) => \(/);
-  assert.match(landing, /max-h-\[75dvh\] w-72/);
+test("mobile navigation mirrors the shared product, solutions and primary destinations", () => {
+  assert.match(header, /aria-label="Mobile main navigation"/);
+  assert.match(header, /productLinks\.map/);
+  assert.match(header, /solutionLinks\.map/);
+  assert.match(header, /primaryLinks\.map/);
+  assert.match(header, /setMobileOpen\(!mobileOpen\)/);
 });
 
-
-test("mega menu controls expose popup semantics and audience links land on their matching sections", () => {
-  assert.match(landing, /aria-haspopup="true" aria-controls="core-product-menu"/);
-  assert.match(landing, /aria-haspopup="true" aria-controls="core-solutions-menu"/);
-  assert.match(landing, /href=\{\`#audience-\$\{index \+ 1\}\`\}/);
-  assert.match(landing, /id=\{\`audience-\$\{index \+ 1\}\`\}/);
+test("all public marketing pages use the same shared navigation component", () => {
+  const routeFiles = ["index.tsx", "product.tsx", "solutions.tsx", "resources.tsx", "pricing.tsx", "about.tsx"];
+  for (const file of routeFiles) {
+    const source = readFileSync(new URL(`../src/routes/${file}`, import.meta.url), "utf8");
+    assert.match(source, /import \{ MarketingHeader \} from "@\/components\/marketing-header";/);
+    assert.match(source, /<MarketingHeader activePath=/);
+  }
 });
+
