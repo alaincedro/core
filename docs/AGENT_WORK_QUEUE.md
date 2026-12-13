@@ -6,19 +6,31 @@
 
 ## Current engineering PRs — verified 13 December 2026
 
-- **#168** Guided Setup for workspace users and Black Admin — merged and deployed; migration `0021_guided_setup.sql` applied.
-- **#171** Server-authoritative Pro entitlement resolution — merged and deployed; account plan derives from active/trialing Pro subscriptions.
-- **#172** Workspace plan-resolution consistency — merged and deployed; personal and organization workspace queries share the subscription-backed plan policy.
-- **#173** Paddle Pro price validation — merged and deployed; new/updated Pro access requires an exact configured monthly/yearly price ID.
-- **#175** Roadmap/handoff reconciliation — merged.
-- **#177** Free/Pro entitlement readiness policy — merged; all currently shipped capabilities, including verified cloud sync, remain Free until a validated boundary is implemented. No plan quotas are approved.
-- **#179** Billing status/portal product boundary — merged and deployed; both endpoints select CORE Pro subscriptions only, and portal-session creation is rate-limited.
-- **#180** Atomic organization invitation permissions — merged; invitation create/revoke mutations recheck owner/admin authority inside the database statement. Core CI and public-site validation passed; production deployment `49075599078` was in progress at this checkpoint.
+- **#168** Guided Setup API and persistence — merged and deployed; migration `0021_guided_setup.sql` applied.
+- **#171–#173** Subscription-backed Pro resolution, workspace plan consistency and exact Paddle price validation — merged and deployed.
+- **#179** Billing status/portal boundary and portal rate limiting — merged and deployed.
+- **#180** Atomic organization invitation permissions — merged and deployed; invitation create/revoke mutations recheck current authority inside the database statement.
+- **#182** Grouped workspace mega-navigation and dedicated Setup & Guides learning centre — merged; automated CI and public-site validation passed; production deployment completed.
+- **#183** Initial Free/Pro capacity matrix and server-side enforcement — merged and deployed; organization workspace capacity follows the owner's subscription; downgrade-safe existing data.
+- **#184** Complete task-focused learning-centre guide catalogue and demo-account Guided Setup guard — merged and deployed.
+- **#185** Production deployment gate verifies `proEntitlementsReady` — merged; CI and public-site validation passed; latest production deployment was queued behind the prior release at this checkpoint.
+- **#186** Management Overview added to the mega menu — merged; main-branch CI/deployment are running or queued at this checkpoint.
 - **#170** Phase 1 competitor intelligence — open, preliminary and non-blocking; do not mark complete.
-- **#164** Earlier Guided Setup attempt — superseded by merged PR #168.
-- **#117, #151, #154, #156, #153, #155, #157, #159** remain merged as previously recorded.
-- **#114, #115, #116, #118, #119, #152, #160, #161, #162** closed without merging; relevant work was superseded or rejected.
-- **#123, #124 and #150** closed without merging.
+
+### Current Free/Pro policy
+
+- Free remains a useful core workspace with starter capacity: 25 clients, 50 leads, 5 active projects, 100 tasks, 25 proposals, 50 expenses, 1,000 time entries, 50 scope changes, 1,000 payment records and 10 digital products.
+- Pro includes everything in Free and expands capacity to the current technical ceilings: 500 clients, 2,000 leads, 500 active projects, 2,000 tasks, 2,000 proposals, 500 expenses, 10,000 time entries, 2,000 scope changes, 10,000 payment records and 500 digital products.
+- The server enforces capacity on workspace writes. Existing over-limit records remain readable, editable and exportable; downgrades never delete or hide records. New net capacity is blocked until the workspace upgrades or reduces its over-limit count.
+- Organization workspace capacity follows the organization's owner subscription so collaborators do not each need separate Pro subscriptions.
+- `CORE_PRO_ENTITLEMENTS_READY=true` is part of the generated production Worker configuration. Live checkout remains gated by the authorized owner's completed provider onboarding and exact Paddle live credentials, price IDs, client token, webhook secret, default payment link and live environment.
+- Pro subscription billing is distinct from payments CORE customers collect from their own clients. Project payment records and storefront order payment confirmation remain manual/offline; a separate connected customer-payment gateway integration is still a product task.
+
+### Product experience
+
+- Desktop navigation is grouped into Overview, Customers & Sales, Projects & Delivery, Finance & Commerce, and Connections & Workspace, with expandable child destinations.
+- Guided Setup is in the dedicated Setup & Guides learning centre with a persistent step rail. The same page includes searchable guides for the main product workflows and account billing.
+- Manual end-to-end acceptance testing remains deferred until CORE is fully built. Continue automated CI, typechecking, production builds, security checks and deployment safeguards; do not ask the Founder to perform feature-by-feature manual testing during development.
 
 The duplicate-code gate remains strict: zero new clones, no broad exclusions. Its 23 baseline matches were reviewed as generated Quanta token/theme CSS, declarative font-face registrations and required licence text. Preserve these files and keep the new-clone gate enabled.
 
