@@ -70,7 +70,7 @@ export const Route = createFileRoute("/api/customer-payment-connections")({
               return json({ error: "Only a valid Flutterwave sandbox connection can be saved." }, 400);
             }
             if (
-              secretKey.length < 20 ||
+              !secretKey.startsWith("FLWSECK_TEST-") ||
               secretKey.length > 512 ||
               /[\r\n]/.test(secretKey) ||
               webhookHash.length < 16 ||
