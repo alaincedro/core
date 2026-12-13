@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, getOrganizationMembership, json, sameOrigin } from "@/lib/accounts.server";
+import { requireSignedInUser, requireSameOriginUser, db, getOrganizationMembership, json, } from "@/lib/accounts.server";
 import { bindings } from "@/lib/bindings.server";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -29,8 +29,8 @@ export const Route = createFileRoute("/api/commerce/files")({
     handlers: {
       GET: async ({ request }) => {
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+          const user = await requireSignedInUser(request);
+          if (user instanceof Response) return user;
           const url = new URL(request.url);
           const organizationId = url.searchParams.get("organizationId") || "";
           const productId = Number(url.searchParams.get("productId"));
@@ -63,10 +63,9 @@ export const Route = createFileRoute("/api/commerce/files")({
         }
       },
       POST: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+          const user = await requireSameOriginUser(request);
+          if (user instanceof Response) return user;
           const organizationId = request.headers.get("x-core-organization") || "";
           const productId = Number(request.headers.get("x-core-product"));
           let fileName = request.headers.get("x-core-file-name") || "";
