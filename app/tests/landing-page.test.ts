@@ -151,5 +151,5 @@ test("every standalone menu page is discoverable in the public sitemap", () => {
     "/solutions/creative-professionals",
     "/solutions/creative-studios",
     "/solutions/service-teams",
-  ]) assert.ok(sitemap.includes("https://core.crt.rw" + href));
+  ]) assert.ok(sitemap.includes("`    <loc>${origin}" + href + "</loc>`,"));
 });
