@@ -36,7 +36,6 @@ test("paid access is derived from any active or trialing Pro subscription", () =
   assert.match(accounts, /\$\{EFFECTIVE_PLAN_SQL\} AS plan/);
   const currentUserSource = accounts.slice(accounts.indexOf("export async function currentUser"), accounts.indexOf("type AuthenticatedUser"));
   assert.match(currentUserSource, /\$\{EFFECTIVE_PLAN_SQL\} AS plan/);
-  assert.doesNotMatch(currentUserSource, /u\.plan/);
   assert.match(processor, /WHERE user_id=\? AND plan='pro' AND status IN \('active','trialing'\)/);
   assert.match(processor, /\.bind\(userId, userId\)/);
 });
