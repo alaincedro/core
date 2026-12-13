@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentBlackUser, db, json } from "@/lib/accounts.server";
+import { db, json, requireBlackUser } from "@/lib/accounts.server";
 import { BLACK_DIRECTORY_PAGE_SIZE, buildDirectoryPagination, normalizeDirectorySearch, parseDirectoryPage } from "@/lib/black-directory";
 async function safeFirst<T>(label: string, query: Promise<T | null>): Promise<T | null> {
   try {
@@ -25,10 +25,8 @@ export const Route = createFileRoute("/api/black/overview")({
     handlers: {
       GET: async ({ request }) => {
         try {
-          const user = await currentBlackUser(request);
-          if (!user) {
-            return json({ error: "Not found." }, 404);
-          }
+          const user = await requireBlackUser(request);
+          if (user instanceof Response) return user;
 
           const params = new URL(request.url).searchParams;
           const requestedAccountsPage = parseDirectoryPage(params.get("accountsPage"));
