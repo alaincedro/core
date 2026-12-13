@@ -9,6 +9,9 @@ export const Route = createFileRoute("/api/billing/portal")({
     handlers: {
       POST: async ({ request }) => {
         if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
+        if (!(await consumeRateLimit(request, "billing-portal", 5))) {
+          return json({ error: "Too many billing management attempts. Try again later." }, 429);
+        }
         const user = await currentUser(request);
         if (!user) return json({ error: "Sign in required." }, 401);
         if (user.plan === "demo") return json({ error: "Billing is unavailable for the demo account." }, 403);
@@ -18,7 +21,7 @@ export const Route = createFileRoute("/api/billing/portal")({
         try {
           const subscription = await bindings()
             .DB!.prepare(
-              "SELECT paddle_customer_id,paddle_subscription_id FROM subscriptions WHERE user_id=? ORDER BY CASE WHEN status IN ('active','trialing','past_due') THEN 0 ELSE 1 END, updated_at DESC LIMIT 1",
+              "SELECT paddle_customer_id,paddle_subscription_id FROM subscriptions WHERE user_id=? AND plan='pro' ORDER BY CASE WHEN status IN ('active','trialing','past_due') THEN 0 ELSE 1 END, updated_at DESC LIMIT 1",
             )
             .bind(user.id)
             .first<{ paddle_customer_id: string | null; paddle_subscription_id: string }>();
