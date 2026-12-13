@@ -39,6 +39,16 @@ function getSoulV2Dimensions(quality: Quality, aspectRatio: SoulV2AspectRatioVal
 // sends; surface/billing markers (use_unlim, is_custom, full_name,
 // is_marketing_studio_avatar, use_noise, use_green_aidar) are not part of the
 // SDK surface — deliberate raw wire fields belong in `extra`.
+function soulImageMedia() {
+  return {
+    field: 'medias',
+    format: 'wrapped' as const,
+    roles: ['image'] as const,
+    counts: { image: { max: 1 } },
+    rules: [dimensionsWithin(['image'], { minSide: 128 })],
+  }
+}
+
 function soulV2BaseSettings(defaultStyleId: string, defaultAspectRatio: SoulV2AspectRatioValue, customReferenceStrength: number | null) {
   return {
     styleId: z.wire('style_id', z._default(z.string(), defaultStyleId)),
@@ -77,13 +87,7 @@ export const soulV2Image = defineJob({
   outputType: 'image',
   params: {
     prompt: true,
-    media: {
-      field: 'medias',
-      format: 'wrapped',
-      roles: ['image'],
-      counts: { image: { max: 1 } },
-      rules: [dimensionsWithin(['image'], { minSide: 128 })],
-    },
+    media: soulImageMedia(),
     settings: soulV2BaseSettings(DEFAULT_SOUL_V2_STYLE_ID, '3:4', 1),
   },
   credits: ({ settings }) => (settings.batchSize ?? 1) * 0.125,
@@ -112,13 +116,7 @@ export const soulCinemaImage = defineJob({
   outputType: 'image',
   params: {
     prompt: true,
-    media: {
-      field: 'medias',
-      format: 'wrapped',
-      roles: ['image'],
-      counts: { image: { max: 1 } },
-      rules: [dimensionsWithin(['image'], { minSide: 128 })],
-    },
+    media: soulImageMedia(),
     settings: {
       ...soulV2BaseSettings(DEFAULT_SOUL_CINEMA_STYLE_ID, '16:9', null),
       cinematicVariant: z._default(z.enum(['default', 'olzhas', 'sultan', 'aidar']), 'default'),
