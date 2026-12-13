@@ -2,16 +2,20 @@
 
 This block supersedes older historical snapshots below. Verify live GitHub and production state before relying on any workflow status.
 
-- **Default branch:** `main`; latest verified HEAD: `4bf20bc9ca39aee10dd872a59afd5e1cd73e60ed`.
-- **PR #168:** merged as `3cf9c92`; Guided Setup and migration `0021_guided_setup.sql` are in main and deployed. Personal onboarding, saved progress, recommendation decisions, and restricted Black Admin Platform Setup are implemented.
-- **PR #171:** merged as `0f1732162c22e08c2141ddad6b08c2302cb3362f`; effective Pro access derives from active/trialing Pro subscription rows. Legacy `users.plan` is maintained as a projection across all subscriptions. Core CI and production deployment passed.
-- **PR #172:** merged as `5bebb0cc0b16c62d2441b6dbb1f4f680c8883445`; personal and organization workspace queries use the same subscription-backed plan policy. PR CI/public validation and production deployment passed.
-- **PR #173:** merged as `4bf20bc9ca39aee10dd872a59afd5e1cd73e60ed`; new/updated Pro entitlement grants require a configured monthly/yearly Paddle price ID. PR Core CI and public-site validation passed; main Core CI and production deployment were running at this checkpoint.
+- **Default branch:** `main`; latest verified HEAD: `4f753d512638916a2a0e09a27cb3cca8bdb43df9`.
+- **PR #168:** merged and deployed; Guided Setup and migration `0021_guided_setup.sql` are in production.
+- **PR #171:** merged and deployed; effective Pro access derives from active/trialing Pro subscription rows.
+- **PR #172:** merged and deployed; personal and organization workspace queries use the same subscription-backed plan policy.
+- **PR #173:** merged and deployed; new/updated Pro grants require a configured CORE monthly/yearly Paddle price ID.
+- **PR #175:** merged; roadmap and handoff reconciled with releases and deferred manual acceptance policy.
+- **PR #177:** merged; interim entitlement policy keeps all currently shipped features, including verified cloud sync, on Free. No commercial quotas are approved.
+- **PR #179:** merged and deployed; billing status and portal select CORE Pro subscriptions only; portal session creation is rate-limited. Deployment `49075516974` completed successfully, including endpoint checks, Lighthouse and Black release recording.
+- **PR #180:** merged; invitation create/revoke mutations recheck current owner/admin authority atomically. Core CI passed in run `49075599104`, public-site validation passed in `49075502215`, and production deployment `49075599078` was running at this checkpoint.
 - **PR #170:** open preliminary competitor intelligence; non-blocking and not complete.
 - **Manual acceptance policy:** the Founder explicitly directed that full manual platform acceptance testing happens only after the platform is fully built. Do not ask for repetitive feature-by-feature browser testing during development. Continue automated CI, typechecking, build, security checks and deployment safeguards; do not claim manual acceptance has passed.
 - **R2 storage:** `app/app.manifest.json` declares `"r2": true`; `/api/commerce/files` implements private organization-scoped upload/download through the `STORAGE` binding. Production binding and real-file acceptance still require confirmation.
-- **Remaining trust/release gates:** actual Free/Pro capability matrix, final permissions/security hardening, reliable scheduled reminders, rendered accessibility/responsive acceptance, real two-account organization acceptance, live billing/legal/provider approval and final platform-wide manual acceptance.
-- **Next engineering task:** complete post-merge CI/deployment verification for #173, then define the Free/Pro capability matrix from implemented capabilities and customer evidence before enabling checkout. Do not invent arbitrary quotas or gate existing Free workflows.
+- **Remaining trust/release gates:** actual Pro capability implementation, reliable scheduled reminders, deeper permission/security hardening, rendered accessibility/responsive acceptance, real two-account organization acceptance, live billing/legal/provider approval and final platform-wide manual acceptance.
+- **Next engineering task:** complete deployment verification for #180, then address reliable scheduled reminders only after selecting a safe Cloudflare scheduling/consent/retry architecture. Keep paid checkout disabled.
 
 # BIG C — Live Project Handoff
 
