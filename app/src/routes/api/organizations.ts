@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, json, readJson, sameOrigin } from "@/lib/accounts.server";
+import { db, json, readJson, withAuthenticatedUser } from "@/lib/accounts.server";
 
 type OrganizationRow = {
   id: string;
@@ -25,11 +25,8 @@ const organizationTypes = new Set([
 export const Route = createFileRoute("/api/organizations")({
   server: {
     handlers: {
-      GET: async ({ request }) => {
+      GET: withAuthenticatedUser(async ({ request, user }) => {
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
-
           const database = db();
           // A personal organization is created lazily for accounts registered after
           // the organization migration was deployed.
@@ -75,14 +72,9 @@ export const Route = createFileRoute("/api/organizations")({
         } catch {
           return json({ error: "Organizations could not be loaded." }, 503);
         }
-      },
+      }, { errorMessage: "Organizations could not be loaded." }),
 
-      POST: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-        try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
-
+      POST: withAuthenticatedUser(async ({ request, user }) => {        try {
           const body = await readJson(request, 4_000);
           const name = typeof body?.name === "string" ? body.name.trim() : "";
           const type = typeof body?.type === "string" ? body.type : "business";
@@ -131,7 +123,7 @@ export const Route = createFileRoute("/api/organizations")({
         } catch {
           return json({ error: "Organization could not be created." }, 503);
         }
-      },
+      }, { sameOrigin: true, errorMessage: "Organization could not be created." }),
     },
   },
 });
