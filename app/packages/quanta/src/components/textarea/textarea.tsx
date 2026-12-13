@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from 'react'
 import { Field } from '@base-ui/react/field'
-import { FieldFrame, type FieldPresentationProps } from '../field-frame.tsx'
+import { FieldFrame, splitFieldProps, type FieldPresentationProps } from '../field-frame.tsx'
 import { cx } from '../utils/cx.ts'
 
 /**
@@ -16,46 +16,21 @@ import { cx } from '../utils/cx.ts'
 
 export type TextareaProps = FieldPresentationProps & Omit<ComponentProps<'textarea'>, 'prefix' | 'color' | 'children'>
 
-export function Textarea({
-  label,
-  description,
-  error,
-  invalid: invalidProp,
-  required = false,
-  start,
-  end,
-  prefix,
-  suffix,
-  render,
-  rows,
-  className,
-  controlClassName,
-  inputClassName,
-  fieldProps,
-  ...controlProps
-}: TextareaProps) {
-  const invalid = invalidProp ?? error != null
+export function Textarea(props: TextareaProps) {
+  const { frame, render, inputClassName, controlProps } = splitFieldProps(props)
+  const { rows, ...textareaProps } = controlProps
 
   return (
     <FieldFrame
+      {...frame}
       rootClassName="q-field q-field-multiline"
       controlBaseClassName="q-field-control q-field-control-multiline"
-      label={label}
-      description={description}
-      error={error}
-      required={required}
-      invalid={invalid}
-      start={start ?? prefix}
-      end={end ?? suffix}
-      className={className}
-      controlClassName={controlClassName}
-      fieldProps={fieldProps}
     >
       <Field.Control
         render={render ?? <textarea rows={rows} />}
         className={cx('q-field-input q-field-input-multiline', inputClassName)}
-        aria-invalid={invalid || undefined}
-        {...(controlProps as unknown as ComponentProps<typeof Field.Control>)}
+        aria-invalid={frame.invalid || undefined}
+        {...(textareaProps as unknown as ComponentProps<typeof Field.Control>)}
       />
     </FieldFrame>
   )
