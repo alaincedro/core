@@ -15,12 +15,12 @@ This roadmap carries forward the existing product, code and decisions. It is not
 - The proposal flow supports secure client links and manual/client-recorded decisions. It does not claim legally binding e-signature. Email delivery is conditional on configured email service and successful provider response.
 - In-app notifications are derived from saved workspace records. There is no background scheduler or push delivery.
 - Subscription checkout infrastructure is prepared for Paddle, but live merchant approval, credentials, checkout acceptance tests and payout verification are not confirmed. Billing must remain disabled until those gates pass.
-- Cloudflare D1 is configured. R2 object storage is not enabled in `app/app.manifest.json` and the production deploy workflow does not currently bind an R2 bucket. Durable file attachments therefore remain an infrastructure-dependent task.
+- Cloudflare D1 and R2 are declared in `app/app.manifest.json` (`db: true`, `r2: true`). The commerce file API uses the private `STORAGE` R2 binding for organization-scoped product file upload/download. Production binding/real-file acceptance still needs confirmation; do not describe it as manually accepted.
 - Public account registration is now the default enrollment path, superseding the earlier closed-registration decision. New users create a password, receive a one-time email verification link, and get a personal organization/workspace. Registration fails closed when D1 or email delivery is unavailable. Owner-issued account invitations remain an optional alternative; organization invitations continue to add existing verified accounts to teams. Production email delivery and multi-account isolation remain human acceptance gates.
 - Legal/privacy/terms/refund materials are drafts only and must not be published as final legal policies.
 - No primary customer interviews, paid pilots, validated conversion, or retention evidence has been recorded. Market research so far is desk research.
-- Black/customer session separation is deployed (PR #74; deployment #48962695843) and the Black entry page no longer exposes the configured owner email (PR #75; deployment #48962941804). The Founder confirmed the two-tab production sign-in/session behaviour works on 12 December 2026; server/API negative tests remain in security hardening. `/black` remains reachable by direct URL; Cloudflare Access is not configured.
-- Real multi-account organization browser acceptance, live proposal email delivery, live billing and complete accessibility testing remain unverified. CI and successful deployment do not replace these tests.
+- Black/customer session separation is deployed (PR #74; deployment #48962695843) and the Black entry page no longer exposes the configured owner email (PR #75; deployment #48962941804). Guided Setup is now merged in PR #168 and deployed via the production release for PR #171. The Founder confirmed the two-tab production sign-in/session behaviour works on 12 December 2026; server/API negative tests remain in security hardening. `/black` remains reachable by direct URL; Cloudflare Access is not configured.
+- Real multi-account organization browser acceptance, live proposal email delivery, live billing and complete accessibility testing remain unverified. The Founder has directed that full manual platform acceptance is deferred until the entire platform is built; continue automated engineering safeguards during development.
 - Production deployment runs automatically on pushes to `main` that change `app/**` or the deployment workflow; it can also be started manually.
 
 ## Execution sequence and gates
@@ -98,3 +98,13 @@ The mandatory operating standard is `CUSTOMER_EXPERIENCE_AND_GROWTH_STANDARD.md`
 6. **Protect trust:** no dark patterns, fake testimonials, false urgency, hidden fees, forced sharing or misleading payment/cloud status. Cancellation and data export must remain understandable.
 
 The named Apple, Google and Meta roles are internal AI-assisted perspectives based on public materials, not official representatives or endorsements.
+
+
+## Live engineering state — 13 December 2026
+
+- PR #168 Guided Setup is merged and deployed; migration 0021 applied in production.
+- PR #171 subscription-backed Pro entitlement resolution is merged and deployed.
+- PR #172 workspace plan-resolution consistency is merged. Production Worker deployment run `49074642453` deployed the Worker and passed endpoint verification; final Lighthouse/release recording was pending at last check.
+- PR #173 Paddle Pro price validation is the active engineering PR; do not enable paid checkout.
+- PR #170 competitor intelligence is preliminary, open and non-blocking.
+- Keep Free capabilities intact. The real Free/Pro feature/limit matrix remains open; cloud workspace sync is currently available to verified non-demo accounts and is not a Pro-exclusive feature.
