@@ -1,41 +1,14 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
+import { productLinks, primaryLinks, solutionLinks } from "@/components/marketing-navigation";
+import { usePublicSystemStatus } from "@/hooks/use-public-system-status";
 
 type MarketingHeaderProps = { activePath?: string };
-
-const productLinks = [
-  { title: "Overview", description: "See how CORE connects the work.", href: "/product" },
-  { title: "Enquiries and clients", description: "Keep relationships and follow-ups together.", href: "/product/enquiries" },
-  { title: "Proposals and projects", description: "Move from agreement to delivery.", href: "/product/workflow" },
-  { title: "Business visibility", description: "Keep costs, records and next actions in view.", href: "/product/visibility" },
-];
-const solutionLinks = [
-  { title: "Creative professionals", description: "A clearer way to run independent client work.", href: "/solutions/creative-professionals" },
-  { title: "Creative studios", description: "Coordinate clients, delivery and operations.", href: "/solutions/creative-studios" },
-  { title: "Service teams", description: "Bring project-based work into one system.", href: "/solutions/service-teams" },
-  { title: "All solutions", description: "Explore who CORE is designed to support.", href: "/solutions" },
-];
-const primaryLinks = [
-  { label: "Resources", href: "/resources" },
-  { label: "Company", href: "/about" },
-  { label: "Pricing", href: "/pricing" },
-];
 
 export function MarketingHeader({ activePath }: MarketingHeaderProps) {
   const [activeMenu, setActiveMenu] = useState<"product" | "solutions" | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [registrationEnabled, setRegistrationEnabled] = useState(false);
-  useEffect(() => {
-    let active = true;
-    fetch("/api/system/status", { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Account status unavailable");
-        return (await response.json()) as { accountRegistrationEnabled?: boolean };
-      })
-      .then((status) => { if (active) setRegistrationEnabled(Boolean(status.accountRegistrationEnabled)); })
-      .catch(() => { if (active) setRegistrationEnabled(false); });
-    return () => { active = false; };
-  }, []);
+  const { registrationEnabled, accountHref } = usePublicSystemStatus();
   const productActive = activePath === "/product" || Boolean(activePath?.startsWith("/product/"));
   const solutionsActive = activePath === "/solutions" || Boolean(activePath?.startsWith("/solutions/"));
   const closeMenus = () => { setActiveMenu(null); setMobileOpen(false); };
@@ -77,7 +50,7 @@ export function MarketingHeader({ activePath }: MarketingHeaderProps) {
         </nav>
         <div className="flex items-center gap-3">
           <a href="/account" className="hidden text-[13px] font-semibold text-[var(--core-color-text-secondary)] transition hover:text-[var(--core-color-text-primary)] sm:inline-flex">Sign in</a>
-          <a href={registrationEnabled ? "/account?mode=register" : "/account"} className="core-cta-button inline-flex min-h-10 items-center rounded-full px-5 text-[13px] font-semibold">{registrationEnabled ? "Create workspace" : "Open CORE"} <span className="ml-2">↗</span></a>
+          <a href={accountHref} className="core-cta-button inline-flex min-h-10 items-center rounded-full px-5 text-[13px] font-semibold">{registrationEnabled ? "Create workspace" : "Open CORE"} <span className="ml-2">↗</span></a>
           <button type="button" className="grid h-10 w-10 place-items-center rounded-full border border-[var(--core-color-border-default)] text-lg lg:hidden" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? "×" : "☰"}</button>
         </div>
       </div>
@@ -90,8 +63,8 @@ export function MarketingHeader({ activePath }: MarketingHeaderProps) {
         >
           <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-10 py-8">
             {(menu === "product" ? productLinks : solutionLinks).map((item) => (
-              <a key={item.title} href={item.href} onClick={closeMenus} className="rounded-2xl p-4 transition hover:bg-[var(--core-color-canvas)]">
-                <span className="block text-sm font-semibold text-[var(--core-color-text-primary)]">{item.title} <span aria-hidden="true">↗</span></span>
+              <a key={item.href} href={item.href} onClick={closeMenus} className="rounded-2xl p-4 transition hover:bg-[var(--core-color-canvas)]">
+                <span className="block text-sm font-semibold text-[var(--core-color-text-primary)]">{item.label} <span aria-hidden="true">↗</span></span>
                 <span className="mt-1 block text-sm leading-6 text-[var(--core-color-text-secondary)]">{item.description}</span>
               </a>
             ))}
