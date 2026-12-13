@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildMyDayActions } from "../src/lib/my-day.ts";
+import { buildMyDayActions, getMyDayQueueTarget } from "../src/lib/my-day.ts";
 
 const formatMoney = (amount: number) => `$${amount.toFixed(2)}`;
 const getProjectValue = (project: { value: number }) => project.value;
@@ -130,4 +130,56 @@ test("puts urgent undated work before lower-priority future tasks", () => {
   });
 
   assert.deepEqual(actions.map((action) => action.taskId), [2, 1]);
+});
+
+test("My Day queue shortcut opens the first visible priority instead of always opening Tasks", () => {
+  assert.equal(getMyDayQueueTarget([{ key: "lead", eyebrow: "LEAD FOLLOW-UP", title: "Follow up", detail: "", target: "Leads", label: "Open", tone: "attention" }]), "Leads");
+  assert.equal(getMyDayQueueTarget([{ key: "scope", eyebrow: "CLIENT APPROVAL", title: "Approve", detail: "", target: "Scope Control", label: "Review", tone: "attention" }]), "Scope Control");
+  assert.equal(getMyDayQueueTarget([{ key: "payment", eyebrow: "PAYMENT FOLLOW-UP", title: "Collect", detail: "", target: "Projects", label: "Review", tone: "attention" }]), "Projects");
+  assert.equal(getMyDayQueueTarget([]), null);
+});
+
+test("includes overdue and upcoming lead follow-ups in the same capped queue", () => {
+  const actions = buildMyDayActions({
+    today: "2026-12-11",
+    weekEnd: "2026-12-18",
+    tasks: [],
+    leads: [
+      { id: 2, name: "Upcoming lead", status: "Qualified", source: "Referral", nextFollowUp: "2026-12-15" },
+      { id: 1, name: "Overdue lead", status: "New", source: "Website", nextFollowUp: "2026-12-09" },
+      { id: 3, name: "Won lead", status: "Won", source: "Referral", nextFollowUp: "2026-12-10" },
+    ],
+    projects: [],
+    scopeChanges: [],
+    getProjectValue,
+    formatMoney,
+  });
+  assert.deepEqual(actions.map((action) => action.key), ["lead-overdue-1", "lead-upcoming-2"]);
+  assert.equal(actions[0]?.target, "Leads");
+  assert.equal(actions[0]?.tone, "attention");
+  assert.equal(actions[1]?.tone, "today");
+});
+
+test("My Day keeps the combined lead and task queue capped at eight priorities", () => {
+  const leads = Array.from({ length: 10 }, (_, index) => ({
+    id: index + 1,
+    name: `Lead ${index + 1}`,
+    status: "New",
+    source: "Website",
+    nextFollowUp: "2026-12-10",
+  }));
+  const actions = buildMyDayActions({
+    today: "2026-12-11",
+    weekEnd: "2026-12-18",
+    tasks: Array.from({ length: 10 }, (_, index) => ({
+      id: index + 1, title: `Task ${index + 1}`, projectId: null, due: "2026-12-10", done: false,
+    })),
+    leads,
+    projects: [],
+    scopeChanges: [],
+    getProjectValue,
+    formatMoney,
+  });
+  assert.equal(actions.length, 8);
+  assert.ok(actions.every((action) => action.target === "Leads"));
 });
