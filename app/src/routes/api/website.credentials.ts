@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, getOrganizationMembership, json, readJson, sameOrigin, sha256 } from "@/lib/accounts.server";
+import { requireSignedInUser, requireSameOriginUser, db, getOrganizationMembership, json, readJson, sha256 } from "@/lib/accounts.server";
 
 export const Route = createFileRoute("/api/website/credentials")({
   server: {
     handlers: {
       GET: async ({ request }) => {
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+          const user = await requireSignedInUser(request);
+          if (user instanceof Response) return user;
           const url = new URL(request.url);
           const organizationId = url.searchParams.get("organizationId") || "";
           const formId = url.searchParams.get("formId") || "";
@@ -24,10 +24,9 @@ export const Route = createFileRoute("/api/website/credentials")({
         } catch { return json({ error: "API credentials could not be loaded." }, 503); }
       },
       POST: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+          const user = await requireSameOriginUser(request);
+          if (user instanceof Response) return user;
           const body = await readJson(request, 4_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const formId = typeof body?.formId === "string" ? body.formId : "";
@@ -47,10 +46,9 @@ export const Route = createFileRoute("/api/website/credentials")({
         } catch { return json({ error: "The API credential could not be created." }, 503); }
       },
       DELETE: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+          const user = await requireSameOriginUser(request);
+          if (user instanceof Response) return user;
           const body = await readJson(request, 4_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const keyId = typeof body?.keyId === "string" ? body.keyId : "";
