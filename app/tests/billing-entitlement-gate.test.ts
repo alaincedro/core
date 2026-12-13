@@ -43,3 +43,11 @@ test("paid access is derived from any active or trialing Pro subscription", () =
 test("checkout consumes the server-resolved Pro entitlement", () => {
   assert.match(checkout, /hasProEntitlement\(user\.plan\)/);
 });
+
+
+test("Paddle grants new Pro entitlements only for configured Pro price IDs", () => {
+  assert.match(processor, /isConfiguredProPrice\(priceId, env\.PADDLE_PRICE_PRO_MONTHLY, env\.PADDLE_PRICE_PRO_YEARLY\)/);
+  assert.match(entitlementPolicy, /priceId === monthlyPriceId \|\| priceId === yearlyPriceId/);
+  assert.match(processor, /hasConfiguredProPrices/);
+  assert.match(processor, /prior\?\.plan === "pro"/);
+});
