@@ -27,7 +27,7 @@ export const Route = createFileRoute("/api/organizations/members")({
             })),
           });
         } catch {
-          return json({ error: "Organization members could not be loaded." }, 503);
+          return serviceUnavailable("Organization members could not be loaded.");
         }
       },
       PATCH: async ({ request }) => {
@@ -62,7 +62,7 @@ export const Route = createFileRoute("/api/organizations/members")({
           }
           return json({ ok: true, userId, role });
         } catch {
-          return json({ error: "Member role could not be updated." }, 503);
+          return serviceUnavailable("Member role could not be updated.");
         }
       },
       DELETE: async ({ request }) => {
@@ -94,7 +94,7 @@ export const Route = createFileRoute("/api/organizations/members")({
           }
           return json({ ok: true, userId });
         } catch {
-          return json({ error: "Member could not be removed." }, 503);
+          return serviceUnavailable("Member could not be removed.");
         }
       },
     },
