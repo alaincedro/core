@@ -21,7 +21,8 @@ test("workspace data manager exposes the major business record collections", () 
     assert.match(route, new RegExp('key: "' + key + '"'));
   }
   assert.match(route, /<WorkspaceDataManager collections=\{dataManagerCollections\}/);
-  assert.match(route, /setSection\("Data Management"\)/);
+  const menu = source("../src/components/workspace-mega-menu.tsx");
+  assert.match(menu, /target: "Data Management"/);
 });
 
 test("deleting a project cannot silently erase financial, time or accepted-proposal history", () => {
