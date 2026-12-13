@@ -62,6 +62,7 @@ export function MarketingHeader({ activePath }: MarketingHeaderProps) {
               aria-expanded={activeMenu === menu}
               aria-haspopup="true"
               aria-controls={`core-${menu}-menu`}
+              aria-current={(menu === "product" ? productActive : solutionsActive) ? "page" : undefined}
               onMouseEnter={() => setActiveMenu(menu)}
               onFocus={() => setActiveMenu(menu)}
               onClick={() => setActiveMenu(activeMenu === menu ? null : menu)}
@@ -103,9 +104,9 @@ export function MarketingHeader({ activePath }: MarketingHeaderProps) {
             <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-muted)]">Product</p>
             {productLinks.map((item) => <a key={item.title} href={item.href} onClick={closeMenus} className={mobileLinkClass(item.href)} aria-current={activePath === item.href ? "page" : undefined}>{item.title}</a>)}
             <p className="px-3 pb-1 pt-3 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-muted)]">Solutions</p>
-            {solutionLinks.map((item) => <a key={item.title} href={item.href} onClick={closeMenus} className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">{item.title}</a>)}
+            {solutionLinks.map((item) => <a key={item.title} href={item.href} onClick={closeMenus} className={mobileLinkClass(item.href)} aria-current={activePath === item.href ? "page" : undefined}>{item.title}</a>)}
             <div className="my-2 border-t border-[var(--core-color-border-default)]" />
-            {primaryLinks.map((item) => <a key={item.href} href={item.href} onClick={closeMenus} aria-current={activePath === item.href ? "page" : undefined} className={mobileLinkClass(item.href)} aria-current={activePath === item.href ? "page" : undefined}>{item.label}</a>)}
+            {primaryLinks.map((item) => <a key={item.href} href={item.href} onClick={closeMenus} className={mobileLinkClass(item.href)} aria-current={activePath === item.href ? "page" : undefined}>{item.label}</a>)}
             <a href="/account" onClick={closeMenus} className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Sign in</a>
           </div>
         </nav>
