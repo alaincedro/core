@@ -1,9 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import { MarketingFooter } from "@/components/marketing-footer";
 import { MarketingHeader } from "@/components/marketing-header";
-
-type PublicStatus = { accountRegistrationEnabled?: boolean };
 
 export const Route = createFileRoute("/product")({
   head: () => ({
@@ -24,13 +21,7 @@ const stages = [
 ];
 
 function Product() {
-  const [registrationEnabled, setRegistrationEnabled] = useState(false);
-  useEffect(() => {
-    let active = true;
-    fetch("/api/system/status", { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Account status unavailable");
-        return (await response.json()) as PublicStatus;
+  return (await response.json()) as PublicStatus;
       })
       .then((value) => { if (active) setRegistrationEnabled(Boolean(value.accountRegistrationEnabled)); })
       .catch(() => { if (active) setRegistrationEnabled(false); });
