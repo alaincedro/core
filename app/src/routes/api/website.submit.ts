@@ -9,7 +9,6 @@ const headersFor = (origin: string) => ({
   "Vary": "Origin",
 });
 const normalizeDomain = (value: string) => value.toLowerCase().replace(/^www\./, "");
-// @ts-expect-error The generated route tree is refreshed during the build.
 export const Route = createFileRoute("/api/website/submit")({
   server: {
     handlers: {
