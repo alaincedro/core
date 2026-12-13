@@ -198,7 +198,7 @@ The active direction is now documented in `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIV
 
 | Priority | Owner | Work | Acceptance | Status |
 |---|---|---|---|---|
-| P0 | Product + CTO + QA/Security | Define and implement a real Free/Pro entitlement boundary before selling Pro | A documented capability/limit matrix; server-side enforcement on every relevant API; safe handling of existing free-account data; customer-visible upgrade/downgrade/export behavior; regression tests | In progress — #171 makes subscription rows authoritative; #172 aligns workspace queries; #173 validates configured Paddle price IDs. Actual Free/Pro capability and limit matrix remains undefined. Cloud workspace access remains available to Free and must not be marketed as Pro-exclusive. Keep `CORE_PRO_ENTITLEMENTS_READY` unset. |
+| P0 | Product + CTO + QA/Security | Define and implement a real Free/Pro entitlement boundary before selling Pro | A documented capability/limit matrix; server-side enforcement on every relevant API; safe handling of existing free-account data; customer-visible upgrade/downgrade/export behavior; regression tests | In progress — #171 makes subscription rows authoritative; #172 aligns workspace queries; #173 validates configured Paddle price IDs. Interim policy is documented in `docs/product/FREE_PRO_ENTITLEMENT_READINESS.md`: all currently shipped capabilities, including verified cloud sync, remain Free until a validated boundary is implemented. No commercial quotas are approved. Keep `CORE_PRO_ENTITLEMENTS_READY` unset. |
 
 ## Strategic market intelligence — CORE-STRATEGY-COMPETITOR-INTELLIGENCE-001
 
