@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type NavigationItem = { label: string; target: string; description?: string };
 type NavigationGroup = { title: string; description: string; items: NavigationItem[] };
@@ -34,6 +34,7 @@ const groups: NavigationGroup[] = [
 export function WorkspaceMegaMenu({ section, onNavigate }: { section: string; onNavigate: (target: string) => void }) {
   const activeGroup = groups.find((group) => group.items.some((item) => item.target === section))?.title ?? "Overview";
   const [openGroup, setOpenGroup] = useState(activeGroup);
+  useEffect(() => setOpenGroup(activeGroup), [activeGroup]);
   return (
     <nav aria-label="Workspace navigation" className="min-h-0 flex-1 overflow-y-auto pr-1">
       <div className="space-y-2">
