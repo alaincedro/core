@@ -2,20 +2,24 @@
 
 This block supersedes older historical snapshots below. Verify live GitHub and production state before relying on any workflow status.
 
-- **Default branch:** `main`; latest verified HEAD: `4f753d512638916a2a0e09a27cb3cca8bdb43df9`.
-- **PR #168:** merged and deployed; Guided Setup and migration `0021_guided_setup.sql` are in production.
-- **PR #171:** merged and deployed; effective Pro access derives from active/trialing Pro subscription rows.
-- **PR #172:** merged and deployed; personal and organization workspace queries use the same subscription-backed plan policy.
-- **PR #173:** merged and deployed; new/updated Pro grants require a configured CORE monthly/yearly Paddle price ID.
-- **PR #175:** merged; roadmap and handoff reconciled with releases and deferred manual acceptance policy.
-- **PR #177:** merged; interim entitlement policy keeps all currently shipped features, including verified cloud sync, on Free. No commercial quotas are approved.
-- **PR #179:** merged and deployed; billing status and portal select CORE Pro subscriptions only; portal session creation is rate-limited. Deployment `49075516974` completed successfully, including endpoint checks, Lighthouse and Black release recording.
-- **PR #180:** merged; invitation create/revoke mutations recheck current owner/admin authority atomically. Core CI passed in run `49075599104`, public-site validation passed in `49075502215`, and production deployment `49075599078` was running at this checkpoint.
-- **PR #170:** open preliminary competitor intelligence; non-blocking and not complete.
-- **Manual acceptance policy:** the Founder explicitly directed that full manual platform acceptance testing happens only after the platform is fully built. Do not ask for repetitive feature-by-feature browser testing during development. Continue automated CI, typechecking, build, security checks and deployment safeguards; do not claim manual acceptance has passed.
-- **R2 storage:** `app/app.manifest.json` declares `"r2": true`; `/api/commerce/files` implements private organization-scoped upload/download through the `STORAGE` binding. Production binding and real-file acceptance still require confirmation.
-- **Remaining trust/release gates:** actual Pro capability implementation, reliable scheduled reminders, deeper permission/security hardening, rendered accessibility/responsive acceptance, real two-account organization acceptance, live billing/legal/provider approval and final platform-wide manual acceptance.
-- **Next engineering task:** complete deployment verification for #180, then address reliable scheduled reminders only after selecting a safe Cloudflare scheduling/consent/retry architecture. Keep paid checkout disabled.
+- **Default branch:** `main`; latest verified HEAD at this handoff update: `9f32e2016b4a9955c120dac03026c257cf837f25` (PR #186 merge). A newer main CI/deployment run is in progress or queued; re-check before claiming the release complete.
+- **PR #168:** Guided Setup API, persistence and Black Admin entry point merged and deployed; migration `0021_guided_setup.sql` applied.
+- **PR #171–#173:** subscription-backed Pro plan resolution, workspace consistency and exact configured Paddle price matching merged and deployed.
+- **PR #179:** billing status/portal are CORE-Pro-only and portal creation is rate-limited; deployed.
+- **PR #180:** invitation create/revoke permissions recheck authority atomically; deployed.
+- **PR #182:** grouped mega-navigation and dedicated Setup & Guides learning centre merged and deployed.
+- **PR #183:** initial Free/Pro capacity matrix, server-side enforcement, safe downgrade behavior, owner-subscription rules and live Paddle-dependent pricing merged and deployed.
+- **PR #184:** expanded task-focused guide catalogue and demo Guided Setup guard merged and deployed.
+- **PR #185:** production deploy gate now asserts `proEntitlementsReady: true`; merged. Re-check its queued deployment before relying on the new gate in production.
+- **PR #186:** Management Overview is now a direct mega-menu destination; merged. Main CI/deployment are running or queued at this checkpoint.
+- **PR #170:** competitor intelligence remains open, preliminary and non-blocking.
+- **Pro capacity:** Free limits: 25 clients, 50 leads, 5 active projects, 100 tasks, 25 proposals, 50 expenses, 1,000 time entries, 50 scope changes, 1,000 payment records, 10 products. Pro limits: 500 clients, 2,000 leads, 500 active projects, 2,000 tasks, 2,000 proposals, 500 expenses, 10,000 time entries, 2,000 scope changes, 10,000 payment records, 500 products. Server rejects net growth beyond the plan limit while preserving existing records.
+- **Pro billing:** CORE's Paddle subscription checkout, verified webhook processing, subscription status and customer portal are implemented. Entitlement readiness is enabled in the deployment config. Live checkout is still disabled unless the authorized owner has completed provider onboarding and the required live Paddle settings are present. Never bypass provider identity, legal, payout or age requirements.
+- **Customer payments:** CORE's own Pro subscription billing is separate from payment collection by CORE customers. Project payments and storefront order payments are still manually recorded/confirmed; a connected gateway for customer payments remains a separate product task.
+- **Learning centre:** Guided Setup and the how-to library share the dedicated Setup & Guides destination. Manual acceptance testing remains deferred until CORE is fully built.
+- **R2 storage:** app manifest and private file API declare/use `STORAGE`; production binding and real-file acceptance remain to be confirmed.
+- **Other remaining trust/release gates:** reliable scheduled reminders; production email-delivery acceptance; continued organization/API security review; confirmed R2 binding; responsive/accessibility checks; final full-platform manual acceptance.
+- **Manual acceptance policy:** do not ask the Founder to test individual workflows during development. Continue automated checks and do not claim unperformed tests passed.
 
 # BIG C — Live Project Handoff
 
