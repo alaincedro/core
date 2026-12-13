@@ -4,7 +4,6 @@ import { consumeRateLimit, db, json, readJson, sha256 } from "@/lib/accounts.ser
 const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const normalizeDomain = (value: string) => value.toLowerCase().replace(/^www\./, "");
 
-// @ts-expect-error The generated route tree is refreshed during the build.
 export const Route = createFileRoute("/api/website/v1/submissions")({
   server: {
     handlers: {
