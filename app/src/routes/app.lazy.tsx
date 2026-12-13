@@ -2622,7 +2622,7 @@ function Workspace() {
             )}
 
             {section === "Guides" && (
-              <WorkspaceGuideCenter organizationId={activeOrganizationId} onNavigate={(target) => setSection(target)} />
+              <WorkspaceGuideCenter organizationId={activeOrganizationId} canSetup={Boolean(account && account.plan !== "demo")} onNavigate={(target) => setSection(target)} />
             )}
 
             {section === "Website Connect" && (
