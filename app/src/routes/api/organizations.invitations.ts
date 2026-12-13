@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, getOrganizationMembership, requireOrganizationAccess, isValidEmail, json, normalizeEmail, randomToken, readJson, sameOrigin, sendAccountEmail, sha256 } from "@/lib/accounts.server";
+import { db, getOrganizationMembership, requireOrganizationAccess, isValidEmail, json, normalizeEmail, randomToken, readJson, sendAccountEmail, sha256, withAuthenticatedUser } from "@/lib/accounts.server";
 
 type InvitationRow = {
   id: string;
@@ -35,11 +35,7 @@ export const Route = createFileRoute("/api/organizations/invitations")({
           return json({ error: "Invitations could not be loaded." }, 503);
         }
       },
-      POST: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-        try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+      POST: withAuthenticatedUser(async ({ request, user }) => {        try {
           const body = await readJson(request, 4_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const email = normalizeEmail(body?.email);
@@ -94,12 +90,8 @@ export const Route = createFileRoute("/api/organizations/invitations")({
         } catch {
           return json({ error: "Invitation could not be created." }, 503);
         }
-      },
-      DELETE: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-        try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+      }, { sameOrigin: true, errorMessage: "Invitation could not be created." }),
+      DELETE: withAuthenticatedUser(async ({ request, user }) => {        try {
           const body = await readJson(request, 2_000);
           const invitationId = typeof body?.invitationId === "string" ? body.invitationId : "";
           if (!invitationId) return json({ error: "Invitation is required." }, 400);
@@ -118,7 +110,7 @@ export const Route = createFileRoute("/api/organizations/invitations")({
         } catch {
           return json({ error: "Invitation could not be revoked." }, 503);
         }
-      },
+      }, { sameOrigin: true, errorMessage: "Invitation could not be revoked." }),
     },
   },
 });
