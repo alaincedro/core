@@ -6,16 +6,18 @@
 
 ## Current engineering PRs — verified 13 December 2026
 
-- **#114** BIG C planner output and product specifications — open; being superseded by a fresh-base PR to avoid stale handoff content.
+- **#114** BIG C planner output and product specifications — closed without merging; work ported to #156.
 - **#115** Lead Pipeline table and reusable data table — open; automated CI passed; browser acceptance remains.
 - **#116** Persisted Guided Setup for workspaces and Black Admin — open; automated CI passed; configuration inventory and browser acceptance remain; production migration not applied.
 - **#117** Landing page and refresh-safe workspace navigation — merged.
 - **#118** Test-only deployment trigger change — closed; superseded by #155.
-- **#119** My Day queue shortcut to the actual top priority — open; automated CI passed; fresh-base reconciliation remains.
+- **#119** My Day queue shortcut — closed without merging; work ported to #157.
 - **#151** Handoff and work-queue reconciliation — merged.
 - **#153** Shared API authentication and organization request parsing — merged; Core CI and duplicate-code validation passed.
 - **#154** Handoff update after API deduplication — merged.
-- **#155** Exclude test-only changes from production deployment triggers — merged; Core CI and public-site validation passed.
+- **#155** Exclude test-only changes from production deployment triggers — merged; Core CI and public-site validation passed; production deployment succeeded.
+- **#156** CORE product specifications and BIG C planner output — open; Core CI passed before this queue status refresh.
+- **#157** My Day highest-priority queue navigation — open; Core CI and public-site validation running.
 - **#152** Broad duplicate-scan exclusions — closed without merging; scanner coverage was preserved.
 - **#123, #124 and #150** closed without merging.
 
