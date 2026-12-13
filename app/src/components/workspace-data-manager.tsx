@@ -14,10 +14,10 @@ function displayName(record: ManagedRecord) {
   return String(record.id);
 }
 
-export function WorkspaceDataManager({ collections, onUpdate, onDelete }: {
+export function WorkspaceDataManager({ collections, organizationId, setCollection }: {
   collections: ManagedCollection[];
-  onUpdate: (collection: string, record: ManagedRecord) => Promise<void> | void;
-  onDelete: (collection: string, ids: Array<string | number>) => Promise<void> | void;
+  organizationId: string;
+  setCollection: (collection: string, updater: (items: ManagedRecord[]) => ManagedRecord[]) => void;
 }) {
   const [collectionKey, setCollectionKey] = useState(collections[0]?.key || "");
   const [query, setQuery] = useState("");
@@ -54,6 +54,81 @@ export function WorkspaceDataManager({ collections, onUpdate, onDelete }: {
     setNotice("");
   }
 
+  function recordsFor(key: string) { return collections.find((item) => item.key === key)?.items || []; }
+
+  async function updateRecord(record: ManagedRecord) {
+    if (!collection) return;
+    const id = Number(record.id);
+    if (!Number.isSafeInteger(id) || id <= 0) throw new Error("This record has an invalid identifier.");
+    if (collection.key === "savedProposals") {
+      const existing = recordsFor("savedProposals").find((item) => item.id === id);
+      if (existing && existing.status !== "Draft") throw new Error("Sent, accepted and declined proposals are preserved as commercial decision records. Reopen or duplicate a draft to make changes.");
+    }
+    if (collection.key === "scopeChanges" && recordsFor("scopeChanges").some((item) => item.id === id && item.status === "Approved")) {
+      throw new Error("Approved scope changes are preserved as approval records and cannot be edited.");
+    }
+    setCollection(collection.key, (items) => items.map((item) => item.id === id ? record : item));
+  }
+
+  async function deleteRecords(ids: Array<string | number>) {
+    if (!collection || !organizationId) throw new Error("Choose a saved workspace first.");
+    const numericIds = ids.map(Number);
+    if (!numericIds.length || numericIds.some((id) => !Number.isSafeInteger(id) || id <= 0)) throw new Error("One or more record identifiers are invalid.");
+    if (collection.key === "savedProposals" && recordsFor("savedProposals").some((item) => numericIds.includes(Number(item.id)) && item.status !== "Draft")) {
+      throw new Error("Sent, accepted and declined proposals are preserved as commercial decision records and cannot be deleted here.");
+    }
+    if (collection.key === "projects") {
+      const protectedHistory = ["paymentRecords", "timeEntries", "scopeChanges"].some((key) =>
+        recordsFor(key).some((item) => numericIds.includes(Number(item.projectId)))) ||
+        recordsFor("savedProposals").some((item) => numericIds.includes(Number(item.projectId)) && item.status === "Accepted");
+      if (protectedHistory) throw new Error("This project has payment, time, scope or accepted-proposal history. Remove eligible records individually first; CORE will not erase that history as a side effect of deleting a project.");
+    }
+    if (collection.key === "scopeChanges" && recordsFor("scopeChanges").some((item) => numericIds.includes(Number(item.id)) && item.status === "Approved")) {
+      throw new Error("Approved scope changes are preserved as commercial approval records and cannot be deleted here.");
+    }
+    if (collection.key === "savedProposals") {
+      const response = await fetch("/api/proposals/share", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId, proposalIds: numericIds }) });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Proposal share links could not be revoked. No proposal records were deleted.");
+    }
+    if (collection.key === "digitalProducts") {
+      const response = await fetch("/api/commerce/files", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId, productIds: numericIds }) });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Product files could not be removed. No product records were deleted.");
+    }
+    const removed = new Set(numericIds);
+    switch (collection.key) {
+      case "clients":
+        setCollection("clients", (items) => items.filter((item) => !removed.has(Number(item.id))));
+        setCollection("leads", (items) => items.map((item) => item.clientId && removed.has(Number(item.clientId)) ? { ...item, clientId: undefined } : item));
+        setCollection("projects", (items) => items.map((item) => item.clientId && removed.has(Number(item.clientId)) ? { ...item, clientId: undefined } : item));
+        setCollection("savedProposals", (items) => items.map((item) => item.clientId && removed.has(Number(item.clientId)) ? { ...item, clientId: undefined } : item));
+        break;
+      case "leads":
+        setCollection("leads", (items) => items.filter((item) => !removed.has(Number(item.id))));
+        setCollection("savedProposals", (items) => items.map((item) => item.leadId !== null && removed.has(Number(item.leadId)) ? { ...item, leadId: null } : item));
+        break;
+      case "savedProposals": setCollection("savedProposals", (items) => items.filter((item) => !removed.has(Number(item.id)))); break;
+      case "projects":
+        setCollection("projects", (items) => items.filter((item) => !removed.has(Number(item.id))));
+        setCollection("tasks", (items) => items.map((item) => item.projectId !== null && removed.has(Number(item.projectId)) ? { ...item, projectId: null } : item));
+        setCollection("expenses", (items) => items.map((item) => item.projectId && removed.has(Number(item.projectId)) ? { ...item, projectId: null } : item));
+        setCollection("savedProposals", (items) => items.map((item) => item.projectId && removed.has(Number(item.projectId)) ? { ...item, projectId: undefined } : item));
+        break;
+      case "tasks":
+        setCollection("tasks", (items) => items.filter((item) => !removed.has(Number(item.id))).map((item) => item.dependsOnTaskId && removed.has(Number(item.dependsOnTaskId)) ? { ...item, dependsOnTaskId: null } : item));
+        break;
+      case "expenses":
+      case "timeEntries":
+      case "scopeChanges":
+      case "paymentRecords":
+      case "digitalProducts":
+        setCollection(collection.key, (items) => items.filter((item) => !removed.has(Number(item.id))));
+        break;
+      default: throw new Error("This record collection cannot be deleted here.");
+    }
+  }
+
   async function saveEdit() {
     if (!collection || !editing || busy) return;
     const next: Record<string, unknown> = { ...draft, id: editing.id };
@@ -68,7 +143,7 @@ export function WorkspaceDataManager({ collections, onUpdate, onDelete }: {
     }
     setBusy(true); setError("");
     try {
-      await onUpdate(collection.key, next as ManagedRecord);
+      await updateRecord(next as ManagedRecord);
       setEditing(null);
       setNotice("Record updated. Changes will sync to the workspace.");
     } catch (cause) {
@@ -84,7 +159,7 @@ export function WorkspaceDataManager({ collections, onUpdate, onDelete }: {
     if (!window.confirm(`Delete ${scope} from ${collection.label}? Related references will be detached or removed where necessary. This cannot be undone. Export a workspace backup first if you may need these records.`)) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      await onDelete(collection.key, ids);
+      await deleteRecords(ids);
       setSelected((current) => current.filter((id) => !ids.includes(id)));
       setNotice(`${ids.length} record${ids.length === 1 ? "" : "s"} deleted.`);
     } catch (cause) {
