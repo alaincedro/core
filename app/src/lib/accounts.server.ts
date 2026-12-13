@@ -5,6 +5,7 @@ const encoder = new TextEncoder();
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
 
 type UserRow = { id: string; email: string; email_verified: number; plan: string };
+export type OrganizationMembership = { role: "owner" | "admin" | "member" };
 type EnvWithMail = { RESEND_API_KEY?: string; MAIL_FROM?: string };
 
 export function json(data: unknown, status = 200, headers: HeadersInit = {}) {
@@ -205,6 +206,15 @@ export async function currentUser(request: Request) {
     .bind(tokenHash, Math.floor(Date.now() / 1000))
     .first<{ id: string; email: string; plan: string; email_verified: number }>();
   return user || null;
+}
+
+export async function getOrganizationMembership(
+  organizationId: string,
+  userId: string,
+): Promise<OrganizationMembership | null> {
+  return db().prepare(
+    "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
+  ).bind(organizationId, userId).first<OrganizationMembership>();
 }
 
 export async function currentBlackUser(request: Request) {
