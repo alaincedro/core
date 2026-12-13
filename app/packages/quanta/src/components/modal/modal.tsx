@@ -8,6 +8,7 @@ import { Dialog as Primitive } from '@base-ui/react/dialog'
 import type { ClassValue } from '../utils/cx.ts'
 import { mergeRefs } from '../utils/merge-refs.ts'
 import { cx } from '../utils/cx.ts'
+import { createStyledPart } from '../utils/styled-part.tsx'
 import { CloseIcon, closeButton } from '../close-button/index.ts'
 import { Icon } from '../icon/index.ts'
 
@@ -75,15 +76,8 @@ const Trigger = Primitive.Trigger
 /** Raw dismiss trigger — wrap a Button via `render`, or pass your own children. */
 const Close = Primitive.Close
 
-type TitleProps = Omit<ComponentProps<typeof Primitive.Title>, 'className'> & { className?: string }
-function Title({ className, ...props }: TitleProps) {
-  return <Primitive.Title className={cx('q-modal-title', className)} {...props} />
-}
-
-type DescriptionProps = Omit<ComponentProps<typeof Primitive.Description>, 'className'> & { className?: string }
-function Description({ className, ...props }: DescriptionProps) {
-  return <Primitive.Description className={cx('q-modal-description', className)} {...props} />
-}
+const Title = createStyledPart(Primitive.Title, 'q-modal-title')
+const Description = createStyledPart(Primitive.Description, 'q-modal-description')
 
 type CloseButtonProps = Omit<ComponentProps<typeof Primitive.Close>, 'className'> & { className?: string }
 /** Styled round dismiss button (Figma disc) — sits at the trailing end of a header. */
