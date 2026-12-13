@@ -127,7 +127,7 @@ export function PricingPlans({ accountHref, registrationEnabled, sectionId = "pr
                 <p className="mt-1 text-xs font-medium text-[var(--core-color-text-secondary)]">{plan.audience}</p>
                 <p className="mt-4 min-h-[4.5rem] text-sm leading-6 text-[var(--core-color-text-secondary)]">{plan.description}</p>
                 <div className="mt-6 border-t border-[var(--core-color-border-default)] pt-5">
-                  <p className="text-3xl font-semibold tracking-[-.05em]">{plan.kind === "pro" ? configuredProPrice || "Gateway pending" : plan.kind === "business" && amount > 0 ? "From " + formatPrice(amount, region) : formatPrice(amount, region)}</p>
+                  <p className="text-3xl font-semibold tracking-[-.05em]">{plan.kind === "pro" ? configuredProPrice || (proIntervalEnabled ? "Price at checkout" : "Gateway pending") : plan.kind === "business" && amount > 0 ? "From " + formatPrice(amount, region) : formatPrice(amount, region)}</p>
                   {plan.kind === "pro" && <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{proIntervalEnabled ? interval === "monthly" ? "per month · month-to-month" : "per year · billed upfront" : "Live price will appear when the payment gateway is connected."}</p>}
                   {plan.kind !== "pro" && amount > 0 && <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{interval === "monthly" ? "per month · month-to-month" : `per year · billed upfront · ${plan.kind === "business" ? "from " : ""}${formatMonthlyEquivalent(annualEquivalent!, region)}/mo equivalent`}</p>}
                   {plan.kind !== "pro" && amount === 0 && <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">No subscription fee</p>}
