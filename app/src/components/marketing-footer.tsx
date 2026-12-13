@@ -29,7 +29,7 @@ export function MarketingFooter() {
             <h2 className="text-xs font-semibold uppercase tracking-[.14em] text-white/45">Workspace</h2>
             <nav className="mt-5 flex flex-col gap-3 text-sm text-white/75">
               <a href="/account" className="hover:text-white">Sign in</a>
-              <a href="/account?mode=register" className="hover:text-white">Create workspace</a>
+              <a href="/account" className="hover:text-white">Open CORE</a>
             </nav>
           </div>
         </div>
