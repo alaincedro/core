@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { consumeRateLimit, currentUser, db, getOrganizationMembership, isValidEmail, json, normalizeEmail, readJson, sameOrigin } from "@/lib/accounts.server";
+import { consumeRateLimit, currentUser, db, getOrganizationMembership, isValidEmail, requireOrganizationAccess, json, normalizeEmail, readJson, sameOrigin } from "@/lib/accounts.server";
 
 type Product = { id: number; name: string; kind: string; price: number; currency: string; status: string };
 type OrderRow = {
@@ -16,12 +16,13 @@ export const Route = createFileRoute("/api/storefront/orders")({
     handlers: {
       GET: async ({ request }) => {
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
-          const organizationId = new URL(request.url).searchParams.get("organizationId") || "";
-          if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId)) return json({ error: "Choose a valid workspace." }, 400);
-          const membership = await getOrganizationMembership(organizationId, user.id);
-          if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
+          const access = await requireOrganizationAccess(request, {
+            organizationRequiredMessage: "Choose a valid workspace.",
+            notMemberMessage: "You do not have access to this workspace.",
+            isValidOrganizationId: (value) => /^org_[a-zA-Z0-9]{8,80}$/.test(value),
+          });
+          if (access instanceof Response) return access;
+          const { organizationId } = access;
           const rows = await db().prepare(
             "SELECT id,product_id,product_name,customer_name,customer_email,customer_note,amount,currency,payment_status,payment_reference,fulfillment_status,created_at,client_id FROM commerce_orders WHERE organization_id=? ORDER BY created_at DESC LIMIT 200",
           ).bind(organizationId).all<OrderRow>();
