@@ -2,6 +2,7 @@ import type { MediaRef } from '../types'
 import type { MediaContext, MediaListOptions, MediaListResult } from './types'
 import { observeAsync } from '../observability'
 import { REF_TYPE_BY_UPLOAD } from './types'
+import { buildCursorPage, cursorPageAttributes } from '../pagination'
 
 interface RawMediaItem {
   id: string
@@ -28,9 +29,8 @@ export async function listMedia(ctx: MediaContext, opts: MediaListOptions): Prom
       type: m.type ?? REF_TYPE_BY_UPLOAD[opts.type],
       ...(m.url ? { url: m.url } : {}),
     }))
-    const cursor = body.next_cursor ?? body.cursor ?? undefined
-    return { items, ...(cursor != null ? { cursor } : {}) }
+    return buildCursorPage(items, body.next_cursor ?? body.cursor)
   }, {
-    successAttributes: result => ({ item_count: result.items.length, has_cursor: result.cursor !== undefined }),
+    successAttributes: cursorPageAttributes,
   })
 }
