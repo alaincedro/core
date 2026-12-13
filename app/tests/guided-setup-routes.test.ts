@@ -26,6 +26,7 @@ test("Guided Setup writes progress and its audit event in one version-checked ba
   const code = source("../src/routes/api/guided-setup.ts");
   assert.match(code, /if \(!sameOrigin\(request\)\)/);
   assert.match(code, /function validProgressState/);
+  assert.match(code, /Object\.prototype\.hasOwnProperty\.call\(questionOptions, key\)/);
   assert.match(code, /function deriveStatus/);
   assert.match(code, /function deriveEvent/);
   assert.match(code, /decisionsReset = decisionsChanged/);
