@@ -88,16 +88,16 @@ export async function readValidatedEmail(request: Request, maxBytes = 2_000): Pr
 export async function readRateLimitedEmail(
   request: Request,
   action: string,
+  rateLimitedMessage: string,
+  invalidEmailMessage: string,
   limit = 5,
   maxBytes = 2_000,
-) {
+): Promise<string | Response> {
   if (!(await consumeRateLimit(request, action, limit))) {
-    return { ok: false as const, reason: "rate_limited" as const };
+    return json({ error: rateLimitedMessage }, 429);
   }
   const email = await readValidatedEmail(request, maxBytes);
-  return email
-    ? { ok: true as const, email }
-    : { ok: false as const, reason: "invalid_email" as const };
+  return email ? email : json({ error: invalidEmailMessage }, 400);
 }
 
 export function sameOrigin(request: Request) {
@@ -232,13 +232,42 @@ export async function getOrganizationMembership(
   ).bind(organizationId, userId).first<OrganizationMembership>();
 }
 
-export async function getOrganizationAccess(request: Request, organizationId: string | null) {
+export async function getOrganizationAccess(
+  request: Request,
+  organizationId: string | null,
+  isValidOrganizationId: (value: string) => boolean = (value) => value.length > 0,
+) {
   const user = await currentUser(request);
   if (!user) return { ok: false as const, reason: "unauthenticated" as const };
-  if (!organizationId) return { ok: false as const, reason: "organization_required" as const };
+  if (!organizationId || !isValidOrganizationId(organizationId)) {
+    return { ok: false as const, reason: "organization_required" as const };
+  }
   const membership = await getOrganizationMembership(organizationId, user.id);
   if (!membership) return { ok: false as const, reason: "not_member" as const };
-  return { ok: true as const, user, membership };
+  return { ok: true as const, user, membership, organizationId };
+}
+
+export async function requireOrganizationAccess(
+  request: Request,
+  options: {
+    notMemberMessage: string;
+    organizationRequiredMessage?: string;
+    unauthenticatedMessage?: string;
+    isValidOrganizationId?: (value: string) => boolean;
+  },
+) {
+  const organizationId = new URL(request.url).searchParams.get("organizationId");
+  const access = await getOrganizationAccess(request, organizationId, options.isValidOrganizationId);
+  if (!access.ok) {
+    if (access.reason === "unauthenticated") {
+      return json({ error: options.unauthenticatedMessage || "Sign in required." }, 401);
+    }
+    if (access.reason === "organization_required") {
+      return json({ error: options.organizationRequiredMessage || "Organization is required." }, 400);
+    }
+    return json({ error: options.notMemberMessage }, 403);
+  }
+  return access;
 }
 
 
