@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { BrandLogo } from "@/components/brand-logo";
 import { MarketingFooter } from "@/components/marketing-footer";
+import { MarketingHeader } from "@/components/marketing-header";
 
 type PublicStatus = { accountRegistrationEnabled?: boolean };
 
@@ -54,33 +54,7 @@ function Solutions() {
   const accountLabel = registrationEnabled ? "Create workspace" : "Open CORE";
   return (
     <main className="min-h-dvh bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]">
-      <header className="sticky top-0 z-30 border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)]/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-4 sm:px-8 lg:px-10">
-          <a href="/" aria-label="Core home"><BrandLogo markSize={36} /></a>
-          <nav className="hidden items-center gap-6 text-[13px] font-semibold text-[var(--core-color-text-secondary)] md:flex" aria-label="Main navigation">
-            <a href="/product" className="hover:text-[var(--core-color-text-primary)]">Product</a>
-            <a href="/solutions" aria-current="page" className="text-[var(--core-color-accent-hover)]">Solutions</a>
-            <a href="/resources" className="hover:text-[var(--core-color-text-primary)]">Resources</a>
-            <a href="/about" className="hover:text-[var(--core-color-text-primary)]">Company</a>
-            <a href="/pricing" className="hover:text-[var(--core-color-text-primary)]">Pricing</a>
-          </nav>
-          <details className="relative md:hidden">
-            <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-[var(--core-color-border-default)] px-3.5 text-xs font-semibold text-[var(--core-color-text-primary)] marker:hidden">Explore <span aria-hidden="true">⌄</span></summary>
-            <nav aria-label="Mobile main navigation" className="absolute right-0 top-full z-50 mt-2 grid w-64 gap-1 rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-3 shadow-xl">
-              <a href="/product" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Product</a>
-              <a href="/solutions" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Solutions</a>
-              <a href="/resources" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Resources</a>
-              <a href="/about" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Company</a>
-              <a href="/pricing" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Pricing</a>
-              <a href="/account" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Sign in</a>
-            </nav>
-          </details>
-          <div className="flex items-center gap-3">
-            <a href="/account" className="hidden text-[13px] font-semibold text-[var(--core-color-text-secondary)] hover:text-[var(--core-color-text-primary)] sm:inline-flex">Sign in</a>
-            <a href={accountHref} className="core-cta-button inline-flex min-h-10 items-center rounded-full px-5 text-[13px] font-bold">{accountLabel} <span className="ml-2">↗</span></a>
-          </div>
-        </div>
-      </header>
+      <MarketingHeader activePath="/solutions" />
 
       <section className="bg-[var(--core-color-surface)] px-5 pb-16 pt-16 sm:px-8 lg:px-10 lg:pb-24 lg:pt-24">
         <div className="mx-auto max-w-7xl">
