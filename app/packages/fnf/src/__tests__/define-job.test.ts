@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { defineJob } from '../define-job'
 import { buildRegistry } from '../registry'
 import { z } from '../z'
+import { createDemoVideoSettings } from './fixtures'
 
 const job = defineJob({
   jobSetType: 'demo_video',
@@ -10,9 +11,7 @@ const job = defineJob({
     media: { field: 'medias', format: 'wrapped', roles: ['start_image'] },
     settings: {
       seed: z.optional(z.number()),
-      duration: z.duration({ values: [5, 10] }),
-      aspectRatio: z.aspectRatio(['1:1', '16:9']),
-      resolution: z._default(z.enum(['720p', '1080p']), '720p'),
+      ...createDemoVideoSettings(),
     },
   },
   finalize: wire => ({ ...wire, use_chain: true }),
