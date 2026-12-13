@@ -1,6 +1,7 @@
 import type { GenerationBackend, MediaBackend, ProfileBackend } from '../backend'
 import type { BinaryUploader } from '../media/types'
 import type { Transport } from '../transport'
+import type { Generation } from '../types'
 import { ApiJobError } from '../errors'
 
 export type FnfObservationPhase = 'start' | 'success' | 'error' | 'event'
@@ -367,4 +368,15 @@ function defaultId(): string {
 
 function isPromiseLike(value: unknown): value is Promise<void> {
   return typeof value === 'object' && value !== null && 'then' in value && typeof (value as { then?: unknown }).then === 'function'
+}
+
+/** Canonical observability attributes for a generation snapshot. */
+export function generationAttributes(g: Generation): FnfObservationAttributes {
+  return {
+    generation_id: g.id,
+    model: g.model,
+    type: g.type,
+    status: g.status,
+    ...(g.jobSetId ? { job_set_id: g.jobSetId } : {}),
+  }
 }
