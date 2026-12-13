@@ -93,7 +93,7 @@ function AreaGlyph({ number }: { number: string }) {
 }
 
 function Index() {
-  const { registrationEnabled, accountHref } = usePublicSystemStatus();
+  const { registrationEnabled, accountHref, status } = usePublicSystemStatus();
   const accountActionHref = accountHref;
   const accountActionLabel = registrationEnabled ? "Create your workspace" : "Sign in to Core";
   return (
