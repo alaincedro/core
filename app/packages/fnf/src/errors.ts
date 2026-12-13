@@ -76,6 +76,13 @@ export class ApiJobError<D = unknown> extends Error {
   }
 }
 
+/** Convert any thrown value into the stable error payload used by safe SDK results. */
+export function toApiJobErrorJSON(error: unknown): ApiJobErrorJSON {
+  return error instanceof ApiJobError
+    ? error.toJSON()
+    : { code: 'unexpected', message: error instanceof Error ? error.message : String(error) }
+}
+
 // ── billing mid-tier (instanceof grouping; data is a BillingContext) ──
 export class BillingError<D extends BillingContext = BillingContext> extends ApiJobError<D> {}
 
