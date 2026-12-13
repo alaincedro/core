@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { consumeRateLimit, currentUser, db, json, readJson, sameOrigin } from "@/lib/accounts.server";
+import { consumeRateLimit, currentUser, db, getOrganizationMembership, isValidEmail, json, normalizeEmail, readJson, sameOrigin } from "@/lib/accounts.server";
 
 type Product = { id: number; name: string; kind: string; price: number; currency: string; status: string };
 type OrderRow = {
@@ -9,7 +9,6 @@ type OrderRow = {
   fulfillment_status: "pending" | "fulfilled" | "cancelled"; created_at: string; client_id: number | null;
 };
 type WorkspaceClient = { id: number; name: string; email: string; company: string; phone?: string; notes?: string };
-const normalizedEmail = (value: string) => value.trim().toLowerCase();
 const fileRequiredKinds = new Set(["Download", "Template", "Audio & video", "Software"]);
 const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
@@ -22,9 +21,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
           if (!user) return json({ error: "Sign in required." }, 401);
           const organizationId = new URL(request.url).searchParams.get("organizationId") || "";
           if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId)) return json({ error: "Choose a valid workspace." }, 400);
-          const membership = await db().prepare(
-            "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
-          ).bind(organizationId, user.id).first<{ role: string }>();
+          const membership = await getOrganizationMembership(organizationId, user.id);
           if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
           const rows = await db().prepare(
             "SELECT id,product_id,product_name,customer_name,customer_email,customer_note,amount,currency,payment_status,payment_reference,fulfillment_status,created_at,client_id FROM commerce_orders WHERE organization_id=? ORDER BY created_at DESC LIMIT 200",
@@ -42,10 +39,10 @@ export const Route = createFileRoute("/api/storefront/orders")({
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const productId = Number(body?.productId);
           const customerName = typeof body?.customerName === "string" ? body.customerName.trim() : "";
-          const customerEmail = typeof body?.customerEmail === "string" ? body.customerEmail.trim().toLowerCase() : "";
+          const customerEmail = normalizeEmail(body?.customerEmail);
           const customerNote = typeof body?.customerNote === "string" ? body.customerNote.trim() : "";
           if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !Number.isSafeInteger(productId) || productId <= 0) return json({ error: "Choose a valid product." }, 400);
-          if (customerName.length < 2 || customerName.length > 120 || !validEmail(customerEmail) || customerEmail.length > 254 || customerNote.length > 500) {
+          if (customerName.length < 2 || customerName.length > 120 || !isValidEmail(customerEmail) || customerNote.length > 500) {
             return json({ error: "Enter a name, valid email address and a note under 500 characters." }, 400);
           }
           const workspace = await db().prepare(
@@ -67,7 +64,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
           const clients = Array.isArray(data.clients) ? data.clients as WorkspaceClient[] : [];
           const matchedClient = clients.find((client) =>
             client && typeof client.email === "string" &&
-            normalizedEmail(client.email) === normalizedEmail(customerEmail),
+            normalizeEmail(client.email) === normalizeEmail(customerEmail),
           );
           const id = "ord_" + crypto.randomUUID().replace(/-/g, "");
           await db().prepare(
@@ -92,9 +89,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
           const linkCustomer = body?.linkCustomer === true;
           if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !/^ord_[a-f0-9-]{36}$/.test(orderId) || (!paymentStatus && !fulfillmentStatus && !linkCustomer)) return json({ error: "Choose a valid order update." }, 400);
           if (linkCustomer) {
-            const membership = await db().prepare(
-              "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
-            ).bind(organizationId, user.id).first<{ role: string }>();
+            const membership = await getOrganizationMembership(organizationId, user.id);
             if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can link orders to client records." }, 403);
             const database = db();
             const order = await database.prepare(
@@ -112,7 +107,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
             const clients = Array.isArray(data.clients) ? data.clients as WorkspaceClient[] : [];
             let client = clients.find((item) =>
               item && typeof item.email === "string" &&
-              normalizedEmail(item.email) === normalizedEmail(order.customer_email),
+              normalizeEmail(item.email) === normalizeEmail(order.customer_email),
             );
             let clientCreated = false;
             let nextDataJson: string | null = null;
