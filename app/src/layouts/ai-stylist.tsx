@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import IconAccessibilityNew from '@material-symbols/svg-400/outlined/accessibility_new.svg?react'
 import IconApparel from '@material-symbols/svg-400/outlined/apparel.svg?react'
 import IconAspectRatio from '@material-symbols/svg-400/outlined/aspect_ratio.svg?react'
@@ -29,6 +29,7 @@ import { GenerationCard } from '@/components/generation-card'
 import { GenerationDetailModal } from '@/components/generation-detail'
 import { HistoryGrid } from '@/components/history-grid'
 import { HowItWorksPanel } from '@/components/how-it-works'
+import { useStageTimer } from '@/hooks/use-stage-timer'
 import { MediaCard } from '@/components/media-card'
 import { RailFooter } from '@/components/rail-footer'
 import { SettingTrigger } from '@/components/setting-trigger'
@@ -545,20 +546,11 @@ function StylistGallery({ tab, onTabChange, stage, outfit, onOutfitSelect }: Sty
 export function AiStylistTemplate() {
   const [outfit, setOutfit] = useState<TemplateOption>(DEFAULT_OUTFIT)
   const [tab, setTab] = useState<WorkspaceTab>('outfits')
-  const [stage, setStage] = useState<Stage>('idle')
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(() => () => {
-    if (timerRef.current != null)
-      clearTimeout(timerRef.current)
-  }, [])
+  const { stage, scheduleStage } = useStageTimer<Stage>('idle')
 
   const handleGenerate = () => {
-    if (timerRef.current != null)
-      clearTimeout(timerRef.current)
-    setStage('generating')
+    scheduleStage('generating', 'result', 2200)
     setTab('results')
-    timerRef.current = setTimeout(() => setStage('result'), 2200)
   }
 
   return (
