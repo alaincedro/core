@@ -6,11 +6,15 @@
 
 ## Current engineering PRs — verified 13 December 2026
 
-- **#168** Guided Setup for workspace users and Black Admin — merged as `3cf9c92`; includes migration `0021_guided_setup.sql`, personal onboarding, progress persistence, recommendation decisions and restricted Black Admin setup.
-- **#171** Server-authoritative Pro entitlement resolution — merged as `0f1732162c22e08c2141ddad6b08c2302cb3362f`; account plan derives from active/trialing Pro subscription records. Production CI and deployment passed.
-- **#172** Workspace plan-resolution consistency — merged as `5bebb0cc0b16c62d2441b6dbb1f4f680c8883445`; personal and organization workspace queries use the same subscription-backed policy. PR CI and public-site validation passed; production deployment passed in run `49074642453`.
-- **#173** Paddle Pro price validation — merged as `4bf20bc9ca39aee10dd872a59afd5e1cd73e60ed`; new/updated Pro access requires an exact configured monthly/yearly price ID. CI and public-site validation passed; production CI/deployment are running.
-- **#170** Phase 1 competitor intelligence — open and preliminary; non-blocking, not complete.
+- **#168** Guided Setup for workspace users and Black Admin — merged and deployed; migration `0021_guided_setup.sql` applied.
+- **#171** Server-authoritative Pro entitlement resolution — merged and deployed; account plan derives from active/trialing Pro subscriptions.
+- **#172** Workspace plan-resolution consistency — merged and deployed; personal and organization workspace queries share the subscription-backed plan policy.
+- **#173** Paddle Pro price validation — merged and deployed; new/updated Pro access requires an exact configured monthly/yearly price ID.
+- **#175** Roadmap/handoff reconciliation — merged.
+- **#177** Free/Pro entitlement readiness policy — merged; all currently shipped capabilities, including verified cloud sync, remain Free until a validated boundary is implemented. No plan quotas are approved.
+- **#179** Billing status/portal product boundary — merged and deployed; both endpoints select CORE Pro subscriptions only, and portal-session creation is rate-limited.
+- **#180** Atomic organization invitation permissions — merged; invitation create/revoke mutations recheck owner/admin authority inside the database statement. Core CI and public-site validation passed; production deployment `49075599078` was in progress at this checkpoint.
+- **#170** Phase 1 competitor intelligence — open, preliminary and non-blocking; do not mark complete.
 - **#164** Earlier Guided Setup attempt — superseded by merged PR #168.
 - **#117, #151, #154, #156, #153, #155, #157, #159** remain merged as previously recorded.
 - **#114, #115, #116, #118, #119, #152, #160, #161, #162** closed without merging; relevant work was superseded or rejected.
