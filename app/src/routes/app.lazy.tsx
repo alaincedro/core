@@ -2701,6 +2701,9 @@ function Workspace() {
             {section === "Guides" && (
               <WorkspaceGuideCenter organizationId={activeOrganizationId} canSetup={Boolean(account && account.plan !== "demo")} onNavigate={(target) => setSection(target)} />
             )}
+            {section === "Data Management" && (
+              <WorkspaceDataManager collections={dataManagerCollections} onUpdate={updateManagedRecord} onDelete={deleteManagedRecords} />
+            )}
 
             {section === "Website Connect" && (
               <div className="space-y-6">
