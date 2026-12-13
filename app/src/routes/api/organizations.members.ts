@@ -4,7 +4,6 @@ import { currentUser, db, json, readJson, sameOrigin } from "@/lib/accounts.serv
 type Membership = { role: "owner" | "admin" | "member" };
 type MemberRow = { user_id: string; email: string; role: "owner" | "admin" | "member"; created_at: string };
 
-// @ts-expect-error This file route is registered when the route tree is generated during build.
 export const Route = createFileRoute("/api/organizations/members")({
   server: {
     handlers: {
