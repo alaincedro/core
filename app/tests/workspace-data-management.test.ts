@@ -20,7 +20,7 @@ test("workspace data manager exposes the major business record collections", () 
   for (const key of ["clients", "leads", "savedProposals", "projects", "tasks", "expenses", "timeEntries", "scopeChanges", "paymentRecords", "digitalProducts"]) {
     assert.match(route, new RegExp('key: "' + key + '"'));
   }
-  assert.match(route, /<WorkspaceDataManager collections=\{dataManagerCollections\}/);
+  assert.match(route, /<LazyWorkspaceDataManager collections=\{dataManagerCollections\}/);
   const menu = source("../src/components/workspace-mega-menu.tsx");
   assert.match(menu, /target: "Data Management"/);
 });
