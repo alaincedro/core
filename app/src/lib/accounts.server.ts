@@ -17,10 +17,10 @@ export function db() {
   return database;
 }
 
-export async function readJson(
+export async function readBoundedBody(
   request: Request,
-  maxBytes = 12_000,
-): Promise<Record<string, unknown> | null> {
+  maxBytes: number,
+): Promise<Uint8Array | null> {
   const declaredLength = Number(request.headers.get("content-length") || 0);
   if (declaredLength > maxBytes || !request.body) return null;
   const reader = request.body.getReader();
@@ -43,15 +43,28 @@ export async function readJson(
       bytes.set(chunk, offset);
       offset += chunk.byteLength;
     }
-    const body: unknown = JSON.parse(new TextDecoder().decode(bytes));
-    if (!body || typeof body !== "object" || Array.isArray(body)) return null;
-    return body as Record<string, unknown>;
+    return bytes;
   } catch {
     try {
       await reader.cancel();
     } catch {
       /* The request stream may already be closed. */
     }
+    return null;
+  }
+}
+
+export async function readJson(
+  request: Request,
+  maxBytes = 12_000,
+): Promise<Record<string, unknown> | null> {
+  const bytes = await readBoundedBody(request, maxBytes);
+  if (!bytes) return null;
+  try {
+    const body: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    if (!body || typeof body !== "object" || Array.isArray(body)) return null;
+    return body as Record<string, unknown>;
+  } catch {
     return null;
   }
 }
