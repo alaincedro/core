@@ -365,6 +365,23 @@
   font-weight: var(--hf-type-weight-medium);
 }
 
+@utility q-tabs-active-transition {
+  background-color: transparent;
+  transition-delay:
+    var(--q-tabs-hover-release-delay),
+    var(--hf-duration-instant),
+    var(--hf-duration-instant),
+    var(--hf-duration-instant),
+    var(--hf-duration-instant);
+  transition-duration:
+    var(--q-tabs-hover-release-duration),
+    var(--q-tabs-transition-duration),
+    var(--q-tabs-transition-duration),
+    var(--q-tabs-transition-duration),
+    var(--q-tabs-transition-duration);
+  transition-property: background-color, border-color, box-shadow, color, opacity;
+}
+
 .q-tabs-segmented .q-tabs-tab[data-active] {
   color: var(--q-tabs-indicator-fg);
   @apply text-q-label-xs-medium;
@@ -399,20 +416,7 @@
 /* Keep the clicked hover fill alive while the selected pill travels to it,
  * then release it once the pill has arrived. */
 .q-tabs-segmented .q-tabs-tab[data-active] {
-  background-color: transparent;
-  transition-delay:
-    var(--q-tabs-hover-release-delay),
-    var(--hf-duration-instant),
-    var(--hf-duration-instant),
-    var(--hf-duration-instant),
-    var(--hf-duration-instant);
-  transition-duration:
-    var(--q-tabs-hover-release-duration),
-    var(--q-tabs-transition-duration),
-    var(--q-tabs-transition-duration),
-    var(--q-tabs-transition-duration),
-    var(--q-tabs-transition-duration);
-  transition-property: background-color, border-color, box-shadow, color, opacity;
+  @apply q-tabs-active-transition;
 }
 
 .q-tabs-segmented.q-tabs-tone-glass .q-tabs-indicator {
@@ -498,21 +502,8 @@
 }
 
 .q-tabs-soft .q-tabs-tab[data-active] {
-  background-color: transparent;
   color: var(--q-tabs-tab-selected-fg);
-  transition-delay:
-    var(--q-tabs-hover-release-delay),
-    var(--hf-duration-instant),
-    var(--hf-duration-instant),
-    var(--hf-duration-instant),
-    var(--hf-duration-instant);
-  transition-duration:
-    var(--q-tabs-hover-release-duration),
-    var(--q-tabs-transition-duration),
-    var(--q-tabs-transition-duration),
-    var(--q-tabs-transition-duration),
-    var(--q-tabs-transition-duration);
-  transition-property: background-color, border-color, box-shadow, color, opacity;
+  @apply q-tabs-active-transition;
   @apply text-q-caption-sm-medium;
 }
 

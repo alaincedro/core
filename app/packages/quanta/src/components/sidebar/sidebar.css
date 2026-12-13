@@ -7,6 +7,52 @@
  * widths, the 810px Storybook frame height, shared-badge custom stroke colors,
  * and the promo badge gradient/transform geometry.
  */
+/* Shared interaction and sizing primitives used by sidebar controls. */
+@utility q-sidebar-row-interaction {
+  cursor: pointer;
+  transition: background-color var(--hf-duration-150) ease;
+
+  &:hover { background-color: var(--hf-color-overlay-hover); }
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 var(--hf-border-width-thick) var(--hf-color-border-focus);
+  }
+}
+
+@utility q-sidebar-square-frame {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--hf-space-600);
+  height: var(--hf-space-600);
+  overflow: visible;
+  border-radius: var(--hf-radius-200);
+}
+
+@utility q-sidebar-icon-control-frame {
+  align-items: center;
+  justify-content: center;
+  width: var(--hf-space-600);
+  height: var(--hf-space-600);
+  padding: var(--hf-space-0);
+  border: var(--hf-border-width-none) solid transparent;
+  border-radius: var(--hf-radius-200);
+  background-color: transparent;
+  color: var(--hf-color-icon-secondary);
+}
+
+@utility q-sidebar-icon-control-focus {
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 var(--hf-border-width-thick) var(--hf-color-border-focus);
+  }
+  & > svg {
+    width: var(--hf-space-400);
+    height: var(--hf-space-400);
+  }
+}
+
 @source "./sidebar.tsx";
 
 @utility q-sidebar {
@@ -72,24 +118,11 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
-  transition: background-color var(--hf-duration-150) ease;
-
-  &:hover { background-color: var(--hf-color-overlay-hover); }
-  &:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 var(--hf-border-width-thick) var(--hf-color-border-focus);
-  }
+  @apply q-sidebar-row-interaction;
 }
 
 @utility q-sidebar-logo {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--hf-space-600);
-  height: var(--hf-space-600);
-  overflow: visible;
-  border-radius: var(--hf-radius-200);
+  @apply q-sidebar-square-frame;
 
   & > svg,
   & > img {
@@ -124,15 +157,7 @@
 @utility q-sidebar-toggle {
   display: inline-flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--hf-space-600);
-  height: var(--hf-space-600);
-  padding: var(--hf-space-0);
-  border: var(--hf-border-width-none) solid transparent;
-  border-radius: var(--hf-radius-200);
-  background-color: transparent;
-  color: var(--hf-color-icon-secondary);
+  @apply q-sidebar-icon-control-frame;
   cursor: pointer;
   transition: color var(--hf-duration-150) ease, background-color var(--hf-duration-150) ease;
 
@@ -140,14 +165,7 @@
     color: var(--hf-color-icon-primary);
     background-color: var(--hf-color-overlay-hover);
   }
-  &:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 var(--hf-border-width-thick) var(--hf-color-border-focus);
-  }
-  & > svg {
-    width: var(--hf-space-400);
-    height: var(--hf-space-400);
-  }
+  @apply q-sidebar-icon-control-focus;
 }
 
 @utility q-sidebar-body {
@@ -219,14 +237,7 @@
   & > * {
     box-sizing: border-box;
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--hf-space-600);
-    height: var(--hf-space-600);
-    padding: var(--hf-space-0);
-    border: var(--hf-border-width-none) solid transparent;
-    border-radius: var(--hf-radius-200);
-    background-color: transparent;
+    @apply q-sidebar-icon-control-frame;
     color: inherit;
   }
 
@@ -255,13 +266,7 @@
   text-decoration: none;
   cursor: pointer;
   gap: var(--hf-space-200);
-  transition: background-color var(--hf-duration-150) ease;
-
-  &:hover { background-color: var(--hf-color-overlay-hover); }
-  &:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 var(--hf-border-width-thick) var(--hf-color-border-focus);
-  }
+  @apply q-sidebar-row-interaction;
 }
 
 @utility q-sidebar-selected {
@@ -427,14 +432,7 @@
   &:active {
     transform: scale(0.96);
   }
-  &:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 var(--hf-border-width-thick) var(--hf-color-border-focus);
-  }
-  & > svg {
-    width: var(--hf-space-400);
-    height: var(--hf-space-400);
-  }
+  @apply q-sidebar-icon-control-focus;
 }
 
 @utility q-sidebar-pin {
@@ -598,14 +596,7 @@
 /* Composite row pieces. */
 @utility q-sidebar-project-thumb {
   position: relative;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--hf-space-600);
-  height: var(--hf-space-600);
-  overflow: visible;
-  border-radius: var(--hf-radius-200);
+  @apply q-sidebar-square-frame;
   color: var(--hf-color-icon-secondary);
 
   & > img,
