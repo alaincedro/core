@@ -1,15 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { clearSessionCookie, currentUser, db, json, readJson, sameOrigin } from "@/lib/accounts.server";
+import { clearSessionCookie, db, json, readJson, withAuthenticatedUser } from "@/lib/accounts.server";
 
 export const Route = createFileRoute("/api/auth/delete")({
   server: {
     handlers: {
-      POST: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-
-        try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+      POST: withAuthenticatedUser(async ({ request, user }) => {        try {
           if (user.plan === "demo") return json({ error: "The demo account cannot be deleted." }, 403);
 
           const body = await readJson(request, 2_000);
@@ -63,7 +58,7 @@ export const Route = createFileRoute("/api/auth/delete")({
         } catch {
           return json({ error: "Account could not be deleted safely. No account data was intentionally removed." }, 503);
         }
-      },
+      }, { sameOrigin: true, errorMessage: "Account could not be deleted safely. No account data was intentionally removed." }),
     },
   },
 });
