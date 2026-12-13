@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { consumeRateLimit, withSameOriginUser, db, getOrganizationMembership, isValidEmail, requireOrganizationAccess, json, normalizeEmail, readJson, sameOrigin } from "@/lib/accounts.server";
+import { consumeRateLimit, withSameOriginUser, db, getOrganizationMembership, isValidEmail, requireOrganizationAccess, json, normalizeEmail, readJson, readOrganizationRequest, sameOrigin } from "@/lib/accounts.server";
 
 type Product = { id: number; name: string; kind: string; price: number; currency: string; status: string };
 type OrderRow = {
@@ -78,8 +78,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
       PATCH: async ({ request }) => {
         try {
           return await withSameOriginUser(request, async (user) => {
-            const body = await readJson(request, 4_000);
-            const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
+            const { body, organizationId } = await readOrganizationRequest(request, 4_000);
             const orderId = typeof body?.orderId === "string" ? body.orderId : "";
             const paymentStatus = body?.paymentStatus === "confirmed" || body?.paymentStatus === "unpaid" ? body.paymentStatus : "";
             const fulfillmentStatus = ["pending", "fulfilled", "cancelled"].includes(String(body?.fulfillmentStatus)) ? String(body?.fulfillmentStatus) : "";
