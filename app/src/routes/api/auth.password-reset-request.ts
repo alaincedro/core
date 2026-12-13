@@ -3,13 +3,13 @@ import { db, findUserByEmail, issueEmailToken, json, readRateLimitedEmail, sameO
 
 export const Route = createFileRoute("/api/auth/password-reset-request")({ server: { handlers: { POST: async ({ request }) => {
   if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-  const emailResult = await readRateLimitedEmail(request, "password-reset-request", 5);
-  if (!emailResult.ok) {
-    return emailResult.reason === "rate_limited"
-      ? json({ error: "Too many requests. Try again later." }, 429)
-      : json({ error: "Enter a valid email address." }, 400);
-  }
-  const email = emailResult.email;
+  const email = await readRateLimitedEmail(
+    request,
+    "password-reset-request",
+    "Too many requests. Try again later.",
+    "Enter a valid email address.",
+  );
+  if (email instanceof Response) return email;
   try {
     const user = await findUserByEmail(email);
     if (user?.email_verified && user.plan !== "demo") {
