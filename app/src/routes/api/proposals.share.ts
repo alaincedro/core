@@ -61,7 +61,7 @@ export const Route = createFileRoute("/api/proposals/share")({
             })),
           });
         } catch {
-          return json({ error: "Proposal sharing records could not be loaded." }, 503);
+          return serviceUnavailable("Proposal sharing records could not be loaded.");
         }
       },
       POST: async ({ request }) => {
@@ -218,7 +218,7 @@ export const Route = createFileRoute("/api/proposals/share")({
             emailAvailable: Boolean(clientEmail),
           }, 201);
         } catch {
-          return json({ error: "A secure proposal link could not be created." }, 503);
+          return serviceUnavailable("A secure proposal link could not be created.");
         }
       },
       DELETE: async ({ request }) => {
@@ -240,7 +240,7 @@ export const Route = createFileRoute("/api/proposals/share")({
           ).bind(organizationId, proposalId).run();
           return json({ ok: true });
         } catch {
-          return json({ error: "The proposal link could not be revoked." }, 503);
+          return serviceUnavailable("The proposal link could not be revoked.");
         }
       },
     },
