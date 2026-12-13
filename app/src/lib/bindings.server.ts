@@ -24,6 +24,7 @@ type AppEnv = {
   CONTAINER?: DurableObjectNamespace;
   HF_ENV?: string;
   APP_SLUG?: string;
+  PAYMENT_CREDENTIALS_ENCRYPTION_KEY?: string;
 };
 
 export function bindings(): AppEnv {
