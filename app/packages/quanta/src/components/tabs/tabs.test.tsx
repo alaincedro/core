@@ -2,18 +2,22 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { Tabs } from './index.ts'
 
+function renderBasicTabs() {
+  return render(
+    <Tabs.Root defaultValue="a">
+      <Tabs.List>
+        <Tabs.Tab value="a">A</Tabs.Tab>
+        <Tabs.Tab value="b">B</Tabs.Tab>
+      </Tabs.List>
+      <Tabs.Panel value="a">Panel A</Tabs.Panel>
+      <Tabs.Panel value="b">Panel B</Tabs.Panel>
+    </Tabs.Root>,
+  )
+}
+
 describe('<Tabs>', () => {
   it('marks the active tab and renders the animated indicator', () => {
-    render(
-      <Tabs.Root defaultValue="a">
-        <Tabs.List>
-          <Tabs.Tab value="a">A</Tabs.Tab>
-          <Tabs.Tab value="b">B</Tabs.Tab>
-        </Tabs.List>
-        <Tabs.Panel value="a">Panel A</Tabs.Panel>
-        <Tabs.Panel value="b">Panel B</Tabs.Panel>
-      </Tabs.Root>,
-    )
+    renderBasicTabs()
     const active = screen.getByRole('tab', { name: 'A' })
     const inactive = screen.getByRole('tab', { name: 'B' })
 
@@ -140,16 +144,7 @@ describe('<Tabs>', () => {
   })
 
   it('shows only the active panel', () => {
-    render(
-      <Tabs.Root defaultValue="a">
-        <Tabs.List>
-          <Tabs.Tab value="a">A</Tabs.Tab>
-          <Tabs.Tab value="b">B</Tabs.Tab>
-        </Tabs.List>
-        <Tabs.Panel value="a">Panel A</Tabs.Panel>
-        <Tabs.Panel value="b">Panel B</Tabs.Panel>
-      </Tabs.Root>,
-    )
+    renderBasicTabs()
     expect(screen.getByText('Panel A')).toBeInTheDocument()
     expect(screen.queryByText('Panel B')).toBeNull()
   })
