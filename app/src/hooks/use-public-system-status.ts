@@ -2,6 +2,11 @@ import { useEffect, useState } from "react";
 
 export type PublicSystemStatus = {
   accountRegistrationEnabled?: boolean;
+  monthlyPlanEnabled?: boolean;
+  yearlyPlanEnabled?: boolean;
+  proMonthlyPrice?: string | null;
+  proYearlyPrice?: string | null;
+  billingEnabled?: boolean;
 };
 
 let statusRequest: Promise<PublicSystemStatus> | undefined;
