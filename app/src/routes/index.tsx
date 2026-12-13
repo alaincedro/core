@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { BrandLogo } from "@/components/brand-logo";
 import { PricingPlans } from "@/components/pricing-plans";
 import { MarketingFooter } from "@/components/marketing-footer";
+import { MarketingHeader } from "@/components/marketing-header";
 
 type PublicBillingStatus = { accountRegistrationEnabled?: boolean };
 
@@ -95,7 +95,6 @@ function AreaGlyph({ number }: { number: string }) {
 
 function Index() {
   const [billing, setBilling] = useState<PublicBillingStatus>({});
-  const [activeMenu, setActiveMenu] = useState<"product" | "solutions" | null>(null);
   useEffect(() => {
     let active = true;
     fetch("/api/system/status", { cache: "no-store" })
@@ -112,122 +111,7 @@ function Index() {
   const accountActionLabel = registrationEnabled ? "Create your workspace" : "Sign in to Core";
   return (
     <main className="min-h-dvh overflow-hidden bg-[var(--core-color-surface)] text-[var(--core-color-text-primary)]">
-      <header
-        className="sticky top-0 z-40 border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)]/95 backdrop-blur-xl"
-        onMouseLeave={() => setActiveMenu(null)}
-        onKeyDown={(event) => { if (event.key === "Escape") setActiveMenu(null); }}
-      >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8 lg:px-10">
-          <a href="/" aria-label="Core home" className="shrink-0 transition-opacity hover:opacity-80" onClick={() => setActiveMenu(null)}>
-            <BrandLogo markSize={38} />
-          </a>
-          <nav className="hidden items-center gap-1 text-[13px] font-semibold text-[var(--core-color-text-secondary)] lg:flex" aria-label="Main navigation">
-            <button type="button" aria-expanded={activeMenu === "product"} aria-haspopup="true" aria-controls="core-product-menu" onMouseEnter={() => setActiveMenu("product")} onFocus={() => setActiveMenu("product")} onClick={() => setActiveMenu(activeMenu === "product" ? null : "product")} className={`rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)] ${activeMenu === "product" ? "bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]" : ""}`}>
-              Product <span className="ml-1 text-[10px]">⌄</span>
-            </button>
-            <button type="button" aria-expanded={activeMenu === "solutions"} aria-haspopup="true" aria-controls="core-solutions-menu" onMouseEnter={() => setActiveMenu("solutions")} onFocus={() => setActiveMenu("solutions")} onClick={() => setActiveMenu(activeMenu === "solutions" ? null : "solutions")} className={`rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)] ${activeMenu === "solutions" ? "bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]" : ""}`}>
-              Solutions <span className="ml-1 text-[10px]">⌄</span>
-            </button>
-            <a href="/resources" onMouseEnter={() => setActiveMenu(null)} onFocus={() => setActiveMenu(null)} className="rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)]">Resources</a>
-            <a href="/about" onMouseEnter={() => setActiveMenu(null)} onFocus={() => setActiveMenu(null)} className="rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)]">Company</a>
-            <a href="/pricing" onMouseEnter={() => setActiveMenu(null)} onFocus={() => setActiveMenu(null)} onClick={() => setActiveMenu(null)} className="rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)]">Pricing</a>
-          </nav>
-          <details className="relative lg:hidden">
-            <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-[var(--core-color-border-default)] px-3.5 text-xs font-semibold text-[var(--core-color-text-primary)] marker:hidden">
-              Explore <span aria-hidden="true">⌄</span>
-            </summary>
-            <nav aria-label="Mobile main navigation" className="absolute right-0 top-full z-50 mt-2 grid max-h-[75dvh] w-72 gap-1 overflow-y-auto rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-3 shadow-xl">
-              <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-secondary)]">Product</p>
-              {platformAreas.map((area) => (
-                <a key={area.number} href={`#platform-area-${area.number}`} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">
-                  {area.name}
-                </a>
-              ))}
-              <a href="/product" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-[var(--core-color-accent-hover)] hover:bg-[var(--core-color-canvas)]">Explore the product ↗</a>
-              <a href="#workflow" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">See how it works</a>
-              <div className="my-1 border-t border-[var(--core-color-border-default)]" />
-              <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-secondary)]">Solutions</p>
-              {audiences.map((item, index) => (
-                <a key={item.title} href={`#audience-${index + 1}`} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">{item.title}</a>
-              ))}
-              <a href="/solutions" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-[var(--core-color-accent-hover)] hover:bg-[var(--core-color-canvas)]">Explore all solutions ↗</a>
-              <a href="/resources" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Resources</a>
-              <a href="/about" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Company</a>
-              <a href="/pricing" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Pricing</a>
-              <a href="/account" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">Sign in</a>
-            </nav>
-          </details>
-          <div className="flex items-center gap-3">
-            <a href="/account" className="hidden px-3 py-2 text-[13px] font-semibold text-[var(--core-color-text-secondary)] transition hover:text-[var(--core-color-text-primary)] sm:inline-flex">Sign in</a>
-            <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-5 py-3 text-[13px] font-bold">
-              {registrationEnabled ? "Create workspace" : "Sign in"} <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </div>
-
-        {activeMenu && (
-          <div className="absolute left-0 right-0 top-full hidden px-5 pb-5 lg:block" onMouseEnter={() => setActiveMenu(activeMenu)}>
-            <div id={activeMenu === "product" ? "core-product-menu" : "core-solutions-menu"} className="mx-auto max-w-6xl overflow-hidden rounded-[1.5rem] border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] shadow-[0_24px_80px_rgba(9,10,12,.16)]">
-              {activeMenu === "product" ? (
-                <div className="grid grid-cols-[1fr_280px]">
-                  <div className="p-7 xl:p-9">
-                    <div className="mb-6 flex items-end justify-between gap-4">
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[var(--core-color-accent-hover)]">Explore the platform</p>
-                        <h2 className="mt-2 text-xl font-semibold tracking-[-.035em]">Everything connected to the work.</h2>
-                      </div>
-                      <a href="/product" onClick={() => setActiveMenu(null)} className="text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Explore the product ↗</a>
-                    </div>
-                    <div className="grid grid-cols-2 gap-x-6 gap-y-2">
-                      {platformAreas.map((area) => (
-                        <a key={area.number} href={`#platform-area-${area.number}`} onClick={() => setActiveMenu(null)} className="group rounded-xl p-3 transition hover:bg-[var(--core-color-canvas)]">
-                          <div className="flex items-center gap-2">
-                            <span className="grid h-8 w-8 place-items-center rounded-lg bg-[var(--core-color-accent-subtle)] text-[10px] font-bold text-[var(--core-color-accent-hover)]">{area.number}</span>
-                            <span className="text-[13px] font-semibold text-[var(--core-color-text-primary)] group-hover:text-[var(--core-color-accent-hover)]">{area.name}</span>
-                          </div>
-                          <p className="mt-2 pl-10 text-[11px] leading-5 text-[var(--core-color-text-secondary)]">{area.outcome}</p>
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                  <aside className="flex flex-col justify-between bg-[var(--core-obsidian-void)] p-7 text-white xl:p-9">
-                    <div>
-                      <span className="inline-flex rounded-full border border-white/15 bg-white/[.06] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.16em] text-[#059669]">The CORE advantage</span>
-                      <h3 className="mt-5 text-2xl font-semibold leading-tight tracking-[-.04em]">The handoff is where work gets lost. CORE keeps the context connected.</h3>
-                      <p className="mt-4 text-xs leading-6 text-white/70">Move from customer conversations to agreements, delivery and business records without losing the thread.</p>
-                    </div>
-                    <a href="/product" onClick={() => setActiveMenu(null)} className="mt-8 inline-flex items-center gap-2 text-xs font-bold text-[#059669] hover:text-white">Explore the product <span aria-hidden="true">↗</span></a>
-                  </aside>
-                </div>
-              ) : (
-                <div className="grid grid-cols-[1fr_280px]">
-                  <div className="p-7 xl:p-9">
-                    <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[var(--core-color-accent-hover)]">Built around the way work happens</p>
-                    <h2 className="mt-2 text-xl font-semibold tracking-[-.035em]">A clearer operating picture for every kind of team.</h2>
-                    <div className="mt-6 grid grid-cols-2 gap-3">
-                      {audiences.map((item, index) => (
-                        <a key={item.title} href={`#audience-${index + 1}`} onClick={() => setActiveMenu(null)} className="group rounded-xl border border-[var(--core-color-border-default)] p-4 transition hover:border-[var(--core-color-accent)] hover:bg-[var(--core-color-canvas)]">
-                          <span className="text-[10px] font-bold text-[var(--core-color-accent-hover)]">0{index + 1}</span>
-                          <h3 className="mt-2 text-sm font-semibold group-hover:text-[var(--core-color-accent-hover)]">{item.title}</h3>
-                          <p className="mt-1.5 text-[11px] leading-5 text-[var(--core-color-text-secondary)]">{item.description}</p>
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                  <aside className="flex flex-col justify-between bg-[var(--core-color-canvas)] p-7 xl:p-9">
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">Designed around client work</p>
-                      <h3 className="mt-4 text-2xl font-semibold leading-tight tracking-[-.04em]">A clearer day starts with a connected client journey.</h3>
-                      <p className="mt-4 text-xs leading-6 text-[var(--core-color-text-secondary)]">Explore the workflows Core is designed to support for independent creative professionals.</p>
-                    </div>
-                    <a href="/solutions" onClick={() => setActiveMenu(null)} className="mt-8 inline-flex items-center gap-2 text-xs font-bold text-[var(--core-color-accent-hover)]">Explore solutions <span aria-hidden="true">↗</span></a>
-                  </aside>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-      </header>
+      <MarketingHeader activePath="/" />
 
       <section className="relative isolate overflow-hidden bg-[var(--core-obsidian-void)] text-[var(--core-color-text-inverse)]">
         <div className="mx-auto max-w-7xl px-5 pb-14 pt-24 text-center sm:px-8 sm:pb-20 sm:pt-32 lg:px-10 lg:pt-36">
