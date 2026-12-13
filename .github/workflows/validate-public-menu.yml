@@ -33,6 +33,10 @@ jobs:
         working-directory: app
         run: bun run build
 
+      - name: Detect duplicated source code
+        working-directory: app
+        run: npx --yes jscpd@4.0.5 src tests packages scripts --min-lines 8 --min-tokens 60 --threshold 0 --reporters consoleFull --ignore "**/routeTree.gen.ts,**/app.lazy.tsx"
+
       - name: Verify public website content and navigation
         working-directory: app
         run: bun run test:core
