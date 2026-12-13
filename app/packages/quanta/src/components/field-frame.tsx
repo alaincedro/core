@@ -2,7 +2,7 @@
 
 import type { ComponentProps, ReactNode } from 'react'
 import { Field } from '@base-ui/react/field'
-import { cx } from '../utils/cx.ts'
+import { cx } from './utils/cx.ts'
 
 export type FieldPresentationProps = {
   label?: ReactNode
