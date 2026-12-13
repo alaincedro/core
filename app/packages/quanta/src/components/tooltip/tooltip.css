@@ -6,6 +6,8 @@
  * same surface. Positioning, side/align, and collision are owned by Base UI.
  */
 
+@import "../shared/anchored-surface-motion.css";
+
 @source "./tooltip.tsx";
 
 /* ── Positioner (transform origin + z-stacking; no own surface) ────────────── */
@@ -28,11 +30,7 @@
   @apply text-q-caption-sm-medium;
 
   /* Open / close: scale + fade from the anchor-derived origin. */
-  transform-origin: var(--transform-origin);
-  transition-property: opacity, transform;
-  transition-duration: var(--hf-duration-180);
-  transition-timing-function: var(--hf-ease-out-expo);
-  will-change: transform, opacity;
+  @apply q-anchored-surface-motion;
 
   &[data-starting-style],
   &[data-ending-style] {
@@ -61,14 +59,7 @@
     transform: scale(0.92) translateX(calc(-1 * var(--hf-space-050)));
   }
 
-  &[data-ending-style] {
-    transition-duration: var(--hf-duration-130);
-    transition-timing-function: var(--hf-ease-in);
-  }
-
-  &[data-instant] {
-    transition-duration: var(--hf-duration-instant);
-  }
+  @apply q-anchored-surface-motion-state;
 }
 
 /* ── Arrow (same surface; rotated square nub on the anchored side) ─────────── */
