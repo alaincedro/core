@@ -1,6 +1,8 @@
 import type { GenerationInput, PromptInput } from '../types'
 import type { MediaIssue } from '../groups/media'
 import { intRange, oneOf, promptMax, promptRequired } from './checks'
+import { dimensionsWithin } from '../groups/media'
+import { z } from '../z'
 import { closestRatioBySize, firstSizeMeta, lookupSize } from './dimensions'
 
 export const NanoBananaAspectRatio = {
@@ -81,5 +83,25 @@ export function finalizeNanoBanana(
     width,
     height,
     ...(includeInputImages ? { input_images: wire.input_images ?? [] } : {}),
+  }
+}
+
+/** Shared image input contract; only the backend field and wrapper format vary by model. */
+export function nanoBananaMedia(field: 'input_images' | 'medias', format: 'unwrapped' | 'wrapped') {
+  return {
+    field,
+    format,
+    roles: ['image'] as const,
+    counts: { image: { max: 14 } },
+    rules: [dimensionsWithin(['image'], { minSide: 128 })],
+  }
+}
+
+/** Fresh settings schema shared by the Nano Banana model variants. */
+export function nanoBananaSettings() {
+  return {
+    aspectRatio: z.wire('aspect_ratio', z._default(z.aspectRatio(NANO_BANANA_ASPECT_RATIO_VALUES), '3:4')),
+    resolution: z._default(z.enum(['1k', '2k', '4k']), '1k'),
+    batchSize: z.wire('batch_size', z._default(z.number(), 1)),
   }
 }
