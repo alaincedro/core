@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { consumeRateLimit, currentUser, db, getOrganizationMembership, json, readJson, sameOrigin, sha256 } from "@/lib/accounts.server";
+import { consumeRateLimit, db, getOrganizationMembership, json, readJson, sha256, withAuthenticatedUser } from "@/lib/accounts.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 
 type FormRow = {
@@ -31,10 +31,8 @@ async function verifyDomain(domain: string, token: string) {
 export const Route = createFileRoute("/api/website/connect")({
   server: {
     handlers: {
-      GET: async ({ request }) => {
+      GET: withAuthenticatedUser(async ({ request, user }) => {
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
           const organizationId = new URL(request.url).searchParams.get("organizationId") || "";
           const role = await getOrganizationMembership(organizationId, user.id);
           if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !role) {
@@ -49,12 +47,8 @@ export const Route = createFileRoute("/api/website/connect")({
           ]);
           return json({ forms: forms.results || [], submissions: submissions.results || [] });
         } catch { return json({ error: "Website connections could not be loaded." }, 503); }
-      },
-      POST: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-        try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+      }, { errorMessage: "Website connections could not be loaded." }),
+      POST: withAuthenticatedUser(async ({ request, user }) => {        try {
           const body = await readJson(request, 4_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const name = typeof body?.name === "string" ? body.name.trim() : "";
@@ -74,12 +68,8 @@ export const Route = createFileRoute("/api/website/connect")({
             .bind(id, publicId, organizationId, name, domain, token).run();
           return json({ form: { id, publicId, name, domain, verificationToken: token, verified: false } }, 201);
         } catch { return json({ error: "The website connection could not be created." }, 503); }
-      },
-      PATCH: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-        try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+      }, { sameOrigin: true, errorMessage: "The website connection could not be created." }),
+      PATCH: withAuthenticatedUser(async ({ request, user }) => {        try {
           const body = await readJson(request, 4_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const formId = typeof body?.formId === "string" ? body.formId : "";
@@ -194,7 +184,7 @@ export const Route = createFileRoute("/api/website/connect")({
           }
           return json({ error: "Choose a supported connection action." }, 400);
         } catch { return json({ error: "The website connection could not be updated." }, 503); }
-      },
+      }, { sameOrigin: true, errorMessage: "The website connection could not be updated." }),
     },
   },
 });
