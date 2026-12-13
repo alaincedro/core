@@ -41,6 +41,18 @@ function Basic() {
   )
 }
 
+
+function renderHoverDropdown(openOnHover = false) {
+  return render(
+    <Dropdown.Root openOnHover={openOnHover}>
+      <Dropdown.Trigger>Open</Dropdown.Trigger>
+      <Dropdown.Content>
+        <Row title="Action" />
+      </Dropdown.Content>
+    </Dropdown.Root>,
+  )
+}
+
 describe('Dropdown containers', () => {
   it('marks the root trigger so open menus can keep the trigger hover treatment', () => {
     render(<Basic />)
@@ -52,14 +64,7 @@ describe('Dropdown containers', () => {
 
   it('keeps hover-open opt-in so default dropdowns still require click', async () => {
     const user = userEvent.setup()
-    render(
-      <Dropdown.Root>
-        <Dropdown.Trigger>Open</Dropdown.Trigger>
-        <Dropdown.Content>
-          <Row title="Action" />
-        </Dropdown.Content>
-      </Dropdown.Root>,
-    )
+    renderHoverDropdown()
     const trigger = screen.getByRole('button', { name: 'Open' })
     await user.hover(trigger)
     expect(screen.queryByRole('menuitem', { name: 'Action' })).not.toBeInTheDocument()
@@ -70,14 +75,7 @@ describe('Dropdown containers', () => {
 
   it('opens from trigger hover when openOnHover is enabled', async () => {
     const user = userEvent.setup()
-    render(
-      <Dropdown.Root openOnHover>
-        <Dropdown.Trigger>Open</Dropdown.Trigger>
-        <Dropdown.Content>
-          <Row title="Action" />
-        </Dropdown.Content>
-      </Dropdown.Root>,
-    )
+    renderHoverDropdown(true)
     const trigger = screen.getByRole('button', { name: 'Open' })
     await user.hover(trigger)
     await screen.findByRole('menuitem', { name: 'Action' })

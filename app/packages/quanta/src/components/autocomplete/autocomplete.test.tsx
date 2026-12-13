@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createRef } from 'react'
+import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { Autocomplete } from './index.ts'
 
@@ -19,6 +20,19 @@ function Basic(props: Partial<Parameters<typeof Autocomplete.Root>[0]> = {}) {
         </Autocomplete.List>
       </Autocomplete.Content>
     </Autocomplete.Root>
+  )
+}
+
+function renderAutocompleteInput(input: ReactNode) {
+  return render(
+    <Autocomplete.Root items={FRUITS}>
+      {input}
+      <Autocomplete.Content>
+        <Autocomplete.List>
+          {(item: string) => <Autocomplete.Item key={item} value={item}>{item}</Autocomplete.Item>}
+        </Autocomplete.List>
+      </Autocomplete.Content>
+    </Autocomplete.Root>,
   )
 }
 
@@ -127,31 +141,13 @@ describe('Autocomplete', () => {
 
   it('forwards a ref to the underlying input element', () => {
     const ref = createRef<HTMLInputElement>()
-    render(
-      <Autocomplete.Root items={FRUITS}>
-        <Autocomplete.Input ref={ref} placeholder="Search" />
-        <Autocomplete.Content>
-          <Autocomplete.List>
-            {(item: string) => <Autocomplete.Item key={item} value={item}>{item}</Autocomplete.Item>}
-          </Autocomplete.List>
-        </Autocomplete.Content>
-      </Autocomplete.Root>,
-    )
+    renderAutocompleteInput(<Autocomplete.Input ref={ref} placeholder="Search" />)
     expect(ref.current).toBeInstanceOf(HTMLInputElement)
     expect(ref.current).toBe(screen.getByPlaceholderText('Search'))
   })
 
   it('omits the clear button when clear is false', () => {
-    render(
-      <Autocomplete.Root items={FRUITS}>
-        <Autocomplete.Input placeholder="Search" clear={false} />
-        <Autocomplete.Content>
-          <Autocomplete.List>
-            {(item: string) => <Autocomplete.Item key={item} value={item}>{item}</Autocomplete.Item>}
-          </Autocomplete.List>
-        </Autocomplete.Content>
-      </Autocomplete.Root>,
-    )
+    renderAutocompleteInput(<Autocomplete.Input placeholder="Search" clear={false} />)
     expect(document.querySelector('.q-autocomplete-clear')).toBeNull()
   })
 })
