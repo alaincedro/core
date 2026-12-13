@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   consumeRateLimit,
   currentUser,
+  requireOrganizationAccess,
   db,
   json,
   randomToken,
@@ -35,15 +36,14 @@ export const Route = createFileRoute("/api/proposals/share")({
     handlers: {
       GET: async ({ request }) => {
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
-          const organizationId = new URL(request.url).searchParams.get("organizationId") || "";
-          if (!organizationId || organizationId.length > 128) return json({ error: "Choose a workspace." }, 400);
+          const access = await requireOrganizationAccess(request, {
+            organizationRequiredMessage: "Choose a workspace.",
+            notMemberMessage: "You do not have access to this workspace.",
+            isValidOrganizationId: (value) => value.length <= 128,
+          });
+          if (access instanceof Response) return access;
+          const { organizationId } = access;
           const database = db();
-          const membership = await database.prepare(
-            "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
-          ).bind(organizationId, user.id).first<{ role: string }>();
-          if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
           const result = await database.prepare(
             "SELECT proposal_id,expires_at,viewed_at,view_count,response_status,responded_at,revoked_at,created_at FROM shared_proposals WHERE organization_id=? ORDER BY created_at DESC, rowid DESC LIMIT 100",
           ).bind(organizationId).all<SharedProposalRow>();
