@@ -69,6 +69,21 @@ export async function readJson(
   }
 }
 
+export function normalizeEmail(value: unknown): string {
+  return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
+
+export function isValidEmail(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 254 &&
+    /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);
+}
+
+export async function readValidatedEmail(request: Request, maxBytes = 2_000): Promise<string | null> {
+  const body = await readJson(request, maxBytes);
+  const email = normalizeEmail(body?.email);
+  return isValidEmail(email) ? email : null;
+}
+
 export function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
   return !!origin && origin === new URL(request.url).origin;
