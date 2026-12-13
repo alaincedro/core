@@ -241,13 +241,6 @@ export async function getOrganizationAccess(request: Request, organizationId: st
   return { ok: true as const, user, membership };
 }
 
-export async function getOrganizationAccess(request: Request, organizationId: string) {
-  const user = await currentUser(request);
-  if (!user) return { ok: false as const, reason: "unauthenticated" as const };
-  const membership = await getOrganizationMembership(organizationId, user.id);
-  if (!membership) return { ok: false as const, reason: "not_member" as const };
-  return { ok: true as const, user, membership };
-}
 
 export async function currentBlackUser(request: Request) {
   const token = readSessionCookie(request, "core_black_session");
