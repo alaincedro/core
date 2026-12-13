@@ -10,7 +10,6 @@ type OrderRow = {
 };
 type WorkspaceClient = { id: number; name: string; email: string; company: string; phone?: string; notes?: string };
 const fileRequiredKinds = new Set(["Download", "Template", "Audio & video", "Software"]);
-const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 export const Route = createFileRoute("/api/storefront/orders")({
   server: {
