@@ -1,16 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { consumeRateLimit, db, json, readJson, sameOrigin, sha256 } from "@/lib/accounts.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
-
-type SharedProposalRow = {
-  token_hash: string;
-  organization_id: string;
-  proposal_id: number;
-  snapshot_json: string;
-  expires_at: number;
-  response_status: "accepted" | "declined" | null;
-  revoked_at: string | null;
-};
+import { lookupPublicProposal } from "@/lib/shared-proposals.server";
 
 type WorkspaceRow = { data_json: string; version: number };
 
@@ -29,14 +20,12 @@ export const Route = createFileRoute("/api/proposals/public")({
             return json({ error: "Too many requests. Try again later." }, 429);
           }
           const token = new URL(request.url).searchParams.get("token") || "";
-          if (token.length < 32 || token.length > 128) return json({ error: "This proposal link is invalid." }, 404);
-          const tokenHash = await sha256(token);
+          const lookup = await lookupPublicProposal(token);
+          if (lookup.state === "invalid") return json({ error: "This proposal link is invalid." }, 404);
+          if (lookup.state === "missing") return json({ error: "This proposal link is no longer available." }, 404);
+          if (lookup.state === "expired") return json({ error: "This proposal link has expired. Contact the sender for a new link." }, 410);
+          const { share, tokenHash } = lookup;
           const database = db();
-          const share = await database.prepare(
-            "SELECT token_hash,organization_id,proposal_id,snapshot_json,expires_at,response_status,revoked_at FROM shared_proposals WHERE token_hash=?",
-          ).bind(tokenHash).first<SharedProposalRow>();
-          if (!share || share.revoked_at) return json({ error: "This proposal link is no longer available." }, 404);
-          if (share.expires_at <= Math.floor(Date.now() / 1000)) return json({ error: "This proposal link has expired. Contact the sender for a new link." }, 410);
           let proposal: Record<string, unknown>;
           try {
             proposal = JSON.parse(share.snapshot_json) as Record<string, unknown>;
@@ -64,13 +53,12 @@ export const Route = createFileRoute("/api/proposals/public")({
           const token = typeof body?.token === "string" ? body.token : "";
           const response = body?.response === "accepted" || body?.response === "declined" ? body.response : "";
           if (token.length < 32 || token.length > 128 || !response) return json({ error: "A valid proposal response is required." }, 400);
-          const tokenHash = await sha256(token);
+          const lookup = await lookupPublicProposal(token);
+          if (lookup.state === "invalid") return json({ error: "A valid proposal response is required." }, 400);
+          if (lookup.state === "missing") return json({ error: "This proposal link is no longer available." }, 404);
+          if (lookup.state === "expired") return json({ error: "This proposal link has expired. Contact the sender for a new link." }, 410);
+          const { share, tokenHash } = lookup;
           const database = db();
-          const share = await database.prepare(
-            "SELECT token_hash,organization_id,proposal_id,snapshot_json,expires_at,response_status,revoked_at FROM shared_proposals WHERE token_hash=?",
-          ).bind(tokenHash).first<SharedProposalRow>();
-          if (!share || share.revoked_at) return json({ error: "This proposal link is no longer available." }, 404);
-          if (share.expires_at <= Math.floor(Date.now() / 1000)) return json({ error: "This proposal link has expired. Contact the sender for a new link." }, 410);
           if (share.response_status) return json({ error: "A response has already been recorded.", status: share.response_status }, 409);
           let snapshot: Record<string, unknown>;
           let data: Record<string, unknown>;
