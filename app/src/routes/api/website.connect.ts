@@ -12,7 +12,6 @@ type SubmissionRow = {
   phone: string; message: string; source_url: string; consent_given: number;
   status: string; client_id: number | null; created_at: string; form_name: string;
 };
-const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const normalizeDomain = (value: string) => value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
 const validDomain = (value: string) => value.length <= 253 && /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(value);
 async function verifyDomain(domain: string, token: string) {
