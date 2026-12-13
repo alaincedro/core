@@ -117,3 +117,27 @@ test("all public marketing pages use the same shared navigation component", () =
   }
 });
 
+
+test("every product and solution mega-menu destination has its own route page", () => {
+  const routeFiles = [
+    "product.enquiries.tsx",
+    "product.workflow.tsx",
+    "product.visibility.tsx",
+    "solutions.creative-professionals.tsx",
+    "solutions.creative-studios.tsx",
+    "solutions.service-teams.tsx",
+  ];
+  for (const file of routeFiles) {
+    const source = readFileSync(new URL(`../src/routes/${file}`, import.meta.url), "utf8");
+    assert.match(source, /createFileRoute\(/);
+    assert.match(source, /MarketingDetailPage/);
+  }
+  for (const href of [
+    "/product/enquiries",
+    "/product/workflow",
+    "/product/visibility",
+    "/solutions/creative-professionals",
+    "/solutions/creative-studios",
+    "/solutions/service-teams",
+  ]) assert.ok(header.includes(`href: "${href}"`));
+});
