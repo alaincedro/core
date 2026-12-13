@@ -1,10 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { usePublicSystemStatus } from "@/hooks/use-public-system-status";
 import { PricingPlans, PricingComparison } from "@/components/pricing-plans";
 import { MarketingFooter } from "@/components/marketing-footer";
 import { MarketingHeader } from "@/components/marketing-header";
-
-type PublicStatus = { accountRegistrationEnabled?: boolean };
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
@@ -18,19 +16,7 @@ export const Route = createFileRoute("/pricing")({
 });
 
 function Pricing() {
-  const [registrationEnabled, setRegistrationEnabled] = useState(false);
-  useEffect(() => {
-    let active = true;
-    fetch("/api/system/status", { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Account status unavailable");
-        return (await response.json()) as PublicStatus;
-      })
-      .then((value) => { if (active) setRegistrationEnabled(Boolean(value.accountRegistrationEnabled)); })
-      .catch(() => { if (active) setRegistrationEnabled(false); });
-    return () => { active = false; };
-  }, []);
-  const accountHref = registrationEnabled ? "/account?mode=register" : "/account";
+  const { registrationEnabled, accountHref } = usePublicSystemStatus();
 
   return (
     <main className="min-h-dvh bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]">
