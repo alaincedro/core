@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { withSignedInUser, withSameOriginUser, consumeRateLimit, db, getOrganizationMembership, json, readJson, sha256 } from "@/lib/accounts.server";
+import { withSignedInUser, withSameOriginUser, consumeRateLimit, db, getOrganizationMembership, json, readJson, readOrganizationRequest, sha256 } from "@/lib/accounts.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 
 type FormRow = {
@@ -53,8 +53,7 @@ export const Route = createFileRoute("/api/website/connect")({
       POST: async ({ request }) => {
         try {
           return await withSameOriginUser(request, async (user) => {
-            const body = await readJson(request, 4_000);
-            const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
+            const { body, organizationId } = await readOrganizationRequest(request, 4_000);
             const name = typeof body?.name === "string" ? body.name.trim() : "";
             const domain = typeof body?.domain === "string" ? normalizeDomain(body.domain) : "";
             if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || name.length < 2 || name.length > 80 || !validDomain(domain)) {
