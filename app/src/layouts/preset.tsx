@@ -26,9 +26,8 @@ import { AspectRatioSelect } from '@/components/aspect-ratio-select'
 import { AssetLibraryModal } from '@/components/asset-library'
 import type { AssetSelection } from '@/components/asset-library'
 import { UploadField } from '@/components/upload-field'
-import { HistoryPanel } from '@/components/history-panel'
-import { HowItWorksPanel } from '@/components/how-it-works'
 import type { TemplateOption } from '@/components/template-modal'
+import { StudioSecondaryPanels } from '@/components/studio-secondary-panels'
 import { TemplateModal } from '@/components/template-modal'
 
 /**
@@ -364,12 +363,7 @@ function PresetGallery({ orientation = 'horizontal' }: { orientation?: PresetOri
         <Tabs.Panel value="presets" className="flex min-h-0 flex-1 flex-col pt-0">
           <PresetGrid orientation={orientation} />
         </Tabs.Panel>
-        <Tabs.Panel value="history" className="flex min-h-0 flex-1 flex-col pt-0">
-          <HistoryPanel />
-        </Tabs.Panel>
-        <Tabs.Panel value="how-it-works" className="flex min-h-0 flex-1 flex-col pt-0">
-          <HowItWorksPanel steps={STEPS} />
-        </Tabs.Panel>
+        <StudioSecondaryPanels steps={STEPS} />
       </Tabs.Root>
     </section>
   )
