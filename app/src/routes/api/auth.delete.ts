@@ -1,15 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { clearSessionCookie, currentUser, db, json, readJson, sameOrigin } from "@/lib/accounts.server";
+import { requireSameOriginUser, clearSessionCookie, db, json, readJson, } from "@/lib/accounts.server";
 
 export const Route = createFileRoute("/api/auth/delete")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+          const user = await requireSameOriginUser(request);
+          if (user instanceof Response) return user;
           if (user.plan === "demo") return json({ error: "The demo account cannot be deleted." }, 403);
 
           const body = await readJson(request, 2_000);
