@@ -85,6 +85,22 @@ export const Route = createFileRoute("/api/website/connect")({
             const form = await db().prepare("SELECT id,website_domain,verification_token,verified_at FROM website_forms WHERE id=? AND organization_id=?")
               .bind(formId, organizationId).first<{ id: string; website_domain: string; verification_token: string; verified_at: string | null }>();
             if (!form) return json({ error: "Website connection not found." }, 404);
+            if (action === "update") {
+              const name = typeof body?.name === "string" ? body.name.trim() : "";
+              const domain = typeof body?.domain === "string" ? normalizeDomain(body.domain) : "";
+              if (name.length < 2 || name.length > 80 || !validDomain(domain)) {
+                return json({ error: "Enter a connection name and a valid website domain." }, 400);
+              }
+              const duplicate = await db().prepare(
+                "SELECT id FROM website_forms WHERE organization_id=? AND website_domain=? AND id!=?",
+              ).bind(organizationId, domain, formId).first<{ id: string }>();
+              if (duplicate) return json({ error: "Another website in this workspace already uses that domain." }, 409);
+              const updated = await db().prepare(
+                "UPDATE website_forms SET name=?,website_domain=?,verified_at=CASE WHEN website_domain=? THEN verified_at ELSE NULL END,updated_at=datetime('now') WHERE id=? AND organization_id=?",
+              ).bind(name, domain, domain, formId, organizationId).run();
+              if (!updated.meta.changes) return json({ error: "Website connection changed elsewhere. Refresh and try again." }, 409);
+              return json({ updated: true, name, domain, verified: domain === form.website_domain && Boolean(form.verified_at) });
+            }
             if (action === "verify") {
               if (!(await verifyDomain(form.website_domain, form.verification_token))) {
                 return json({ error: "The verification TXT record was not found yet. Check the record and try again." }, 422);
@@ -191,6 +207,36 @@ export const Route = createFileRoute("/api/website/connect")({
             return json({ error: "Choose a supported connection action." }, 400);
           });
         } catch { return json({ error: "The website connection could not be updated." }, 503); }
+      },
+      DELETE: async ({ request }) => {
+        try {
+          return await withSameOriginUser(request, async (user) => {
+            const body = await readJson(request, 8_000);
+            const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
+            const rawIds = Array.isArray(body?.formIds) ? body.formIds : [];
+            if (!organizationId || !rawIds.length || rawIds.length > 100 ||
+              !rawIds.every((id) => typeof id === "string" && /^wcf_[a-f0-9]{32}$/i.test(id))) {
+              return json({ error: "Choose between 1 and 100 valid website connections." }, 400);
+            }
+            const role = await getOrganizationMembership(organizationId, user.id);
+            if (!role || !["owner", "admin"].includes(role.role)) return json({ error: "Only workspace owners and admins can delete website connections." }, 403);
+            const formIds = [...new Set(rawIds as string[])];
+            const placeholders = formIds.map(() => "?").join(",");
+            const existing = await db().prepare(
+              "SELECT id FROM website_forms WHERE organization_id=? AND id IN (" + placeholders + ")",
+            ).bind(organizationId, ...formIds).all<{ id: string }>();
+            if ((existing.results || []).length !== formIds.length) return json({ error: "One or more websites no longer exist. Refresh and try again." }, 409);
+            const statements = [
+              db().prepare("DELETE FROM website_api_keys WHERE organization_id=? AND form_id IN (" + placeholders + ")").bind(organizationId, ...formIds),
+              db().prepare("DELETE FROM website_submissions WHERE organization_id=? AND form_id IN (" + placeholders + ")").bind(organizationId, ...formIds),
+              db().prepare("DELETE FROM website_forms WHERE organization_id=? AND id IN (" + placeholders + ")").bind(organizationId, ...formIds),
+            ];
+            await db().batch(statements);
+            return json({ deleted: formIds.length });
+          });
+        } catch {
+          return json({ error: "Website connections could not be deleted." }, 503);
+        }
       },
     },
   },
