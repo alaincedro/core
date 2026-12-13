@@ -218,8 +218,7 @@ export const Route = createFileRoute("/api/website/connect")({
       DELETE: async ({ request }) => {
         try {
           return await withSameOriginUser(request, async (user) => {
-            const body = await readJson(request, 8_000);
-            const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
+            const { body, organizationId } = await readOrganizationRequest(request, 8_000);
             const rawIds = Array.isArray(body?.formIds) ? body.formIds : [];
             if (!organizationId || !rawIds.length || rawIds.length > 100 ||
               !rawIds.every((id) => typeof id === "string" && /^wcf_[a-f0-9]{32}$/i.test(id))) {
