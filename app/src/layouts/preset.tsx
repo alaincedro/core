@@ -26,7 +26,7 @@ import { AspectRatioSelect } from '@/components/aspect-ratio-select'
 import { AssetLibraryModal } from '@/components/asset-library'
 import type { AssetSelection } from '@/components/asset-library'
 import { UploadField } from '@/components/upload-field'
-import { HistoryGrid } from '@/components/history-grid'
+import { HistoryPanel } from '@/components/history-panel'
 import { HowItWorksPanel } from '@/components/how-it-works'
 import type { TemplateOption } from '@/components/template-modal'
 import { TemplateModal } from '@/components/template-modal'
@@ -365,9 +365,7 @@ function PresetGallery({ orientation = 'horizontal' }: { orientation?: PresetOri
           <PresetGrid orientation={orientation} />
         </Tabs.Panel>
         <Tabs.Panel value="history" className="flex min-h-0 flex-1 flex-col pt-0">
-          <Card surface="solid" className="min-h-0 flex-1 overflow-y-auto p-4">
-            <HistoryGrid />
-          </Card>
+          <HistoryPanel />
         </Tabs.Panel>
         <Tabs.Panel value="how-it-works" className="flex min-h-0 flex-1 flex-col pt-0">
           <HowItWorksPanel steps={STEPS} />
