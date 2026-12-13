@@ -3,6 +3,8 @@
  * component at nodes 285:267-281.
  */
 
+@import "../shared/control-label.css";
+
 @source "./switch.tsx";
 
 @utility q-switch {
@@ -136,29 +138,19 @@
 
 /* ── Labelled switch (SwitchLabel) — mirrors q-checkbox-label* ──────────────── */
 @utility q-switch-label {
-  align-items: flex-start;
-  color: var(--hf-color-text-primary);
-  cursor: pointer;
-  display: flex;
-  gap: var(--hf-space-300);
-  min-width: var(--hf-space-0);
+  @apply q-control-label;
 }
 
 @utility q-switch-label-left {
-  justify-content: flex-start;
+  @apply q-control-label-left;
 }
 
 @utility q-switch-label-right {
-  justify-content: space-between;
+  @apply q-control-label-right;
 }
 
 @utility q-switch-label-text {
-  display: flex;
-  flex: 1 1 var(--hf-space-0);
-  flex-direction: column;
-  gap: var(--hf-space-100);
-  min-width: var(--hf-space-0);
-  overflow-wrap: anywhere;
+  @apply q-control-label-text;
 }
 
 /* Title, description, and label-size classes (q-switch-label-title /
