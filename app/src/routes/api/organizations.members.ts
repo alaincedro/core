@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, getOrganizationAccess, getOrganizationMembership, json, readJson, sameOrigin } from "@/lib/accounts.server";
+import { currentUser, db, getOrganizationMembership, requireOrganizationAccess, json, readJson, sameOrigin } from "@/lib/accounts.server";
 
 type MemberRow = { user_id: string; email: string; role: "owner" | "admin" | "member"; created_at: string };
 
@@ -8,15 +8,12 @@ export const Route = createFileRoute("/api/organizations/members")({
     handlers: {
       GET: async ({ request }) => {
         try {
-          const access = await getOrganizationAccess(request, new URL(request.url).searchParams.get("organizationId"));
-          if (!access.ok) {
-            if (access.reason === "unauthenticated") return json({ error: "Sign in required." }, 401);
-            if (access.reason === "organization_required") return json({ error: "Organization is required." }, 400);
-            return json({ error: "You do not have access to this organization." }, 403);
-          }
-          const organizationId = new URL(request.url).searchParams.get("organizationId")!;
+          const access = await requireOrganizationAccess(request, {
+            notMemberMessage: "You do not have access to this organization.",
+          });
+          if (access instanceof Response) return access;
+          const { organizationId, membership: viewer } = access;
           const database = db();
-          const viewer = access.membership;
           const result = await database.prepare(
             "SELECT m.user_id,u.email,m.role,m.created_at FROM organization_memberships m JOIN users u ON u.id=m.user_id WHERE m.organization_id=? ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'admin' THEN 1 ELSE 2 END,u.email COLLATE NOCASE",
           ).bind(organizationId).all<MemberRow>();
