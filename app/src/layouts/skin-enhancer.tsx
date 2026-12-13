@@ -22,6 +22,7 @@ import { BeforeAfterCompare } from '@/components/before-after-compare'
 import { GenerationCard } from '@/components/generation-card'
 import { GenerationDetailModal } from '@/components/generation-detail'
 import { HistoryGrid } from '@/components/history-grid'
+import { HowItWorksGrid, type HowItWorksStep } from '@/components/how-it-works'
 import { SettingTrigger } from '@/components/setting-trigger'
 
 /**
@@ -61,21 +62,21 @@ const STRENGTHS = [
   { value: 'strong', title: 'Strong', subtitle: 'Maximum smoothing' },
 ]
 
-const STEPS = [
+const STEPS: HowItWorksStep[] = [
   {
     title: 'Upload your portrait',
     description: 'Add a selfie or portrait — a clear, well-lit face gives the best enhancement.',
-    icon: IconCloudUploadOutlined,
+    preview: <Icon as={IconCloudUploadOutlined} size="md" color="secondary" />,
   },
   {
     title: 'Pick a strength & enhance',
     description: 'Choose how much to retouch, then press Enhance to refine skin texture and tone.',
-    icon: IconTuneOutlined,
+    preview: <Icon as={IconTuneOutlined} size="md" color="secondary" />,
   },
   {
     title: 'Compare & download',
     description: 'Drag the slider to compare original and enhanced, then download your result.',
-    icon: IconCompareOutlined,
+    preview: <Icon as={IconCompareOutlined} size="md" color="secondary" />,
   },
 ]
 
@@ -305,27 +306,14 @@ function Steps() {
   return (
     <section className="flex flex-col gap-8">
       <Typography as="h2" variant="accent-lg-bold" color="primary" className="uppercase">
-        How it works
-        {' '}
+        How it works{" "}
         <span className="text-q-text-brand">in 3 steps</span>
       </Typography>
-      <div className="grid gap-8 md:grid-cols-3">
-        {STEPS.map((step, index) => (
-          <div key={step.title} className="flex flex-col gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-q-400 bg-q-background-secondary">
-              <Icon as={step.icon} size="md" color="secondary" />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Typography as="h3" variant="accent-xs-bold" color="primary" className="uppercase">
-                {`${index + 1}. ${step.title}`}
-              </Typography>
-              <Typography as="p" variant="body-sm-regular" color="secondary">
-                {step.description}
-              </Typography>
-            </div>
-          </div>
-        ))}
-      </div>
+      <HowItWorksGrid
+        steps={STEPS}
+        gridClassName="grid gap-8 md:grid-cols-3"
+        previewClassName="flex h-14 w-14 items-center justify-center rounded-q-400 bg-q-background-secondary"
+      />
     </section>
   )
 }
