@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { consumeRateLimit, currentUser, db, getOrganizationMembership, isValidEmail, requireOrganizationAccess, json, normalizeEmail, readJson, sameOrigin } from "@/lib/accounts.server";
+import { consumeRateLimit, withSameOriginUser, db, getOrganizationMembership, isValidEmail, requireOrganizationAccess, json, normalizeEmail, readJson, readOrganizationRequest, sameOrigin } from "@/lib/accounts.server";
 
 type Product = { id: number; name: string; kind: string; price: number; currency: string; status: string };
 type OrderRow = {
@@ -76,104 +76,102 @@ export const Route = createFileRoute("/api/storefront/orders")({
         }
       },
       PATCH: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
-          const body = await readJson(request, 4_000);
-          const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
-          const orderId = typeof body?.orderId === "string" ? body.orderId : "";
-          const paymentStatus = body?.paymentStatus === "confirmed" || body?.paymentStatus === "unpaid" ? body.paymentStatus : "";
-          const fulfillmentStatus = ["pending", "fulfilled", "cancelled"].includes(String(body?.fulfillmentStatus)) ? String(body?.fulfillmentStatus) : "";
-          const paymentReference = typeof body?.paymentReference === "string" ? body.paymentReference.trim() : "";
-          const linkCustomer = body?.linkCustomer === true;
-          if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !/^ord_[a-f0-9-]{36}$/.test(orderId) || (!paymentStatus && !fulfillmentStatus && !linkCustomer)) return json({ error: "Choose a valid order update." }, 400);
-          if (linkCustomer) {
-            const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can link orders to client records." }, 403);
-            const database = db();
-            const order = await database.prepare(
-              "SELECT customer_name,customer_email,client_id FROM commerce_orders WHERE id=? AND organization_id=?",
-            ).bind(orderId, organizationId).first<{ customer_name: string; customer_email: string; client_id: number | null }>();
-            if (!order) return json({ error: "This order could not be found." }, 404);
-            if (order.client_id !== null) return json({ updated: true, clientId: order.client_id, clientCreated: false });
-            const workspace = await database.prepare(
-              "SELECT data_json,version FROM organization_workspaces WHERE organization_id=?",
-            ).bind(organizationId).first<{ data_json: string; version: number }>();
-            if (!workspace) return json({ error: "Workspace data could not be found." }, 404);
-            let data: Record<string, unknown>;
-            try { data = JSON.parse(workspace.data_json) as Record<string, unknown>; }
-            catch { return json({ error: "Workspace data could not be read." }, 500); }
-            const clients = Array.isArray(data.clients) ? data.clients as WorkspaceClient[] : [];
-            let client = clients.find((item) =>
-              item && typeof item.email === "string" &&
-              normalizeEmail(item.email) === normalizeEmail(order.customer_email),
-            );
-            let clientCreated = false;
-            let nextDataJson: string | null = null;
-            if (!client) {
-              const maxId = clients.reduce((max, item) =>
-                item && Number.isSafeInteger(item.id) ? Math.max(max, item.id) : max, 0);
-              client = {
-                id: Math.max(Date.now(), maxId + 1),
-                name: order.customer_name.slice(0, 200),
-                email: normalizeEmail(order.customer_email),
-                company: "",
-                notes: "Added from Commerce order " + orderId + ".",
-              };
-              data.clients = [...clients, client];
-              nextDataJson = JSON.stringify(data);
-              clientCreated = true;
-            }
-            if (!client || !Number.isSafeInteger(client.id)) return json({ error: "A valid client record could not be prepared." }, 409);
-            if (clientCreated && nextDataJson) {
-              const results = await database.batch([
-                database.prepare(
-                  "UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=? AND data_json=?",
-                ).bind(nextDataJson, organizationId, workspace.version, workspace.data_json),
-                database.prepare(
-                  "UPDATE commerce_orders SET client_id=?,updated_at=datetime('now') WHERE id=? AND organization_id=? AND client_id IS NULL AND EXISTS (SELECT 1 FROM organization_workspaces WHERE organization_id=? AND version=? AND data_json=?)",
-                ).bind(client.id, orderId, organizationId, organizationId, workspace.version + 1, nextDataJson),
-              ]);
-              if (!(results[0]?.meta?.changes) || !(results[1]?.meta?.changes)) {
-                return json({ error: "The workspace changed while linking this customer. Refresh and try again." }, 409);
+          return await withSameOriginUser(request, async (user) => {
+            const { body, organizationId } = await readOrganizationRequest(request, 4_000);
+            const orderId = typeof body?.orderId === "string" ? body.orderId : "";
+            const paymentStatus = body?.paymentStatus === "confirmed" || body?.paymentStatus === "unpaid" ? body.paymentStatus : "";
+            const fulfillmentStatus = ["pending", "fulfilled", "cancelled"].includes(String(body?.fulfillmentStatus)) ? String(body?.fulfillmentStatus) : "";
+            const paymentReference = typeof body?.paymentReference === "string" ? body.paymentReference.trim() : "";
+            const linkCustomer = body?.linkCustomer === true;
+            if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !/^ord_[a-f0-9-]{36}$/.test(orderId) || (!paymentStatus && !fulfillmentStatus && !linkCustomer)) return json({ error: "Choose a valid order update." }, 400);
+            if (linkCustomer) {
+              const membership = await getOrganizationMembership(organizationId, user.id);
+              if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can link orders to client records." }, 403);
+              const database = db();
+              const order = await database.prepare(
+                "SELECT customer_name,customer_email,client_id FROM commerce_orders WHERE id=? AND organization_id=?",
+              ).bind(orderId, organizationId).first<{ customer_name: string; customer_email: string; client_id: number | null }>();
+              if (!order) return json({ error: "This order could not be found." }, 404);
+              if (order.client_id !== null) return json({ updated: true, clientId: order.client_id, clientCreated: false });
+              const workspace = await database.prepare(
+                "SELECT data_json,version FROM organization_workspaces WHERE organization_id=?",
+              ).bind(organizationId).first<{ data_json: string; version: number }>();
+              if (!workspace) return json({ error: "Workspace data could not be found." }, 404);
+              let data: Record<string, unknown>;
+              try { data = JSON.parse(workspace.data_json) as Record<string, unknown>; }
+              catch { return json({ error: "Workspace data could not be read." }, 500); }
+              const clients = Array.isArray(data.clients) ? data.clients as WorkspaceClient[] : [];
+              let client = clients.find((item) =>
+                item && typeof item.email === "string" &&
+                normalizeEmail(item.email) === normalizeEmail(order.customer_email),
+              );
+              let clientCreated = false;
+              let nextDataJson: string | null = null;
+              if (!client) {
+                const maxId = clients.reduce((max, item) =>
+                  item && Number.isSafeInteger(item.id) ? Math.max(max, item.id) : max, 0);
+                client = {
+                  id: Math.max(Date.now(), maxId + 1),
+                  name: order.customer_name.slice(0, 200),
+                  email: normalizeEmail(order.customer_email),
+                  company: "",
+                  notes: "Added from Commerce order " + orderId + ".",
+                };
+                data.clients = [...clients, client];
+                nextDataJson = JSON.stringify(data);
+                clientCreated = true;
               }
-            } else {
-              const linked = await database.prepare(
-                "UPDATE commerce_orders SET client_id=?,updated_at=datetime('now') WHERE id=? AND organization_id=? AND client_id IS NULL",
-              ).bind(client.id, orderId, organizationId).run();
-              if (!linked.meta.changes) {
-                const latest = await database.prepare(
-                  "SELECT client_id FROM commerce_orders WHERE id=? AND organization_id=?",
-                ).bind(orderId, organizationId).first<{ client_id: number | null }>();
-                if (!latest?.client_id) return json({ error: "This order could not be linked. Refresh and try again." }, 409);
-                return json({ updated: true, clientId: latest.client_id, clientCreated: false });
+              if (!client || !Number.isSafeInteger(client.id)) return json({ error: "A valid client record could not be prepared." }, 409);
+              if (clientCreated && nextDataJson) {
+                const results = await database.batch([
+                  database.prepare(
+                    "UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=? AND data_json=?",
+                  ).bind(nextDataJson, organizationId, workspace.version, workspace.data_json),
+                  database.prepare(
+                    "UPDATE commerce_orders SET client_id=?,updated_at=datetime('now') WHERE id=? AND organization_id=? AND client_id IS NULL AND EXISTS (SELECT 1 FROM organization_workspaces WHERE organization_id=? AND version=? AND data_json=?)",
+                  ).bind(client.id, orderId, organizationId, organizationId, workspace.version + 1, nextDataJson),
+                ]);
+                if (!(results[0]?.meta?.changes) || !(results[1]?.meta?.changes)) {
+                  return json({ error: "The workspace changed while linking this customer. Refresh and try again." }, 409);
+                }
+              } else {
+                const linked = await database.prepare(
+                  "UPDATE commerce_orders SET client_id=?,updated_at=datetime('now') WHERE id=? AND organization_id=? AND client_id IS NULL",
+                ).bind(client.id, orderId, organizationId).run();
+                if (!linked.meta.changes) {
+                  const latest = await database.prepare(
+                    "SELECT client_id FROM commerce_orders WHERE id=? AND organization_id=?",
+                  ).bind(orderId, organizationId).first<{ client_id: number | null }>();
+                  if (!latest?.client_id) return json({ error: "This order could not be linked. Refresh and try again." }, 409);
+                  return json({ updated: true, clientId: latest.client_id, clientCreated: false });
+                }
               }
+              return json({ updated: true, clientId: client.id, clientCreated, ...(clientCreated ? { client } : {}) });
             }
-            return json({ updated: true, clientId: client.id, clientCreated, ...(clientCreated ? { client } : {}) });
-          }
-          if (paymentReference.length > 160 || (paymentStatus === "confirmed" && paymentReference.length < 2)) return json({ error: "Add a short payment reference before confirming payment." }, 400);
-          const membership = await db().prepare(
-            "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
-          ).bind(organizationId, user.id).first<{ role: string }>();
-          if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can update orders." }, 403);
-          const currentOrder = await db().prepare(
-            "SELECT payment_status,fulfillment_status FROM commerce_orders WHERE id=? AND organization_id=?",
-          ).bind(orderId, organizationId).first<{ payment_status: string; fulfillment_status: string }>();
-          if (!currentOrder) return json({ error: "This order could not be found." }, 404);
-          const nextPaymentStatus = paymentStatus || currentOrder.payment_status;
-          const nextFulfillmentStatus = fulfillmentStatus || currentOrder.fulfillment_status;
-          if (nextFulfillmentStatus === "fulfilled" && nextPaymentStatus !== "confirmed") {
-            return json({ error: "Confirm payment before marking this order fulfilled." }, 409);
-          }
-          if (nextFulfillmentStatus === "fulfilled" && nextPaymentStatus !== currentOrder.payment_status && paymentStatus === "unpaid") {
-            return json({ error: "A fulfilled order cannot be marked unpaid." }, 409);
-          }
-          const result = await db().prepare(
-            "UPDATE commerce_orders SET payment_status=COALESCE(?,payment_status),payment_reference=CASE WHEN ? IS NULL THEN payment_reference ELSE ? END,fulfillment_status=COALESCE(?,fulfillment_status),updated_at=datetime('now') WHERE id=? AND organization_id=?",
-          ).bind(paymentStatus || null, paymentStatus === "confirmed" ? paymentReference : null, paymentReference, fulfillmentStatus || null, orderId, organizationId).run();
-          if (!result.meta.changes) return json({ error: "This order could not be found." }, 404);
-          return json({ updated: true });
+            if (paymentReference.length > 160 || (paymentStatus === "confirmed" && paymentReference.length < 2)) return json({ error: "Add a short payment reference before confirming payment." }, 400);
+            const membership = await db().prepare(
+              "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
+            ).bind(organizationId, user.id).first<{ role: string }>();
+            if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can update orders." }, 403);
+            const currentOrder = await db().prepare(
+              "SELECT payment_status,fulfillment_status FROM commerce_orders WHERE id=? AND organization_id=?",
+            ).bind(orderId, organizationId).first<{ payment_status: string; fulfillment_status: string }>();
+            if (!currentOrder) return json({ error: "This order could not be found." }, 404);
+            const nextPaymentStatus = paymentStatus || currentOrder.payment_status;
+            const nextFulfillmentStatus = fulfillmentStatus || currentOrder.fulfillment_status;
+            if (nextFulfillmentStatus === "fulfilled" && nextPaymentStatus !== "confirmed") {
+              return json({ error: "Confirm payment before marking this order fulfilled." }, 409);
+            }
+            if (nextFulfillmentStatus === "fulfilled" && nextPaymentStatus !== currentOrder.payment_status && paymentStatus === "unpaid") {
+              return json({ error: "A fulfilled order cannot be marked unpaid." }, 409);
+            }
+            const result = await db().prepare(
+              "UPDATE commerce_orders SET payment_status=COALESCE(?,payment_status),payment_reference=CASE WHEN ? IS NULL THEN payment_reference ELSE ? END,fulfillment_status=COALESCE(?,fulfillment_status),updated_at=datetime('now') WHERE id=? AND organization_id=?",
+            ).bind(paymentStatus || null, paymentStatus === "confirmed" ? paymentReference : null, paymentReference, fulfillmentStatus || null, orderId, organizationId).run();
+            if (!result.meta.changes) return json({ error: "This order could not be found." }, 404);
+            return json({ updated: true });
+          });
         } catch {
           return json({ error: "The order could not be updated." }, 503);
         }
