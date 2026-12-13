@@ -115,10 +115,10 @@ async function processPaddleEvent(database: Database, event: PaddleEvent) {
       .prepare(
         `UPDATE users SET plan=CASE WHEN EXISTS (
         SELECT 1 FROM subscriptions
-        WHERE paddle_subscription_id=? AND user_id=? AND plan='pro' AND status IN ('active','trialing')
+        WHERE user_id=? AND plan='pro' AND status IN ('active','trialing')
       ) THEN 'pro' ELSE 'free' END WHERE id=?`,
       )
-      .bind(subscriptionId, userId, userId),
+      .bind(userId, userId),
     recordEvent(),
     discardQueuedPayload(),
   ]);
