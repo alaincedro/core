@@ -9,12 +9,14 @@
 - **#114** BIG C planner output and product specifications — open.
 - **#115** Lead Pipeline table and reusable data table — open.
 - **#116** Persisted Guided Setup for workspaces and Black Admin — open.
-- **#117** Landing page and refresh-safe workspace navigation — merged; no longer pending.
+- **#117** Landing page and refresh-safe workspace navigation — merged.
 - **#118** Prevent test-only changes from triggering production deploys — open.
 - **#119** Route My Day queue shortcut to the actual top priority — open.
-- **#123 and #124** closed without merging; do not treat them as active work.
+- **#151** Reconcile handoff and work queue with live GitHub state — merged.
+- **#153** Remove repeated API authentication guard call-site code — merged after Core CI and public-site validation passed.
+- **#123, #124 and #150** closed without merging; do not treat them as active work.
 
-The current main branch is `b1d47e5344eac96d5ad73cbdfe28bb3e19527bfc`. Always verify live PR heads and required checks before merging. Main CI and deployment were successful in the latest audit, but independent rendered production acceptance remains outstanding. The duplicate-code cleanup is still open: a baseline gate only prevents new clones; it does not prove historical duplication has been removed.
+The latest duplicate-code scan passed with zero new clones. Its 23 remaining matches (0.6%) are generated Quanta token CSS/theme outputs, distinct font-face declarations and bundled license text. Preserve them. The gate remains configured to reject every new clone.
 
 
 
