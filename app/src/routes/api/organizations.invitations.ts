@@ -15,7 +15,6 @@ const htmlEscapes: Record<string, string> = {
 };
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => htmlEscapes[character] || character);
 
-// @ts-expect-error This file route is registered when the route tree is generated during build.
 export const Route = createFileRoute("/api/organizations/invitations")({
   server: {
     handlers: {
