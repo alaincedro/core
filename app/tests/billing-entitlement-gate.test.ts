@@ -120,6 +120,5 @@ test("deployment marks the implemented Pro entitlement policy ready without enab
   assert.match(checkout, /!isPaddleClientTokenForEnvironment\(/);
   assert.match(status, /const paddleConfigured = Boolean/);
   assert.match(status, /proEntitlementsReady/);
-  const deployment = readFileSync(new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
   assert.match(deployment, /\.proEntitlementsReady == true/);
 });
