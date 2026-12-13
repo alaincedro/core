@@ -41,6 +41,8 @@ export function MarketingHeader({ activePath }: MarketingHeaderProps) {
   const closeMenus = () => { setActiveMenu(null); setMobileOpen(false); };
   const linkClass = (href: string) =>
     `rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)] ${activePath === href ? "bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]" : ""}`;
+  const mobileLinkClass = (href: string) =>
+    `rounded-xl px-3 py-2.5 text-sm font-medium transition hover:bg-[var(--core-color-canvas)] ${activePath === href ? "bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]" : ""}`;
 
   return (
     <header
@@ -99,11 +101,11 @@ export function MarketingHeader({ activePath }: MarketingHeaderProps) {
         <nav aria-label="Mobile main navigation" className="border-t border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-5 py-4 lg:hidden">
           <div className="mx-auto grid max-w-7xl gap-1">
             <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-muted)]">Product</p>
-            {productLinks.map((item) => <a key={item.title} href={item.href} onClick={closeMenus} className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">{item.title}</a>)}
+            {productLinks.map((item) => <a key={item.title} href={item.href} onClick={closeMenus} className={mobileLinkClass(item.href)} aria-current={activePath === item.href ? "page" : undefined}>{item.title}</a>)}
             <p className="px-3 pb-1 pt-3 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-muted)]">Solutions</p>
             {solutionLinks.map((item) => <a key={item.title} href={item.href} onClick={closeMenus} className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">{item.title}</a>)}
             <div className="my-2 border-t border-[var(--core-color-border-default)]" />
-            {primaryLinks.map((item) => <a key={item.href} href={item.href} onClick={closeMenus} aria-current={activePath === item.href ? "page" : undefined} className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">{item.label}</a>)}
+            {primaryLinks.map((item) => <a key={item.href} href={item.href} onClick={closeMenus} aria-current={activePath === item.href ? "page" : undefined} className={mobileLinkClass(item.href)} aria-current={activePath === item.href ? "page" : undefined}>{item.label}</a>)}
             <a href="/account" onClick={closeMenus} className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Sign in</a>
           </div>
         </nav>
