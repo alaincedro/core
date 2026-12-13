@@ -12,8 +12,8 @@
 - **#155** Exclude test-only changes from production deployment triggers while retaining application/workflow triggers — merged.
 - **#157** My Day priority queue navigation — merged; Core CI, public-site validation and production deployment passed.
 - **#159** Table-first Lead Pipeline and reusable data table — merged as `1e6c953d37cce8f5bb4fed040d81019f706eb2dc`; Core CI, duplicate-code gate, public-site validation and Cloudflare production deployment all passed.
-- **#162** Persisted Guided Setup for workspace users and Black Admin — open. Public-site validation and duplicate-code scan passed; Core CI is still running. Migration 0021 is not applied to production; manual browser/accessibility acceptance remains.
-- **#114, #115, #116, #118, #119, #152, #160, #161** closed without merging. Relevant work was superseded by fresh-base PRs or deliberately rejected.
+- **#164** Persisted Guided Setup for workspace users and Black Admin — open on the latest main commit; Core CI and public-site validation are running. Migration 0021 is not applied to production; manual browser/accessibility acceptance remains.
+- **#114, #115, #116, #118, #119, #152, #160, #161, #162** closed without merging. Relevant work was superseded by fresh-base PRs or deliberately rejected.
 - **#123, #124 and #150** closed without merging.
 
 The duplicate-code gate remains strict: zero new clones, no broad exclusions. Its 23 baseline matches were reviewed as generated Quanta token/theme CSS, declarative font-face registrations and required licence text. Preserve these files and keep the new-clone gate enabled.
@@ -79,7 +79,7 @@ The 10 December audit found that feature completeness was prioritized over coher
 
 | Priority | Accountable role | Next action | Acceptance evidence | Status |
 |---|---|---|---|---|
-| P0 | Product + Engineering | Complete Guided Setup for Platform Setup and Personal Onboarding (`docs/product/GUIDED_SETUP_SPEC.md`) | Adaptive role-aware questions; assess existing configuration; explain recommendations and impacts; explicit decisions; enforce permissions; persist progress per user/organisation; atomic audit history; migration safety; accessibility | In progress — PR #162 open; public-site build, route validation and duplicate scan passed; Core CI running; migration not applied; manual browser acceptance remains |
+| P0 | Product + Engineering | Complete Guided Setup for Platform Setup and Personal Onboarding (`docs/product/GUIDED_SETUP_SPEC.md`) | Adaptive role-aware questions; assess existing configuration; explain recommendations and impacts; explicit decisions; enforce permissions; persist progress per user/organisation; atomic audit history; migration safety; accessibility | In progress — PR #164 open on latest main; automated validation running; migration not applied; manual browser acceptance remains |
 | P1 | Product Design + Frontend + Backend + QA | Expand reusable information-dense workspace views (`docs/product/INFORMATION_DENSE_WORKSPACE_SPEC.md`) | Overview and data modes; searchable/filterable/sortable tables; personal/shared saved views; contextual record panels; server-enforced access; bounded large-data loading; accessible mobile alternative; audited guarded bulk/inline actions | Leads pilot merged in PR #159 and deployed; manual keyboard, screen-reader and responsive acceptance remains; expand only after pilot review |
 | P1 | Product + Design + Engineering | Apply the cross-category benchmark in `docs/product/COMPETITIVE_PRODUCT_BENCHMARK.md` to the CORE experience roadmap | Curated workflow starters; role-relevant views; stronger first-value journey; safe automation foundations; preserve canonical records, permissions and trust boundaries; validate with users before expansion | Open — benchmark documented; sequence after Guided Setup foundations and Leads pilot acceptance |
 
