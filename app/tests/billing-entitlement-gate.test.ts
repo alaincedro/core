@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { isConfiguredProPrice } from "../src/lib/plan-entitlements.ts";
+import { findWorkspaceCapacityViolation, isConfiguredProPrice, WORKSPACE_CAPACITY_LIMITS } from "../src/lib/plan-entitlements.ts";
 
 const accounts = readFileSync(new URL("../src/lib/accounts.server.ts", import.meta.url), "utf8");
 const processor = readFileSync(new URL("../src/lib/billing-processor.server.ts", import.meta.url), "utf8");
@@ -21,8 +21,9 @@ test("paid checkout requires server-side Pro entitlement readiness", () => {
 
 test("public pricing does not claim cloud sync is exclusive to Pro", () => {
   assert.match(pricing, /<PricingPlans/);
-  assert.match(pricingPlans, /Proposed · not available to buy/);
-  assert.match(pricingPlans, /not live checkout prices or purchase offers/);
+  assert.match(pricingPlans, /Ready · payment gateway connection pending/);
+  assert.match(pricingPlans, /monthlyPlanEnabled/);
+  assert.match(pricingPlans, /Payment gateway connection pending/);
   assert.doesNotMatch(pricingPlans, /Account-based cloud workspace and sync/);
 });
 
@@ -73,4 +74,49 @@ test("billing status and management portal only select CORE Pro subscriptions", 
 
 test("billing portal session creation is rate limited", () => {
   assert.match(billingPortal, /consumeRateLimit\(request, "billing-portal", 5\)/);
+});
+
+
+test("Free and Pro capacity limits are explicit and Pro expands the same workspace records", () => {
+  assert.equal(WORKSPACE_CAPACITY_LIMITS.free.clients, 25);
+  assert.equal(WORKSPACE_CAPACITY_LIMITS.pro.clients, 500);
+  assert.equal(WORKSPACE_CAPACITY_LIMITS.free.activeProjects, 5);
+  assert.equal(WORKSPACE_CAPACITY_LIMITS.pro.activeProjects, 500);
+  const empty = { clients: [], leads: [], projects: [], tasks: [], savedProposals: [], expenses: [], timeEntries: [], scopeChanges: [], paymentRecords: [], digitalProducts: [] };
+  const freeAtLimit = { ...empty, clients: Array.from({ length: 25 }, (_, id) => ({ id })) };
+  const freeOverLimit = { ...empty, clients: Array.from({ length: 26 }, (_, id) => ({ id })) };
+  assert.deepEqual(findWorkspaceCapacityViolation(empty, freeOverLimit, "free"), { feature: "clients", current: 26, limit: 25 });
+  assert.equal(findWorkspaceCapacityViolation(empty, freeAtLimit, "free"), null);
+  assert.equal(findWorkspaceCapacityViolation(empty, freeOverLimit, "pro"), null);
+});
+
+test("capacity enforcement preserves existing over-limit data on downgrade without allowing further growth", () => {
+  const existing = { clients: Array.from({ length: 40 }, (_, id) => ({ id })) };
+  const unchanged = { clients: Array.from({ length: 40 }, (_, id) => ({ id })) };
+  const reduced = { clients: Array.from({ length: 35 }, (_, id) => ({ id })) };
+  const increased = { clients: Array.from({ length: 41 }, (_, id) => ({ id })) };
+  assert.equal(findWorkspaceCapacityViolation(existing, unchanged, "free"), null);
+  assert.equal(findWorkspaceCapacityViolation(existing, reduced, "free"), null);
+  assert.deepEqual(findWorkspaceCapacityViolation(existing, increased, "free"), { feature: "clients", current: 41, limit: 25 });
+});
+
+test("workspace writes enforce server-side capacity before saving", () => {
+  const workspace = readFileSync(new URL("../src/routes/api/workspace.ts", import.meta.url), "utf8");
+  assert.match(workspace, /findWorkspaceCapacityViolation\(previousData, data, workspacePlan\)/);
+  assert.match(workspace, /o\.created_by AS owner_user_id/);
+  assert.match(workspace, /workspacePlan = ownerPlan\?\.plan \|\| "free"/);
+  assert.match(workspace, /PLAN_CAPACITY_LIMIT/);
+  assert.match(workspace, /Existing records remain available/);
+});
+
+
+test("deployment marks the implemented Pro entitlement policy ready without enabling Paddle checkout", () => {
+  const deployment = readFileSync(new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
+  assert.match(deployment, /CORE_PRO_ENTITLEMENTS_READY = "true"/);
+  assert.match(checkout, /!env\.PADDLE_API_KEY/);
+  assert.match(checkout, /if \(!interval\)/);
+  assert.match(checkout, /!priceId/);
+  assert.match(checkout, /isValidPaddleDefaultPaymentLink\(/);
+  assert.match(checkout, /!isPaddleClientTokenForEnvironment\(/);
+  assert.match(status, /const paddleConfigured = Boolean/);
 });

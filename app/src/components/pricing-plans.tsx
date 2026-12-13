@@ -5,6 +5,10 @@ type PricingPlansProps = {
   registrationEnabled: boolean;
   sectionId?: string;
   compact?: boolean;
+  monthlyPlanEnabled?: boolean;
+  yearlyPlanEnabled?: boolean;
+  proMonthlyPrice?: string | null;
+  proYearlyPrice?: string | null;
 };
 
 type Region = "global" | "rwanda";
@@ -19,18 +23,18 @@ const plans = [
     rwanda: { monthly: 0, annual: 0 },
     status: "Available now",
     available: true,
-    features: ["Client and opportunity records", "Quotes and proposals", "Projects, tasks and milestones", "Pricing, time and project-cost tools", "Local export and restore"],
+    features: ["Up to 25 clients and 50 leads", "Up to 5 active projects and 100 tasks", "Up to 25 proposals", "Core daily workflow and workspace sync", "Local export and restore"],
     kind: "free",
   },
   {
     name: "Pro",
     audience: "For independent professionals",
-    description: "More room to manage a growing pipeline, understand performance and work with greater leverage.",
-    global: { monthly: 15, annual: 150 },
-    rwanda: { monthly: 12000, annual: 120000 },
-    status: "Proposed · not available to buy",
+    description: "Everything in Free, with substantially more room to manage a growing business without running into starter-plan capacity limits.",
+    global: { monthly: 0, annual: 0 },
+    rwanda: { monthly: 0, annual: 0 },
+    status: "Ready · payment gateway connection pending",
     available: false,
-    features: ["Everything in Free", "More operating capacity", "Expanded reporting", "Assisted workflows"],
+    features: ["Everything in Free", "Up to 500 clients and 2,000 leads", "Up to 500 active projects and 2,000 tasks", "Up to 2,000 proposals and scope changes", "Up to 500 expenses and 10,000 time and payment records", "Up to 500 products"],
     kind: "pro",
   },
   {
@@ -80,7 +84,7 @@ function formatPrice(value: number, region: Region) {
   return region === "rwanda" ? `RWF ${value.toLocaleString("en-US")}` : `$${value.toLocaleString("en-US")}`;
 }
 
-export function PricingPlans({ accountHref, registrationEnabled, sectionId = "pricing", compact = false }: PricingPlansProps) {
+export function PricingPlans({ accountHref, registrationEnabled, sectionId = "pricing", compact = false, monthlyPlanEnabled = false, yearlyPlanEnabled = false, proMonthlyPrice, proYearlyPrice }: PricingPlansProps) {
   const [region, setRegion] = useState<Region>("rwanda");
   const [interval, setInterval] = useState<Interval>("monthly");
 
@@ -110,34 +114,38 @@ export function PricingPlans({ accountHref, registrationEnabled, sectionId = "pr
             const amount = plan[region][interval];
             const annualEquivalent = interval === "annual" && amount > 0 ? amount / 12 : null;
             const isFeatured = plan.kind === "pro";
+            const proIntervalEnabled = interval === "monthly" ? monthlyPlanEnabled : yearlyPlanEnabled;
+            const isAvailable = plan.kind === "free" ? true : plan.kind === "pro" ? proIntervalEnabled : false;
+            const configuredProPrice = interval === "monthly" ? proMonthlyPrice : proYearlyPrice;
             return (
               <article key={plan.name} className={`flex min-w-0 flex-col rounded-2xl border bg-[var(--core-color-surface)] p-6 sm:p-7 ${isFeatured ? "border-[var(--core-color-accent)] shadow-[0_8px_28px_rgba(9,10,12,.06)]" : "border-[var(--core-color-border-default)]"}`}>
                 <div className="flex items-center justify-between gap-3">
                   <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--core-color-surface-muted)] text-[var(--core-color-text-primary)]"><PlanGlyph kind={plan.kind} /></span>
-                  {isFeatured && <span className="text-[10px] font-semibold uppercase tracking-[.12em] text-[var(--core-color-accent-hover)]">Proposed package</span>}
+                  {isFeatured && <span className="text-[10px] font-semibold uppercase tracking-[.12em] text-[var(--core-color-accent-hover)]">Recommended upgrade</span>}
                 </div>
                 <h3 className="mt-6 text-xl font-semibold tracking-[-.03em]">{plan.name}</h3>
                 <p className="mt-1 text-xs font-medium text-[var(--core-color-text-secondary)]">{plan.audience}</p>
                 <p className="mt-4 min-h-[4.5rem] text-sm leading-6 text-[var(--core-color-text-secondary)]">{plan.description}</p>
                 <div className="mt-6 border-t border-[var(--core-color-border-default)] pt-5">
-                  <p className="text-3xl font-semibold tracking-[-.05em]">{plan.kind === "business" && amount > 0 ? "From " : ""}{formatPrice(amount, region)}</p>
-                  {amount > 0 && <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{interval === "monthly" ? "per month · month-to-month" : `per year · billed upfront · ${plan.kind === "business" ? "from " : ""}${formatMonthlyEquivalent(annualEquivalent!, region)}/mo equivalent`}</p>}
-                  {amount === 0 && <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">No subscription fee</p>}
+                  <p className="text-3xl font-semibold tracking-[-.05em]">{plan.kind === "pro" ? configuredProPrice || (proIntervalEnabled ? "Price at checkout" : "Gateway pending") : plan.kind === "business" && amount > 0 ? "From " + formatPrice(amount, region) : formatPrice(amount, region)}</p>
+                  {plan.kind === "pro" && <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{proIntervalEnabled ? interval === "monthly" ? "per month · month-to-month" : "per year · billed upfront" : "Live price will appear when the payment gateway is connected."}</p>}
+                  {plan.kind !== "pro" && amount > 0 && <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{interval === "monthly" ? "per month · month-to-month" : `per year · billed upfront · ${plan.kind === "business" ? "from " : ""}${formatMonthlyEquivalent(annualEquivalent!, region)}/mo equivalent`}</p>}
+                  {plan.kind !== "pro" && amount === 0 && <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">No subscription fee</p>}
                 </div>
-                <p className={`mt-5 text-[11px] font-semibold ${plan.available ? "text-[var(--core-color-text-secondary)]" : "text-[var(--core-color-accent-hover)]"}`}>{plan.status}</p>
+                <p className={`mt-5 text-[11px] font-semibold ${isAvailable ? "text-[var(--core-color-text-secondary)]" : "text-[var(--core-color-accent-hover)]"}`}>{plan.kind === "pro" && proIntervalEnabled ? "Available now" : plan.status}</p>
                 <ul className="mt-5 flex-1 space-y-3 text-sm leading-5 text-[var(--core-color-text-secondary)]">
                   {plan.features.map((feature) => <li key={feature} className="flex gap-2.5"><svg viewBox="0 0 20 20" aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--core-color-accent-hover)]" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m4 10 4 4 8-8" strokeLinecap="round" strokeLinejoin="round" /></svg><span>{feature}</span></li>)}
                 </ul>
-                {plan.available ? (
-                  <a href={accountHref} className="core-cta-button mt-7 inline-flex min-h-11 items-center justify-center rounded-full px-5 text-sm font-semibold">{registrationEnabled ? "Start for free" : "Sign in"} <span className="ml-2">↗</span></a>
+                {isAvailable ? (
+                  <a href={accountHref} className="core-cta-button mt-7 inline-flex min-h-11 items-center justify-center rounded-full px-5 text-sm font-semibold">{plan.kind === "pro" ? "Start Pro" : registrationEnabled ? "Start for free" : "Sign in"} <span className="ml-2">↗</span></a>
                 ) : (
-                  <span className="mt-7 inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--core-color-border-default)] px-4 text-center text-xs font-semibold text-[var(--core-color-text-secondary)]">Not open for purchase</span>
+                  <span className="mt-7 inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--core-color-border-default)] px-4 text-center text-xs font-semibold text-[var(--core-color-text-secondary)]">{plan.kind === "pro" ? "Payment gateway connection pending" : "Coming later"}</span>
                 )}
               </article>
             );
           })}
         </div>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><p className="max-w-3xl text-xs leading-6 text-[var(--core-color-text-secondary)]">Pro, Enterprise and Business prices are proposed planning figures, not live checkout prices or purchase offers. Package features, limits and availability remain subject to validation and implementation. No paid subscription is available through these cards.</p><a href="/pricing#comparison" className="shrink-0 text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Compare package scope ↗</a></div>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><p className="max-w-3xl text-xs leading-6 text-[var(--core-color-text-secondary)]">Pro capacity is defined and enforced by CORE. Pro checkout and live pricing activate automatically when the payment gateway's approved live configuration is connected. Enterprise and Business remain future packages.</p><a href="/pricing#comparison" className="shrink-0 text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Compare package scope ↗</a></div>
       </div>
     </section>
   );
@@ -148,9 +156,10 @@ export function PricingComparison() {
     ["Client and opportunity records", "Available", "Included in proposal", "Planned", "Planned"],
     ["Quotes and proposals", "Available", "Included in proposal", "Planned", "Planned"],
     ["Projects, tasks and milestones", "Available", "Included in proposal", "Planned", "Planned"],
-    ["Time, pricing and project costs", "Available", "Included in proposal", "Planned", "Planned"],
-    ["Local export and restore", "Available", "Included in proposal", "Planned", "Planned"],
-    ["Expanded reporting and assisted workflows", "Not defined", "Proposed", "Planned", "Planned"],
+    ["Workspace capacity", "Starter limits", "Expanded limits", "Planned", "Planned"],
+    ["Time, pricing and project costs", "Available", "Included", "Planned", "Planned"],
+    ["Local export and restore", "Available", "Included", "Planned", "Planned"],
+    ["Advanced reporting and assisted workflows", "Not included", "Not included yet", "Planned", "Planned"],
     ["Team workspaces and administration", "Not defined", "Not defined", "Planned", "Planned"],
     ["Advanced integrations and onboarding", "Not included", "Not defined", "Not defined", "Planned"],
   ];

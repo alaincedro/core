@@ -318,8 +318,8 @@ function AccountPage() {
                   </div>
                 ) : (
                   <p className="mt-2 text-xs leading-5 text-[#62635F]">
-                    Paid checkout is awaiting merchant approval and secure provider configuration.
-                    Your current workspace remains available.
+                    CORE Pro capacity and billing logic are ready. Live checkout will open when the approved Paddle payment gateway configuration is connected.
+                    Your current workspace remains available, and existing records will not be removed if you later change plans.
                   </p>
                 )}
               </div>

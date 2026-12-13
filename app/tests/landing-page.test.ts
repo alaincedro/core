@@ -65,10 +65,12 @@ test("landing page presents all proposed packages with truthful purchase gates",
   assert.match(pricing, /name: "Pro"/);
   assert.match(pricing, /name: "Enterprise"/);
   assert.match(pricing, /name: "Business"/);
-  assert.match(pricing, /Proposed · not available to buy/);
+  assert.match(pricing, /Ready · payment gateway connection pending/);
   assert.match(pricing, /Future package · proposed/);
-  assert.match(pricing, /not live checkout prices or purchase offers/);
-  assert.match(pricing, /Not open for purchase/);
+  assert.match(pricing, /Live price will appear when the payment gateway is connected/);
+  assert.match(pricing, /monthlyPlanEnabled/);
+  assert.match(pricing, /Payment gateway connection pending/);
+  assert.match(pricing, /Coming later/);
 });
 
 test("pricing region and billing selectors cover monthly and annual pricing", () => {

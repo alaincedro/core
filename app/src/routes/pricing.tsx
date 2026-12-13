@@ -16,7 +16,7 @@ export const Route = createFileRoute("/pricing")({
 });
 
 function Pricing() {
-  const { registrationEnabled, accountHref } = usePublicSystemStatus();
+  const { registrationEnabled, accountHref, status } = usePublicSystemStatus();
 
   return (
     <main className="min-h-dvh bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]">
@@ -30,7 +30,7 @@ function Pricing() {
         </div>
       </section>
 
-      <PricingPlans accountHref={accountHref} registrationEnabled={registrationEnabled} sectionId="all-plans" />
+      <PricingPlans accountHref={accountHref} registrationEnabled={registrationEnabled} sectionId="all-plans" monthlyPlanEnabled={Boolean(status.monthlyPlanEnabled)} yearlyPlanEnabled={Boolean(status.yearlyPlanEnabled)} proMonthlyPrice={status.proMonthlyPrice} proYearlyPrice={status.proYearlyPrice} />
       <PricingComparison />
 
       <section className="px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
@@ -41,8 +41,8 @@ function Pricing() {
           </div>
           <div className="divide-y divide-[var(--core-color-border-default)] border-y border-[var(--core-color-border-default)]">
             {[
-              ["Are these prices final?", "No. Pro, Enterprise and Business amounts are proposed planning figures. They are not live checkout prices, commitments or purchase offers."],
-              ["Can I buy a paid package today?", "No. Only the Free workspace is currently available. Paid packages remain closed until capabilities, limits, billing and release requirements are approved and implemented."],
+              ["Are these prices final?", "The Pro price is taken from the live Paddle catalog when checkout is enabled. Enterprise and Business remain future packages and their displayed figures are planning estimates, not purchase offers."],
+              ["Can I buy Pro today?", "Pro's capacity rules and billing flow are implemented. Each billing interval becomes purchasable as soon as its approved live Paddle gateway configuration is connected and confirmed by CORE. Enterprise and Business remain future packages."],
               ["Why show proposed prices?", "To make the intended package structure transparent and support customer discovery. Proposed amounts may change after validation."],
               ["Can I pay quarterly?", "No. The current subscription flow is designed for monthly and annual billing only."],
               ["Does Core process payments from my customers?", "No. Core records payment information for business visibility; it is not a payment processor for your customers."],
