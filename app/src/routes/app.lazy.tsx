@@ -10,6 +10,7 @@ import { validWorkspaceData } from "@/lib/workspace-validation";
 import { BrandLogo } from "@/components/brand-logo";
 import { WorkspaceMegaMenu } from "@/components/workspace-mega-menu";
 import { WorkspaceGuideCenter } from "@/components/workspace-guide-center";
+import { WorkspaceDataManager, type ManagedRecord } from "@/components/workspace-data-manager";
 import { DataTable } from "@/components/data-table";
 import { buildWorkspaceSectionUrl, getWorkspaceSection, resolveWorkspaceSection } from "@/lib/workspace-navigation";
 import { buildMyDayActions, getMyDayQueueTarget } from "@/lib/my-day";
@@ -259,6 +260,82 @@ function Workspace() {
   });
   const [notice, setNotice] = useState("Loading your workspace…");
   const activeOrganization = organizations.find((organization) => organization.id === activeOrganizationId) ?? null;
+  const dataManagerCollections = [
+    { key: "clients", label: "Clients", description: "Customer records", items: clients as unknown as ManagedRecord[] },
+    { key: "leads", label: "Leads", description: "Sales opportunities", items: leads as unknown as ManagedRecord[] },
+    { key: "savedProposals", label: "Proposals & quotations", description: "Client documents and decisions", items: savedProposals as unknown as ManagedRecord[] },
+    { key: "projects", label: "Projects", description: "Client work and delivery records", items: projects as unknown as ManagedRecord[] },
+    { key: "tasks", label: "Tasks", description: "Assigned work and dependencies", items: tasks as unknown as ManagedRecord[] },
+    { key: "expenses", label: "Expenses", description: "Business and project costs", items: expenses as unknown as ManagedRecord[] },
+    { key: "timeEntries", label: "Time entries", description: "Tracked work sessions", items: timeEntries as unknown as ManagedRecord[] },
+    { key: "scopeChanges", label: "Scope changes", description: "Additional work and approvals", items: scopeChanges as unknown as ManagedRecord[] },
+    { key: "paymentRecords", label: "Payment records", description: "Manually recorded project payments", items: paymentRecords as unknown as ManagedRecord[] },
+    { key: "digitalProducts", label: "Digital products", description: "Storefront catalogue records", items: digitalProducts as unknown as ManagedRecord[] },
+  ];
+  async function updateManagedRecord(collection: string, record: ManagedRecord) {
+    const id = Number(record.id);
+    if (!Number.isSafeInteger(id) || id <= 0) throw new Error("This record has an invalid identifier.");
+    switch (collection) {
+      case "clients": setClients((items) => items.map((item) => item.id === id ? record as unknown as Client : item)); break;
+      case "leads": setLeads((items) => items.map((item) => item.id === id ? record as unknown as Lead : item)); break;
+      case "savedProposals": setSavedProposals((items) => items.map((item) => item.id === id ? record as unknown as SavedProposal : item)); break;
+      case "projects": setProjects((items) => items.map((item) => item.id === id ? record as unknown as Project : item)); break;
+      case "tasks": setTasks((items) => items.map((item) => item.id === id ? record as unknown as Task : item)); break;
+      case "expenses": setExpenses((items) => items.map((item) => item.id === id ? record as unknown as Expense : item)); break;
+      case "timeEntries": setTimeEntries((items) => items.map((item) => item.id === id ? record as unknown as TimeEntry : item)); break;
+      case "scopeChanges": setScopeChanges((items) => items.map((item) => item.id === id ? record as unknown as ScopeChange : item)); break;
+      case "paymentRecords": setPaymentRecords((items) => items.map((item) => item.id === id ? record as unknown as PaymentRecord : item)); break;
+      case "digitalProducts": setDigitalProducts((items) => items.map((item) => item.id === id ? record as unknown as DigitalProduct : item)); break;
+      default: throw new Error("This record collection cannot be edited here.");
+    }
+    setNotice("Record updated. Workspace sync is saving your changes.");
+  }
+  async function deleteManagedRecords(collection: string, ids: Array<string | number>) {
+    const numericIds = ids.map(Number);
+    if (!numericIds.length || numericIds.some((id) => !Number.isSafeInteger(id) || id <= 0)) throw new Error("One or more record identifiers are invalid.");
+    if (collection === "savedProposals") {
+      const response = await fetch("/api/proposals/share", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, proposalIds: numericIds }) });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Proposal share links could not be revoked. No proposal records were deleted.");
+    }
+    if (collection === "digitalProducts") {
+      const response = await fetch("/api/commerce/files", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, productIds: numericIds }) });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Product files could not be removed. No product records were deleted.");
+    }
+    const removed = new Set(numericIds);
+    switch (collection) {
+      case "clients":
+        setClients((items) => items.filter((item) => !removed.has(item.id)));
+        setLeads((items) => items.map((item) => item.clientId && removed.has(item.clientId) ? { ...item, clientId: undefined } : item));
+        setProjects((items) => items.map((item) => item.clientId && removed.has(item.clientId) ? { ...item, clientId: undefined } : item));
+        setSavedProposals((items) => items.map((item) => item.clientId && removed.has(item.clientId) ? { ...item, clientId: undefined } : item));
+        break;
+      case "leads":
+        setLeads((items) => items.filter((item) => !removed.has(item.id)));
+        setSavedProposals((items) => items.map((item) => item.leadId !== null && removed.has(item.leadId) ? { ...item, leadId: null } : item));
+        break;
+      case "savedProposals": setSavedProposals((items) => items.filter((item) => !removed.has(item.id))); break;
+      case "projects":
+        setProjects((items) => items.filter((item) => !removed.has(item.id)));
+        setTasks((items) => items.filter((item) => item.projectId === null || !removed.has(item.projectId)));
+        setTimeEntries((items) => items.filter((item) => !removed.has(item.projectId)));
+        setScopeChanges((items) => items.filter((item) => !removed.has(item.projectId)));
+        setPaymentRecords((items) => items.filter((item) => !removed.has(item.projectId)));
+        setSavedProposals((items) => items.map((item) => item.projectId && removed.has(item.projectId) ? { ...item, projectId: undefined } : item));
+        break;
+      case "tasks":
+        setTasks((items) => items.filter((item) => !removed.has(item.id)).map((item) => item.dependsOnTaskId && removed.has(item.dependsOnTaskId) ? { ...item, dependsOnTaskId: null } : item));
+        break;
+      case "expenses": setExpenses((items) => items.filter((item) => !removed.has(item.id))); break;
+      case "timeEntries": setTimeEntries((items) => items.filter((item) => !removed.has(item.id))); break;
+      case "scopeChanges": setScopeChanges((items) => items.filter((item) => !removed.has(item.id))); break;
+      case "paymentRecords": setPaymentRecords((items) => items.filter((item) => !removed.has(item.id))); break;
+      case "digitalProducts": setDigitalProducts((items) => items.filter((item) => !removed.has(item.id))); break;
+      default: throw new Error("This record collection cannot be deleted here.");
+    }
+    setNotice("Selected records removed. Related workspace references were cleaned up.");
+  }
   const quotationTotals = calculateQuotationTotals(proposal.lineItems || [], proposal.discountPercent || 0, proposal.taxPercent || 0, ["RWF", "UGX", "TZS"].includes(currency) ? 0 : 2);
   const quotationSubtotal = quotationTotals.subtotal;
   const quotationDiscountPercent = quotationTotals.discountPercent;
