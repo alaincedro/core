@@ -223,6 +223,28 @@ export async function currentUser(request: Request) {
   return user || null;
 }
 
+type AuthenticatedUser = NonNullable<Awaited<ReturnType<typeof currentUser>>>;
+type AuthenticatedHandlerArgs = { request: Request; user: AuthenticatedUser };
+
+/** Apply the shared origin and signed-in-user guards before an API handler. */
+export function withAuthenticatedUser(
+  handler: (args: AuthenticatedHandlerArgs) => Promise<Response>,
+  options: { errorMessage: string; sameOrigin?: boolean },
+) {
+  return async ({ request }: { request: Request }) => {
+    if (options.sameOrigin && !sameOrigin(request)) {
+      return json({ error: "Request origin rejected." }, 403);
+    }
+    try {
+      const user = await currentUser(request);
+      if (!user) return json({ error: "Sign in required." }, 401);
+      return await handler({ request, user });
+    } catch {
+      return json({ error: options.errorMessage }, 503);
+    }
+  };
+}
+
 export async function getOrganizationMembership(
   organizationId: string,
   userId: string,
