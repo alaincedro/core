@@ -73,7 +73,7 @@ export const Route = createFileRoute("/api/organizations")({
             })),
           });
         } catch {
-          return json({ error: "Organizations could not be loaded." }, 503);
+          return serviceUnavailable("Organizations could not be loaded.");
         }
       },
 
@@ -129,7 +129,7 @@ export const Route = createFileRoute("/api/organizations")({
             },
           }, 201);
         } catch {
-          return json({ error: "Organization could not be created." }, 503);
+          return serviceUnavailable("Organization could not be created.");
         }
       },
     },
