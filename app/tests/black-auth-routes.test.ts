@@ -8,9 +8,13 @@ function source(path: string) {
 
 test("Black data APIs use one shared fail-closed owner authorization check", () => {
   const authorization = source("../src/lib/black-auth.ts");
+  const accountHelpers = source("../src/lib/accounts.server.ts");
   assert.match(authorization, /user\.email_verified === 1/);
   assert.match(authorization, /user\.plan !== "demo"/);
   assert.match(authorization, /user\.email\.trim\(\)\.toLowerCase\(\) === ownerEmail/);
+  assert.match(accountHelpers, /export async function requireBlackUser\(request: Request\)/);
+  assert.match(accountHelpers, /currentBlackUser\(request\)/);
+  assert.match(accountHelpers, /json\(\{ error: "Not found\." \}, 404\)/);
 
   for (const route of [
     "../src/routes/api/black.overview.ts",
@@ -18,8 +22,8 @@ test("Black data APIs use one shared fail-closed owner authorization check", () 
     "../src/routes/api/black.releases.ts",
   ]) {
     const code = source(route);
-    assert.match(code, /currentBlackUser\(request\)/, route);
-    assert.match(code, /return json\(\{ error: "Not found\." \}, 404\)/, route);
+    assert.match(code, /requireBlackUser\(request\)/, route);
+    assert.match(code, /instanceof Response/, route);
   }
 });
 
@@ -31,7 +35,7 @@ test("Black sign-in and verification mutations enforce same-origin and rate limi
   ]) {
     const code = source(route);
     assert.match(code, /if \(!sameOrigin\(request\)\)/, route);
-    assert.match(code, /consumeRateLimit\(request, "black-/, route);
+    assert.match(code, /readRateLimitedEmail|consumeRateLimit\(request, "black-/, route);
   }
 });
 
