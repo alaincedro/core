@@ -2,7 +2,7 @@ import type { Generation, SubmitResult, WaitOptions } from '@higgsfield/fnf/clie
 import type { ApiJobErrorJSON } from '@higgsfield/fnf/errors'
 import type { FnfObservabilityContext, FnfObservabilityOptions } from '@higgsfield/fnf/observability'
 import { ApiJobError } from '@higgsfield/fnf/errors'
-import { createObservabilityContext, observeEvent } from '@higgsfield/fnf/observability'
+import { createObservabilityContext, generationAttributes, observeEvent } from '@higgsfield/fnf/observability'
 import { ExternalStore } from './external-store'
 
 /**
@@ -199,12 +199,3 @@ function inputAttributes(input: unknown): Record<string, string | number | boole
   }
 }
 
-function generationAttributes(g: Generation): Record<string, string | number | boolean | null> {
-  return {
-    generation_id: g.id,
-    model: g.model,
-    type: g.type,
-    status: g.status,
-    ...(g.jobSetId ? { job_set_id: g.jobSetId } : {}),
-  }
-}
