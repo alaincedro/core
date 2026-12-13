@@ -8,10 +8,10 @@
 
 ### Free
 - No subscription fee.
-- Private/local workspace.
-- Core customer, client, proposal, quotation, project, task, time and pricing workflows that are already available.
+- Core customer, client, proposal, quotation, project, task, time, pricing and other currently shipped workflows.
+- Verified account access to the private cloud workspace, including cross-device synchronization, is currently available on Free.
 - Local export and restore.
-- No promise of cross-device cloud synchronization.
+- Existing features remain available on Free until a validated, implemented and migration-safe plan boundary is approved.
 
 ### Pro
 - Paid plan definition is not yet approved for sale.
@@ -20,7 +20,7 @@
 - Subscription management through the payment provider's customer portal.
 - Access is activated or changed only after a verified provider webhook is processed.
 
-**Important:** The current workspace API permits cloud access for all verified non-demo accounts. Cloud sync is therefore not a valid Pro-exclusive benefit today. Do not advertise it as one or enable checkout until a safe entitlement model is implemented.
+**Important:** The current workspace API permits cloud access for all verified non-demo accounts. Cloud sync is therefore a current Free capability, not a Pro-exclusive benefit. Do not advertise it as one or remove it from existing Free accounts.
 
 ### Later packages
 Enterprise and Business are the two named future package previews. Do not introduce separate Studio or Team subscriptions without a deliberate product decision. Neither future package may be advertised as purchasable yet. Shared-workspace memberships exist, but package entitlements, role-specific restrictions, administration, support commitments and customer willingness to pay require further implementation and validation. Do not advertise seat counts or feature limits until the server enforces them.
@@ -103,7 +103,7 @@ The proposed commercial concept uses a simple progression. These figures are int
 
 | Package | Intended customer | International hypothesis | Rwanda hypothesis | Release status |
 |---|---|---:|---:|---|
-| Free | Individual getting started | $0 | RWF 0 | Initial offer; exact local/cloud boundary must remain explicit |
+| Free | Individual getting started | $0 | RWF 0 | Available now; includes verified cloud workspace sync and currently shipped core workflows |
 | Pro | Independent professional or owner-operator | $15/month; $150/year | RWF 12,000/month; RWF 120,000/year | Proposed; entitlement matrix and price validation required |
 | Enterprise | Small business or growing team | $39/month; $390/year | RWF 35,000/month; RWF 350,000/year | Future package; do not sell or imply fixed seat limits yet |
 | Business | Established organization | From $99/month; $990/year | From RWF 90,000/month; RWF 900,000/year | Future package; scope and support model not yet implemented |
