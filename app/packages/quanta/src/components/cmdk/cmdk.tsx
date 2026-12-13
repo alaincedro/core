@@ -1,6 +1,6 @@
 'use client'
 
-import type { ChangeEvent, ComponentProps, KeyboardEvent, ReactNode, Ref } from 'react'
+import type { ChangeEvent, ComponentProps, KeyboardEvent, ReactNode } from 'react'
 import { IconMagnifyingGlass2Outlined as SearchIcon } from '@higgsfield-ai/icons/IconMagnifyingGlass2Outlined'
 import {
   Children,
@@ -22,6 +22,7 @@ import type { InputProps } from '../input/index.ts'
 import { Input } from '../input/index.ts'
 import { Kbd } from '../kbd/index.ts'
 import { Modal } from '../modal/index.ts'
+import { mergeRefs } from '../utils/merge-refs.ts'
 import { cx } from '../utils/cx.ts'
 
 /**
@@ -85,16 +86,6 @@ export type CommandFilter = (value: string, search: string, keywords: string) =>
 const defaultFilter: CommandFilter = (value, search, keywords) => score(search, `${value} ${keywords}`.trim())
 
 /** Populate every ref in `refs` with the same node (object or callback refs). */
-function mergeRefs<T>(...refs: (Ref<T> | undefined)[]) {
-  return (node: T | null) => {
-    for (const ref of refs) {
-      if (typeof ref === 'function')
-        ref(node)
-      else if (ref)
-        (ref as { current: T | null }).current = node
-    }
-  }
-}
 
 interface ItemMeta { id: string, value: string, keywords: string, groupId: string | null, disabled: boolean }
 
