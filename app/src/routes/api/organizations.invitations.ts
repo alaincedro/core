@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, getOrganizationMembership, requireOrganizationAccess, isValidEmail, json, normalizeEmail, randomToken, readJson, sameOrigin, sendAccountEmail, sha256 } from "@/lib/accounts.server";
+import { requireSameOriginUser, db, getOrganizationMembership, requireOrganizationAccess, isValidEmail, json, normalizeEmail, randomToken, readJson, sendAccountEmail, sha256 } from "@/lib/accounts.server";
 
 type InvitationRow = {
   id: string;
@@ -36,10 +36,9 @@ export const Route = createFileRoute("/api/organizations/invitations")({
         }
       },
       POST: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+          const user = await requireSameOriginUser(request);
+          if (user instanceof Response) return user;
           const body = await readJson(request, 4_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const email = normalizeEmail(body?.email);
@@ -96,10 +95,9 @@ export const Route = createFileRoute("/api/organizations/invitations")({
         }
       },
       DELETE: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+          const user = await requireSameOriginUser(request);
+          if (user instanceof Response) return user;
           const body = await readJson(request, 2_000);
           const invitationId = typeof body?.invitationId === "string" ? body.invitationId : "";
           if (!invitationId) return json({ error: "Invitation is required." }, 400);
