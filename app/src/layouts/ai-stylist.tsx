@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import IconAccessibilityNew from '@material-symbols/svg-400/outlined/accessibility_new.svg?react'
 import IconApparel from '@material-symbols/svg-400/outlined/apparel.svg?react'
-import IconAspectRatio from '@material-symbols/svg-400/outlined/aspect_ratio.svg?react'
 import IconCheckroom from '@material-symbols/svg-400/outlined/checkroom.svg?react'
 import IconFolder from '@material-symbols/svg-400/outlined/folder.svg?react'
 import IconNewspaper from '@material-symbols/svg-400/outlined/newspaper.svg?react'
@@ -22,6 +21,7 @@ import { Loader } from '@higgsfield/quanta/loader'
 import { Select } from '@higgsfield/quanta/select'
 import { Tabs } from '@higgsfield/quanta/tabs'
 import { Typography } from '@higgsfield/quanta/typography'
+import { AspectRatioSelect } from '@/components/aspect-ratio-select'
 import { AssetLibraryModal } from '@/components/asset-library'
 import type { AssetSelection } from '@/components/asset-library'
 import { GenerationCard } from '@/components/generation-card'
@@ -181,27 +181,6 @@ function BackgroundSelect() {
 }
 
 /** Aspect-ratio picker — two-line options (3:4 Portrait / 1:1 Square / 9:16 Story). */
-function AspectRatioSelect() {
-  return (
-    <Select.Root defaultValue="3:4">
-      <Select.Trigger bare render={<SettingTrigger label="Aspect Ratio" start={<Icon size="sm" as={IconAspectRatio} />} />}>
-        <Select.Value placeholder="Select ratio" />
-      </Select.Trigger>
-      <Select.Content {...PICKER_POPUP}>
-        {RATIOS.map(ratio => (
-          <Select.Item key={ratio.value} value={ratio.value}>
-            <Select.ItemContent>
-              <Select.ItemText>{ratio.title}</Select.ItemText>
-              <Select.ItemDescription>{ratio.subtitle}</Select.ItemDescription>
-            </Select.ItemContent>
-            <Select.ItemIndicator />
-          </Select.Item>
-        ))}
-      </Select.Content>
-    </Select.Root>
-  )
-}
-
 interface StylistRailProps {
   outfit: TemplateOption
   onOutfitChange: (outfit: TemplateOption) => void
@@ -346,7 +325,7 @@ function StylistRail({ outfit, onOutfitChange, busy, onGenerate }: StylistRailPr
             Aspect ratio
           </Accordion.Trigger>
           <Accordion.Panel contentClassName="flex flex-col gap-3">
-            <AspectRatioSelect />
+            <AspectRatioSelect options={RATIOS} defaultValue="3:4" popupProps={PICKER_POPUP} start={<Icon size="sm" as={IconAspectRatio} />} />
           </Accordion.Panel>
         </Accordion.Item>
       </Accordion.Root>
