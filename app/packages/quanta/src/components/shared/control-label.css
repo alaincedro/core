@@ -1,0 +1,30 @@
+/**
+ * Shared label layout for Checkbox, Radio and Switch controls.
+ * Keep control-specific class names at call sites; only the identical layout
+ * declarations live here.
+ */
+@utility q-control-label {
+  align-items: flex-start;
+  color: var(--hf-color-text-primary);
+  cursor: pointer;
+  display: flex;
+  gap: var(--hf-space-300);
+  min-width: var(--hf-space-0);
+}
+
+@utility q-control-label-left {
+  justify-content: flex-start;
+}
+
+@utility q-control-label-right {
+  justify-content: space-between;
+}
+
+@utility q-control-label-text {
+  display: flex;
+  flex: 1 1 var(--hf-space-0);
+  flex-direction: column;
+  gap: var(--hf-space-100);
+  min-width: var(--hf-space-0);
+  overflow-wrap: anywhere;
+}
