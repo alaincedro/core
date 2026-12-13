@@ -48,7 +48,7 @@ export const Route = createFileRoute("/api/website/connect")({
               .bind(organizationId).all<SubmissionRow>(),
           ]);
           return json({ forms: forms.results || [], submissions: submissions.results || [] });
-        } catch { return json({ error: "Website connections could not be loaded." }, 503); }
+        } catch { return serviceUnavailable("Website connections could not be loaded."); }
       },
       POST: async ({ request }) => {
         if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
@@ -73,7 +73,7 @@ export const Route = createFileRoute("/api/website/connect")({
           await db().prepare("INSERT INTO website_forms (id,public_id,organization_id,name,website_domain,verification_token) VALUES (?,?,?,?,?,?)")
             .bind(id, publicId, organizationId, name, domain, token).run();
           return json({ form: { id, publicId, name, domain, verificationToken: token, verified: false } }, 201);
-        } catch { return json({ error: "The website connection could not be created." }, 503); }
+        } catch { return serviceUnavailable("The website connection could not be created."); }
       },
       PATCH: async ({ request }) => {
         if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
@@ -193,7 +193,7 @@ export const Route = createFileRoute("/api/website/connect")({
             return json({ updated: true, active: active === 1 });
           }
           return json({ error: "Choose a supported connection action." }, 400);
-        } catch { return json({ error: "The website connection could not be updated." }, 503); }
+        } catch { return serviceUnavailable("The website connection could not be updated."); }
       },
     },
   },
