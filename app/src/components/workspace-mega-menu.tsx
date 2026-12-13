@@ -6,6 +6,7 @@ type NavigationGroup = { title: string; description: string; items: NavigationIt
 const groups: NavigationGroup[] = [
   { title: "Overview", description: "Your daily command centre", items: [
     { label: "My Day", target: "Today", description: "Priorities, reminders and next actions" },
+    { label: "Management overview", target: "Overview", description: "Pipeline, delivery and financial visibility" },
     { label: "Activity", target: "History", description: "Recent workspace activity" },
   ]},
   { title: "Customers & Sales", description: "From first contact to signed work", items: [
