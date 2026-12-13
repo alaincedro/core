@@ -11,6 +11,8 @@
  * dot is drawn in the inverse `fg`.
  */
 
+@import "../shared/control-label.css";
+
 @source "./radio.tsx";
 
 /* Vertical group stack. */
@@ -188,29 +190,19 @@
 }
 
 @utility q-radio-label {
-  align-items: flex-start;
-  color: var(--hf-color-text-primary);
-  cursor: pointer;
-  display: flex;
-  gap: var(--hf-space-300);
-  min-width: var(--hf-space-0);
+  @apply q-control-label;
 }
 
 @utility q-radio-label-left {
-  justify-content: flex-start;
+  @apply q-control-label-left;
 }
 
 @utility q-radio-label-right {
-  justify-content: space-between;
+  @apply q-control-label-right;
 }
 
 @utility q-radio-label-text {
-  display: flex;
-  flex: 1 1 var(--hf-space-0);
-  flex-direction: column;
-  gap: var(--hf-space-100);
-  min-width: var(--hf-space-0);
-  overflow-wrap: anywhere;
+  @apply q-control-label-text;
 }
 
 /* Title/description colour + composite type are now applied by <Typography>
