@@ -1,4 +1,6 @@
-import type { GenerationInput } from '../types'
+import type { GenerationInput, PromptInput } from '../types'
+import type { MediaIssue } from '../groups/media'
+import { intRange, oneOf, promptMax, promptRequired } from './checks'
 import { closestRatioBySize, firstSizeMeta, lookupSize } from './dimensions'
 
 export const NanoBananaAspectRatio = {
@@ -39,4 +41,45 @@ export function resolveNanoBananaRatio(input: GenerationInput, roles: readonly s
 
 export function getNanoBananaDimensions(resolution: NanoBananaResolution, ratio: NanoBananaConcreteRatio): { width: number, height: number } {
   return lookupSize(NANO_BANANA_SIZE_MAP, resolution, ratio)
+}
+
+export type NanoBananaSettingsInput = {
+  batchSize?: number | null
+  aspectRatio?: unknown
+  resolution?: NanoBananaResolution | null
+}
+
+/** Shared validation rules for Nano Banana image generation. */
+export function validateNanoBanana(prompt: PromptInput | undefined, settings: NanoBananaSettingsInput): MediaIssue[] {
+  return [
+    ...promptRequired(prompt, 2),
+    ...promptMax(prompt, 15_000, { inclusive: true }),
+    ...intRange('batchSize', settings.batchSize, 1, 4),
+    ...oneOf('aspectRatio', settings.aspectRatio, NANO_BANANA_ASPECT_RATIO_VALUES),
+  ]
+}
+
+/** Shared credit calculation; model-specific rates remain in each job declaration. */
+export function nanoBananaCredits(
+  settings: NanoBananaSettingsInput,
+  creditsPerImage: Record<NanoBananaResolution, number>,
+): number {
+  return (settings.batchSize ?? 1) * creditsPerImage[settings.resolution ?? '1k']
+}
+
+/** Shared output dimensions and wire ratio; Pro additionally keeps its legacy input_images array. */
+export function finalizeNanoBanana(
+  wire: Record<string, unknown>,
+  input: GenerationInput,
+  includeInputImages = false,
+) {
+  const ratio = resolveNanoBananaRatio(input, ['image'], wire.aspect_ratio as NanoBananaAspectRatioValue)
+  const { width, height } = getNanoBananaDimensions((wire.resolution ?? '1k') as NanoBananaResolution, ratio)
+  return {
+    ...wire,
+    aspect_ratio: ratio,
+    width,
+    height,
+    ...(includeInputImages ? { input_images: wire.input_images ?? [] } : {}),
+  }
 }
