@@ -27,7 +27,7 @@ export const primaryLinks: MarketingLink[] = [
 export const footerLinkGroups: { title: string; links: MarketingLink[] }[] = [
   { title: "Product", links: productLinks },
   { title: "Solutions", links: solutionLinks },
-  { title: "Company", links: primaryLinks },
+  { title: "Explore", links: primaryLinks },
   { title: "Workspace", links: [{ label: "Sign in", href: "/account" }] },
 ];
 
