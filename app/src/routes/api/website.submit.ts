@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { consumeRateLimit, db, isValidEmail, json, normalizeEmail, readJson, sha256 } from "@/lib/accounts.server";
+import { consumeRateLimit, db, json, readJson, sha256 } from "@/lib/accounts.server";
+import { parseWebsiteSubmission } from "@/lib/website-submission";
 
 const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const headersFor = (origin: string) => ({
@@ -30,13 +31,13 @@ export const Route = createFileRoute("/api/website/submit")({
           if (!(await consumeRateLimit(request, "website-submission", 12))) return respond({ error: "Too many enquiries. Please try again later." }, 429);
           const body = await readJson(request, 8_000);
           const publicId = typeof body?.formId === "string" ? body.formId : "";
-          const name = typeof body?.name === "string" ? body.name.trim() : "";
-          const email = normalizeEmail(body?.email);
-          const company = typeof body?.company === "string" ? body.company.trim() : "";
-          const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
-          const message = typeof body?.message === "string" ? body.message.trim() : "";
-          const sourceUrl = typeof body?.sourceUrl === "string" ? body.sourceUrl.trim() : "";
-          const consent = body?.consent === true;
+          const parsed = parseWebsiteSubmission(
+            body,
+            idempotencyKey,
+            "Enter a name, message and valid contact details, and confirm the privacy consent.",
+          );
+          if (!parsed.ok) return respond({ error: parsed.error }, 400);
+          const { name, email, company, phone, message, sourceUrl } = parsed.value;
           const hostedForm = body?.hostedForm === true;
           const honeypot = typeof body?.website === "string" ? body.website.trim() : "";
           const idempotencyKey = request.headers.get("x-core-submission-key") || "";
