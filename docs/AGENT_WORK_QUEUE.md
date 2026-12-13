@@ -6,19 +6,22 @@
 
 ## Current engineering PRs — verified 13 December 2026
 
-- **#114** BIG C planner output and product specifications — open.
-- **#115** Lead Pipeline table and reusable data table — open.
-- **#116** Persisted Guided Setup for workspaces and Black Admin — open.
+- **#114** BIG C planner output and product specifications — closed without merging; work ported to #156.
+- **#115** Lead Pipeline table and reusable data table — open; automated CI passed; browser acceptance remains.
+- **#116** Persisted Guided Setup for workspaces and Black Admin — open; automated CI passed; configuration inventory and browser acceptance remain; production migration not applied.
 - **#117** Landing page and refresh-safe workspace navigation — merged.
-- **#118** Prevent test-only changes from triggering production deploys — open.
-- **#119** Route My Day queue shortcut to the actual top priority — open.
-- **#151** Reconcile handoff and work queue with live GitHub state — merged.
-- **#153** Remove repeated API authentication guard call-site code — merged after Core CI and public-site validation passed.
-- **#123, #124 and #150** closed without merging; do not treat them as active work.
+- **#118** Test-only deployment trigger change — closed; superseded by #155.
+- **#119** My Day queue shortcut — closed without merging; work ported to #157.
+- **#151** Handoff and work-queue reconciliation — merged.
+- **#153** Shared API authentication and organization request parsing — merged; Core CI and duplicate-code validation passed.
+- **#154** Handoff update after API deduplication — merged.
+- **#155** Exclude test-only changes from production deployment triggers — merged; Core CI and public-site validation passed; production deployment succeeded.
+- **#156** CORE product specifications and BIG C planner output — open; Core CI passed before this queue status refresh.
+- **#157** My Day highest-priority queue navigation — merged; Core CI and public-site validation passed.
+- **#152** Broad duplicate-scan exclusions — closed without merging; scanner coverage was preserved.
+- **#123, #124 and #150** closed without merging.
 
-The latest duplicate-code scan passed with zero new clones. Its 23 remaining matches (0.6%) are generated Quanta token CSS/theme outputs, distinct font-face declarations and bundled license text. Preserve them. The gate remains configured to reject every new clone.
-
-
+The duplicate-code gate remains strict: zero new clones, no broad exclusions. Its 23 baseline matches were reviewed as generated Quanta tokens/theme CSS, declarative font-face registrations and required licence text. Do not delete these or reduce scan coverage to force a zero total.
 
 ## Automatic continuation agent
 
@@ -81,6 +84,10 @@ The 10 December audit found that feature completeness was prioritized over coher
 
 | Priority | Accountable role | Next action | Acceptance evidence | Status |
 |---|---|---|---|---|
+| P0 | Product + Engineering | Build Guided Setup for Platform Setup and Personal Onboarding (`docs/product/GUIDED_SETUP_SPEC.md`) | Adaptive role-aware questions; assess existing configuration; explain recommendations and impacts; require explicit approval; enforce essential steps; save progress; isolate personal onboarding per user/organisation; record decisions; show application and human-action status; respect permissions | In progress — PR #116 open; full CI passed; configuration inventory and browser acceptance remain; production migration not applied |
+| P1 | Product Design + Frontend + Backend + QA | Build reusable information-dense workspace views (`docs/product/INFORMATION_DENSE_WORKSPACE_SPEC.md`) | Overview and data modes; searchable/filterable/sortable tables; personal/shared saved views; column and density preferences; contextual record panel; server-enforced access; bounded large-data loading; accessible mobile alternative; audited guarded bulk/inline actions | In progress — PR #115 Leads pilot open; full CI passed; browser acceptance required before expansion |
+| P1 | Product + Design + Engineering | Apply the cross-category benchmark in `docs/product/COMPETITIVE_PRODUCT_BENCHMARK.md` to the CORE experience roadmap | Curated workflow starters; role-relevant views; stronger first-value journey; safe automation foundations; preserve canonical records, permissions and trust boundaries; validate with users before expansion | Open — benchmark documented; implementation sequenced after Guided Setup foundations |
+
 | P0 | COO + ChatGPT project assistant | Maintain the in-chat BIG C operating profile, task queue, handoff and evidence-based task continuation | Each task has a clear owner, acceptance criteria, branch/PR, tests and truthful release status; no work claimed outside the active conversation | Active — external runner and scheduled coordinator removed on 13 Dec 2026; MAIL C and planning/policy capabilities retained |
 | P0 | COO | Maintain one roadmap, dependencies, task owners and decision register | Every major task has one owner, due date/timebox, dependency, acceptance test and status | Active — initial integration complete |
 | P0 | Design Director + Product Strategy | Run product-direction challenge; compare current product with at least four alternatives, including a new category | Evidence-graded decision memo; current idea can be rejected | Open — new mandate |
