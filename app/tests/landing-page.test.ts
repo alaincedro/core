@@ -6,6 +6,7 @@ const landing = readFileSync(new URL("../src/routes/index.tsx", import.meta.url)
 const header = readFileSync(new URL("../src/components/marketing-header.tsx", import.meta.url), "utf8");
 const pricing = readFileSync(new URL("../src/components/pricing-plans.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+const sitemap = readFileSync(new URL("../src/routes/sitemap[.]xml.ts", import.meta.url), "utf8");
 
 function luminance(hex: string) {
   const channels = [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255);
@@ -91,7 +92,7 @@ test("landing page refresh does not animate or reset the browser's restored scro
 
 test("desktop mega menus expose the shared product and solutions destinations", () => {
   assert.match(header, /aria-label="Main navigation"/);
-  assert.match(header, /aria-controls=\{\`core-\$\{menu\}-menu\`\}/);
+  assert.match(header, /aria-controls=\{\`core-\$\{menu\}-menu\`\}/);\n  assert.match(header, /aria-current=\{\(menu === "product" \? productActive : solutionsActive\) \? "page" : undefined\}/);\n  assert.match(header, /registrationEnabled \? "Create workspace" : "Open CORE"/);
   assert.match(header, /productLinks/);
   assert.match(header, /solutionLinks/);
   assert.match(header, /href: "\/product\/enquiries"/);
@@ -140,4 +141,15 @@ test("every product and solution mega-menu destination has its own route page", 
     "/solutions/creative-studios",
     "/solutions/service-teams",
   ]) assert.ok(header.includes(`href: "${href}"`));
+});
+
+test("every standalone menu page is discoverable in the public sitemap", () => {
+  for (const href of [
+    "/product/enquiries",
+    "/product/workflow",
+    "/product/visibility",
+    "/solutions/creative-professionals",
+    "/solutions/creative-studios",
+    "/solutions/service-teams",
+  ]) assert.ok(sitemap.includes(`${origin}${href}`) || sitemap.includes(`${origin}${href}`));
 });
