@@ -24,7 +24,7 @@ Migration 0022 adds:
 - Individual payment attempts linked to an order.
 - Idempotency records for provider webhook events.
 
-Provider secrets and webhook hashes must be encrypted before persistence using an application-held encryption key. Never log or return them. The schema intentionally stores no cardholder data.
+Provider secrets and webhook hashes are encrypted before persistence by `customer-payment-secrets.server.ts` using AES-256-GCM. Each ciphertext is authenticated to its organization ID and credential purpose, uses a fresh 96-bit IV, and fails closed on malformed keys or tampering. The 32-byte key is supplied only through the Worker secret `PAYMENT_CREDENTIALS_ENCRYPTION_KEY` (base64-encoded); it must never be committed, stored in D1, or sent to a browser. The code does not configure that secret or activate provider connections. Never log or return decrypted credentials. The schema intentionally stores no cardholder data.
 
 ## Required next implementation steps
 
