@@ -34,6 +34,7 @@ export {
   ConfirmationRejectedError,
   errorFromJSON,
   errorFromResponse,
+  toApiJobErrorJSON,
   GraceDailyLimitError,
   IpCheckRateLimitError,
   IpDetectedError,
