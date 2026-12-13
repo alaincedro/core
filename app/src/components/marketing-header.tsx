@@ -78,10 +78,15 @@ export function MarketingHeader({ activePath }: MarketingHeaderProps) {
           <button type="button" className="grid h-10 w-10 place-items-center rounded-full border border-[var(--core-color-border-default)] text-lg lg:hidden" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? "×" : "☰"}</button>
         </div>
       </div>
-      {activeMenu && (
-        <div id={`core-${activeMenu}-menu`} className="absolute inset-x-0 top-full hidden border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] shadow-xl lg:block">
+      {(["product", "solutions"] as const).map((menu) => (
+        <div
+          key={menu}
+          id={`core-${menu}-menu`}
+          hidden={activeMenu !== menu}
+          className="absolute inset-x-0 top-full border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] shadow-xl"
+        >
           <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-10 py-8">
-            {(activeMenu === "product" ? productLinks : solutionLinks).map((item) => (
+            {(menu === "product" ? productLinks : solutionLinks).map((item) => (
               <a key={item.title} href={item.href} onClick={closeMenus} className="rounded-2xl p-4 transition hover:bg-[var(--core-color-canvas)]">
                 <span className="block text-sm font-semibold text-[var(--core-color-text-primary)]">{item.title} <span aria-hidden="true">↗</span></span>
                 <span className="mt-1 block text-sm leading-6 text-[var(--core-color-text-secondary)]">{item.description}</span>
@@ -89,7 +94,7 @@ export function MarketingHeader({ activePath }: MarketingHeaderProps) {
             ))}
           </div>
         </div>
-      )}
+      ))}
       {mobileOpen && (
         <nav aria-label="Mobile main navigation" className="border-t border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-5 py-4 lg:hidden">
           <div className="mx-auto grid max-w-7xl gap-1">
