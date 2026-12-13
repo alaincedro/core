@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createRef, useState } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { IconFolder1Outlined as FolderIcon } from '@higgsfield-ai/icons/IconFolder1Outlined'
 import { describe, expect, it, vi } from 'vitest'
 import { NotFound } from '../not-found/index.ts'
@@ -41,6 +42,16 @@ function Basic() {
   )
 }
 
+
+
+function renderSelectedDropdown(onSelected: ComponentProps<typeof Dropdown.Root>['onSelected'], children: ReactNode) {
+  return render(
+    <Dropdown.Root defaultOpen onSelected={onSelected}>
+      <Dropdown.Trigger>Open</Dropdown.Trigger>
+      <Dropdown.Content>{children}</Dropdown.Content>
+    </Dropdown.Root>,
+  )
+}
 
 function renderHoverDropdown(openOnHover = false) {
   return render(
@@ -388,15 +399,10 @@ describe('Dropdown Root selection state', () => {
   it('fires onSelected with the next array on change (subscription)', async () => {
     const user = userEvent.setup()
     const onSelected = vi.fn()
-    render(
-      <Dropdown.Root defaultOpen onSelected={onSelected}>
-        <Dropdown.Trigger>Open</Dropdown.Trigger>
-        <Dropdown.Content>
-          <Row value="a" title="Alpha" selectable />
-          <Row value="b" title="Beta" selectable />
-        </Dropdown.Content>
-      </Dropdown.Root>,
-    )
+    renderSelectedDropdown(onSelected, <>
+      <Row value="a" title="Alpha" selectable />
+      <Row value="b" title="Beta" selectable />
+    </>)
     await user.click(screen.getByRole('menuitemcheckbox', { name: /Alpha/ }))
     expect(onSelected).toHaveBeenLastCalledWith(['a'])
     await user.click(screen.getByRole('menuitemcheckbox', { name: /Beta/ }))
@@ -423,14 +429,7 @@ describe('Dropdown Root selection state', () => {
   it('per-item checked overrides Root state', async () => {
     const user = userEvent.setup()
     const onSelected = vi.fn()
-    render(
-      <Dropdown.Root defaultOpen onSelected={onSelected}>
-        <Dropdown.Trigger>Open</Dropdown.Trigger>
-        <Dropdown.Content>
-          <Row value="a" title="Manual" selectable checked onCheckedChange={() => {}} />
-        </Dropdown.Content>
-      </Dropdown.Root>,
-    )
+    renderSelectedDropdown(onSelected, <Row value="a" title="Manual" selectable checked onCheckedChange={() => {}} />)
     const item = screen.getByRole('menuitemcheckbox', { name: /Manual/ })
     expect(item).toHaveAttribute('aria-checked', 'true')
     await user.click(item)
