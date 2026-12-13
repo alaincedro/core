@@ -17,7 +17,7 @@
 - **#154** Handoff update after API deduplication — merged.
 - **#155** Exclude test-only changes from production deployment triggers — merged; Core CI and public-site validation passed; production deployment succeeded.
 - **#156** CORE product specifications and BIG C planner output — open; Core CI passed before this queue status refresh.
-- **#157** My Day highest-priority queue navigation — open; Core CI and public-site validation running.
+- **#157** My Day highest-priority queue navigation — merged; Core CI and public-site validation passed.
 - **#152** Broad duplicate-scan exclusions — closed without merging; scanner coverage was preserved.
 - **#123, #124 and #150** closed without merging.
 
