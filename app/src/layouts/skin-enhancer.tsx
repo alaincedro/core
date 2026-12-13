@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import IconAddOutlined from '@material-symbols/svg-400/outlined/add.svg?react'
 import IconCloudUploadOutlined from '@material-symbols/svg-400/outlined/cloud_upload.svg?react'
 import IconCompareOutlined from '@material-symbols/svg-400/outlined/compare.svg?react'
@@ -23,6 +23,7 @@ import { GenerationCard } from '@/components/generation-card'
 import { GenerationDetailModal } from '@/components/generation-detail'
 import { HistoryGrid } from '@/components/history-grid'
 import { HowItWorksGrid, type HowItWorksStep } from '@/components/how-it-works'
+import { useStageTimer } from '@/hooks/use-stage-timer'
 import { SettingTrigger } from '@/components/setting-trigger'
 
 /**
@@ -140,13 +141,7 @@ function EnhanceButton({ busy, onClick }: { busy?: boolean, onClick?: () => void
 function EnhancerCard() {
   // The portrait picked from the shared AssetLibraryModal.
   const [image, setImage] = useState<AssetSelection | null>(null)
-  const [stage, setStage] = useState<Stage>('idle')
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(() => () => {
-    if (timerRef.current != null)
-      clearTimeout(timerRef.current)
-  }, [])
+  const { stage, setStage, scheduleStage } = useStageTimer<Stage>('idle')
 
   const handleUpload = (item: AssetSelection) => {
     setImage(item)
@@ -154,15 +149,10 @@ function EnhancerCard() {
   }
 
   const handleEnhance = () => {
-    if (timerRef.current != null)
-      clearTimeout(timerRef.current)
-    setStage('generating')
-    timerRef.current = setTimeout(() => setStage('result'), 2200)
+    scheduleStage('generating', 'result', 2200)
   }
 
   const handleReset = () => {
-    if (timerRef.current != null)
-      clearTimeout(timerRef.current)
     setImage(null)
     setStage('idle')
   }
