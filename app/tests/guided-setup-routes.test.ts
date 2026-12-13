@@ -126,3 +126,10 @@ test("Guided Setup eyebrow uses the darker accessible accent on white", () => {
   assert.ok(component.includes("text-[#047857]"));
   assert.ok(!component.includes("text-[#059669]"));
 });
+
+test("Guided Setup progress starts at step one for visual and assistive-technology users", () => {
+  const component = source("../src/components/guided-setup-panel.tsx");
+  assert.match(component, /aria-valuenow=\{complete \? questions\.length \+ 1 : isReview \? questions\.length : progress\.step \+ 1\}/);
+  assert.match(component, /isReview \? questions\.length : progress\.step \+ 1/);
+  assert.match(component, /aria-valuetext=\{complete \? "Review complete" : isReview \? "Recommendations review" : `Step \$\{progress\.step \+ 1\} of \$\{questions\.length\}`\}/);
+});
