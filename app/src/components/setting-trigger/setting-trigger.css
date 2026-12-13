@@ -23,19 +23,6 @@
   text-align: start;
   cursor: pointer;
   outline: none;
-  transition-property: background-color, background-image, border-color, box-shadow;
-
-  &:hover {
-    background-image: linear-gradient(var(--hf-color-overlay-hover), var(--hf-color-overlay-hover));
-  }
-
-  @apply q-focus-ring;
-
-  &:disabled,
-  &[data-disabled] {
-    pointer-events: none;
-    opacity: var(--hf-opacity-disabled);
-  }
 }
 
 /* Leading slot — 20px glyph box, secondary tone (mirrors q-field-affix). */
