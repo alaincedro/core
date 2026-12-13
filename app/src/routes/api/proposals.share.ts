@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   consumeRateLimit,
   currentUser,
+  withSameOriginUser,
   requireOrganizationAccess,
   db,
   json,
@@ -222,23 +223,22 @@ export const Route = createFileRoute("/api/proposals/share")({
         }
       },
       DELETE: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
-          const body = await readJson(request, 4_000);
-          const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
-          const proposalId = Number(body?.proposalId);
-          if (!organizationId || !Number.isSafeInteger(proposalId) || proposalId <= 0) return json({ error: "Choose a valid proposal and workspace." }, 400);
-          const database = db();
-          const membership = await database.prepare(
-            "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
-          ).bind(organizationId, user.id).first<{ role: string }>();
-          if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
-          await database.prepare(
-            "UPDATE shared_proposals SET revoked_at=datetime('now') WHERE organization_id=? AND proposal_id=? AND response_status IS NULL AND revoked_at IS NULL",
-          ).bind(organizationId, proposalId).run();
-          return json({ ok: true });
+          return await withSameOriginUser(request, async (user) => {
+            const body = await readJson(request, 4_000);
+            const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
+            const proposalId = Number(body?.proposalId);
+            if (!organizationId || !Number.isSafeInteger(proposalId) || proposalId <= 0) return json({ error: "Choose a valid proposal and workspace." }, 400);
+            const database = db();
+            const membership = await database.prepare(
+              "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
+            ).bind(organizationId, user.id).first<{ role: string }>();
+            if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
+            await database.prepare(
+              "UPDATE shared_proposals SET revoked_at=datetime('now') WHERE organization_id=? AND proposal_id=? AND response_status IS NULL AND revoked_at IS NULL",
+            ).bind(organizationId, proposalId).run();
+            return json({ ok: true });
+          });
         } catch {
           return json({ error: "The proposal link could not be revoked." }, 503);
         }
