@@ -39,7 +39,7 @@ test("Core landing page provides responsive product discovery and clear capabili
 });
 
 test("landing page accent text meets WCAG AA contrast on light and dark surfaces", () => {
-  assert.ok(styles.includes("--core-color-accent-hover: #047857"));
+  assert.ok(styles.includes("--core-color-accent-hover: var(--core-emerald-hover)"));
   assert.ok(contrast("047857", "FFFFFF") >= 4.5);
   assert.ok(contrast("047857", "E6F4EF") >= 4.5);
   assert.ok(contrast("059669", "090A0C") >= 4.5);
