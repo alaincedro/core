@@ -30,7 +30,6 @@ function escapeHtml(value: string) {
   );
 }
 
-// @ts-expect-error New file route is registered in routeTree.gen.ts during the build.
 export const Route = createFileRoute("/api/proposals/share")({
   server: {
     handlers: {
