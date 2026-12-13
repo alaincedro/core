@@ -199,3 +199,10 @@ The active direction is now documented in `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIV
 | Priority | Owner | Work | Acceptance | Status |
 |---|---|---|---|---|
 | P0 | Product + CTO + QA/Security | Define and implement a real Free/Pro entitlement boundary before selling Pro | A documented capability/limit matrix; server-side enforcement on every relevant API; safe handling of existing free-account data; customer-visible upgrade/downgrade/export behavior; regression tests | Open — current workspace API permits cloud access to all verified non-demo accounts; checkout now has an explicit entitlement-readiness gate |
+
+
+## Strategic market intelligence — CORE-STRATEGY-COMPETITOR-INTELLIGENCE-001
+
+| Priority | Owner | Work | Acceptance | Status |
+|---|---|---|---|---|
+| High (non-blocking) | Product Strategy + Market Research | Research established competitors whose products overlap with CORE's client-to-project-to-cash business operations workflow; prioritize commercially scaled companies and verify scale claims | Source-backed competitor profiles; workflow, UX, pricing, packaging, integrations, trust and customer-evidence comparison; CORE gap analysis; ranked Build / Adapt / Integrate / Defer / Avoid decisions; dated source register | Queued — intentionally does not block current engineering, release acceptance or customer validation. Research brief: `docs/research/COMPETITOR_INTELLIGENCE_BRIEF.md`; Black Admin roadmap entry is included in PR #169. |

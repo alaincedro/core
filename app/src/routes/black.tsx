@@ -85,6 +85,7 @@ const capabilities = [
 ] as const;
 
 const roadmap = [
+  { phase: "Strategic market intelligence", status: "Queued · non-blocking", tasks: ["Benchmark established, commercially scaled competitors across client acquisition, proposals, project delivery, team operations and business visibility", "Compare product journeys, onboarding, information architecture, integrations, pricing, packaging, trust and customer experience", "Turn evidence into a ranked build / adapt / avoid decision brief; validate priorities with real users"] },
   { phase: "Foundation and usability", status: "In progress", tasks: ["Complete connected service and commerce workflows", "Validate core tasks with first-time users", "Unify navigation, search, empty states and contextual actions"] },
   { phase: "Customer intake and integrations", status: "In progress", tasks: ["Complete Website Connect release acceptance", "Test WordPress adapter on a real supported installation", "Add CMS and webhook adapters using the shared submission model"] },
   { phase: "Commercial operations", status: "Planned", tasks: ["Provision private-file R2 storage and verify private upload/download", "Complete approved checkout, signed webhooks, refunds and reconciliation", "Add revocable digital fulfilment entitlements"] },
