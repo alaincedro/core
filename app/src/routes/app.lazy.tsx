@@ -1,5 +1,5 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { CURRENCIES, type Currency } from "@/lib/currencies";
 import {
   calculatePricing,
@@ -10,7 +10,7 @@ import { validWorkspaceData } from "@/lib/workspace-validation";
 import { BrandLogo } from "@/components/brand-logo";
 import { WorkspaceMegaMenu } from "@/components/workspace-mega-menu";
 import { WorkspaceGuideCenter } from "@/components/workspace-guide-center";
-import { WorkspaceDataManager, type ManagedRecord } from "@/components/workspace-data-manager";
+import type { ManagedRecord } from "@/components/workspace-data-manager";
 import { DataTable } from "@/components/data-table";
 import { buildWorkspaceSectionUrl, getWorkspaceSection, resolveWorkspaceSection } from "@/lib/workspace-navigation";
 import { buildMyDayActions, getMyDayQueueTarget } from "@/lib/my-day";
@@ -19,6 +19,8 @@ import { calculateQuotationTotals } from "@/lib/quotations";
 import { buildQuotationInvoiceHtml } from "@/lib/quotation-invoice";
 
 export const Route = createLazyFileRoute("/app")({ component: Workspace });
+
+const LazyWorkspaceDataManager = lazy(() => import("@/components/workspace-data-manager").then((module) => ({ default: module.WorkspaceDataManager })));
 
 
 type WorkspaceIconName = "home" | "clients" | "projects" | "tasks" | "money" | "documents" | "more" | "commerce";
@@ -2744,7 +2746,7 @@ function Workspace() {
               <WorkspaceGuideCenter organizationId={activeOrganizationId} canSetup={Boolean(account && account.plan !== "demo")} onNavigate={(target) => setSection(target)} />
             )}
             {section === "Data Management" && (
-              <WorkspaceDataManager collections={dataManagerCollections} onUpdate={updateManagedRecord} onDelete={deleteManagedRecords} />
+              <Suspense fallback={<div className="rounded-xl border border-[#E2E1DC] bg-white p-5 text-sm text-[#68736B]">Loading data management tools…</div>}><LazyWorkspaceDataManager collections={dataManagerCollections} onUpdate={updateManagedRecord} onDelete={deleteManagedRecords} /></Suspense>
             )}
 
             {section === "Website Connect" && (
