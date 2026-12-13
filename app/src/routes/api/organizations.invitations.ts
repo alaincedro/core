@@ -23,9 +23,7 @@ export const Route = createFileRoute("/api/organizations/invitations")({
           if (!user) return json({ error: "Sign in required." }, 401);
           const organizationId = new URL(request.url).searchParams.get("organizationId");
           if (!organizationId) return json({ error: "Organization is required." }, 400);
-          const membership = await db().prepare(
-            "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
-          ).bind(organizationId, user.id).first<MembershipRow>();
+          const membership = await getOrganizationMembership(organizationId, user.id);
           if (!membership || !["owner", "admin"].includes(membership.role)) {
             return json({ error: "Only organization owners and admins can manage invitations." }, 403);
           }
@@ -111,9 +109,7 @@ export const Route = createFileRoute("/api/organizations/invitations")({
             "SELECT organization_id FROM organization_invitations WHERE id=? AND accepted_at IS NULL AND revoked_at IS NULL",
           ).bind(invitationId).first<{ organization_id: string }>();
           if (!invitation) return json({ error: "Pending invitation not found." }, 404);
-          const membership = await db().prepare(
-            "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
-          ).bind(invitation.organization_id, user.id).first<MembershipRow>();
+          const membership = await getOrganizationMembership(invitation.organization_id, user.id);
           if (!membership || !["owner", "admin"].includes(membership.role)) {
             return json({ error: "Only organization owners and admins can revoke invitations." }, 403);
           }
