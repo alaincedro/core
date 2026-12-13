@@ -1,9 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import { MarketingFooter } from "@/components/marketing-footer";
 import { MarketingHeader } from "@/components/marketing-header";
-
-type PublicStatus = { accountRegistrationEnabled?: boolean };
 
 export const Route = createFileRoute("/solutions")({
   head: () => ({
@@ -38,13 +35,7 @@ const useCases = [
 ];
 
 function Solutions() {
-  const [registrationEnabled, setRegistrationEnabled] = useState(false);
-  useEffect(() => {
-    let active = true;
-    fetch("/api/system/status", { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Account status unavailable");
-        return (await response.json()) as PublicStatus;
+  return (await response.json()) as PublicStatus;
       })
       .then((value) => { if (active) setRegistrationEnabled(Boolean(value.accountRegistrationEnabled)); })
       .catch(() => { if (active) setRegistrationEnabled(false); });
@@ -107,7 +98,7 @@ function Solutions() {
           </div>
           <div className="flex flex-wrap gap-3">
             <a href="/pricing" className="inline-flex min-h-11 items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-5 text-sm font-semibold hover:border-[var(--core-color-accent)]">View plans</a>
-            <a href="/account?mode=register" className="core-cta-button inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold">Create workspace <span className="ml-2">↗</span></a>
+            <a href="/account" className="core-cta-button inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold">Open CORE <span className="ml-2">↗</span></a>
           </div>
         </div>
       </section>
