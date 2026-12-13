@@ -16,7 +16,7 @@ export const Route = createFileRoute("/pricing")({
 });
 
 function Pricing() {
-  const { registrationEnabled, accountHref } = usePublicSystemStatus();
+  const { registrationEnabled, accountHref, status } = usePublicSystemStatus();
 
   return (
     <main className="min-h-dvh bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]">
@@ -30,7 +30,7 @@ function Pricing() {
         </div>
       </section>
 
-      <PricingPlans accountHref={accountHref} registrationEnabled={registrationEnabled} sectionId="all-plans" />
+      <PricingPlans accountHref={accountHref} registrationEnabled={registrationEnabled} sectionId="all-plans" monthlyPlanEnabled={Boolean(status.monthlyPlanEnabled)} yearlyPlanEnabled={Boolean(status.yearlyPlanEnabled)} proMonthlyPrice={status.proMonthlyPrice} proYearlyPrice={status.proYearlyPrice} />
       <PricingComparison />
 
       <section className="px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
