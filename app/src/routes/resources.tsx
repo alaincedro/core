@@ -1,9 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { usePublicSystemStatus } from "@/hooks/use-public-system-status";
 import { MarketingFooter } from "@/components/marketing-footer";
 import { MarketingHeader } from "@/components/marketing-header";
-
-type PublicStatus = { accountRegistrationEnabled?: boolean };
 
 export const Route = createFileRoute("/resources")({
   head: () => ({
@@ -65,20 +63,7 @@ const guides = [
 ];
 
 function Resources() {
-  const [registrationEnabled, setRegistrationEnabled] = useState(false);
-  useEffect(() => {
-    let active = true;
-    fetch("/api/system/status", { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Account status unavailable");
-        return (await response.json()) as PublicStatus;
-      })
-      .then((value) => { if (active) setRegistrationEnabled(Boolean(value.accountRegistrationEnabled)); })
-      .catch(() => { if (active) setRegistrationEnabled(false); });
-    return () => { active = false; };
-  }, []);
-  const accountHref = registrationEnabled ? "/account?mode=register" : "/account";
-  const accountLabel = registrationEnabled ? "Create workspace" : "Open CORE";
+  const { registrationEnabled, accountHref } = usePublicSystemStatus();
   return (
     <main className="min-h-dvh bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]">
       <MarketingHeader activePath="/resources" />
@@ -134,7 +119,7 @@ function Resources() {
             <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Make the next step clear.</h2>
             <p className="mt-5 max-w-xl text-sm leading-7 text-white/70">Bring enquiries, agreements, delivery and project money into one connected workspace.</p>
           </div>
-          <a href="/account?mode=register" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-white px-7 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:bg-[#F0F0EC]">Create your workspace <span className="ml-2">↗</span></a>
+          <a href={accountHref} className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-white px-7 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:bg-[#F0F0EC]">{registrationEnabled ? "Create your workspace" : "Sign in to CORE"} <span className="ml-2">↗</span></a>
         </div>
       </section>
 
