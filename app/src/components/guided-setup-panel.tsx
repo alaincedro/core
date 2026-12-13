@@ -394,10 +394,10 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
             aria-label={scope === "platform" ? "Platform setup progress" : "Personal onboarding progress"}
             aria-valuemin={0}
             aria-valuemax={questions.length + 1}
-            aria-valuenow={complete ? questions.length + 1 : Math.min(progress.step, questions.length)}
+            aria-valuenow={complete ? questions.length + 1 : isReview ? questions.length : progress.step + 1}
             aria-valuetext={complete ? "Review complete" : isReview ? "Recommendations review" : `Step ${progress.step + 1} of ${questions.length}`}
           >
-            <div className="h-full rounded-full bg-[#059669] transition-all" style={{ width: `${complete ? 100 : Math.round((Math.min(progress.step, questions.length) / (questions.length + 1)) * 100)}%` }} />
+            <div className="h-full rounded-full bg-[#059669] transition-all" style={{ width: `${complete ? 100 : Math.round(((isReview ? questions.length : progress.step + 1) / (questions.length + 1)) * 100)}%` }} />
           </div>
 
           {!isReview && currentQuestion && (
