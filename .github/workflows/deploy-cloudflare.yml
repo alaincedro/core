@@ -7,6 +7,7 @@ on:
     paths:
       - "app/**"
       - ".github/workflows/deploy-cloudflare.yml"
+      - "!app/tests/**"
 
 permissions:
   contents: read
