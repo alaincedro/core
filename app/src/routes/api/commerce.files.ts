@@ -45,7 +45,7 @@ export const Route = createFileRoute("/api/commerce/files")({
           ).bind(organizationId, productId).first<ProductFileRow>();
           if (!row) return json({ error: "No file is attached to this product." }, 404);
           const bucket = bindings().STORAGE;
-          if (!bucket) return json({ error: "Private file storage is not configured." }, 503);
+          if (!bucket) return serviceUnavailable("Private file storage is not configured.");
           const object = await bucket.get(row.object_key);
           if (!object) return json({ error: "The stored product file is unavailable." }, 404);
           const safeName = row.file_name.replace(/[\r\n"]/g, "_");
@@ -59,7 +59,7 @@ export const Route = createFileRoute("/api/commerce/files")({
             },
           });
         } catch {
-          return json({ error: "The product file could not be retrieved." }, 503);
+          return serviceUnavailable("The product file could not be retrieved.");
         }
       },
       POST: async ({ request }) => {
@@ -103,7 +103,7 @@ export const Route = createFileRoute("/api/commerce/files")({
           );
           if (!productExists) return json({ error: "This product does not exist in the selected workspace." }, 404);
           const bucket = bindings().STORAGE;
-          if (!bucket) return json({ error: "Private file storage is not configured." }, 503);
+          if (!bucket) return serviceUnavailable("Private file storage is not configured.");
 
           const previous = await db().prepare(
             "SELECT object_key FROM commerce_product_files WHERE organization_id=? AND product_id=?",
@@ -142,7 +142,7 @@ export const Route = createFileRoute("/api/commerce/files")({
           if (previous?.object_key) await bucket.delete(previous.object_key);
           return json({ file: { name: fileName, contentType, sizeBytes: contentLength } });
         } catch {
-          return json({ error: "The product file could not be uploaded." }, 503);
+          return serviceUnavailable("The product file could not be uploaded.");
         }
       },
     },
