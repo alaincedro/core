@@ -1,14 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, json, readJson, sameOrigin, sha256 } from "@/lib/accounts.server";
+import { requireSameOriginUser, db, json, readJson, sha256 } from "@/lib/accounts.server";
 
 export const Route = createFileRoute("/api/organizations/invitations/accept")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+          const user = await requireSameOriginUser(request);
+          if (user instanceof Response) return user;
           if (!user.email_verified) {
             return json({ error: "Verify your email address before accepting an organization invitation." }, 403);
           }
