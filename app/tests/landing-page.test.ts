@@ -33,7 +33,7 @@ test("Core landing page explains its value in concrete customer language", () =>
 test("Core landing page provides responsive product discovery and clear capability boundaries", () => {
   assert.match(header, /aria-label="Main navigation"/);
   assert.match(header, /aria-label="Mobile main navigation"/);
-  assert.match(landing, /href="\/resources"/);
+  assert.match(header, /href: "\/resources"/);
   assert.match(landing, /Does Core process card payments\?/);
   assert.match(landing, /They do not certify a tax invoice/);
 });
@@ -94,8 +94,8 @@ test("desktop mega menus expose the shared product and solutions destinations", 
   assert.match(header, /aria-controls=\{\`core-\$\{menu\}-menu\`\}/);
   assert.match(header, /productLinks/);
   assert.match(header, /solutionLinks/);
-  assert.match(header, /href: "\/product#enquiries"/);
-  assert.match(header, /href: "\/solutions#creative-professionals"/);
+  assert.match(header, /href: "\/product\/enquiries"/);
+  assert.match(header, /href: "\/solutions\/creative-professionals"/);
   assert.match(header, /onKeyDown=\{\(event\) => \{ if \(event\.key === "Escape"\) closeMenus\(\); \}\}/);
   assert.match(header, /onMouseEnter=\{\(\) => setActiveMenu\(menu\)\}/);
 });
