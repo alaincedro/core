@@ -201,6 +201,7 @@ function Workspace() {
   const [newOrganization, setNewOrganization] = useState({ name: "", type: "business", industry: "" });
   const [invitations, setInvitations] = useState<OrganizationInvitation[]>([]);
   const [members, setMembers] = useState<OrganizationMember[]>([]);
+  const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
   const [memberError, setMemberError] = useState("");
   const [memberBusyId, setMemberBusyId] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
@@ -493,6 +494,23 @@ function Workspace() {
       if (!response.ok) throw new Error(payload.error || "Member could not be removed.");
       setMembers((current) => current.filter((item) => item.userId !== member.userId));
     } catch (error) { setMemberError(error instanceof Error ? error.message : "Member could not be removed."); }
+    finally { setMemberBusyId(""); }
+  }
+
+  async function bulkRemoveOrganizationMembers() {
+    const eligible = members.filter((member) => member.role !== "owner" && (activeOrganization?.role === "owner" || member.role === "member"));
+    const ids = selectedMemberIds.filter((id) => eligible.some((member) => member.userId === id));
+    if (!activeOrganizationId || !ids.length || !confirm(`Remove ${ids.length} selected team member(s)? They will lose access to this organization and its workspace. Their user accounts and memberships in other organizations will remain.`)) return;
+    setMemberError(""); setMemberBusyId("__bulk__");
+    try {
+      const response = await fetch("/api/organizations/members", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, userIds: ids }) });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Selected members could not be removed.");
+      const removed = new Set(ids);
+      setMembers((current) => current.filter((member) => !removed.has(member.userId)));
+      setSelectedMemberIds([]);
+      setNotice(`${payload.removed || ids.length} team member(s) removed from this organization.`);
+    } catch (error) { setMemberError(error instanceof Error ? error.message : "Selected members could not be removed."); }
     finally { setMemberBusyId(""); }
   }
 
@@ -2155,10 +2173,11 @@ function Workspace() {
                     <h3 className="text-sm font-semibold">Team access</h3>
                     <p className="mt-1 text-xs leading-5 text-[#65758B]">Members and their access to this organization.</p>
                     {memberError && <p role="alert" className="mt-3 text-xs text-[#B54747]">{memberError}</p>}
+                    {["owner", "admin"].includes(activeOrganization.role) && <div className="mt-4 flex flex-wrap items-center gap-2"><button type="button" onClick={() => { const eligible = members.filter((member) => member.role !== "owner" && (activeOrganization.role === "owner" || member.role === "member")); setSelectedMemberIds(selectedMemberIds.length === eligible.length ? [] : eligible.map((member) => member.userId)); }} disabled={!members.some((member) => member.role !== "owner" && (activeOrganization.role === "owner" || member.role === "member"))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Select all eligible</button><span className="text-xs text-[#65758B]">{selectedMemberIds.length} selected</span><button type="button" onClick={() => void bulkRemoveOrganizationMembers()} disabled={!selectedMemberIds.length || memberBusyId !== ""} className="ml-auto rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-40">Remove selected</button></div>}
                     <div className="mt-4 space-y-2">
                       {members.map((member) => (
                         <div key={member.userId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E4EAF2] px-3 py-3">
-                          <div className="min-w-0"><p className="truncate text-xs font-semibold">{member.email}</p><p className="mt-1 text-[11px] text-[#65758B]">Joined {new Date(member.joinedAt).toLocaleDateString()}</p></div>
+                          <div className="flex min-w-0 items-center gap-3">{member.role !== "owner" && ["owner", "admin"].includes(activeOrganization.role) && (activeOrganization.role === "owner" || member.role === "member") && <input type="checkbox" aria-label={`Select team member ${member.email}`} checked={selectedMemberIds.includes(member.userId)} onChange={(event) => setSelectedMemberIds((current) => event.target.checked ? [...current, member.userId] : current.filter((id) => id !== member.userId))} />}<div className="min-w-0"><p className="truncate text-xs font-semibold">{member.email}</p><p className="mt-1 text-[11px] text-[#65758B]">Joined {new Date(member.joinedAt).toLocaleDateString()}</p></div>
                           <div className="flex items-center gap-2">
                             {member.role === "owner" ? <span className="rounded-full bg-[#E6F4EF] px-2.5 py-1 text-[10px] font-semibold text-[#059669]">Owner</span>
                               : activeOrganization.role === "owner" ? (
