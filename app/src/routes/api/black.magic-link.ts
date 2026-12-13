@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { consumeRateLimit, db, findUserByEmail, issueBlackMagicLink, issueEmailToken, json, readValidatedEmail, sameOrigin, sendAccountEmail } from "@/lib/accounts.server";
+import { db, findUserByEmail, issueBlackMagicLink, issueEmailToken, json, readRateLimitedEmail, sameOrigin, sendAccountEmail } from "@/lib/accounts.server";
 import { bindings } from "@/lib/bindings.server";
 import { recordPlatformAudit } from "@/lib/platform-audit.server";
 
@@ -8,9 +8,13 @@ type BlackEnv = { BLACK_OWNER_EMAIL?: string };
 export const Route = createFileRoute("/api/black/magic-link")({
   server: { handlers: { POST: async ({ request }) => {
     if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-    if (!(await consumeRateLimit(request, "black-magic-link", 5))) return json({ error: "Too many attempts. Try again later." }, 429);
-    const email = await readValidatedEmail(request, 2_000);
-    if (!email) return json({ error: "Enter a valid email address." }, 400);
+    const emailResult = await readRateLimitedEmail(request, "black-magic-link", 5);
+    if (!emailResult.ok) {
+      return emailResult.reason === "rate_limited"
+        ? json({ error: "Too many attempts. Try again later." }, 429)
+        : json({ error: "Enter a valid email address." }, 400);
+    }
+    const email = emailResult.email;
     try {
       const ownerEmail = (bindings() as ReturnType<typeof bindings> & BlackEnv).BLACK_OWNER_EMAIL?.trim().toLowerCase();
       const user = await findUserByEmail(email);
