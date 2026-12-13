@@ -33,7 +33,6 @@ async function verifyDomain(domain: string, token: string) {
   } catch { return false; }
 }
 
-// @ts-expect-error The generated route tree is refreshed during the build.
 export const Route = createFileRoute("/api/website/connect")({
   server: {
     handlers: {
