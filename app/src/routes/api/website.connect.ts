@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { consumeRateLimit, currentUser, db, getOrganizationMembership, json, readJson, sameOrigin, sha256 } from "@/lib/accounts.server";
+import { requireSignedInUser, requireSameOriginUser, consumeRateLimit, db, getOrganizationMembership, json, readJson, sha256 } from "@/lib/accounts.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 
 type FormRow = {
@@ -33,8 +33,8 @@ export const Route = createFileRoute("/api/website/connect")({
     handlers: {
       GET: async ({ request }) => {
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+          const user = await requireSignedInUser(request);
+          if (user instanceof Response) return user;
           const organizationId = new URL(request.url).searchParams.get("organizationId") || "";
           const role = await getOrganizationMembership(organizationId, user.id);
           if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !role) {
@@ -51,10 +51,9 @@ export const Route = createFileRoute("/api/website/connect")({
         } catch { return json({ error: "Website connections could not be loaded." }, 503); }
       },
       POST: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+          const user = await requireSameOriginUser(request);
+          if (user instanceof Response) return user;
           const body = await readJson(request, 4_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const name = typeof body?.name === "string" ? body.name.trim() : "";
@@ -76,10 +75,9 @@ export const Route = createFileRoute("/api/website/connect")({
         } catch { return json({ error: "The website connection could not be created." }, 503); }
       },
       PATCH: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+          const user = await requireSameOriginUser(request);
+          if (user instanceof Response) return user;
           const body = await readJson(request, 4_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const formId = typeof body?.formId === "string" ? body.formId : "";
