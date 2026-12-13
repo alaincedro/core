@@ -75,7 +75,7 @@ export function MarketingHeader({ activePath }: MarketingHeaderProps) {
         <nav aria-label="Mobile main navigation" className="border-t border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-5 py-4 lg:hidden">
           <div className="mx-auto grid max-w-7xl gap-1">
             <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-muted)]">Product</p>
-            {productLinks.map((item) => <a key={item.title} href={item.href} onClick={closeMenus} className={mobileLinkClass(item.href)} aria-current={activePath === item.href ? "page" : undefined}>{item.title}</a>)}
+            {productLinks.map((item) => <a key={item.href} href={item.href} onClick={closeMenus} className={mobileLinkClass(item.href)} aria-current={activePath === item.href ? "page" : undefined}>{item.label}</a>)}
             <p className="px-3 pb-1 pt-3 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-muted)]">Solutions</p>
             {solutionLinks.map((item) => <a key={item.title} href={item.href} onClick={closeMenus} className={mobileLinkClass(item.href)} aria-current={activePath === item.href ? "page" : undefined}>{item.title}</a>)}
             <div className="my-2 border-t border-[var(--core-color-border-default)]" />
