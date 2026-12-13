@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { isConfiguredProPrice } from "../src/lib/plan-entitlements.ts";
 
 const accounts = readFileSync(new URL("../src/lib/accounts.server.ts", import.meta.url), "utf8");
 const processor = readFileSync(new URL("../src/lib/billing-processor.server.ts", import.meta.url), "utf8");
@@ -50,4 +51,13 @@ test("Paddle grants new Pro entitlements only for configured Pro price IDs", () 
   assert.match(entitlementPolicy, /priceId === monthlyPriceId \|\| priceId === yearlyPriceId/);
   assert.match(processor, /hasConfiguredProPrices/);
   assert.match(processor, /prior\?\.plan === "pro"/);
+});
+
+
+test("configured Paddle Pro price recognition is exact and fails closed", () => {
+  assert.equal(isConfiguredProPrice("pri_pro_monthly", "pri_pro_monthly", "pri_pro_yearly"), true);
+  assert.equal(isConfiguredProPrice("pri_pro_yearly", "pri_pro_monthly", "pri_pro_yearly"), true);
+  assert.equal(isConfiguredProPrice("pri_other", "pri_pro_monthly", "pri_pro_yearly"), false);
+  assert.equal(isConfiguredProPrice("pri_pro_monthly", undefined, undefined), false);
+  assert.equal(isConfiguredProPrice(null, "pri_pro_monthly", "pri_pro_yearly"), false);
 });
