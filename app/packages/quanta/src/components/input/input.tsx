@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from 'react'
 import { Field } from '@base-ui/react/field'
-import { FieldFrame, type FieldPresentationProps } from '../field-frame.tsx'
+import { FieldFrame, splitFieldProps, type FieldPresentationProps } from '../field-frame.tsx'
 import { cx } from '../utils/cx.ts'
 
 /**
@@ -16,43 +16,14 @@ import { cx } from '../utils/cx.ts'
 
 export type InputProps = FieldPresentationProps & Omit<ComponentProps<'input'>, 'size' | 'prefix' | 'color' | 'children'>
 
-export function Input({
-  label,
-  description,
-  error,
-  invalid: invalidProp,
-  required = false,
-  start,
-  end,
-  prefix,
-  suffix,
-  render,
-  className,
-  controlClassName,
-  inputClassName,
-  fieldProps,
-  ...controlProps
-}: InputProps) {
-  const invalid = invalidProp ?? error != null
+export function Input(props: InputProps) {
+  const { frame, render, inputClassName, controlProps } = splitFieldProps(props)
 
   return (
-    <FieldFrame
-      rootClassName="q-field"
-      controlBaseClassName="q-field-control"
-      label={label}
-      description={description}
-      error={error}
-      required={required}
-      invalid={invalid}
-      start={start ?? prefix}
-      end={end ?? suffix}
-      className={className}
-      controlClassName={controlClassName}
-      fieldProps={fieldProps}
-    >
+    <FieldFrame {...frame} rootClassName="q-field" controlBaseClassName="q-field-control">
       <Field.Control
         className={cx('q-field-input', inputClassName)}
-        aria-invalid={invalid || undefined}
+        aria-invalid={frame.invalid || undefined}
         render={render}
         {...controlProps}
       />
