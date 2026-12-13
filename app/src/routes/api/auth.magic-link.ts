@@ -19,13 +19,13 @@ export const Route = createFileRoute("/api/auth/magic-link")({
     handlers: {
       POST: async ({ request }) => {
         if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
-        const emailResult = await readRateLimitedEmail(request, "magic-link", 5);
-        if (!emailResult.ok) {
-          return emailResult.reason === "rate_limited"
-            ? json({ error: "Too many attempts. Try again later." }, 429)
-            : json({ error: "Enter a valid email address." }, 400);
-        }
-        const email = emailResult.email;
+        const email = await readRateLimitedEmail(
+          request,
+          "magic-link",
+          "Too many attempts. Try again later.",
+          "Enter a valid email address.",
+        );
+        if (email instanceof Response) return email;
 
         try {
           const ownerEmail = (bindings() as ReturnType<typeof bindings> & BlackEnv)
