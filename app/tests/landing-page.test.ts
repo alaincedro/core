@@ -92,7 +92,9 @@ test("landing page refresh does not animate or reset the browser's restored scro
 
 test("desktop mega menus expose the shared product and solutions destinations", () => {
   assert.match(header, /aria-label="Main navigation"/);
-  assert.match(header, /aria-controls=\{\`core-\$\{menu\}-menu\`\}/);\n  assert.match(header, /aria-current=\{\(menu === "product" \? productActive : solutionsActive\) \? "page" : undefined\}/);\n  assert.match(header, /registrationEnabled \? "Create workspace" : "Open CORE"/);
+  assert.match(header, /aria-controls=\{\`core-\$\{menu\}-menu\`\}/);
+  assert.match(header, /aria-current=\{\(menu === "product" \? productActive : solutionsActive\) \? "page" : undefined\}/);
+  assert.match(header, /registrationEnabled \? "Create workspace" : "Open CORE"/);
   assert.match(header, /productLinks/);
   assert.match(header, /solutionLinks/);
   assert.match(header, /href: "\/product\/enquiries"/);
