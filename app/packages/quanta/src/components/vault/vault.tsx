@@ -4,6 +4,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { createContext, useContext } from 'react'
 import { Drawer as Primitive } from '@base-ui/react/drawer'
 import { cx } from '../utils/cx.ts'
+import { createStyledPart } from '../utils/styled-part.tsx'
 import { CloseIcon, closeButton } from '../close-button/index.ts'
 import { Icon } from '../icon/index.ts'
 
@@ -60,15 +61,8 @@ function Root({ side = 'bottom', children, ...props }: VaultRootProps) {
   )
 }
 
-type TitleProps = Omit<ComponentProps<typeof Primitive.Title>, 'className'> & { className?: string }
-function Title({ className, ...props }: TitleProps) {
-  return <Primitive.Title className={cx('q-vault-title', className)} {...props} />
-}
-
-type DescriptionProps = Omit<ComponentProps<typeof Primitive.Description>, 'className'> & { className?: string }
-function Description({ className, ...props }: DescriptionProps) {
-  return <Primitive.Description className={cx('q-vault-description', className)} {...props} />
-}
+const Title = createStyledPart(Primitive.Title, 'q-vault-title')
+const Description = createStyledPart(Primitive.Description, 'q-vault-description')
 
 type CloseButtonProps = Omit<ComponentProps<typeof Primitive.Close>, 'className'> & { className?: string }
 function CloseButton({ className, children, ...props }: CloseButtonProps) {
