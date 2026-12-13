@@ -11,6 +11,8 @@
  * nests, so these utilities never assume a fixed row data shape.
  */
 
+@import "../shared/anchored-surface-motion.css";
+
 @source "./dropdown.tsx";
 
 /* ── Popup ──────────────────────────────────────────────────────────────────
@@ -38,11 +40,7 @@
   padding: var(--hf-space-200);
 
   /* Open / close: scale + fade from the trigger-anchored origin. */
-  transform-origin: var(--transform-origin);
-  transition-property: opacity, transform;
-  transition-duration: var(--hf-duration-180);
-  transition-timing-function: var(--hf-ease-out-expo);
-  will-change: transform, opacity;
+  @apply q-anchored-surface-motion;
 
   &[data-starting-style],
   &[data-ending-style] {
@@ -71,14 +69,7 @@
     transform: scale(0.94) translateX(var(--hf-space-100));
   }
 
-  &[data-ending-style] {
-    transition-duration: var(--hf-duration-130);
-    transition-timing-function: var(--hf-ease-in);
-  }
-
-  &[data-instant] {
-    transition-duration: var(--hf-duration-instant);
-  }
+  @apply q-anchored-surface-motion-state;
 }
 
 /* First/last rows follow the wrapper radius so their hover/selected fill nests
