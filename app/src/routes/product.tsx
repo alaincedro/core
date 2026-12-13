@@ -21,14 +21,6 @@ const stages = [
 ];
 
 function Product() {
-  return (await response.json()) as PublicStatus;
-      })
-      .then((value) => { if (active) setRegistrationEnabled(Boolean(value.accountRegistrationEnabled)); })
-      .catch(() => { if (active) setRegistrationEnabled(false); });
-    return () => { active = false; };
-  }, []);
-  const accountHref = registrationEnabled ? "/account?mode=register" : "/account";
-  const accountLabel = registrationEnabled ? "Create workspace" : "Open CORE";
   return (
     <main className="min-h-dvh bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]">
       <MarketingHeader activePath="/product" />
