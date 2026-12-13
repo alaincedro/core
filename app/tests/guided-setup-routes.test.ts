@@ -84,7 +84,9 @@ test("Personal Onboarding is discoverable from the main workspace dashboard", ()
   assert.match(today, /Make CORE work around your business/);
   assert.match(today, /Open Personal Onboarding/);
   assert.match(today, /setSection\("More"\)/);
-  assert.match(workspace, /<GuidedSetupPanel scope="personal" organizationId=\{activeOrganizationId\}/);
+  const guideCenter = source("../src/components/workspace-guide-center.tsx");
+  assert.match(workspace, /<WorkspaceGuideCenter organizationId=\{activeOrganizationId\}/);
+  assert.match(guideCenter, /<GuidedSetupPanel scope="personal" organizationId=\{organizationId\}/);
 });
 
 test("Personal Onboarding cannot show or save stale progress after a workspace switch", () => {
@@ -107,7 +109,8 @@ test("Guided Setup questions and decisions expose accessible names and progress"
   assert.ok(component.includes('role="progressbar"'));
   assert.ok(component.includes('aria-label={scope === "platform" ? "Platform setup progress" : "Personal onboarding progress"}'));
   assert.ok(component.includes("aria-valuetext="));
-  assert.ok(component.includes("<fieldset className=\"mt-6 max-w-2xl min-w-0 border-0 p-0\""));
+  assert.ok(component.includes("<fieldset className=\"max-w-2xl min-w-0 border-0 p-0\""));
+  assert.match(component, /Setup journey/);
   assert.ok(component.includes('<legend className="text-base font-semibold" aria-live="polite" aria-atomic="true">{currentQuestion.title}</legend>'));
   assert.ok(component.includes("aria-pressed={progress.decisions[item.key] === decision}"));
   assert.ok(component.includes('aria-label={`${decision} recommendation: ${item.title}`}'));
