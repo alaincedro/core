@@ -2941,8 +2941,7 @@ function Workspace() {
                           </div>
                         </article>
                       )) : <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">No enquiries yet. Add your first lead to start tracking opportunities and follow-ups.</p>}
-                    
-</div>
+                    </div>}
                   </div>
                 </div>
               </div>
