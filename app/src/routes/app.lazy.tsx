@@ -278,88 +278,20 @@ function Workspace() {
     { key: "paymentRecords", label: "Payment records", description: "Manually recorded project payments", items: paymentRecords as unknown as ManagedRecord[] },
     { key: "digitalProducts", label: "Digital products", description: "Storefront catalogue records", items: digitalProducts as unknown as ManagedRecord[] },
   ];
-  async function updateManagedRecord(collection: string, record: ManagedRecord) {
-    const id = Number(record.id);
-    if (!Number.isSafeInteger(id) || id <= 0) throw new Error("This record has an invalid identifier.");
-    if (collection === "savedProposals") {
-      const existing = savedProposals.find((item) => item.id === id);
-      if (existing && existing.status !== "Draft") throw new Error("Sent, accepted and declined proposals are preserved as commercial decision records. Reopen or duplicate a draft to make changes.");
-    }
-    if (collection === "scopeChanges") {
-      const existing = scopeChanges.find((item) => item.id === id);
-      if (existing?.status === "Approved") throw new Error("Approved scope changes are preserved as approval records and cannot be edited.");
-    }
+  function setManagedCollection(collection: string, updater: (items: ManagedRecord[]) => ManagedRecord[]) {
     switch (collection) {
-      case "clients": setClients((items) => items.map((item) => item.id === id ? record as unknown as Client : item)); break;
-      case "leads": setLeads((items) => items.map((item) => item.id === id ? record as unknown as Lead : item)); break;
-      case "savedProposals": setSavedProposals((items) => items.map((item) => item.id === id ? record as unknown as SavedProposal : item)); break;
-      case "projects": setProjects((items) => items.map((item) => item.id === id ? record as unknown as Project : item)); break;
-      case "tasks": setTasks((items) => items.map((item) => item.id === id ? record as unknown as Task : item)); break;
-      case "expenses": setExpenses((items) => items.map((item) => item.id === id ? record as unknown as Expense : item)); break;
-      case "timeEntries": setTimeEntries((items) => items.map((item) => item.id === id ? record as unknown as TimeEntry : item)); break;
-      case "scopeChanges": setScopeChanges((items) => items.map((item) => item.id === id ? record as unknown as ScopeChange : item)); break;
-      case "paymentRecords": setPaymentRecords((items) => items.map((item) => item.id === id ? record as unknown as PaymentRecord : item)); break;
-      case "digitalProducts": setDigitalProducts((items) => items.map((item) => item.id === id ? record as unknown as DigitalProduct : item)); break;
-      default: throw new Error("This record collection cannot be edited here.");
+      case "clients": setClients((items) => updater(items as unknown as ManagedRecord[]) as unknown as Client[]); break;
+      case "leads": setLeads((items) => updater(items as unknown as ManagedRecord[]) as unknown as Lead[]); break;
+      case "savedProposals": setSavedProposals((items) => updater(items as unknown as ManagedRecord[]) as unknown as SavedProposal[]); break;
+      case "projects": setProjects((items) => updater(items as unknown as ManagedRecord[]) as unknown as Project[]); break;
+      case "tasks": setTasks((items) => updater(items as unknown as ManagedRecord[]) as unknown as Task[]); break;
+      case "expenses": setExpenses((items) => updater(items as unknown as ManagedRecord[]) as unknown as Expense[]); break;
+      case "timeEntries": setTimeEntries((items) => updater(items as unknown as ManagedRecord[]) as unknown as TimeEntry[]); break;
+      case "scopeChanges": setScopeChanges((items) => updater(items as unknown as ManagedRecord[]) as unknown as ScopeChange[]); break;
+      case "paymentRecords": setPaymentRecords((items) => updater(items as unknown as ManagedRecord[]) as unknown as PaymentRecord[]); break;
+      case "digitalProducts": setDigitalProducts((items) => updater(items as unknown as ManagedRecord[]) as unknown as DigitalProduct[]); break;
+      default: throw new Error("This record collection cannot be changed here.");
     }
-    setNotice("Record updated. Workspace sync is saving your changes.");
-  }
-  async function deleteManagedRecords(collection: string, ids: Array<string | number>) {
-    const numericIds = ids.map(Number);
-    if (!numericIds.length || numericIds.some((id) => !Number.isSafeInteger(id) || id <= 0)) throw new Error("One or more record identifiers are invalid.");
-    if (collection === "savedProposals" && savedProposals.some((item) => numericIds.includes(item.id) && item.status !== "Draft")) {
-      throw new Error("Sent, accepted and declined proposals are preserved as commercial decision records and cannot be deleted here.");
-    }
-    if (collection === "projects") {
-      const hasProtectedHistory = paymentRecords.some((item) => numericIds.includes(item.projectId))
-        || timeEntries.some((item) => numericIds.includes(item.projectId))
-        || scopeChanges.some((item) => numericIds.includes(item.projectId))
-        || savedProposals.some((item) => numericIds.includes(item.projectId || -1) && item.status === "Accepted");
-      if (hasProtectedHistory) throw new Error("This project has payment, time, approved-scope or accepted-proposal history. Remove eligible records individually first; CORE will not erase that history as a side effect of deleting a project.");
-    }
-    if (collection === "scopeChanges" && scopeChanges.some((item) => numericIds.includes(item.id) && item.status === "Approved")) {
-      throw new Error("Approved scope changes are preserved as commercial approval records and cannot be deleted here.");
-    }
-    if (collection === "savedProposals") {
-      const response = await fetch("/api/proposals/share", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, proposalIds: numericIds }) });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Proposal share links could not be revoked. No proposal records were deleted.");
-    }
-    if (collection === "digitalProducts") {
-      const response = await fetch("/api/commerce/files", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, productIds: numericIds }) });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Product files could not be removed. No product records were deleted.");
-    }
-    const removed = new Set(numericIds);
-    switch (collection) {
-      case "clients":
-        setClients((items) => items.filter((item) => !removed.has(item.id)));
-        setLeads((items) => items.map((item) => item.clientId && removed.has(item.clientId) ? { ...item, clientId: undefined } : item));
-        setProjects((items) => items.map((item) => item.clientId && removed.has(item.clientId) ? { ...item, clientId: undefined } : item));
-        setSavedProposals((items) => items.map((item) => item.clientId && removed.has(item.clientId) ? { ...item, clientId: undefined } : item));
-        break;
-      case "leads":
-        setLeads((items) => items.filter((item) => !removed.has(item.id)));
-        setSavedProposals((items) => items.map((item) => item.leadId !== null && removed.has(item.leadId) ? { ...item, leadId: null } : item));
-        break;
-      case "savedProposals": setSavedProposals((items) => items.filter((item) => !removed.has(item.id))); break;
-      case "projects":
-        setProjects((items) => items.filter((item) => !removed.has(item.id)));
-        setTasks((items) => items.map((item) => item.projectId !== null && removed.has(item.projectId) ? { ...item, projectId: null } : item));
-        setExpenses((items) => items.map((item) => item.projectId && removed.has(item.projectId) ? { ...item, projectId: null } : item));
-        setSavedProposals((items) => items.map((item) => item.projectId && removed.has(item.projectId) ? { ...item, projectId: undefined } : item));
-        break;
-      case "tasks":
-        setTasks((items) => items.filter((item) => !removed.has(item.id)).map((item) => item.dependsOnTaskId && removed.has(item.dependsOnTaskId) ? { ...item, dependsOnTaskId: null } : item));
-        break;
-      case "expenses": setExpenses((items) => items.filter((item) => !removed.has(item.id))); break;
-      case "timeEntries": setTimeEntries((items) => items.filter((item) => !removed.has(item.id))); break;
-      case "scopeChanges": setScopeChanges((items) => items.filter((item) => !removed.has(item.id))); break;
-      case "paymentRecords": setPaymentRecords((items) => items.filter((item) => !removed.has(item.id))); break;
-      case "digitalProducts": setDigitalProducts((items) => items.filter((item) => !removed.has(item.id))); break;
-      default: throw new Error("This record collection cannot be deleted here.");
-    }
-    setNotice("Selected records removed. Related workspace references were cleaned up.");
   }
   const quotationTotals = calculateQuotationTotals(proposal.lineItems || [], proposal.discountPercent || 0, proposal.taxPercent || 0, ["RWF", "UGX", "TZS"].includes(currency) ? 0 : 2);
   const quotationSubtotal = quotationTotals.subtotal;
@@ -2746,7 +2678,7 @@ function Workspace() {
               <WorkspaceGuideCenter organizationId={activeOrganizationId} canSetup={Boolean(account && account.plan !== "demo")} onNavigate={(target) => setSection(target)} />
             )}
             {section === "Data Management" && (
-              <Suspense fallback={<div className="rounded-xl border border-[#E2E1DC] bg-white p-5 text-sm text-[#68736B]">Loading data management tools…</div>}><LazyWorkspaceDataManager collections={dataManagerCollections} onUpdate={updateManagedRecord} onDelete={deleteManagedRecords} /></Suspense>
+              <Suspense fallback={<div className="rounded-xl border border-[#E2E1DC] bg-white p-5 text-sm text-[#68736B]">Loading data management tools…</div>}><LazyWorkspaceDataManager collections={dataManagerCollections} organizationId={activeOrganizationId} setCollection={setManagedCollection} /></Suspense>
             )}
 
             {section === "Website Connect" && (
