@@ -1,0 +1,38 @@
+name: Validate CORE public website
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/validate-public-menu.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-public-website-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Build and verify public routes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        working-directory: app
+        run: bun install --frozen-lockfile
+
+      - name: Build and typecheck the complete application
+        working-directory: app
+        run: bun run build
+
+      - name: Verify public website content and navigation
+        working-directory: app
+        run: bun run test:core
