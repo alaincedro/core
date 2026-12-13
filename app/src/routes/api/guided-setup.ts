@@ -93,7 +93,7 @@ function validProgressState(value: unknown, scope: "personal" | "platform"): val
   const questionOptions = QUESTION_OPTIONS[scope];
   const answerEntries = Object.entries(value.answers);
   if (answerEntries.length > Object.keys(questionOptions).length ||
-      !answerEntries.every(([key, answer]) => !!questionOptions[key] && typeof answer === "string" && questionOptions[key].includes(answer) &&
+      !answerEntries.every(([key, answer]) => Object.prototype.hasOwnProperty.call(questionOptions, key) && typeof answer === "string" && questionOptions[key].includes(answer) &&
         (answer !== "skipped" || OPTIONAL_QUESTIONS[scope].has(key)))) return false;
   const answers = value.answers as Record<string, string>;
   const questionIds = questionIdsFor(scope, answers);
