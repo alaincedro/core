@@ -54,4 +54,9 @@ test("workspace navigation exposes a dedicated setup and guides destination", ()
   assert.match(menu, /Projects & Delivery/);
   assert.match(guideCenter, /Guided Setup/);
   assert.match(guideCenter, /How-to guides/);
+  assert.match(guideCenter, /Manage your CORE plan/);
+  assert.match(guideCenter, /Manage website forms and API access/);
+  assert.match(guideCenter, /Confirm order payment and fulfilment/);
+  assert.match(guideCenter, /canSetup/);
+  assert.match(route, /canSetup=\{Boolean\(account && account\.plan !== "demo"\)\}/);
 });
