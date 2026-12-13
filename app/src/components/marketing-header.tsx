@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 
 type MarketingHeaderProps = { activePath?: string };
@@ -24,6 +24,20 @@ const primaryLinks = [
 export function MarketingHeader({ activePath }: MarketingHeaderProps) {
   const [activeMenu, setActiveMenu] = useState<"product" | "solutions" | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [registrationEnabled, setRegistrationEnabled] = useState(false);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/system/status", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Account status unavailable");
+        return (await response.json()) as { accountRegistrationEnabled?: boolean };
+      })
+      .then((status) => { if (active) setRegistrationEnabled(Boolean(status.accountRegistrationEnabled)); })
+      .catch(() => { if (active) setRegistrationEnabled(false); });
+    return () => { active = false; };
+  }, []);
+  const productActive = activePath === "/product" || Boolean(activePath?.startsWith("/product/"));
+  const solutionsActive = activePath === "/solutions" || Boolean(activePath?.startsWith("/solutions/"));
   const closeMenus = () => { setActiveMenu(null); setMobileOpen(false); };
   const linkClass = (href: string) =>
     `rounded-full px-4 py-2.5 transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)] ${activePath === href ? "bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]" : ""}`;
@@ -49,7 +63,7 @@ export function MarketingHeader({ activePath }: MarketingHeaderProps) {
               onMouseEnter={() => setActiveMenu(menu)}
               onFocus={() => setActiveMenu(menu)}
               onClick={() => setActiveMenu(activeMenu === menu ? null : menu)}
-              className={`rounded-full px-4 py-2.5 capitalize transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)] ${activeMenu === menu ? "bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]" : ""}`}
+              className={`rounded-full px-4 py-2.5 capitalize transition hover:bg-[var(--core-color-canvas)] hover:text-[var(--core-color-text-primary)] ${activeMenu === menu || (menu === "product" ? productActive : solutionsActive) ? "bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]" : ""}`}
             >
               {menu} <span className="ml-1 text-[10px]">⌄</span>
             </button>
@@ -60,7 +74,7 @@ export function MarketingHeader({ activePath }: MarketingHeaderProps) {
         </nav>
         <div className="flex items-center gap-3">
           <a href="/account" className="hidden text-[13px] font-semibold text-[var(--core-color-text-secondary)] transition hover:text-[var(--core-color-text-primary)] sm:inline-flex">Sign in</a>
-          <a href="/account" className="core-cta-button inline-flex min-h-10 items-center rounded-full px-5 text-[13px] font-semibold">Open CORE <span className="ml-2">↗</span></a>
+          <a href={registrationEnabled ? "/account?mode=register" : "/account"} className="core-cta-button inline-flex min-h-10 items-center rounded-full px-5 text-[13px] font-semibold">{registrationEnabled ? "Create workspace" : "Open CORE"} <span className="ml-2">↗</span></a>
           <button type="button" className="grid h-10 w-10 place-items-center rounded-full border border-[var(--core-color-border-default)] text-lg lg:hidden" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? "×" : "☰"}</button>
         </div>
       </div>
