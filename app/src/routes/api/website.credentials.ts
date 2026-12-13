@@ -6,7 +6,6 @@ async function membership(organizationId: string, userId: string) {
     .bind(organizationId, userId).first<{ role: string }>();
 }
 
-// @ts-expect-error The generated route tree is refreshed during the build.
 export const Route = createFileRoute("/api/website/credentials")({
   server: {
     handlers: {
