@@ -60,7 +60,7 @@ test("account deletion removes an unshared personal organization before deleting
 });
 
 test("account deletion keeps same-origin and explicit confirmation safeguards", () => {
-  assert.match(route, /withSameOriginUser\(request\)/);
+  assert.match(route, /withSameOriginUser\(request,/);
   assert.match(accounts, /export async function withSameOriginUser[\s\S]*?if \(!sameOrigin\(request\)\)/);
   assert.match(accounts, /export async function withSignedInUser[\s\S]*?currentUser\(request\)/);
   assert.match(route, /body\?\.confirm !== "DELETE"/);
