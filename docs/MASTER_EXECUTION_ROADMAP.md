@@ -9,6 +9,15 @@ This roadmap carries forward the existing product, code and decisions. It is not
 
 ## Current state
 
+## Update — 13 December 2026
+
+- The dashboard now has grouped expandable mega-navigation, a dedicated Setup & Guides learning centre, a Guided Setup step rail, and task-focused guides across the main CORE workflows. Management Overview is directly reachable from the mega menu.
+- The initial Free/Pro capacity boundary is implemented and enforced server-side. Existing records survive downgrades; new net capacity is blocked at the Free limits until upgrade or record reduction. See `docs/product/FREE_PRO_ENTITLEMENT_READINESS.md` for the exact matrix and rules.
+- CORE Pro subscription billing uses the existing Paddle transaction/webhook/status/portal flow. Pro entitlement readiness is enabled in the production Worker configuration; live checkout remains gated by the authorized owner’s completed provider onboarding and exact live gateway configuration.
+- Do not conflate CORE subscription billing with payment collection by CORE customers. Customer project payments and storefront order payment confirmation are currently manual/offline; connected customer-payment processing remains separate work.
+- Full manual platform acceptance remains reserved for the final phase. Continue automated engineering safeguards during development.
+
+
 - Product-owner platform direction: Core is intended to become a general B2B SaaS operating system for individuals, projects, businesses, teams and organizations. The initial customer segment is a go-to-market hypothesis, not an architecture restriction. Keep the data model and product extensible across industries.
 - The current strategic entry-point hypothesis remains the Client Revenue & Delivery OS for project-based service work. It is not validated product-market fit; see `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIVERY_OS.md`.
 - The deployed product now includes personal and organization workspaces, invitations and roles, organization-scoped data, compare-and-swap saves, backup/recovery, CRM, customer profiles and history, proposal sharing and response workflow, project/task management, assigned ownership, milestones, task priorities/dependencies/recurrence, notifications, management overview, global search and CSV exports.
