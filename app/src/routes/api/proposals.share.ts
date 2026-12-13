@@ -8,6 +8,7 @@ import {
   json,
   randomToken,
   readJson,
+  readOrganizationRequest,
   sameOrigin,
   sendAccountEmail,
   sha256,
@@ -225,8 +226,7 @@ export const Route = createFileRoute("/api/proposals/share")({
       DELETE: async ({ request }) => {
         try {
           return await withSameOriginUser(request, async (user) => {
-            const body = await readJson(request, 4_000);
-            const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
+            const { body, organizationId } = await readOrganizationRequest(request, 4_000);
             const proposalId = Number(body?.proposalId);
             if (!organizationId || !Number.isSafeInteger(proposalId) || proposalId <= 0) return json({ error: "Choose a valid proposal and workspace." }, 400);
             const database = db();
