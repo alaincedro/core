@@ -8,6 +8,8 @@ const processor = readFileSync(new URL("../src/lib/billing-processor.server.ts",
 const entitlementPolicy = readFileSync(new URL("../src/lib/plan-entitlements.ts", import.meta.url), "utf8");
 const checkout = readFileSync(new URL("../src/routes/api/billing.checkout.ts", import.meta.url), "utf8");
 const status = readFileSync(new URL("../src/routes/api/system.status.ts", import.meta.url), "utf8");
+const billingStatus = readFileSync(new URL("../src/routes/api/billing.status.ts", import.meta.url), "utf8");
+const billingPortal = readFileSync(new URL("../src/routes/api/billing.portal.ts", import.meta.url), "utf8");
 const pricing = readFileSync(new URL("../src/routes/index.tsx", import.meta.url), "utf8");
 const pricingPlans = readFileSync(new URL("../src/components/pricing-plans.tsx", import.meta.url), "utf8");
 
@@ -60,4 +62,10 @@ test("configured Paddle Pro price recognition is exact and fails closed", () => 
   assert.equal(isConfiguredProPrice("pri_other", "pri_pro_monthly", "pri_pro_yearly"), false);
   assert.equal(isConfiguredProPrice("pri_pro_monthly", undefined, undefined), false);
   assert.equal(isConfiguredProPrice(null, "pri_pro_monthly", "pri_pro_yearly"), false);
+});
+
+
+test("billing status and management portal only select CORE Pro subscriptions", () => {
+  assert.match(billingStatus, /WHERE user_id=\? AND plan='pro'/);
+  assert.match(billingPortal, /WHERE user_id=\? AND plan='pro'/);
 });
