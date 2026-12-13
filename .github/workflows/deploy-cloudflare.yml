@@ -95,6 +95,9 @@ jobs:
           # Worker secret set in the Cloudflare dashboard; secrets survive deploys.
           MAIL_FROM = "Core <no-reply@crt.rw>"
           BLACK_OWNER_EMAIL = "alain@crt.rw"
+          # The Free/Pro capacity matrix is implemented and enforced server-side.
+          # Checkout still remains closed until the Paddle live secrets and prices are configured.
+          CORE_PRO_ENTITLEMENTS_READY = "true"
 
           [[d1_databases]]
           binding = "DB"
