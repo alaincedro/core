@@ -69,3 +69,8 @@ test("billing status and management portal only select CORE Pro subscriptions", 
   assert.match(billingStatus, /WHERE user_id=\? AND plan='pro'/);
   assert.match(billingPortal, /WHERE user_id=\? AND plan='pro'/);
 });
+
+
+test("billing portal session creation is rate limited", () => {
+  assert.match(billingPortal, /consumeRateLimit\(request, "billing-portal", 5\)/);
+});
