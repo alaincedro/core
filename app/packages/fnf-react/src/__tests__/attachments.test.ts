@@ -164,8 +164,6 @@ describe('AttachmentsController', () => {
 })
 
 describe('AttachmentsController — the measure path (default on)', () => {
-  /** Stub the structural DOM the SDK resolver probes; `loads` scripts the attempts. */
-
   it('measured intrinsic size lands on the submit-ready ref', async () => {
     const dom = stubDom([true])
     try {
