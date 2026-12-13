@@ -400,8 +400,24 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
             <div className="h-full rounded-full bg-[#059669] transition-all" style={{ width: `${complete ? 100 : Math.round(((isReview ? questions.length : progress.step + 1) / (questions.length + 1)) * 100)}%` }} />
           </div>
 
+          <div className="mt-6 grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+          <aside aria-label="Setup sections" className="h-fit rounded-2xl border border-[#E2E8E2] bg-[#FAFBF9] p-3">
+            <p className="px-2 pb-2 text-[10px] font-bold uppercase tracking-[.14em] text-[#7A817B]">Setup journey</p>
+            <ol className="space-y-1">
+              {questions.map((question, index) => {
+                const selected = !isReview && progress.step === index;
+                const answered = Boolean(progress.answers[question.id]);
+                return <li key={question.id}><button type="button" onClick={() => setProgress((current) => ({ ...current, step: index }))} aria-current={selected ? "step" : undefined} className={`flex w-full items-start gap-2 rounded-xl px-2.5 py-2.5 text-left transition ${selected ? "bg-white text-[#047857] shadow-sm ring-1 ring-[#DCEBE1]" : "text-[#59645C] hover:bg-white"}`}>
+                  <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold ${answered ? "bg-[#E6F4EF] text-[#047857]" : selected ? "bg-[#111714] text-white" : "bg-[#ECEFEB] text-[#737C74]"}`}>{answered ? "✓" : index + 1}</span>
+                  <span className="min-w-0"><span className="block text-xs font-semibold">{question.title}</span><span className="mt-0.5 block text-[10px] text-[#89918A]">{answered ? "Answered" : question.optional ? "Optional" : "To complete"}</span></span>
+                </button></li>;
+              })}
+              <li><button type="button" onClick={() => setProgress((current) => ({ ...current, step: questions.length }))} aria-current={isReview ? "step" : undefined} className={`flex w-full items-start gap-2 rounded-xl px-2.5 py-2.5 text-left transition ${isReview ? "bg-white text-[#047857] shadow-sm ring-1 ring-[#DCEBE1]" : "text-[#59645C] hover:bg-white"}`}><span className={`mt-0.5 grid h-5 w-5 place-items-center rounded-full text-[10px] font-bold ${isReview ? "bg-[#111714] text-white" : "bg-[#ECEFEB] text-[#737C74]"}`}>✓</span><span><span className="block text-xs font-semibold">Review & finish</span><span className="mt-0.5 block text-[10px] text-[#89918A]">Recommendations</span></span></button></li>
+            </ol>
+          </aside>
+          <div className="min-w-0">
           {!isReview && currentQuestion && (
-            <fieldset className="mt-6 max-w-2xl min-w-0 border-0 p-0" aria-describedby={scope + "-guided-setup-question-help"}>
+            <fieldset className="max-w-2xl min-w-0 border-0 p-0" aria-describedby={scope + "-guided-setup-question-help"}>
               <legend className="text-base font-semibold" aria-live="polite" aria-atomic="true">{currentQuestion.title}</legend>
               <p id={scope + "-guided-setup-question-help"} className="mt-2 text-sm leading-6 text-[#62635F]">{currentQuestion.help}</p>
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -490,6 +506,8 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
               {complete && <p className="rounded-xl bg-[#F0F8F3] p-3 text-xs leading-5 text-[#245A3D]">Your recommendation review is complete. Approved items remain recommendations until their changes are separately implemented and verified.</p>}
             </div>
           )}
+          </div>
+        </div>
 
           {events.length > 0 && (
             <div className="mt-6 border-t border-[#EEF1ED] pt-4">

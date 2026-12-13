@@ -8,7 +8,8 @@ import {
 } from "@/lib/project-economics";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 import { BrandLogo } from "@/components/brand-logo";
-import { GuidedSetupPanel } from "@/components/guided-setup-panel";
+import { WorkspaceMegaMenu } from "@/components/workspace-mega-menu";
+import { WorkspaceGuideCenter } from "@/components/workspace-guide-center";
 import { DataTable } from "@/components/data-table";
 import { buildWorkspaceSectionUrl, getWorkspaceSection, resolveWorkspaceSection } from "@/lib/workspace-navigation";
 import { buildMyDayActions, getMyDayQueueTarget } from "@/lib/my-day";
@@ -915,6 +916,7 @@ function Workspace() {
     { group: "DELIVERY", label: "Tasks", target: "Tasks", icon: "tasks" },
     { group: "BUSINESS", label: "Money", target: "Time & Profit", icon: "money" },
     { group: "BUSINESS", label: "Commerce", target: "Commerce", icon: "commerce" },
+    { group: "SETUP", label: "Setup & Guides", target: "Guides", icon: "more" },
     { group: "SETUP", label: "More tools", target: "More", icon: "more" },
   ] as const;
   const sectionDescriptions: Record<string, string> = {
@@ -929,6 +931,7 @@ function Workspace() {
     Proposals: "Prepare proposals and quotations, then track client decisions.",
     Commerce: "Manage products, storefront orders, payment records and fulfilment.",
     More: "Manage the tools and settings that support your workspace.",
+    Guides: "Set up your workspace and learn how to use every part of CORE.",
   };
   const activeNavTarget = section === "Today" ? "Today"
     : section === "Leads" ? "Leads"
@@ -939,8 +942,9 @@ function Workspace() {
     : section === "Time & Profit" || section === "Pricing" ? "Time & Profit"
     : section === "Proposals" ? "Proposals"
     : section === "Commerce" ? "Commerce"
+    : section === "Guides" ? "Guides"
     : "More";
-  const mobileNavTarget = ["Today", "Leads", "Clients", "History", "Projects", "Tasks", "Commerce"].includes(section) ? section : "More";
+  const mobileNavTarget = ["Today", "Leads", "Clients", "Projects", "Tasks", "Commerce", "Guides"].includes(section) ? section : "More";
   const entrySeconds = (entry: TimeEntry) => {
     const start = Date.parse(entry.startedAt);
     const end = entry.endedAt ? Date.parse(entry.endedAt) : clockNow;
@@ -1983,21 +1987,7 @@ function Workspace() {
             <BrandLogo markSize={38} />
           </a>
           <div className="mb-3 px-3 text-xs font-bold uppercase tracking-[.16em] text-[#65758B]">WORKSPACE</div>
-          <nav className="space-y-3" aria-label="Workspace navigation">
-            {nav.map((item, index) => (
-              <div key={item.target}>
-                {(index === 0 || nav[index - 1].group !== item.group) && (
-                  <div className={`px-3 pb-1.5 text-[10px] font-bold tracking-[.14em] text-[#9AA5B5] ${index === 0 ? "" : "pt-2"}`}>{item.group}</div>
-                )}
-                <button onClick={() => setSection(item.target)} aria-current={activeNavTarget === item.target ? "page" : undefined}
-                  className={`group flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm transition-colors ${activeNavTarget === item.target ? "bg-[#E6F4EF] font-semibold text-[#047857]" : "text-[#62635F] hover:bg-[#F8F8F6] hover:text-[#090A0C]"}`}>
-                  <span className={`grid h-8 w-8 place-items-center rounded-lg ${activeNavTarget === item.target ? "bg-white text-[#059669] shadow-sm" : "bg-[#F8F8F6] text-[#62635F] group-hover:bg-white"}`}><WorkspaceIcon name={item.icon} /></span>
-                  {item.label}
-                  {activeNavTarget === item.target && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#059669]" />}
-                </button>
-              </div>
-            ))}
-          </nav>
+          <WorkspaceMegaMenu section={section} onNavigate={setSection} />
           <div className="mt-auto rounded-2xl border border-[#E2E1DC] bg-[#F8F8F6] p-4">
             <div className="text-xs font-semibold text-[#090A0C]">Your account</div>
             {account && <p className="mt-2 break-all text-xs leading-5 text-[#62635F]">{account.email}</p>}
@@ -2407,7 +2397,7 @@ function Workspace() {
                         <h3 className="mt-2 text-lg font-semibold text-[#090A0C]">Make CORE work around your business.</h3>
                         <p className="mt-1 text-sm leading-6 text-[#62635F]">Review your setup, answer a few focused questions and get recommendations based on your role, priorities and existing workspace.</p>
                       </div>
-                      <button type="button" onClick={() => setSection("More")} className="shrink-0 rounded-full bg-[#087A52] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#066744] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A52]">
+                      <button type="button" onClick={() => setSection("Guides")} className="shrink-0 rounded-full bg-[#087A52] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#066744] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A52]">
                         Open Personal Onboarding
                       </button>
                     </section>
@@ -2620,8 +2610,7 @@ function Workspace() {
             )}
             {section === "More" && (
               <div className="space-y-6">
-                {account && account.plan !== "demo" && activeOrganizationId && <GuidedSetupPanel scope="personal" organizationId={activeOrganizationId} onNavigate={(target) => setSection(target)} />}
-                <div className="mb-7 max-w-2xl">
+                    <div className="mb-7 max-w-2xl">
                   <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#059669]">TOOLS WHEN YOU NEED THEM</p>
                   <h2 className="mt-2 text-3xl font-semibold tracking-tight">Everything else, out of your way.</h2>
                   <p className="mt-3 text-sm leading-6 text-[#62635F]">The main workflow stays focused on projects. Open these supporting tools when a specific job calls for them.</p>
@@ -2630,6 +2619,10 @@ function Workspace() {
                   {[{title:"Proposals & documents",body:"Prepare client proposals and print-ready project documents.",target:"Proposals"},{title:"Time & project performance",body:"Track work sessions, labour cost and estimated project contribution.",target:"Time & Profit"},{title:"Pricing setup",body:"Set your hourly floor, project estimate and margin assumptions.",target:"Pricing"},{title:"Scope control",body:"Record extra requests and track approval evidence.",target:"Scope Control"},{title:"Business expenses",body:"Record direct project costs and overheads.",target:"Expenses"},{title:"Website Connect",body:"Connect website enquiries to one shared inbox and your CRM.",target:"Website Connect"}].map((item) => <button key={item.target} onClick={() => setSection(item.target)} className="rounded-2xl border border-[#E2E1DC] bg-white p-6 text-left transition hover:border-[#059669]/30"><span className="text-base font-semibold">{item.title}</span><span className="mt-2 block text-sm leading-6 text-[#62635F]">{item.body}</span><span className="mt-5 block text-xs font-semibold text-[#059669]">Open tool ↗</span></button>)}
                 </div>
               </div>
+            )}
+
+            {section === "Guides" && (
+              <WorkspaceGuideCenter organizationId={activeOrganizationId} onNavigate={(target) => setSection(target)} />
             )}
 
             {section === "Website Connect" && (
@@ -4365,11 +4358,11 @@ function Workspace() {
             </div>
           </div>
           <nav className="mobile-workspace-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-8 border-t border-[#E2E1DC] bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden" aria-label="Workspace navigation">
-            {nav.filter((item) => ["Today", "Leads", "Clients", "History", "Projects", "Tasks", "Commerce", "More"].includes(item.target)).map((item) => (
+            {nav.filter((item) => ["Today", "Leads", "Clients", "Projects", "Tasks", "Commerce", "Guides", "More"].includes(item.target)).map((item) => (
               <button key={item.label} onClick={() => setSection(item.target)} aria-current={mobileNavTarget === item.target ? "page" : undefined}
                 className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium transition ${mobileNavTarget === item.target ? "text-[#059669]" : "text-[#65758B]"}`}>
                 <span className={`grid h-6 w-8 place-items-center rounded-lg ${mobileNavTarget === item.target ? "bg-[#E6F4EF]" : ""}`}><WorkspaceIcon name={item.icon} /></span>
-                {item.target === "Today" ? "My Day" : item.target === "More" ? "More" : item.label}
+                {item.target === "Today" ? "My Day" : item.target === "Guides" ? "Guides" : item.target === "More" ? "More" : item.label}
               </button>
             ))}
           </nav>
