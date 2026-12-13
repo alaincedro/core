@@ -1,5 +1,7 @@
 import type { GenerationInput } from '../types'
 import { closestRatioBySize, firstSizeMeta, lookupSize } from './dimensions'
+import { dimensionsWithin } from '../groups/media'
+import { z } from '../z'
 
 export const NanoBananaAspectRatio = {
   auto: 'auto',
@@ -39,4 +41,24 @@ export function resolveNanoBananaRatio(input: GenerationInput, roles: readonly s
 
 export function getNanoBananaDimensions(resolution: NanoBananaResolution, ratio: NanoBananaConcreteRatio): { width: number, height: number } {
   return lookupSize(NANO_BANANA_SIZE_MAP, resolution, ratio)
+}
+
+/** Shared image input contract; only the backend field and wrapper format vary by model. */
+export function nanoBananaMedia(field: 'input_images' | 'medias', format: 'unwrapped' | 'wrapped') {
+  return {
+    field,
+    format,
+    roles: ['image'] as const,
+    counts: { image: { max: 14 } },
+    rules: [dimensionsWithin(['image'], { minSide: 128 })],
+  }
+}
+
+/** Fresh settings schema shared by the Nano Banana model variants. */
+export function nanoBananaSettings() {
+  return {
+    aspectRatio: z.wire('aspect_ratio', z._default(z.aspectRatio(NANO_BANANA_ASPECT_RATIO_VALUES), '3:4')),
+    resolution: z._default(z.enum(['1k', '2k', '4k']), '1k'),
+    batchSize: z.wire('batch_size', z._default(z.number(), 1)),
+  }
 }
