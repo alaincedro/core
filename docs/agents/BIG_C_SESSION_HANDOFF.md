@@ -1,20 +1,18 @@
 ## Verified repository state — 13 December 2026
 
-This section supersedes conflicting status statements in older historical snapshots below. Live GitHub state is authoritative.
+This current-state block supersedes older historical snapshots below. Verify GitHub and production live before relying on any recorded workflow status.
 
-- **Default branch:** `main`; latest verified HEAD `6cd19b11678774fd4b8a81f90f32fb57643ba253`.
-- **PR #153:** merged as `088a2e3d4668c9c608f19244799584fb355bb76c`. Shared callback-based authentication guards and organization request parsing replaced repeated API-handler boilerplate. Core CI and public-site validation passed, including the duplicate-code gate.
-- **PR #154:** merged; handoff and work-queue state reconciled.
-- **PR #155:** merged as `1ab47984a24bdcbf265a96ce929d7d552149cfef`. Production deployment trigger excludes test-only changes while retaining application and deployment-workflow triggers.
-- **PR #156:** merged as `152da5559ab038a115710d149489d1e77501c549`. Added Guided Setup and information-dense workspace specifications, competitive benchmark, browser acceptance checklist, queue state and bounded BIG C planner output.
-- **PR #157:** merged as `2e8d014170d262e68e861e2b3577d9b7e3565d81`. My Day includes lead follow-ups in its ordered action queue and routes shortcuts to the first visible priority.
-- **PR #159:** merged as `1e6c953d37cce8f5bb4fed040d81019f706eb2dc`. Added a reusable searchable, sortable, paginated and CSV-exportable data table with scoped preferences, plus the Leads Table/Cards switch. Core CI, public-site validation, duplicate-code gate and Cloudflare deployment run `49062616498` all passed. Main Core CI passed.
-- **PR #164:** fresh-base Guided Setup implementation for workspace users and Black Admin. Core CI, public-site validation and duplicate-code scan passed. The route enforces same-origin writes, signed-in user and workspace membership, verified Black Admin access, strict state/decision validation (including own-property answer-key validation) and optimistic version checks. Progress and event writes are batched. Migration `0021_guided_setup.sql` is not applied to production; browser/accessibility acceptance remains.
-- **Closed/superseded PRs:** #114, #115, #116, #118, #119, #152, #160, #161 and #162. #123, #124 and #150 remain closed without merging. Do not reopen stale feature branches; use the current-main replacement PRs.
-- **Disputed files:** all seven files previously listed as accidental additions remain in `main`. `website-submission.ts` depends on exports in `accounts.server.ts`; do not roll back these files without a fresh dependency and regression analysis.
-- **Duplicate-code audit:** PR #153's scan reported 23 baseline matches (0.6%) and zero new clones. They are generated Quanta token/theme CSS, distinct font-face subset/weight declarations and bundled OFL licence text—not duplicated application logic. Preserve these assets and licence notices. Keep the existing jscpd gate at zero allowed new clones; do not weaken thresholds or add broad exclusions.
-- **Production visual acceptance:** independent browser review of desktop/mobile, keyboard navigation and screen-reader behavior remains outstanding, including the new Leads table pilot. Successful deployment and endpoint checks do not replace this acceptance.
-- **Next task:** complete PR #164's human browser/accessibility acceptance and migration review; keep migration 0021 and Guided Setup rollout behind explicit owner approval. Then continue the manual public-site UX and duplicate-code audit.
+- **Default branch:** `main`; latest verified HEAD at this checkpoint: `5bebb0cc0b16c62d2441b6dbb1f4f680c8883445`.
+- **PR #168:** merged as `3cf9c92`; Guided Setup and migration `0021_guided_setup.sql` are in main. Personal onboarding, saved progress, recommendation approve/reject/defer decisions, and restricted Black Admin Platform Setup are implemented.
+- **PR #171:** merged as `0f1732162c22e08c2141ddad6b08c2302cb3362f`; effective Pro access is derived from active/trialing Pro subscription rows. Legacy `users.plan` is maintained as a projection across all subscriptions. Core CI and production deployment passed.
+- **PR #172:** merged as `5bebb0cc0b16c62d2441b6dbb1f4f680c8883445`; personal and organization workspace GET queries use the same subscription-backed plan expression as account authentication. PR Core CI and public-site validation passed. Production Worker deployment and endpoint verification passed in run `49074642453`; Lighthouse and final release recording were in progress at this checkpoint.
+- **PR #173:** open on `fix/validate-paddle-pro-price-entitlements`; validates Paddle subscription price IDs against the configured Pro monthly/yearly catalog before granting new Pro access. CI pending at this checkpoint.
+- **PR #170:** open preliminary competitor intelligence; non-blocking and not complete.
+- **Guided Setup production state:** migration 0021 was applied by the successful production deployment workflow for PR #171 merge. Do not confuse the superseded #164 branch with merged #168.
+- **Production manual acceptance policy:** the Founder explicitly directed that full manual platform acceptance testing happens only after the platform is fully built. Do not ask for repetitive feature-by-feature browser testing during development. Continue automated CI, typechecking, build, security checks and deployment safeguards; do not claim manual acceptance has passed.
+- **R2 storage:** `app/app.manifest.json` currently declares `"r2": true`; `/api/commerce/files` implements private organization-scoped file upload/download through the `STORAGE` binding. Verify production binding health before claiming end-to-end storage acceptance.
+- **Remaining trust/release gates:** live billing/provider and legal approval, scheduled reminders, final permissions/security hardening, rendered accessibility/responsive acceptance, real two-account organization acceptance and full platform-wide manual acceptance remain open.
+- **Next engineering task:** complete webhook Pro-price validation in PR #173; then define the actual Free/Pro capability matrix from implemented capabilities and customer evidence before enabling checkout. Do not invent arbitrary quotas or gate existing Free workflows.
 
 # BIG C — Live Project Handoff
 
