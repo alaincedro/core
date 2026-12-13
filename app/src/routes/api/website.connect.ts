@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { consumeRateLimit, currentUser, db, getOrganizationMembership, isValidEmail, json, readJson, sameOrigin, sha256 } from "@/lib/accounts.server";
+import { consumeRateLimit, currentUser, db, getOrganizationMembership, json, readJson, sameOrigin, sha256 } from "@/lib/accounts.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 
 type FormRow = {
@@ -63,7 +63,7 @@ export const Route = createFileRoute("/api/website/connect")({
           if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || name.length < 2 || name.length > 80 || !validDomain(domain)) {
             return json({ error: "Enter a connection name and a valid website domain." }, 400);
           }
-          const role = await membership(organizationId, user.id);
+          const role = await getOrganizationMembership(organizationId, user.id);
           if (!role || !["owner", "admin"].includes(role.role)) return json({ error: "Only workspace owners and admins can connect websites." }, 403);
           const existing = await db().prepare("SELECT id FROM website_forms WHERE organization_id=? AND website_domain=?")
             .bind(organizationId, domain).first<{ id: string }>();
