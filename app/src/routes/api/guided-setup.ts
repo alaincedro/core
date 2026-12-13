@@ -127,7 +127,9 @@ function deriveEvent(
   const answersChanged = JSON.stringify(previousAnswers) !== JSON.stringify(next.answers);
   const decisionsChanged = JSON.stringify(previousDecisions) !== JSON.stringify(next.decisions);
   const decisionsReset = decisionsChanged && Object.keys(next.decisions).length === 0 && (answersChanged || next.step < (previous?.step ?? 0));
-  if ((requestedType === "progress_saved" || requestedType === "step_completed") && !requestedKey &&
+  // Allow one-step forward progress or deliberate backtracking, but never a multi-step jump.
+  if (next.step <= (previous?.step ?? 0) + 1 &&
+      (requestedType === "progress_saved" || requestedType === "step_completed") && !requestedKey &&
       (!decisionsChanged || decisionsReset)) {
     const isSequentialStep = requestedType === "step_completed" &&
       next.step === (previous?.step ?? 0) + 1 &&
