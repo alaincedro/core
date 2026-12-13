@@ -102,7 +102,18 @@ test("capacity enforcement preserves existing over-limit data on downgrade witho
 
 test("workspace writes enforce server-side capacity before saving", () => {
   const workspace = readFileSync(new URL("../src/routes/api/workspace.ts", import.meta.url), "utf8");
-  assert.match(workspace, /findWorkspaceCapacityViolation\(previousData, data, user\.plan\)/);
+  assert.match(workspace, /findWorkspaceCapacityViolation\(previousData, data, workspacePlan\)/);
+  assert.match(workspace, /o\.created_by AS owner_user_id/);
+  assert.match(workspace, /workspacePlan = ownerPlan\?\.plan \|\| "free"/);
   assert.match(workspace, /PLAN_CAPACITY_LIMIT/);
   assert.match(workspace, /Existing records remain available/);
+});
+
+
+test("deployment marks the implemented Pro entitlement policy ready without enabling Paddle checkout", () => {
+  const deployment = readFileSync(new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
+  assert.match(deployment, /CORE_PRO_ENTITLEMENTS_READY = "true"/);
+  assert.match(checkout, /!env\.PADDLE_API_KEY/);
+  assert.match(checkout, /!env\.PADDLE_PRICE_PRO_MONTHLY/);
+  assert.match(status, /const paddleConfigured = Boolean/);
 });
