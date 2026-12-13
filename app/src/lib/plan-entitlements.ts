@@ -19,3 +19,17 @@ END`;
 export function hasProEntitlement(plan: string): boolean {
   return plan === "pro";
 }
+
+/**
+ * Match a Paddle subscription item to a configured CORE Pro price.
+ * An absent price catalog must not accidentally revoke existing access, but
+ * it must never grant new Pro access either.
+ */
+export function isConfiguredProPrice(
+  priceId: string | null,
+  monthlyPriceId?: string,
+  yearlyPriceId?: string,
+): boolean {
+  if (!priceId || (!monthlyPriceId && !yearlyPriceId)) return false;
+  return priceId === monthlyPriceId || priceId === yearlyPriceId;
+}
