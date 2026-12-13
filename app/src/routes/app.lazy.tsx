@@ -404,6 +404,7 @@ function Workspace() {
   useEffect(() => {
     if (activeOrganization?.role !== "owner") setInviteRole("member");
   }, [activeOrganizationId, activeOrganization?.role]);
+  useEffect(() => { setSelectedMemberIds([]); }, [activeOrganizationId]);
 
   useEffect(() => {
     if (!activeOrganizationId || !activeOrganization || activeOrganization.isPersonal) { setMembers([]); return; }
@@ -2177,7 +2178,7 @@ function Workspace() {
                     <div className="mt-4 space-y-2">
                       {members.map((member) => (
                         <div key={member.userId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E4EAF2] px-3 py-3">
-                          <div className="flex min-w-0 items-center gap-3">{member.role !== "owner" && ["owner", "admin"].includes(activeOrganization.role) && (activeOrganization.role === "owner" || member.role === "member") && <input type="checkbox" aria-label={`Select team member ${member.email}`} checked={selectedMemberIds.includes(member.userId)} onChange={(event) => setSelectedMemberIds((current) => event.target.checked ? [...current, member.userId] : current.filter((id) => id !== member.userId))} />}<div className="min-w-0"><p className="truncate text-xs font-semibold">{member.email}</p><p className="mt-1 text-[11px] text-[#65758B]">Joined {new Date(member.joinedAt).toLocaleDateString()}</p></div>
+                          <div className="flex min-w-0 items-center gap-3">{member.role !== "owner" && ["owner", "admin"].includes(activeOrganization.role) && (activeOrganization.role === "owner" || member.role === "member") && <input type="checkbox" aria-label={`Select team member ${member.email}`} checked={selectedMemberIds.includes(member.userId)} onChange={(event) => setSelectedMemberIds((current) => event.target.checked ? [...current, member.userId] : current.filter((id) => id !== member.userId))} />}<div className="min-w-0"><p className="truncate text-xs font-semibold">{member.email}</p><p className="mt-1 text-[11px] text-[#65758B]">Joined {new Date(member.joinedAt).toLocaleDateString()}</p></div></div>
                           <div className="flex items-center gap-2">
                             {member.role === "owner" ? <span className="rounded-full bg-[#E6F4EF] px-2.5 py-1 text-[10px] font-semibold text-[#059669]">Owner</span>
                               : activeOrganization.role === "owner" ? (
