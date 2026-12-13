@@ -91,8 +91,8 @@ export const Route = createFileRoute("/api/organizations/members")({
               return json({ error: "Admins can only remove regular members." }, 403);
             }
             const removed = await database.prepare(
-              "DELETE FROM organization_memberships WHERE organization_id=? AND user_id IN (" + placeholders + ") AND role!='owner' AND EXISTS (SELECT 1 FROM organization_memberships actor WHERE actor.organization_id=? AND actor.user_id=? AND actor.role IN ('owner','admin') AND (actor.role='owner' OR organization_memberships.role='member'))",
-            ).bind(organizationId, ...userIds, organizationId, user.id).run();
+              "DELETE FROM organization_memberships WHERE organization_id=? AND user_id IN (" + placeholders + ") AND role!='owner' AND (SELECT COUNT(*) FROM organization_memberships targets WHERE targets.organization_id=? AND targets.user_id IN (" + placeholders + ") AND targets.role!='owner' AND (?='owner' OR targets.role='member'))=? AND EXISTS (SELECT 1 FROM organization_memberships actor WHERE actor.organization_id=? AND actor.user_id=? AND actor.role IN ('owner','admin') AND (actor.role='owner' OR organization_memberships.role='member'))",
+            ).bind(organizationId, ...userIds, organizationId, ...userIds, actor.role, userIds.length, organizationId, user.id).run();
             if (removed.meta.changes !== userIds.length) {
               return json({ error: "Your permissions or a target member's role changed. Refresh and try again." }, 409);
             }
