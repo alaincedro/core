@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import IconAddPhoto from '@material-symbols/svg-400/outlined/add_photo_alternate.svg?react'
 import IconCloudUpload from '@material-symbols/svg-400/outlined/cloud_upload.svg?react'
 import IconDownload from '@material-symbols/svg-400/outlined/download.svg?react'
@@ -17,6 +17,7 @@ import { AssetLibraryModal } from '@/components/asset-library'
 import { Dropzone, DropzonePreview } from '@/components/dropzone'
 import { GenerationCard } from '@/components/generation-card'
 import { HowItWorksGrid } from '@/components/how-it-works'
+import { useStageTimer } from '@/hooks/use-stage-timer'
 import type { TemplateOption } from '@/components/template-modal'
 import { TemplateModal } from '@/components/template-modal'
 
@@ -133,23 +134,9 @@ function Hero() {
   const [image, setImage] = useState<string | null>(null)
   const [animal, setAnimal] = useState<TemplateOption | null>(null)
 
-  // Right pane state machine: idle preview → generating (animated card) → result.
-  // The transition is a simulated backend (no real job); the timer is created in
-  // a handler and cleared on unmount, so nothing touches `window` during SSR.
-  const [stage, setStage] = useState<HeroStage>('idle')
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(() => () => {
-    if (timerRef.current != null)
-      clearTimeout(timerRef.current)
-  }, [])
-
-  const handleGenerate = () => {
-    if (timerRef.current != null)
-      clearTimeout(timerRef.current)
-    setStage('generating')
-    timerRef.current = setTimeout(() => setStage('result'), 2000)
-  }
+  // Right pane state machine: idle preview → generating → result.
+  const { stage, scheduleStage } = useStageTimer<HeroStage>('idle')
+  const handleGenerate = () => scheduleStage('generating', 'result', 2000)
 
   return (
     <Card
