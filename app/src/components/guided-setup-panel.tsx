@@ -412,6 +412,7 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
                       name={scope + "-" + currentQuestion.id}
                       value={option.value}
                       checked={progress.answers[currentQuestion.id] === option.value}
+                      disabled={saving}
                       onChange={() => setProgress((current) => { const answers = { ...current.answers, [currentQuestion.id]: option.value }; const validIds = new Set(buildQuestions(scope, answers, assessment).map((question) => question.id)); const prunedAnswers = Object.fromEntries(Object.entries(answers).filter(([key]) => validIds.has(key))); return { ...current, answers: prunedAnswers, decisions: current.answers[currentQuestion.id] === option.value ? current.decisions : {} }; })}
                     />
                     <span>{option.label}</span>
