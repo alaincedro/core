@@ -27,8 +27,7 @@ import { AssetLibraryModal } from '@/components/asset-library'
 import type { AssetSelection } from '@/components/asset-library'
 import { GenerationCard } from '@/components/generation-card'
 import { GenerationDetailModal } from '@/components/generation-detail'
-import { HistoryPanel } from '@/components/history-panel'
-import { HowItWorksPanel } from '@/components/how-it-works'
+import { StudioSecondaryPanels } from '@/components/studio-secondary-panels'
 import { useStageTimer } from '@/hooks/use-stage-timer'
 import { MediaCard } from '@/components/media-card'
 import { RailFooter } from '@/components/rail-footer'
@@ -530,12 +529,7 @@ function StylistGallery({ tab, onTabChange, stage, outfit, onOutfitSelect }: Sty
         <Tabs.Panel value="results" className="flex min-h-0 flex-1 flex-col pt-0">
           <ResultsPanel stage={stage} outfit={outfit} />
         </Tabs.Panel>
-        <Tabs.Panel value="history" className="flex min-h-0 flex-1 flex-col pt-0">
-          <HistoryPanel />
-        </Tabs.Panel>
-        <Tabs.Panel value="how-it-works" className="flex min-h-0 flex-1 flex-col pt-0">
-          <HowItWorksPanel steps={STEPS} />
-        </Tabs.Panel>
+        <StudioSecondaryPanels steps={STEPS} />
       </Tabs.Root>
     </section>
   )
