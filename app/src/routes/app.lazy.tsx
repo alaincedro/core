@@ -2358,11 +2358,11 @@ function Workspace() {
                   </div>
                   {(() => {
                     const steps = [
-                      { title: "Add a client", description: "Save the people and organizations you work with.", done: clients.length > 0, target: "Clients", action: "Add client" },
-                      { title: "Create a proposal or quotation", description: "Set out the scope, deliverables and agreed price.", done: savedProposals.length > 0, target: "Proposals", action: "Create document" },
+                      { title: "Add a client", description: "Save the people and organizations you work with.", done: clients.length > 0, target: "Clients", action: "Open clients" },
+                      { title: "Create a proposal or quotation", description: "Set out the scope, deliverables and agreed price.", done: savedProposals.length > 0, target: "Proposals", action: "Open proposals" },
                       { title: "Start a project", description: "Turn agreed work into a project your team can deliver.", done: projects.length > 0, target: "Projects", action: "Open projects" },
-                      { title: "Assign the next task", description: "Give the work an owner and a clear next action.", done: tasks.length > 0, target: "Tasks", action: "Add task" },
-                      { title: "Record a payment", description: "Keep received payments connected to project value.", done: paymentRecords.length > 0, target: "Projects", action: "Record payment" },
+                      { title: "Assign the next task", description: "Give the work an owner and a clear next action.", done: tasks.length > 0, target: "Tasks", action: "Open tasks" },
+                      { title: "Record a payment", description: "Keep received payments connected to project value.", done: paymentRecords.length > 0, target: "Projects", action: "Open projects & payments" },
                     ];
                     const completed = steps.filter((step) => step.done).length;
                     if (completed === steps.length) return null;
