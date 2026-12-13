@@ -51,6 +51,7 @@ test("workspace navigation exposes a dedicated setup and guides destination", ()
   assert.match(route, /<WorkspaceMegaMenu section=\{section\}/);
   assert.match(route, /section === "Guides"/);
   assert.match(menu, /Customers & Sales/);
+  assert.match(menu, /Management overview/);
   assert.match(menu, /Projects & Delivery/);
   assert.match(guideCenter, /Guided Setup/);
   assert.match(guideCenter, /How-to guides/);
