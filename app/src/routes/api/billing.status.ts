@@ -13,7 +13,7 @@ export const Route = createFileRoute("/api/billing/status")({
           const refreshedUser = await currentUser(request);
           const subscription = await db()
             .prepare(
-              "SELECT status,current_period_end,updated_at FROM subscriptions WHERE user_id=? ORDER BY CASE WHEN status IN ('active','trialing','past_due') THEN 0 ELSE 1 END, updated_at DESC LIMIT 1",
+              "SELECT status,current_period_end,updated_at FROM subscriptions WHERE user_id=? AND plan='pro' ORDER BY CASE WHEN status IN ('active','trialing','past_due') THEN 0 ELSE 1 END, updated_at DESC LIMIT 1",
             )
             .bind(user.id)
             .first<{ status: string; current_period_end: string | null; updated_at: string }>();
