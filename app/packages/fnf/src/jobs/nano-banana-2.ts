@@ -1,9 +1,9 @@
 import { defineJob } from '../define-job'
-import { dimensionsWithin } from '../groups/media'
-import { z } from '../z'
 import { intRange, oneOf, promptMax, promptRequired } from './checks'
 import {
   getNanoBananaDimensions,
+  nanoBananaMedia,
+  nanoBananaSettings,
   NANO_BANANA_ASPECT_RATIO_VALUES,
   NanoBananaAspectRatio,
   type NanoBananaResolution,
@@ -33,18 +33,8 @@ export const nanoBanana2 = defineJob({
   outputType: 'image',
   params: {
     prompt: true,
-    media: {
-      field: 'input_images',
-      format: 'unwrapped',
-      roles: ['image'],
-      counts: { image: { max: 14 } },
-      rules: [dimensionsWithin(['image'], { minSide: 128 })],
-    },
-    settings: {
-      aspectRatio: z.wire('aspect_ratio', z._default(z.aspectRatio(NANO_BANANA_ASPECT_RATIO_VALUES), '3:4')),
-      resolution: z._default(z.enum(['1k', '2k', '4k']), '1k'),
-      batchSize: z.wire('batch_size', z._default(z.number(), 1)),
-    },
+    media: nanoBananaMedia('input_images', 'unwrapped'),
+    settings: nanoBananaSettings(),
   },
   credits: ({ settings }) => (settings.batchSize ?? 1) * CREDITS_PER_IMAGE[settings.resolution ?? '1k'],
   validate: ({ prompt, settings }) => [
