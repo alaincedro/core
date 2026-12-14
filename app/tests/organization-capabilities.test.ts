@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  ORGANIZATION_CAPABILITIES,
   ORGANIZATION_ROLE_CAPABILITIES,
   canManageOrganizationMember,
   hasOrganizationCapability,
