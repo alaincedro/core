@@ -106,7 +106,7 @@ export function projectOrganizationWorkspace(
     // Projects can still be used for delivery, but CRM client details cannot
     // be inferred through denormalized project fields.
     data.projects = (data.projects as Record<string, unknown>[]).map((project) => {
-      const safeProject = { ...project, client: "Restricted client" };
+      const safeProject: Record<string, unknown> = { ...project, client: "Restricted client" };
       delete safeProject.clientId;
       return safeProject;
     });
