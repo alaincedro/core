@@ -26,10 +26,10 @@ test("custom domain records are unique, tenant scoped and auditable", () => {
 test("domain management requires auth, owner/admin role, strict payloads and rate limits", () => {
   assert.match(api, /withSignedInUser/);
   assert.match(api, /withSameOriginUser/);
-  assert.match(api, /getOrganizationMembership\(organizationId, user.id\)/);
-  assert.match(api, /hasOnlyKeys/);
-  assert.match(api, /consumeRateLimit/);
-  assert.match(api, /Only workspace owners and admins can manage Page domains/);
+  assert.match(domainService, /getOrganizationMembership\(organizationId, user.id\)/);
+  assert.match(domainService, /allowedKeys\.includes\(key\)/);
+  assert.match(domainService, /consumeRateLimit/);
+  assert.match(domainService, /Only workspace owners and admins can manage Page domains/);
   assert.match(api, /Page not found/);
   assert.match(api, /Enter a valid custom domain/);
 });
@@ -72,7 +72,10 @@ test("Cloudflare calls use a fixed API origin and TXT ownership/certificate vali
 
 test("custom host resolution requires active domain, active SSL and a current published snapshot", () => {
   assert.match(domainService, /d\.status AS domain_status/);
-  assert.match(domainService, /row\.domain_status !== "active" \|\| row\.ssl_status !== "active"/);
+  assert.match(domainService, /row\.domain_status !== "active" \|\| row\.ssl_status !== "active" \|\| row\.dns_status !== "verified"/);
+  assert.match(domainService, /cloudflare-dns\.com\/dns-query/);
+  assert.match(domainService, /answer\.type === 5/);
+  assert.match(api, /verifyPageDomainDns/);
   assert.match(domainService, /row\.page_status !== "published"/);
   assert.match(domainService, /s\.is_current=1 AND s\.page_version=p\.version/);
   assert.match(domainFunction, /getRequest\(\)/);
