@@ -198,6 +198,10 @@ test("accessible-view export retains normalized Finance collections and Delivery
   assert.ok(app.includes('section === "Projects" && canReadDelivery'));
   assert.ok(app.includes('section === "Tasks" && canReadDelivery'));
   assert.ok(app.includes('section === "Time & Profit" && canReadDelivery'));
+  assert.ok(app.includes('section === "Time & Profit" && !canReadDelivery && canReadFinance'));
+  assert.ok(app.includes('canReadFinance && ` · ${money(entry.hourlyCostRate ?? hourlyFloor, currency)}/hr cost rate`'));
+  assert.ok(app.includes('...(canReadFinance ? { hourlyCostRate: hourlyFloor } : {})'));
+  assert.ok(app.includes("LazyFinanceOnlyProjectLedger"));
   assert.ok(app.includes('section === "Scope Control" && canReadDelivery'));
   assert.ok(app.includes('section === "Pricing" && canReadFinance'));
   assert.ok(app.includes('section === "Pricing" && !canReadFinance'));
