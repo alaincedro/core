@@ -404,10 +404,11 @@ The Expenses view may use these summaries to display project financial totals un
 ### Remaining Q-016 release gates
 
 - **Direct read-route parity:** complete a fresh route-by-route audit of every organization-scoped GET/list/search endpoint and confirm that each uses the centralized capability policy. The section 11 inventory is historical and must be reconciled against current code.
+- **Guided Setup access awareness:** implemented in PR #269. Personal Onboarding receives server-authorized available sections, labels inaccessible recommendations and links to Organization Map; Finance recommendations open Expenses.
 - **Write-control parity:** ensure every visible create/edit/delete/approve/publish action is capability-filtered in the UI and independently denied by its mutation endpoint. Current role compatibility still grants broad member writes; no custom profile is active.
 - **Offline and recovery policy:** restricted accessible views are not written to the partial-workspace recovery cache. A previously authorized browser session may still retain a full local cache while offline; define and test the revocation policy before custom profiles.
 - **Restore/import:** keep full restore limited to complete workspace authority; reject partial accessible-view files as full backups and validate legacy normalized Finance data before restore.
-- **Derived read surfaces:** verify Guided Setup counts, global search, My Day, notifications, record pickers, dashboards, exports and local recovery against the projected view. Do not issue secondary requests that rehydrate hidden canonical records.
+- **Derived read surfaces:** Guided Setup counts and recommendation availability now use the server-owned projection and capability-derived available-section list (PR #269). Still verify global search, My Day, notifications, record pickers, dashboards, exports and local recovery against the projected view. Do not issue secondary requests that rehydrate hidden canonical records.
 - **Two-account acceptance:** after automated coverage, prove a restricted user cannot retrieve hidden data through the DOM, network, search, exports, local state or direct routes. Manual browser acceptance remains deferred until the full platform is built, per Founder direction.
 - **Custom access profiles remain disabled.** Do not represent the current role-based view as configurable employee permissions.
 
