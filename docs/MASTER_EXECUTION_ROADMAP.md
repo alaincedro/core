@@ -162,3 +162,12 @@ The named Apple, Google and Meta roles are internal AI-assisted perspectives bas
 - `MAIL_FROM` is already set in the production Wrangler configuration. The missing Worker secret is `RESEND_API_KEY`.
 - PR #238 (pending): require `RESEND_API_KEY` as a GitHub Actions repository secret before production migrations/deployment, then synchronize it to the production Worker without logging its value.
 - Do not weaken or remove the production readiness contract to make deployment appear successful. If the repository secret is absent, the workflow must stop before migrations and report the exact configuration requirement.
+
+
+## Organization Map Work Paths — 14 December 2026
+
+- PR #237 — read-only Organization Map with Structure, Work, Systems and My Access lenses — merged; Core CI and public-route validation passed.
+- PR #238 — production email secret preflight and synchronization — merged; Core CI and public-route validation passed. The production deploy now stops before migrations because the GitHub Actions `RESEND_API_KEY` secret is absent.
+- PR #239 (pending): deterministic Work Paths with ordered steps, preconditions, destination tools and role-filtered availability. Automated TEST/DEMO owner/admin/member scenarios use synthetic fixtures only.
+- The first Work Paths release is navigation guidance; it does not claim persisted progress or execute actions on the user's behalf.
+- Real multi-account browser acceptance remains deferred to the final platform-wide test phase, as previously directed.
