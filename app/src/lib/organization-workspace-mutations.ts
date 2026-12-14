@@ -108,7 +108,7 @@ export function mergeWorkspaceMutation(
   }
   if (Array.isArray(changes.scopeChanges)) {
     const nextIds = new Set(recordsForMutation(changes.scopeChanges).map((item) => item.id));
-    merged.scopeChangeFinancials = recordsForMutation(merged.scopeChangeFinancials).filter((item) => nextIds.has(item.scopeChangeId));
+    merged.scopeChangeFinancials = recordsForMutation(merged.scopeChangeFinancials).filter((item) => nextIds.has(item.id));
   }
   if (Array.isArray(changes.timeEntries)) {
     const nextIds = new Set(recordsForMutation(changes.timeEntries).map((item) => item.id));
