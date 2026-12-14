@@ -268,3 +268,12 @@ The full field map and acceptance tests are in `docs/product/ORGANIZATION_ACCESS
 - A regression was found in the scope-change cleanup path: normalized Finance rows are keyed by `id`, but Delivery scope-change mutations filtered them using the nonexistent `scopeChangeId` property.
 - Correct the key and add a regression test covering editing an existing scope change, removing a deleted scope-change Finance row, creating a zero-value Finance row for a new change, and leaving the original snapshot unchanged.
 - This is a data-preservation correction. It does not grant new Finance permissions or enable custom access profiles.
+
+
+## Capability-aware workspace navigation — 14 December 2026
+
+- The workspace API now returns the current viewer's server-authorized capability catalog in addition to the workspace-read completeness signal.
+- Workspace sections and the desktop/mobile navigation are filtered by the corresponding domain capabilities. Data Management remains visible only when full workspace read access is available.
+- The Organization Map is now a direct destination in the workspace menu.
+- This is a presentation and navigation control only. Every read and write endpoint continues to enforce authorization independently; client state is never accepted as a grant.
+- Custom profiles remain disabled until Finance/Delivery field-level UI, derived read surfaces, offline cache behavior, restore/import and two-account acceptance are complete.
