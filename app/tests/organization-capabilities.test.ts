@@ -137,8 +137,8 @@ test("organization member, invitation, Pages and website credential routes use c
   assert.ok(history.includes('"pages.manage"'));
   assert.ok(publication.includes('"pages.publish"'));
   assert.ok(credentials.includes('"website.credentials.manage"'));
-  assert.match(credentials, /INSERT INTO website_api_keys[\\s\\S]*AND role=\\?/);
-  assert.match(credentials, /UPDATE website_api_keys[\\s\\S]*AND role=\\?/);
+  assert.ok(credentials.includes("INSERT INTO website_api_keys (id,organization_id,form_id,name,token_hash,token_prefix,token_last_four) SELECT ?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)"));
+  assert.ok(credentials.includes("AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)"));
   assert.ok(orders.includes('"orders.read"'));
   assert.ok(orders.includes('"orders.manage"'));
 });
