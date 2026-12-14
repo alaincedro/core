@@ -359,9 +359,7 @@ function Workspace() {
       quoteNumber: "",
     });
     setWorkspaceAccess({ available: false, complete: false });
-    setCloudReady(false);
     setCloudConflict(false);
-    setBackupExported(false);
     workspaceBaselineRef.current = null;
     cloudVersionRef.current = null;
   }
