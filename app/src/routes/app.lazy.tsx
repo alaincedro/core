@@ -3888,14 +3888,11 @@ function Workspace() {
             )}
             {section === "Time & Profit" && canReadDelivery && (
               <div className="space-y-5">
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className={canReadFinance ? "grid gap-3 sm:grid-cols-3" : "grid gap-3 sm:grid-cols-2"}>
                   {[
                     ["Tracked time", formatDuration(totalTrackedSeconds)],
-                    [
-                      "Projects with time",
-                      String(new Set(timeEntries.map((entry) => entry.projectId)).size),
-                    ],
-                    ["Loaded hourly cost", money(hourlyFloor, currency)],
+                    ["Projects with time", String(new Set(timeEntries.map((entry) => entry.projectId)).size)],
+                    ...(canReadFinance ? [["Loaded hourly cost", money(hourlyFloor, currency)]] : []),
                   ].map(([label, value]) => (
                     <div key={label} className={panelClass}>
                       <div className="text-xs text-[#62635F]">{label}</div>
@@ -3979,7 +3976,8 @@ function Workspace() {
                       </div>
                     )}
                   </div>
-                  <div className={panelClass}>
+                  {canReadFinance ? (
+<div className={panelClass}>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <h2 className="text-xl font-semibold">Project profitability</h2>
@@ -4084,6 +4082,18 @@ function Workspace() {
                       )}
                     </div>
                   </div>
+                  ) : (
+                    <div className={panelClass}>
+                      <h2 className="text-xl font-semibold">Time by project</h2>
+                      <p className="mt-1 text-xs text-[#62635F]">Your Delivery access includes time tracking. Financial rates and project profitability are hidden.</p>
+                      <div className="mt-5 space-y-3">
+                        {projects.length ? projects.map((project) => {
+                          const seconds = timeEntries.filter((entry) => entry.projectId === project.id).reduce((total, entry) => total + entrySeconds(entry), 0);
+                          return <div key={project.id} className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E1DC] p-4"><span className="text-sm font-semibold">{project.name}</span><span className="text-xs font-semibold">{formatDuration(seconds)}</span></div>;
+                        }) : <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">No project time recorded yet.</p>}
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div className={panelClass}>
                   <div className="flex items-center justify-between gap-3">
@@ -4106,7 +4116,7 @@ function Workspace() {
                                 {projects.find((project) => project.id === entry.projectId)?.name ||
                                   "Project removed"}{" "}
                                 · {new Date(entry.startedAt).toLocaleString()}
-                                {` · ${money(entry.hourlyCostRate ?? hourlyFloor, currency)}/hr cost rate`}
+                                {canReadFinance && ` · ${money(entry.hourlyCostRate ?? hourlyFloor, currency)}/hr cost rate`}
                               </div>
                             </div>
                             <div className="flex items-center gap-3">
@@ -4133,10 +4143,9 @@ function Workspace() {
                     )}
                   </div>
                   <p className="mt-4 text-xs leading-5 text-[#62635F]">
-                    New sessions save the loaded hourly cost rate from your pricing profile when the
-                    timer starts, so later rate changes do not rewrite their cost. Older sessions
-                    without a saved rate use the current profile. This is a management estimate, not
-                    accounting profit or tax reporting.
+                    {canReadFinance
+                      ? "New sessions save the loaded hourly cost rate from your pricing profile when the timer starts, so later rate changes do not rewrite their cost. Older sessions without a saved rate use the current profile. This is a management estimate, not accounting profit or tax reporting."
+                      : "Time sessions record delivery activity only. Financial rates and cost estimates are available to authorized Finance users."}
                   </p>
                 </div>
               </div>
