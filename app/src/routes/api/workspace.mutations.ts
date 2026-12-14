@@ -10,6 +10,7 @@ import {
   type WorkspaceMutationChanges,
 } from "@/lib/organization-workspace-mutations";
 import { validWorkspaceData } from "@/lib/workspace-validation";
+import { validNormalizedWorkspaceFinancials } from "@/lib/workspace-financial-normalization";
 
 export const Route = createFileRoute("/api/workspace/mutations")({
   server: {
