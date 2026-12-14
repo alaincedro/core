@@ -16,6 +16,7 @@ const bindings = readFileSync(new URL("../src/lib/bindings.server.ts", import.me
 
 test("custom domain records are unique, tenant scoped and auditable", () => {
   assert.match(migration, /CREATE TABLE IF NOT EXISTS page_domains/);
+  assert.match(migration, /dns_status TEXT NOT NULL/);
   assert.match(migration, /UNIQUE INDEX IF NOT EXISTS idx_page_domains_unique_hostname/);
   assert.match(migration, /UNIQUE INDEX IF NOT EXISTS idx_page_domains_one_per_page/);
   assert.match(migration, /CREATE TABLE IF NOT EXISTS page_domain_events/);
@@ -31,6 +32,7 @@ test("domain management requires auth, owner/admin role, strict payloads and rat
   assert.match(domainService, /consumeRateLimit/);
   assert.match(domainService, /Only workspace owners and admins can manage Page domains/);
   assert.match(api, /Page not found/);
+  assert.match(api, /page.status !== "published"/);
   assert.match(api, /Enter a valid domain name/);
 });
 
