@@ -5,15 +5,9 @@ export type ProjectFinancialRecord = {
   paymentDue?: string;
 };
 
-export type ScopeChangeFinancialRecord = {
-  id: number;
+export type ApprovedScopeChangeFeeTotal = {
   projectId: number;
-  fee: number;
-};
-
-export type ScopeChangeApprovalState = {
-  id: number;
-  approved: boolean;
+  feeTotal: number;
 };
 
 export type TimeEntryCostSummary = {
@@ -38,15 +32,13 @@ export type FinanceOnlyProjectSummary = {
  */
 export function buildFinanceOnlyProjectSummaries(
   projectFinancials: readonly ProjectFinancialRecord[],
-  scopeChangeFinancials: readonly ScopeChangeFinancialRecord[],
-  approvalStates: readonly ScopeChangeApprovalState[],
+  approvedScopeChangeFeeTotals: readonly ApprovedScopeChangeFeeTotal[],
   timeCostSummaries: readonly TimeEntryCostSummary[],
 ): FinanceOnlyProjectSummary[] {
-  const approvedIds = new Set(approvalStates.filter((item) => item.approved).map((item) => item.id));
   return projectFinancials.map((record) => {
-    const approvedFees = scopeChangeFinancials
-      .filter((item) => item.projectId === record.id && approvedIds.has(item.id))
-      .reduce((total, item) => total + item.fee, 0);
+    const approvedFees = approvedScopeChangeFeeTotals
+      .filter((item) => item.projectId === record.id)
+      .reduce((total, item) => total + item.feeTotal, 0);
     const value = record.value + approvedFees;
     return {
       id: record.id,
