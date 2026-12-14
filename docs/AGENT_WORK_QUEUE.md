@@ -8,6 +8,9 @@
 
 - **#215** Pages editor persistent responsive live preview — merged; Core CI and production deployment passed.
 - **#216** CRM five-stage lead pipeline, next actions, owner assignment, follow-up dates and contact history — merged; Core CI, production build, performance budgets, database migration safety, production endpoint checks, Lighthouse and signed Black release recording passed.
+- **#220** Organization Map architecture and first-pass authorization inventory — merged into `main`.
+- **#221** Typed organization capability compatibility catalog and first sensitive-route migration — merged into `main`; automated checks passed.
+- **#222** Centralized capability checks for organization workspace reads/writes — merged into `main`; PR Core CI and public-route validation passed. Main CI and Cloudflare deployment are running; production release is not yet verified.
 - **#214** Store Page canonical URL only advertises a custom domain after DNS and SSL verification — merged and deployed.
 - PR #217 Management Overview now shows overdue lead follow-ups as a direct link to Leads; merged at main SHA `b90e1115009f08f0d7670c9c65769bf8cd8979bb`. Core CI and public-site validation passed. Production Worker deployment and endpoint verification for run `49293896316` passed; Lighthouse measurement and signed Black release recording are still in progress.
 - PRs #214–#216 remain verified on main SHA `960ca505278e7173ff6b6dbc18ed76d034edcad6`; deployment run `49291672346` completed successfully.
@@ -215,6 +218,12 @@ The active direction is now documented in `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIV
 | Priority | Owner | Work | Acceptance | Status |
 |---|---|---|---|---|
 | P0 | Product + CTO + QA/Security | Define and implement a real Free/Pro entitlement boundary before selling Pro | A documented capability/limit matrix; server-side enforcement on every relevant API; safe handling of existing free-account data; customer-visible upgrade/downgrade/export behavior; regression tests | In progress — #171 makes subscription rows authoritative; #172 aligns workspace queries; #173 validates configured Paddle price IDs. Interim policy is documented in `docs/product/FREE_PRO_ENTITLEMENT_READINESS.md`: all currently shipped capabilities, including verified cloud sync, remain Free until a validated boundary is implemented. No commercial quotas are approved. Keep `CORE_PRO_ENTITLEMENTS_READY` unset. |
+
+## Organization Map — Q-015 — 14 December 2026
+
+| Priority | Owner | Work | Acceptance | Status |
+|---|---|---|---|---|
+| P0 architecture/security | Product Architecture + CTO + QA/Security | Replace the monolithic organization workspace snapshot write with module-owned, validated mutations and server-side authorization | Existing clients remain compatible during migration; module boundaries are explicit; membership and capability checks are atomic; stale writes cannot overwrite unrelated modules; parity, tenant-isolation and negative tests pass | In progress — PR #220 merged the architecture and route inventory; #221 merged the typed compatibility catalog and initial sensitive-route migration; #222 centralized workspace read/write compatibility checks. **Critical limitation remains:** `workspace.write` still permits the existing member behavior and `/api/workspace` still replaces the whole JSON snapshot. Do not expose granular My Access permissions until scoped mutations and the migration are complete. Next: design the first additive, backward-compatible module mutation contract and migrate one bounded workflow end-to-end. |
 
 ## Strategic market intelligence — CORE-STRATEGY-COMPETITOR-INTELLIGENCE-001
 
