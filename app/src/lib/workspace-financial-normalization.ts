@@ -79,3 +79,73 @@ export function normalizeWorkspaceFinancials(input: Record<string, unknown>): Re
     timeEntryCosts,
   };
 }
+
+
+const validAmount = (value: unknown) =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1_000_000_000_000;
+
+const uniqueRecords = (items: WorkspaceRecord[]) =>
+  items.every((item) => Number.isSafeInteger(item.id)) &&
+  new Set(items.map((item) => item.id)).size === items.length;
+
+/** Server-side integrity checks for the normalized v2 Finance collections. */
+export function validNormalizedWorkspaceFinancials(data: Record<string, unknown>): boolean {
+  if (data.workspaceSchemaVersion !== 2) return false;
+  const projects = records(data.projects);
+  const scopeChanges = records(data.scopeChanges);
+  const timeEntries = records(data.timeEntries);
+  const projectFinancials = records(data.projectFinancials);
+  const scopeChangeFinancials = records(data.scopeChangeFinancials);
+  const timeEntryCosts = records(data.timeEntryCosts);
+  if (
+    !Array.isArray(data.projects) || !Array.isArray(data.scopeChanges) || !Array.isArray(data.timeEntries) ||
+    !Array.isArray(data.projectFinancials) || !Array.isArray(data.scopeChangeFinancials) || !Array.isArray(data.timeEntryCosts) ||
+    projectFinancials.length > 500 || scopeChangeFinancials.length > 2_000 || timeEntryCosts.length > 10_000 ||
+    !uniqueRecords(projectFinancials) || !uniqueRecords(scopeChangeFinancials) || !uniqueRecords(timeEntryCosts)
+  ) return false;
+
+  const projectIds = new Set(projects.map((item) => item.id));
+  const scopeChangeIds = new Set(scopeChanges.map((item) => item.id));
+  const timeEntryIds = new Set(timeEntries.map((item) => item.id));
+  if (
+    projects.some((item) => ["value", "paid", "paymentDue"].some((key) => has(item, key))) ||
+    scopeChanges.some((item) => has(item, "fee")) ||
+    timeEntries.some((item) => has(item, "hourlyCostRate"))
+  ) return false;
+
+  const projectFinanceById = new Map(projectFinancials.map((item) => [item.id, item]));
+  const scopeChangeFinanceById = new Map(scopeChangeFinancials.map((item) => [item.id, item]));
+  if (!projects.every((project) => {
+    const finance = projectFinanceById.get(project.id);
+    return finance && validAmount(finance.value) && validAmount(finance.paid) &&
+      (finance.paymentDue === undefined ||
+        (typeof finance.paymentDue === "string" && finance.paymentDue.length <= 10 &&
+          (!finance.paymentDue || Number.isFinite(Date.parse(finance.paymentDue)))));
+  })) return false;
+
+  if (!scopeChanges.every((change) => {
+    const finance = scopeChangeFinanceById.get(change.id);
+    return finance && finance.projectId === change.projectId && validAmount(finance.fee);
+  })) return false;
+
+  if (!projectFinancials.every((finance) => projectIds.has(finance.id))) return false;
+  if (!scopeChangeFinancials.every((finance) =>
+    scopeChangeIds.has(finance.id) &&
+    scopeChanges.some((change) => change.id === finance.id && change.projectId === finance.projectId) &&
+    validAmount(finance.fee),
+  )) return false;
+  if (!timeEntryCosts.every((cost) =>
+    timeEntryIds.has(cost.id) &&
+    timeEntries.some((entry) => entry.id === cost.id && entry.projectId === cost.projectId) &&
+    validAmount(cost.hourlyCostRate),
+  )) return false;
+
+  for (const project of projects) {
+    const finance = projectFinanceById.get(project.id)!;
+    const approvedFees = scopeChanges
+      .filter((change) => change.projectId === project.id && change.status === "Approved")
+      .reduce((total, change) => total + (scopeChangeFinanceById.get(change.id)?.fee as number), 0);
+    if ((finance.paid as number) > (finance.value as number) + approvedFees) return false;
+  }
+  return true;
+}
