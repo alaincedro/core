@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { PageContentRenderer } from "@/components/page-content-renderer";
 import { PublicStorefront } from "@/components/public-storefront";
-import type { PageContent, PageSection } from "@/lib/pages-content";
+import type { PageContent } from "@/lib/pages-content";
 import { BrandLogo } from "@/components/brand-logo";
 
 type PublicPageData = {
   name: string;
   slug: string;
   pageType: string;
+  seoTitle: string;
+  seoDescription: string;
   content: PageContent;
 };
 type PublicPageResponse =
@@ -38,6 +40,20 @@ export function PublicPage({ slug }: { slug: string }) {
       });
     return () => { active = false; };
   }, [slug]);
+
+  useEffect(() => {
+    if (!result || result.kind !== "page") return;
+    document.title = result.page.seoTitle || result.page.name + " — CORE";
+    if (result.page.seoDescription) {
+      let description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+      if (!description) {
+        description = document.createElement("meta");
+        description.name = "description";
+        document.head.appendChild(description);
+      }
+      description.content = result.page.seoDescription;
+    }
+  }, [result]);
 
   if (result?.kind === "store") return <PublicStorefront shop={slug} />;
 
