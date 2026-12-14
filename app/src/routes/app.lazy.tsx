@@ -4621,9 +4621,6 @@ function Workspace() {
             {section === "Pricing" && !canReadFinance && (
               <div className={panelClass}><h2 className="text-lg font-semibold">Finance access is restricted</h2><p className="mt-2 text-sm text-[#62635F]">Ask an organization owner or administrator to review your Finance access.</p></div>
             )}
-            {section === "Pricing" && !canReadFinance && (
-              <div className={panelClass}><h2 className="text-lg font-semibold">Finance access is restricted</h2><p className="mt-2 text-sm text-[#62635F]">Ask an organization owner or administrator to review your Finance access.</p></div>
-            )}
             {section === "Expenses" && (
               canReadFinance ? <>
                 <div className="grid gap-3 sm:grid-cols-3">
