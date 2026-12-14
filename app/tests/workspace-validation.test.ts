@@ -10,6 +10,9 @@ test("workspace read projections reject malformed optional Finance collections",
   assert.equal(validWorkspaceReadProjection({ ...valid, projectFinancials: {} }), false);
   assert.equal(validWorkspaceReadProjection({ ...valid, scopeChangeApprovalStates: null }), false);
   assert.equal(validWorkspaceReadProjection({ ...valid, timeEntryCostSummaries: "invalid" }), false);
+  assert.equal(validWorkspaceReadProjection({ ...valid, projectFinancials: [{ id: 1, value: "bad", paid: 0 }] }), false);
+  assert.equal(validWorkspaceReadProjection({ ...valid, scopeChangeApprovalStates: [{ id: 1, approved: "yes" }] }), false);
+  assert.equal(validWorkspaceReadProjection({ ...valid, timeEntryCostSummaries: [{ id: 1, projectId: 2, costAmount: -1 }] }), false);
 });
 
 const validWorkspace = () => ({
