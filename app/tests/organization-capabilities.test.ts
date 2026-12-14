@@ -234,3 +234,14 @@ test("complete workspace restore requires every domain read capability", () => {
   assert.equal(hasFullOrganizationWorkspaceReadAccess("member"), true);
   assert.equal(hasFullOrganizationWorkspaceReadAccess("unknown"), false);
 });
+
+
+test("organization Guided Setup counts only domains from the server-owned workspace projection", () => {
+  const guided = readFileSync(new URL("../src/routes/api/guided-setup.ts", import.meta.url), "utf8");
+  assert.ok(guided.includes("projectOrganizationWorkspace("));
+  assert.ok(guided.includes("const visibleWorkspaceData = projection.data"));
+  assert.ok(guided.includes('recordCount(visibleWorkspaceData, "clients")'));
+  assert.ok(guided.includes('recordCount(visibleWorkspaceData, "expenses")'));
+  assert.ok(guided.includes('recordCount(visibleWorkspaceData, "digitalProducts")'));
+  assert.equal(guided.includes('recordCount(workspaceData, "clients")'), false);
+});
