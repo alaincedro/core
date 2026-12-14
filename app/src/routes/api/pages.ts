@@ -105,6 +105,7 @@ export const Route = createFileRoute("/api/pages")({
             if (!page) return json({ error: "Page not found." }, 404);
             const nextName = name || page.name;
             const nextSlug = requestedSlug ? normalizePageSlug(requestedSlug) : page.slug;
+            if (nextName !== page.name && page.status !== "draft") return json({ error: "Unpublish this Page before changing its name." }, 409);
             if (!isValidPageSlug(nextSlug)) return json({ error: "Use 3–30 lowercase letters, numbers and single hyphens for the Page username." }, 400);
             if (nextSlug !== page.slug && page.status !== "draft") return json({ error: "Unpublish this Page before changing its username. Published URL redirects will be managed by Pages." }, 409);
             if (hasContent && page.status !== "draft") return json({ error: "Unpublish this Page before editing its content. Published snapshots are being added in the next Pages stage." }, 409);
@@ -143,21 +144,31 @@ export const Route = createFileRoute("/api/pages")({
             const membership = await getOrganizationMembership(organizationId, user.id);
             if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can archive Pages." }, 403);
             const page = await db().prepare(
-              "SELECT id,page_type FROM pages WHERE id=? AND organization_id=?",
-            ).bind(pageId, organizationId).first<{id:string;page_type:PageType}>();
+              "SELECT id,page_type,status,version FROM pages WHERE id=? AND organization_id=?",
+            ).bind(pageId, organizationId).first<{id:string;page_type:PageType;status:string;version:number}>();
             if (!page) return json({ error: "Page not found." }, 404);
+            if (page.status === "archived") return json({ error: "This Page is already archived." }, 409);
+            const nextVersion = page.version + 1;
+            const auditId = "paudit_" + crypto.randomUUID().replace(/-/g, "");
             const statements = [
               db().prepare(
-                "UPDATE pages SET status='archived',is_discoverable=0,published_at=NULL,updated_at=datetime('now'),version=version+1 WHERE id=? AND organization_id=?",
-              ).bind(pageId, organizationId),
+                "UPDATE pages SET status='archived',is_discoverable=0,published_at=NULL,updated_at=datetime('now'),version=version+1 WHERE id=? AND organization_id=? AND version=? AND status=?",
+              ).bind(pageId, organizationId, page.version, page.status),
               db().prepare(
-                "UPDATE page_routes SET is_published=0,updated_at=datetime('now') WHERE page_id=?",
-              ).bind(pageId),
+                "UPDATE page_routes SET is_published=0,updated_at=datetime('now') WHERE page_id=? AND EXISTS (SELECT 1 FROM pages p WHERE p.id=? AND p.organization_id=? AND p.status='archived' AND p.version=?)",
+              ).bind(pageId, pageId, organizationId, nextVersion),
+              db().prepare(
+                "UPDATE page_publications SET is_current=0 WHERE page_id=? AND is_current=1 AND EXISTS (SELECT 1 FROM pages p WHERE p.id=? AND p.organization_id=? AND p.status='archived' AND p.version=?)",
+              ).bind(pageId, pageId, organizationId, nextVersion),
+              db().prepare(
+                "INSERT INTO page_audit_events (id,organization_id,page_id,actor_user_id,event_type,metadata_json,occurred_at) SELECT ?,?,?,?,'archived','{}',unixepoch() WHERE EXISTS (SELECT 1 FROM pages WHERE id=? AND organization_id=? AND status='archived' AND version=?)",
+              ).bind(auditId, organizationId, pageId, user.id, pageId, organizationId, nextVersion),
             ];
             if (page.page_type === "store") statements.push(
               db().prepare("DELETE FROM commerce_storefronts WHERE organization_id=?").bind(organizationId),
             );
-            await db().batch(statements);
+            const results = await db().batch(statements);
+            if (!(results[0]?.meta?.changes)) return json({ error: "The Page changed before it could be archived. Refresh and try again." }, 409);
             return json({ archived: true });
           });
         } catch { return json({ error: "The Page could not be archived." }, 503); }
