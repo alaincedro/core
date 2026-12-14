@@ -23,9 +23,10 @@ export const Route = createLazyFileRoute("/app")({ component: Workspace });
 const LazyWorkspaceDataManager = lazy(() => import("@/components/workspace-data-manager").then((module) => ({ default: module.WorkspaceDataManager })));
 const LazyWorkspaceGuideCenter = lazy(() => import("@/components/workspace-guide-center").then((module) => ({ default: module.WorkspaceGuideCenter })));
 const LazyGuidedSetupPanel = lazy(() => import("@/components/guided-setup-panel").then((module) => ({ default: module.GuidedSetupPanel })));
+const LazyPagesWorkspace = lazy(() => import("@/components/pages-workspace").then((module) => ({ default: module.PagesWorkspace })));
 
 
-type WorkspaceIconName = "home" | "clients" | "projects" | "tasks" | "money" | "documents" | "more" | "commerce";
+type WorkspaceIconName = "home" | "clients" | "projects" | "tasks" | "money" | "documents" | "more" | "commerce" | "pages";
 
 function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -37,7 +38,7 @@ function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
       {name === "tasks" && <><path d="m4 7 2 2 3-3M12 7h8M4 16l2 2 3-3M12 16h8"/></>}
       {name === "money" && <><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.7-.8-1.8-1.2-3.3-1.2-1.8 0-3 .8-3 2s1 1.8 3 2.2 3 1 3 2.3-1.2 2.2-3.2 2.2c-1.4 0-2.7-.5-3.5-1.4M12 5.5v13"/></>}
       {name === "documents" && <><path d="M7 3.5h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V5a1.5 1.5 0 0 1 1-1.5Z"/><path d="M14 3.5V8h4M9 12h6M9 16h6"/></>}
-      {name === "more" && <><circle cx="5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1" fill="currentColor" stroke="none"/></>}{name === "commerce" && <><path d="M3 8h18l-1.5 12h-15L3 8Z"/><path d="M8 8a4 4 0 0 1 8 0M9 12v.01M15 12v.01"/></>}
+      {name === "more" && <><circle cx="5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1" fill="currentColor" stroke="none"/></>}{name === "commerce" && <><path d="M3 8h18l-1.5 12h-15L3 8Z"/><path d="M8 8a4 4 0 0 1 8 0M9 12v.01M15 12v.01"/></>}{name === "pages" && <><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></>}
     </svg>
   );
 }
@@ -176,10 +177,6 @@ function Workspace() {
   const [productInput, setProductInput] = useState({ name: "", description: "", category: "", kind: "Download" as DigitalProduct["kind"], price: "" });
   const [editingProductId, setEditingProductId] = useState<number | null>(null);
   const [productFileBusyId, setProductFileBusyId] = useState<number | null>(null);
-  const [shopSlug, setShopSlug] = useState("");
-  const [shopBusy, setShopBusy] = useState(false);
-  const [shopError, setShopError] = useState("");
-  const [shopLoaded, setShopLoaded] = useState(false);
   const [notificationReadIds, setNotificationReadIds] = useState<string[]>([]);
   const [mutedNotificationCategories, setMutedNotificationCategories] = useState<string[]>([]);
   const [notificationCenterOpen, setNotificationCenterOpen] = useState(false);
@@ -279,16 +276,6 @@ function Workspace() {
   });
   const [notice, setNotice] = useState("Loading your workspace…");
   const activeOrganization = organizations.find((organization) => organization.id === activeOrganizationId) ?? null;
-  useEffect(() => {
-    if (section !== "Commerce" || !activeOrganizationId) return;
-    let active = true;
-    setShopLoaded(false);
-    fetch("/api/storefront/shop?organizationId=" + encodeURIComponent(activeOrganizationId), { cache: "no-store" })
-      .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Shop settings could not be loaded."); if (active) setShopSlug(data.storefront?.slug || (activeOrganization?.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30)); })
-      .catch(reason => { if (active) setShopError(reason instanceof Error ? reason.message : "Shop settings could not be loaded."); })
-      .finally(() => { if (active) setShopLoaded(true); });
-    return () => { active = false; };
-  }, [section, activeOrganizationId, activeOrganization?.name]);
   const dataManagerCollections = [
     { key: "clients", label: "Clients", description: "Customer records", items: clients as unknown as ManagedRecord[] },
     { key: "leads", label: "Leads", description: "Sales opportunities", items: leads as unknown as ManagedRecord[] },
@@ -991,6 +978,7 @@ function Workspace() {
     { group: "DELIVERY", label: "Tasks", target: "Tasks", icon: "tasks" },
     { group: "BUSINESS", label: "Money", target: "Time & Profit", icon: "money" },
     { group: "BUSINESS", label: "Commerce", target: "Commerce", icon: "commerce" },
+    { group: "BUSINESS", label: "Pages", target: "Pages", icon: "pages" },
     { group: "SETUP", label: "Guided Setup", target: "Guided Setup", icon: "more" },
     { group: "SETUP", label: "Setup & Guides", target: "Guides", icon: "more" },
     { group: "SETUP", label: "More tools", target: "More", icon: "more" },
@@ -1005,7 +993,8 @@ function Workspace() {
     "Time & Profit": "Understand time, costs, payments and project contribution.",
     Pricing: "Set a sustainable rate and estimate project pricing.",
     Proposals: "Prepare proposals and quotations, then track client decisions.",
-    Commerce: "Manage products, storefront orders, payment records and fulfilment.",
+    Commerce: "Manage products, orders, payment records and fulfilment.",
+    Pages: "Create and manage your public business pages, shop and website integrations.",
     More: "Manage the tools and settings that support your workspace.",
     "Guided Setup": "Answer a few questions, review CORE recommendations and track your onboarding progress.",
     Guides: "Set up your workspace and learn how to use every part of CORE.",
@@ -1019,10 +1008,11 @@ function Workspace() {
     : section === "Time & Profit" || section === "Pricing" ? "Time & Profit"
     : section === "Proposals" ? "Proposals"
     : section === "Commerce" ? "Commerce"
+    : section === "Pages" ? "Pages"
     : section === "Guided Setup" ? "Guided Setup"
     : section === "Guides" ? "Guides"
     : "More";
-  const mobileNavTarget = ["Today", "Leads", "Clients", "Projects", "Tasks", "Commerce", "Guided Setup", "Guides"].includes(section) ? section : "More";
+  const mobileNavTarget = ["Today", "Leads", "Clients", "Projects", "Tasks", "Commerce", "Pages", "Guided Setup", "Guides"].includes(section) ? section : "More";
   const entrySeconds = (entry: TimeEntry) => {
     const start = Date.parse(entry.startedAt);
     const end = entry.endedAt ? Date.parse(entry.endedAt) : clockNow;
@@ -2670,35 +2660,18 @@ function Workspace() {
                 </div>
               );
             })()}
+            {section === "Pages" && (
+              <Suspense fallback={<div className="rounded-xl border border-[#E2E1DC] bg-white p-5 text-sm text-[#68736B]">Loading Pages…</div>}>
+                <LazyPagesWorkspace
+                  organizationId={activeOrganizationId}
+                  organizationName={activeOrganization?.name || "My business"}
+                  canManage={["owner", "admin"].includes(activeOrganization?.role || "")}
+                  onOpenIntegrations={() => setSection("Website Connect")}
+                />
+              </Suspense>
+            )}
             {section === "Commerce" && (
               <>
-                {["owner", "admin"].includes(activeOrganization?.role || "") && (
-                  <section className="rounded-2xl border border-[#DCE5DC] bg-white p-5 sm:p-6">
-                    <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#52735A]">YOUR PUBLIC SHOP</p>
-                    <h3 className="mt-2 text-xl font-semibold">Choose a memorable shop address</h3>
-                    <p className="mt-1 max-w-2xl text-sm leading-6 text-[#62635F]">Give customers a short link they can remember and share. Your products and shop page will be available at this address.</p>
-                    <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
-                      <label className="block flex-1 text-xs font-medium text-[#62635F]">Shop username
-                        <div className="mt-2 flex overflow-hidden rounded-xl border border-[#DCE4DA] bg-[#F8FAF7] focus-within:border-[#52735A]">
-                          <span className="flex items-center border-r border-[#DCE4DA] px-3 text-xs text-[#788478]">core.crt.rw/</span>
-                          <input className="min-w-0 flex-1 bg-white px-3 py-3 text-sm outline-none" value={shopSlug} onChange={event => { setShopSlug(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")); setShopError(""); }} placeholder="yourshop" maxLength={30} />
-                        </div>
-                      </label>
-                      <button disabled={shopBusy || !shopLoaded || !shopSlug.trim()} onClick={async () => {
-                        setShopBusy(true); setShopError("");
-                        try {
-                          const response = await fetch("/api/storefront/shop", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, slug: shopSlug }) });
-                          const data = await response.json(); if (!response.ok) throw new Error(data.error || "Shop address could not be saved.");
-                          setShopSlug(data.storefront.slug); setNotice("Your public shop address is ready.");
-                        } catch (reason) { setShopError(reason instanceof Error ? reason.message : "Shop address could not be saved."); }
-                        finally { setShopBusy(false); }
-                      }} className="rounded-xl bg-[#17231D] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{shopBusy ? "Saving…" : "Save shop address"}</button>
-                    </div>
-                    <p className="mt-2 text-[11px] text-[#788478]">3–30 characters. Lowercase letters, numbers and hyphens. The address must be unique.</p>
-                    {shopSlug && <a href={"/" + shopSlug} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-sm font-semibold text-[#52735A] underline">Open your shop ↗</a>}
-                    {shopError && <p role="alert" className="mt-3 text-xs text-[#A0443E]">{shopError}</p>}
-                  </section>
-                )}
                 {["owner", "admin"].includes(activeOrganization?.role || "") && (
                   <section className="rounded-2xl border border-[#E2E1DC] bg-white p-5 sm:p-6">
                     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -4624,7 +4597,7 @@ function Workspace() {
             </div>
           </div>
           <nav className="mobile-workspace-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-9 border-t border-[#E2E1DC] bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden" aria-label="Workspace navigation">
-            {nav.filter((item) => ["Today", "Leads", "Clients", "Projects", "Tasks", "Commerce", "Guided Setup", "Guides", "More"].includes(item.target)).map((item) => (
+            {nav.filter((item) => ["Today", "Leads", "Clients", "Projects", "Tasks", "Commerce", "Pages", "Guided Setup", "Guides", "More"].includes(item.target)).map((item) => (
               <button key={item.label} onClick={() => setSection(item.target)} aria-current={mobileNavTarget === item.target ? "page" : undefined}
                 className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium transition ${mobileNavTarget === item.target ? "text-[#059669]" : "text-[#65758B]"}`}>
                 <span className={`grid h-6 w-8 place-items-center rounded-lg ${mobileNavTarget === item.target ? "bg-[#E6F4EF]" : ""}`}><WorkspaceIcon name={item.icon} /></span>
