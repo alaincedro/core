@@ -168,8 +168,6 @@ function Workspace() {
   const [scopeChanges, setScopeChanges] = useState<ScopeChange[]>([]);
   const [paymentRecords, setPaymentRecords] = useState<PaymentRecord[]>([]);
   const [projectFinancials, setProjectFinancials] = useState<Array<{ id: number; value: number; paid: number; paymentDue?: string }>>([]);
-  const financePaymentLockRef = useRef(false);
-  useEffect(() => { financePaymentLockRef.current = false; }, [projectFinancials, paymentRecords]);
   const [digitalProducts, setDigitalProducts] = useState<DigitalProduct[]>([]);
   const [commerceOrders, setCommerceOrders] = useState<CommerceOrder[]>([]);
   const [websiteForms, setWebsiteForms] = useState<WebsiteForm[]>([]);
@@ -1966,26 +1964,6 @@ function Workspace() {
       setNotice("Private product file downloaded.");
     } catch (error) { setNotice(error instanceof Error ? error.message : "The product file could not be downloaded."); }
   }
-  function updateFinanceProject(projectId: number, finance: { baseValue: number; paymentDue: string }): boolean {
-    if (!projectFinancials.some((item) => item.id === projectId)) return false;
-    setProjectFinancials((items) => items.map((item) => item.id === projectId
-      ? { ...item, value: finance.baseValue, paymentDue: finance.paymentDue || undefined }
-      : item));
-    setNotice(`Financial details updated for restricted project #${projectId}.`);
-    return true;
-  }
-
-  function recordFinancePayment(projectId: number, payment: { amount: number; date: string; method: string; note: string }): boolean {
-    if (financePaymentLockRef.current || !projectFinancials.some((item) => item.id === projectId)) return false;
-    financePaymentLockRef.current = true;
-    setProjectFinancials((items) => items.map((item) => item.id === projectId
-      ? { ...item, paid: item.paid + payment.amount }
-      : item));
-    setPaymentRecords((items) => [...items, { id: Date.now(), projectId, ...payment }]);
-    setNotice(`${money(payment.amount, currency)} payment recorded for restricted project #${projectId}.`);
-    return true;
-  }
-
   function recordPayment(project: Project) {
     const input = paymentInputs[project.id] || { amount: "", date: localDateKey(), method: "Bank transfer", note: "" };
     const amount = Number(input.amount);
@@ -4661,8 +4639,9 @@ function Workspace() {
                       paymentRecords={paymentRecords}
                       currency={currency}
                       showSummary
-                      onRecordPayment={recordFinancePayment}
-                    onUpdateProjectFinance={updateFinanceProject}
+                      setProjectFinancials={setProjectFinancials}
+                      setPaymentRecords={setPaymentRecords}
+                      onNotice={setNotice}
                     />
                   </Suspense>
                 </div>}
