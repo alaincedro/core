@@ -228,7 +228,7 @@ function Workspace() {
   const [inviteLink, setInviteLink] = useState("");
   const [inviteEmailSent, setInviteEmailSent] = useState(false);
   const [cloudReady, setCloudReady] = useState(false);
-  const [workspaceAccess, setWorkspaceAccess] = useState<{ available: boolean; complete: boolean }>({ available: false, complete: false });
+  const [workspaceAccess, setWorkspaceAccess] = useState<boolean | null>(null);
   const [cloudResolved, setCloudResolved] = useState(false);
   const [cloudConflict, setCloudConflict] = useState(false);
   const [backupExported, setBackupExported] = useState(false);
@@ -335,7 +335,7 @@ function Workspace() {
     setCurrency("USD");
     setRateInputs({ monthlyPay: "", expenses: "", hours: "", projectHours: "", contingency: "", targetMargin: "" });
     setProposal((current) => ({ ...current, client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", clientId: "", lineItems: [] }));
-    setWorkspaceAccess({ available: false, complete: false });
+    setWorkspaceAccess(null);
     setCloudConflict(false);
     workspaceBaselineRef.current = null;
     cloudVersionRef.current = null;
@@ -357,7 +357,7 @@ function Workspace() {
       }
       if (!response.ok || !validWorkspaceReadProjection(latest.data)) throw new Error("The updated workspace could not be refreshed.");
       if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
-      setWorkspaceAccess({ available: true, complete: latest.access?.complete === true });
+      setWorkspaceAccess(latest.access?.complete === true);
       workspaceBaselineRef.current = latest.data as Record<string, unknown>;
       cloudVersionRef.current = Number.isSafeInteger(latest.version) ? latest.version : cloudVersionRef.current;
       setCloudReady(true);
@@ -762,7 +762,7 @@ function Workspace() {
         }
         const cloud = await cloudResponse.json();
         if (active) {
-          setWorkspaceAccess({ available: true, complete: cloud.access?.complete === true });
+          setWorkspaceAccess(cloud.access?.complete === true);
         }
         if (cloud.updatedAt && cloud.data && typeof cloud.data === "object") {
           if (!validWorkspaceReadProjection(cloud.data)) {
@@ -1555,11 +1555,11 @@ function Workspace() {
     );
   }
   function exportWorkspace() {
-    if (!workspaceAccess.available) {
+    if (workspaceAccess === null) {
       setNotice("Workspace access unavailable; export cancelled.");
       return;
     }
-    if (!localDataValid && !workspaceAccess.complete) {
+    if (!localDataValid && workspaceAccess !== true) {
       setNotice("Raw recovery export requires full workspace access.");
       return;
     }
@@ -1581,8 +1581,8 @@ function Workspace() {
       format: "core-workspace-backup",
       version: 3,
       exportedAt: new Date().toISOString(),
-      scope: workspaceAccess.complete ? "full-workspace" : "accessible-view",
-      complete: workspaceAccess.complete,
+      scope: workspaceAccess === true ? "full-workspace" : "accessible-view",
+      complete: workspaceAccess === true,
       data: {
         clients,
         leads,
@@ -1660,7 +1660,7 @@ function Workspace() {
   async function importWorkspace(file?: File) {
     if (!file) return;
     try {
-      if (!workspaceAccess.available || !workspaceAccess.complete) {
+      if (workspaceAccess !== true) {
         throw new Error("Full backup import requires access to every workspace area.");
       }
       if (file.size > 5 * 1024 * 1024) {
