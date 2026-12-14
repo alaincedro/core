@@ -373,3 +373,14 @@ Normalized `scopeChangeFinancials` records use the stable `id` of their correspo
 ## Finance currency context
 
 The organization currency is required to interpret all financial amounts. The read projection may include the currency field when either `finance.read` or `workspace.preferences.read` is granted. This is a narrow shared-context exception: Finance-only access does not expose notification IDs, muted categories or unrelated workspace preferences.
+
+
+## Q-017 Finance-only projection and usability increment
+
+Finance-only workspace reads may include the following projection-only fields, which must never be persisted:
+
+- `scopeChangeApprovalStates`: stable scope-change IDs paired only with a boolean approved flag, so Finance can calculate approved fees without receiving scope-change status text, descriptions or client approval references.
+- `timeEntryCostSummaries`: stable time-entry and project IDs paired with a derived cost amount; do not expose time descriptions, start/end timestamps or task details.
+- The organization currency is available with either Finance or workspace-preference read access.
+
+The Expenses view may use these summaries to display project financial totals under generic project references when Delivery is hidden. Accessible-view exports include canonical normalized Finance collections but omit projection-only summaries and remain non-restorable. These changes do not enable custom access profiles or grant additional write permissions.
