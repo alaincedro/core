@@ -126,3 +126,17 @@ test("projection never mutates the canonical snapshot", () => {
   projectOrganizationWorkspace(source, decide(capabilities));
   assert.equal(JSON.stringify(source), before);
 });
+
+
+test("full workspace projection normalizes Finance fields and keeps a rehydrated compatibility view", () => {
+  const result = projectOrganizationWorkspace(canonical(), () => true);
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.deepEqual(result.data.projectFinancials, [{ id: 2, projectId: 2, value: 5000, paid: 1000 }]);
+  assert.equal((result.data.projects as Record<string, unknown>[])[0].value, 5000);
+  assert.equal((result.data.projects as Record<string, unknown>[])[0].paid, 1000);
+  assert.equal((result.data.scopeChanges as Record<string, unknown>[])[0].fee, 250);
+  assert.equal((result.data.timeEntries as Record<string, unknown>[])[0].hourlyCostRate, 60);
+  assert.equal("value" in (result.data.projects as Record<string, unknown>[])[0], true);
+  assert.equal("fee" in (result.data.scopeChanges as Record<string, unknown>[])[0], true);
+});
