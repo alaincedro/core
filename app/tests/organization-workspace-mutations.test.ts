@@ -219,6 +219,8 @@ test("accessible-view export retains normalized Finance collections and Delivery
   assert.ok(app.includes('section === "Expenses"'));
   assert.ok(app.includes("allowedWorkspaceSections === null"));
   assert.ok(app.includes("allowedWorkspaceSections.includes(candidate)"));
+  assert.ok(app.includes("Partial projections are never written to the offline recovery cache"));
+  assert.ok(app.includes("if (account && workspaceAccessRef.current !== true)"));
   const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
   assert.ok(menu.includes("allowedSections"));
   assert.ok(menu.includes("group.items.filter"));
