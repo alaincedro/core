@@ -264,3 +264,13 @@ The audit confirms that public proposal responses and provisioning paths must re
 - Known direct server-side organization-workspace writers use atomic membership-role and version predicates. Public proposal responses, public website submissions, checkout and provider webhooks remain distinct token/public/service-principal flows.
 - PR #237 (pending): first Organization Map API and four-lens read-only UI. The access view is a server-derived explanation of the current compatibility role policy, not yet a custom grant system.
 - Production deployment status remains unconfirmed: the latest main-branch Worker deployment completed, but the post-deploy system-readiness contract failed. Do not infer release success from CI or Worker upload alone.
+
+
+## 19. Organization Map read-only foundation — 14 December 2026
+
+- PR #237 merged the membership-scoped `GET /api/organization-map` projection and the four-lens Organization Map interface.
+- The endpoint checks current organization membership and `organization.read`; member identities and integration metadata are returned only under the corresponding read capability. Sensitive credential/token fields are excluded.
+- My Access derives from the typed owner/admin/member compatibility catalog. It is a read-only explanation, not a custom grants table. The role policy intentionally preserves existing behavior; no module-level, team-level or record-level isolation is claimed.
+- PR #239 merged a direct workspace-switch action for other organizations already associated with the signed-in user. This reuses the established workspace-switch routine and does not merge records or grant cross-organization access.
+- Formal organization-to-organization relationships and resource sharing remain separate dual-consent capabilities; shared membership, names or email addresses never imply a relationship or data grant.
+- Production verification is still blocked by the missing GitHub Actions repository secret `RESEND_API_KEY`. PR #237's Worker upload completed but endpoint readiness failed; PR #238's deployment gate stops before migration/deploy until the secret is configured. Keep the release state unverified.

@@ -230,3 +230,14 @@ The active direction is now documented in `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIV
 | Priority | Owner | Work | Acceptance | Status |
 |---|---|---|---|---|
 | High (non-blocking) | Product Strategy + Market Research | Research established competitors whose products overlap with CORE's client-to-project-to-cash business operations workflow; prioritize commercially scaled companies and verify scale claims | Source-backed competitor profiles; workflow, UX, pricing, packaging, integrations, trust and customer-evidence comparison; CORE gap analysis; ranked Build / Adapt / Integrate / Defer / Avoid decisions; dated source register | In progress, non-blocking — preliminary desk research is documented in PR #170 at `docs/research/COMPETITOR_INTELLIGENCE_PHASE_1.md`. Product walkthroughs, independent customer evidence and primary customer interviews remain open. Do not mark complete. |
+
+
+## Organization Map and release checkpoint — 14 December 2026
+
+- **PR #237 — first read-only Organization Map:** merged. The API and four-lens UI expose membership-scoped organization structure, work areas, safe integration metadata and the existing role-based My Access projection.
+- **PR #239 — switch between existing organizations:** merged at `e7453f55695b28ca3a698dfcee375f1d79a91feb`. People can switch to another organization they already belong to directly from the Organization Map. This does not merge workspaces or grant cross-organization data access. PR Core CI `49322154678` and public-route validation `49322151147` passed.
+- **PR #238 — production email secret gate:** merged. Core CI `49321571650` passed. Production deployment `49321571792` stopped before migrations/deployment because the GitHub Actions repository secret `RESEND_API_KEY` is absent.
+- **Main after PR #239:** Core CI `49322421586` was in progress at the checkpoint. Production deployment `49322421385` failed at the same missing-secret preflight.
+- **PR #237 deployment:** Worker upload completed, but endpoint verification failed the production system-readiness contract. Production verification is not complete.
+- **Human action required:** authorized repository owner adds `RESEND_API_KEY` in GitHub Settings → Secrets and variables → Actions, then reruns the deployment workflow. Do not share the key in chat or commit it.
+- **Q-015 status:** the first read-only map is implemented; workspace switching between existing memberships is implemented; role-based access explanation is visible. Granular custom permissions, teams and dual-consent cross-organization sharing remain future work. Do not imply they are live.
