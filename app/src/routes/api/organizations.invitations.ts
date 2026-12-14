@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 import { withSameOriginUser, db, getOrganizationMembership, requireOrganizationAccess, isValidEmail, json, normalizeEmail, randomToken, readJson, readOrganizationRequest, sendAccountEmail, sha256 } from "@/lib/accounts.server";
 
 type InvitationRow = {
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/api/organizations/invitations")({
           });
           if (access instanceof Response) return access;
           const { organizationId, membership } = access;
-          if (!["owner", "admin"].includes(membership.role)) {
+          if (!hasOrganizationCapability(membership.role, "invitations.manage")) {
             return json({ error: "Only organization owners and admins can manage invitations." }, 403);
           }
           const result = await db().prepare(
@@ -45,10 +46,10 @@ export const Route = createFileRoute("/api/organizations/invitations")({
               return json({ error: "Enter a valid email address and invitation role." }, 400);
             }
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || !["owner", "admin"].includes(membership.role)) {
+            if (!membership || !hasOrganizationCapability(membership.role, "invitations.manage")) {
               return json({ error: "Only organization owners and admins can invite people." }, 403);
             }
-            if (role === "admin" && membership.role !== "owner") {
+            if (role === "admin" && !hasOrganizationCapability(membership.role, "invitations.invite_admin")) {
               return json({ error: "Only the organization owner can invite an admin." }, 403);
             }
             const organization = await db().prepare(
