@@ -98,7 +98,6 @@ export function mergeWorkspaceMutation(
       if (!item || typeof item !== "object" || Array.isArray(item)) return item;
       const proposal = { ...(item as Record<string, unknown>) };
       const existing = existingProposals.get(proposal.id);
-      const existing = existingProposals.get(proposal.id);
       if (existing) {
         if (options.canReadCrm === false) {
           if (Object.prototype.hasOwnProperty.call(existing, "clientId")) proposal.clientId = existing.clientId;
