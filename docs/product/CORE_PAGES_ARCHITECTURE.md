@@ -1,8 +1,8 @@
 # CORE Pages — Product Architecture and Migration Plan
 
 **Task ID:** CORE-PAGES-ARCH-001  
-**Status:** Architecture proposal documented; implementation not started  
-**Decision:** Replace the separate Websites product area with Pages while preserving website-building and integration capabilities.  
+**Status:** Architecture proposal and repository-grounded Phase 0 inventory documented; Pages implementation not started  
+**Decision:** Replace the separate Websites product area with Pages; preserve current Storefront and external-site intake integrations, and build the general website editor/renderer and custom-domain hosting as new capabilities.  
 **Scope:** Product information architecture, domain model, runtime boundaries, migration sequence, compatibility and acceptance criteria.
 
 ## 1. Executive decision
@@ -280,24 +280,19 @@ Do not rename or drop production tables in the first release. Do not remove the 
 
 ### Phase 0 — Inventory and baseline
 
-- Map all website-related routes, UI surfaces, APIs, migrations, tables, types, tests, Cloudflare configuration and production URLs.
-- Identify existing Website Connect and WordPress implementation boundaries.
-- Record current route/URL fixtures and representative published content.
-- Identify open PRs and in-flight changes that touch the same files.
-- Create an explicit preserve/replace/rename matrix.
-- Establish a backup/restore point and migration rollback plan.
+**Completed 14 December 2026:** the repository-grounded route/schema/integration inventory is recorded in `CORE_PAGES_IMPLEMENTATION_INVENTORY.md`. It found one duplicated public Storefront renderer (`/store` and `/$shop`), while `/shops` is a distinct directory. It also confirmed that Website Connect is an external-site intake integration—not a website builder—and that a general website editor, published website renderer, Page schema and custom-domain hosting do not yet exist.
 
-**Exit:** complete inventory, no unexplained duplicate source of truth, baseline automated checks green.
+The baseline has no dedicated automated Storefront, Website Connect, WordPress or custom-domain tests. Add those before modifying the relevant contracts. Full manual acceptance remains deferred.
 
 ### Phase 1 — Shared Pages foundation
 
 - Add the Pages domain/service layer around existing canonical records.
-- Reuse existing website records when they already represent the same entity; only add additive metadata or mapping tables where necessary.
+- Backfill the existing `commerce_storefronts` username identity into the canonical Page model without introducing a second slug registry. No website page-content records currently exist to migrate.
 - Introduce page presets, capability flags and validated block registry.
 - Define page/route resolution and permission policy.
 - Add unit tests for slug normalization, reserved paths, ownership, publishing state and route collisions.
 
-**Exit:** existing website behavior unchanged; new Page model can represent current website data without copying it.
+**Exit:** existing Storefront behavior and external-site intake remain unchanged; the new Page model represents current Storefront identity without copying Commerce, CRM or order data.
 
 ### Phase 2 — Pages workspace and editor entry
 
@@ -547,20 +542,19 @@ Any transaction or payment-provider charges must be separately disclosed and mus
 
 The Pages and Storefront work should be delivered as one coordinated architecture:
 
-### Step 0 — Verify mainline and map the existing storefront (required now)
-- Confirm PR #196 and #197 code is present on main and inspect the actual changed files.
-- Inventory existing website editor/runtime, website records, domains, Website Connect and WordPress adapter.
-- Map existing shop username fields/routes to the proposed Page identity and route model.
-- Record current storefront, directory and legacy URL fixtures.
-- Classify all components Keep / Adapt / Merge / Rename / Retire later.
-- Check the open Pages architecture PR and any overlapping changes before editing shared files.
+### Step 0 — Repository inventory (complete)
+- PR #196 and #197 are present on main.
+- The current Storefront, shop directory, Website Connect APIs/tables, hosted enquiry form and WordPress adapter have been inventoried in `CORE_PAGES_IMPLEMENTATION_INVENTORY.md`.
+- The inventory classifies `/store` as a legacy duplicate renderer to merge into `/$shop`; `/shops` remains a distinct directory.
+- The inventory confirms there is no existing general website editor, website page schema, published website renderer or custom-domain hosting implementation.
+- No production schema or application code was changed as part of the inventory.
 
-### Step 1 — Unify identity and routing without breaking storefronts
-- Decide whether the existing shop record or website record is the canonical Page identity after inspecting actual schema and references.
-- Reuse the existing unique username and reserved-route validation if it meets Pages requirements; extend it rather than adding a second slug registry.
-- Ensure one Page can have multiple nested routes and optional verified custom domains.
-- Preserve `/shops`, `/{shopUsername}`, legacy `/store?organizationId=...` and public order-request resolution.
-- Add compatibility and route collision tests before enabling new routing.
+### Step 1 — Deduplicate Storefront and establish Page identity
+- Use `/$shop` as the preferred Store Page renderer.
+- Extract the Storefront presentation into one shared component and make `/store?organizationId=...` a compatibility adapter; redirect to `/{shopUsername}` when one is assigned.
+- Preserve `/shops`, public order-request resolution and organization-ID API reads.
+- Design an additive Page identity migration that backfills existing `commerce_storefronts` usernames and retains rollback compatibility. Do not create a second slug registry.
+- Add route, authorization and legacy-compatibility tests before changing production routing.
 
 ### Step 2 — Bring Storefront into the shared Pages editor
 - Show existing stores in Pages > All Pages as Store Pages.
@@ -590,18 +584,11 @@ The Pages and Storefront work should be delivered as one coordinated architectur
 
 ## 17. Updated immediate task and acceptance gates
 
-The immediate task remains **CORE-PAGES-INV-001**, now explicitly including storefront inventory. It must produce a code-grounded mapping of:
-- PR #196 and #197 files, routes, schema and tests;
-- current shop username/slug and owner/admin management;
-- storefront product rendering, search, categories and order-request flow;
-- `/shops` directory and reserved route;
-- legacy `/store?organizationId=...` and public order-request compatibility;
-- current Storefront renderer and public route behavior;
-- custom-domain capabilities and actual Cloudflare bindings;
-- Website Connect, Website Inbox and WordPress adapter;
-- CRM/Commerce/Finance canonical entity relationships.
+**CORE-PAGES-INV-001 is complete.** The detailed inventory is `docs/product/CORE_PAGES_IMPLEMENTATION_INVENTORY.md`.
 
-**Do not begin a parallel Storefront rewrite.** First map and reuse the merged implementation. The next implementation must be additive, tested and reversible.
+The next implementation is the renderer deduplication described in Step 1. It must keep the legacy organization-ID URL and current order-request behavior working. The shared Page identity migration follows only after its backfill, uniqueness, authorization and rollback design is tested.
+
+**Do not begin a parallel Storefront rewrite.** Reuse the current `/$shop` experience as the first Store Page renderer.
 
 Storefront-specific definition of done:
 1. Existing shops remain live at their current username URLs.
