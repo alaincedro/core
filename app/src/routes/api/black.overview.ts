@@ -85,9 +85,9 @@ export const Route = createFileRoute("/api/black/overview")({
               workspaceUpdatedAt: string | null; activeSessions: number; organizationCount: number;
             }>()),
             safeAll("organization directory", database.prepare(
-              `SELECT o.id,o.name,o.organization_type AS type,o.created_at AS createdAt,u.email AS ownerEmail,(SELECT COUNT(*) FROM organization_memberships m WHERE m.organization_id=o.id) AS members,ow.updated_at AS workspaceUpdatedAt FROM organizations o JOIN users u ON u.id=o.created_by LEFT JOIN organization_workspaces ow ON ow.organization_id=o.id WHERE u.plan!='demo'${organizationSearchClause} ORDER BY o.created_at DESC,o.id DESC LIMIT ? OFFSET ?`,
+              `SELECT o.id,o.name,o.organization_type AS type,o.industry,o.created_at AS createdAt,u.email AS ownerEmail,(SELECT COUNT(*) FROM organization_memberships m WHERE m.organization_id=o.id) AS members,ow.updated_at AS workspaceUpdatedAt FROM organizations o JOIN users u ON u.id=o.created_by LEFT JOIN organization_workspaces ow ON ow.organization_id=o.id WHERE u.plan!='demo'${organizationSearchClause} ORDER BY o.created_at DESC,o.id DESC LIMIT ? OFFSET ?`,
             ).bind(...organizationSearchBindings, BLACK_DIRECTORY_PAGE_SIZE, organizationOffset).all<{
-              id: string; name: string; type: string; createdAt: string; ownerEmail: string;
+              id: string; name: string; type: string; industry: string | null; createdAt: string; ownerEmail: string;
               members: number; workspaceUpdatedAt: string | null;
             }>()),
           ]);
