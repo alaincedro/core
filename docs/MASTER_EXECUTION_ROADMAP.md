@@ -251,7 +251,7 @@ The full field map and acceptance tests are in `docs/product/ORGANIZATION_ACCESS
 
 - PR #256 merged the normalized canonical Finance collections and legacy compatibility normalizer. No destructive production migration was included.
 - PR #257 merged the Organization Map Work Paths. The Work lens now presents role-aware navigation guidance while destination endpoints continue to enforce authorization.
-- Next: remove the temporary Delivery/Finance read dependency in the server projection, prove independent read confidentiality and cross-domain mutation preservation, then complete UI field gating and derived-surface parity.
+- The server projection now supports independent Delivery/Finance reads. PR #261 fixed a scope-change mutation data-preservation defect; PR #264 supplies Finance currency context. Current work completes the Finance-only UI and accessible-view export, followed by full derived-surface and two-account parity.
 - Custom access profiles remain disabled. Do not enable module-level confidentiality until profile-aware authorization, local/offline cache policy, restore/import safeguards and two-account browser acceptance pass.
 - Production deployment is still blocked by the missing GitHub Actions secret RESEND_API_KEY; do not bypass the deployment preflight.
 
@@ -282,3 +282,11 @@ The full field map and acceptance tests are in `docs/product/ORGANIZATION_ACCESS
 - The app's Expenses view now calculates Finance-only project totals from those summaries and displays safe generic project references, payment records and labour costs without project names or Delivery details.
 - Accessible-view exports now include the normalized Finance collections. They remain explicitly partial and cannot be imported as a full workspace.
 - Remaining gates: write-capability-aware controls, complete normalized Finance editing, all direct read-route parity, offline cache policy and two-account browser acceptance. Custom access profiles remain disabled.
+
+
+## Q-017 Finance-only employee experience — implementation under review
+
+- Finance-only projections include currency, stable project financial IDs, a derived approved/not-approved flag for scope-change fees and derived time-entry cost amounts. No Delivery descriptions, project names, client details or time logs are returned.
+- The Expenses view uses these projection-only summaries to show project values, collected amounts, outstanding balances and labour costs with generic project references. Delivery pages are gated when Delivery read access is absent.
+- Accessible-view exports include normalized Finance collections so a Finance-only user does not lose authorized financial records from their export. The file remains marked partial and cannot be imported as a full workspace.
+- CI and two-account browser acceptance are required before enabling custom access profiles. Write controls, direct route parity and offline cache restrictions remain open gates.
