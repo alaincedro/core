@@ -14,6 +14,8 @@ type PageRecord = {
   created_at?:string;
   updated_at?:string;
   content_json:string;
+  seo_title:string;
+  seo_description:string;
 };
 type PagesWorkspaceProps = {
   organizationId:string;
@@ -115,10 +117,10 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
     finally {setBusy(false);}
   }
 
-  async function savePageContent(page:PageRecord,content:PageContent) {
+  async function savePageContent(page:PageRecord,content:PageContent,seoTitle:string,seoDescription:string) {
     setEditorSaving(true);setError("");setNotice("");
     try {
-      const response=await fetch("/api/pages",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({organizationId,pageId:page.id,content})});
+      const response=await fetch("/api/pages",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({organizationId,pageId:page.id,content,seoTitle,seoDescription})});
       const data=await response.json();
       if(!response.ok)throw new Error(data.error||"Page content could not be saved.");
       setNotice("Your Page draft has been saved privately.");
@@ -226,6 +228,6 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
       <div><h3 className="font-semibold">Connect an existing website</h3><p className="mt-1 text-sm text-[#62635F]">Bring external website enquiries, WordPress forms and other integrations into your CORE workspace.</p></div>
       <button type="button" onClick={onOpenIntegrations} className="shrink-0 rounded-xl border border-[#DCE4DA] px-4 py-3 text-sm font-semibold text-[#315C3A]">Open integrations</button>
     </section>
-    {editingPageId&&(()=>{const page=pages.find(item=>item.id===editingPageId);return page?<Suspense fallback={<div className="fixed inset-0 z-[70] grid place-items-center bg-black/40 text-sm text-white">Opening editor…</div>}><LazyPageEditor key={page.id} pageName={page.name} initialContent={page.content_json || '{"schemaVersion":1,"sections":[]}' } saving={editorSaving} onSave={content=>void savePageContent(page,content)} onClose={()=>setEditingPageId(null)}/></Suspense>:null;})()}
+    {editingPageId&&(()=>{const page=pages.find(item=>item.id===editingPageId);return page?<Suspense fallback={<div className="fixed inset-0 z-[70] grid place-items-center bg-black/40 text-sm text-white">Opening editor…</div>}><LazyPageEditor key={page.id} pageName={page.name} pageSlug={page.slug} initialContent={page.content_json || '{"schemaVersion":1,"sections":[]}' } initialSeoTitle={page.seo_title||""} initialSeoDescription={page.seo_description||""} saving={editorSaving} onSave={(content,seoTitle,seoDescription)=>void savePageContent(page,content,seoTitle,seoDescription)} onClose={()=>setEditingPageId(null)}/></Suspense>:null;})()}
   </div>;
 }

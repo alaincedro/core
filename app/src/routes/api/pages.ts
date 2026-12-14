@@ -22,6 +22,8 @@ type PageRow = {
   status:"draft"|"published"|"archived"|"suspended";
   is_discoverable:number; version:number; created_at:string; updated_at:string;
   content_json:string;
+  seo_title:string;
+  seo_description:string;
 };
 
 export const Route = createFileRoute("/api/pages")({
@@ -38,7 +40,7 @@ export const Route = createFileRoute("/api/pages")({
             const membership = await getOrganizationMembership(organizationId, user.id);
             if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
             const result = await db().prepare(
-              "SELECT p.id,p.name,p.slug,p.page_type,p.status,p.is_discoverable,p.version,p.created_at,p.updated_at,COALESCE(r.content_json,'{}') AS content_json FROM pages p LEFT JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 WHERE p.organization_id=? ORDER BY p.updated_at DESC LIMIT 100",
+              "SELECT p.id,p.name,p.slug,p.page_type,p.status,p.is_discoverable,p.version,p.created_at,p.updated_at,COALESCE(r.content_json,'{}') AS content_json,COALESCE(r.seo_title,'') AS seo_title,COALESCE(r.seo_description,'') AS seo_description FROM pages p LEFT JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 WHERE p.organization_id=? ORDER BY p.updated_at DESC LIMIT 100",
             ).bind(organizationId).all<PageRow>();
             return json({ pages: result.results || [], canManage: ["owner", "admin"].includes(membership.role) });
           });
@@ -85,31 +87,40 @@ export const Route = createFileRoute("/api/pages")({
           return await withSameOriginUser(request, async (user) => {
             if (!(await consumeRateLimit(request, "pages-update", 20))) return json({ error: "Too many requests. Try again later." }, 429);
             const body = await readJson(request, 50_000);
-            if (!body || !hasOnlyKeys(body, ["organizationId","pageId","name","slug","content"]) ||
-              !("name" in body || "slug" in body || "content" in body)) return json({ error: "Choose a valid Page update." }, 400);
+            if (!body || !hasOnlyKeys(body, ["organizationId","pageId","name","slug","content","seoTitle","seoDescription"]) ||
+              !("name" in body || "slug" in body || "content" in body || "seoTitle" in body || "seoDescription" in body)) return json({ error: "Choose a valid Page update." }, 400);
             const organizationId = typeof body.organizationId === "string" ? body.organizationId : "";
             const pageId = typeof body.pageId === "string" ? body.pageId : "";
             const name = typeof body.name === "string" ? body.name.trim() : "";
             const requestedSlug = typeof body.slug === "string" ? body.slug.trim() : "";
             const hasContent = body.content !== undefined;
             const content = hasContent ? parsePageContent(body.content) : null;
+            const hasSeoTitle = "seoTitle" in body;
+            const hasSeoDescription = "seoDescription" in body;
+            const seoTitle = typeof body.seoTitle === "string" ? body.seoTitle.trim() : "";
+            const seoDescription = typeof body.seoDescription === "string" ? body.seoDescription.trim() : "";
             if (!validOrganizationId(organizationId) || !validPageId(pageId) ||
               (name && (name.length < 2 || name.length > 120)) ||
-              ("name" in body && !name) || ("slug" in body && !requestedSlug)) return json({ error: "Choose a valid Page update." }, 400);
+              ("name" in body && !name) || ("slug" in body && !requestedSlug) ||
+              (hasSeoTitle && (typeof body.seoTitle !== "string" || body.seoTitle.length > 120)) ||
+              (hasSeoDescription && (typeof body.seoDescription !== "string" || body.seoDescription.length > 300))) return json({ error: "Choose a valid Page update." }, 400);
             if (hasContent && !content) return json({ error: "Page content is invalid. Review the section fields and try again." }, 400);
             const membership = await getOrganizationMembership(organizationId, user.id);
             if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can edit Pages." }, 403);
             const page = await db().prepare(
-              "SELECT id,name,slug,page_type,status FROM pages WHERE id=? AND organization_id=?",
-            ).bind(pageId, organizationId).first<{id:string;name:string;slug:string;page_type:PageType;status:string}>();
+              "SELECT p.id,p.name,p.slug,p.page_type,p.status,COALESCE(r.seo_title,'') AS seo_title,COALESCE(r.seo_description,'') AS seo_description FROM pages p LEFT JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 WHERE p.id=? AND p.organization_id=?",
+            ).bind(pageId, organizationId).first<{id:string;name:string;slug:string;page_type:PageType;status:string;seo_title:string;seo_description:string}>();
             if (!page) return json({ error: "Page not found." }, 404);
             const nextName = name || page.name;
             const nextSlug = requestedSlug ? normalizePageSlug(requestedSlug) : page.slug;
+            const nextSeoTitle = hasSeoTitle ? seoTitle : page.seo_title;
+            const nextSeoDescription = hasSeoDescription ? seoDescription : page.seo_description;
             if (nextName !== page.name && page.status !== "draft") return json({ error: "Unpublish this Page before changing its name." }, 409);
             if (!isValidPageSlug(nextSlug)) return json({ error: "Use 3–30 lowercase letters, numbers and single hyphens for the Page username." }, 400);
             if (nextSlug !== page.slug && page.status !== "draft") return json({ error: "Unpublish this Page before changing its username. Published URL redirects will be managed by Pages." }, 409);
             if (hasContent && page.status !== "draft") return json({ error: "Unpublish this Page before editing its content." }, 409);
-            if (nextName === page.name && nextSlug === page.slug && !content) {
+            if ((hasSeoTitle || hasSeoDescription) && page.status !== "draft") return json({ error: "Unpublish this Page before changing its search appearance." }, 409);
+            if (nextName === page.name && nextSlug === page.slug && nextSeoTitle === page.seo_title && nextSeoDescription === page.seo_description && !content) {
               return json({ updated: true, page: { ...page, name: nextName, slug: nextSlug } });
             }
             try {
@@ -124,6 +135,9 @@ export const Route = createFileRoute("/api/pages")({
               if (content) statements.push(db().prepare(
                 "UPDATE page_routes SET content_json=?,updated_at=datetime('now') WHERE page_id=? AND is_home=1",
               ).bind(JSON.stringify(content), pageId));
+              if (hasSeoTitle || hasSeoDescription) statements.push(db().prepare(
+                "UPDATE page_routes SET seo_title=?,seo_description=?,updated_at=datetime('now') WHERE page_id=? AND is_home=1",
+              ).bind(nextSeoTitle, nextSeoDescription, pageId));
               if (page.page_type === "store" && nextSlug !== page.slug) {
                 statements.push(db().prepare(
                   "INSERT INTO commerce_storefronts (organization_id,slug) VALUES (?,?) ON CONFLICT(organization_id) DO UPDATE SET slug=excluded.slug,updated_at=datetime('now')",
@@ -131,7 +145,7 @@ export const Route = createFileRoute("/api/pages")({
               }
               await db().batch(statements);
             } catch { return json({ error: "That username is already in use. Choose another." }, 409); }
-            return json({ updated: true, page: { ...page, name: nextName, slug: nextSlug, content_json: content ? JSON.stringify(content) : undefined } });
+            return json({ updated: true, page: { ...page, name: nextName, slug: nextSlug, seo_title: nextSeoTitle, seo_description: nextSeoDescription, content_json: content ? JSON.stringify(content) : undefined } });
           });
         } catch { return json({ error: "The Page could not be updated." }, 503); }
       },

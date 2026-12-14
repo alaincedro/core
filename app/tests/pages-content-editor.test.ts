@@ -73,5 +73,7 @@ test("Pages workspace exposes the private structured editor and preview", () => 
   assert.match(editor,/Private preview/);
   assert.match(editor,/Save draft/);
   assert.match(editor,/Add a section/);
+  assert.match(editor,/Search appearance/);
+  assert.match(editor,/SEARCH PREVIEW/);
   assert.match(renderer,/function PageSectionView/);
 });
