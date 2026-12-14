@@ -274,3 +274,11 @@ Do not mark Q-016 complete or enable custom profiles after this slice alone.
 - The Delivery/Finance dependency remains intentional until project financial fields are separated from delivery records. Existing roles still have both capabilities, so no current role loses access.
 - Custom access profiles remain disabled. Remaining gates: accessible-view export labeling, stale local recovery/import protection, Guided Setup restricted-state UX, My Day/search/record-picker parity, direct route inventory closure, Delivery/Finance data separation, profile-aware atomic authorization and two-account acceptance.
 - Production release remains separately blocked by the missing GitHub Actions repository secret `RESEND_API_KEY`; no deployment or production data migration was performed by these PRs.
+
+## Accessible-view export and local recovery safeguards — implementation under review
+
+The Q-016 follow-on branch `feat/accessible-workspace-recovery-safety-v2` adds workspace access-completeness metadata to the GET response and a projection-specific client validator. This prevents safe redacted relationships from being rejected by the stricter canonical snapshot validator.
+
+The app clears in-memory workspace records when the server returns 401/403, does not display cached workspace data after an explicit access denial, and resets workspace state when switching organizations. Full exports are marked `complete: true`; partial exports are marked `scope: "accessible-view"` and `complete: false`. Partial accessible-view files cannot be imported as full backups, and partial device state cannot replace the canonical workspace.
+
+**Offline limitation:** before the server can be contacted, the browser may still have a previously authorized local cache. Access revocation cannot be confirmed while offline. Custom profiles must remain disabled until CORE defines an explicit offline-cache policy for restricted roles (for example, no offline access to restricted domains or another reviewed revocation strategy). Local backups are preserved on access denial but are not loaded or displayed after the server denies access.
