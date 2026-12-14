@@ -292,3 +292,65 @@ The app clears in-memory workspace records when the server returns 401/403, does
 - **Offline limitation remains:** until the server can be contacted, a previously authorized browser cache may remain available. This cannot be revoked remotely while the device is offline. Custom profiles remain disabled until the restricted-role offline-cache policy is resolved.
 - Q-016 remains IN_PROGRESS. Next priorities: separate Delivery and Finance data, restricted-state Guided Setup UX, direct read-route parity, record picker/My Day/search review, profile-aware effective capability resolution, import/recovery hardening, and two-account acceptance.
 - Production deployment remains separately blocked by missing GitHub Actions secret `RESEND_API_KEY`. These PRs do not deploy or migrate production data.
+
+
+## 13. Delivery/Finance separation — required canonical data-model change
+
+The first projection slice correctly fails closed when Delivery and Finance grants differ. This is temporary. The source audit confirms that financial data is embedded in otherwise operational records, so the current canonical model cannot support independent access safely.
+
+### Verified field classification
+
+| Current record / field | Domain | Required treatment |
+|---|---|---|
+| Project `id`, `name`, `status`, `due`, `estimatedHours`, `scopeSummary`, revision counters and milestones | Delivery | Keep on the Delivery project record. |
+| Project `client` and `clientId` | CRM reference | Redact when CRM is unreadable; preserve canonical values on writes. |
+| Project `value`, `paid`, `paymentDue` | Finance | Move to a project financial record. |
+| Scope change title, description, hours, status, approval reference and timestamps | Delivery | Keep on the Delivery scope-change record. |
+| Scope change `fee` | Finance | Move to a scope-change financial record. |
+| Time-entry project, description, start/end timestamps | Delivery | Keep on the Delivery time-entry record. |
+| Time-entry `hourlyCostRate` | Finance | Move to a time-entry cost record. |
+| Expenses, payment records and rate inputs | Finance | Keep as Finance collections. |
+| Tasks and dependencies | Delivery | Keep in Delivery; project references must be safe when projects are hidden. |
+| Proposal amounts and quotations | Proposals | Keep within the separately authorized Proposals domain. |
+
+### Proposed normalized workspace collections
+
+The canonical workspace model should introduce three explicit Finance collections:
+
+- `projectFinancials`: one record per project, keyed by `projectId`, containing contract value, amount paid and payment due date.
+- `scopeChangeFinancials`: one record per scope change, keyed by `scopeChangeId` and `projectId`, containing the fee. The Finance read projection may expose only a derived approved/not-approved flag where needed for financial calculations.
+- `timeEntryCosts`: one record per time entry, keyed by `timeEntryId` and `projectId`, containing the hourly cost rate and any server-derived cost amount required for Finance reporting.
+
+After normalization, Delivery records must not contain contract values, paid totals, payment dates, change fees or hourly cost rates. Finance collections must not contain delivery descriptions, client notes or unrelated operational details.
+
+### Compatibility and migration strategy
+
+Use an expand/normalize/contract sequence. Do not begin with a destructive SQL migration.
+
+1. **Expand:** introduce the normalized collections and a workspace data-version marker. Keep the legacy reader compatible.
+2. **Normalize:** implement an idempotent `normalizeWorkspaceFinancials` adapter that extracts legacy financial fields into the new collections and removes those fields from Delivery records in memory. Preserve IDs and exact monetary values; never recompute or round historical amounts.
+3. **Read:** make the server projection operate on the normalized shape. Delivery-only views contain no financial fields. Finance-only views use minimal project/scope references with generic labels and no operational details.
+4. **Write:** update the client to send Delivery and Finance changes as separate canonical keys. The server must require the matching read and write capability for each. A Delivery write cannot change project financials; a Finance write cannot change delivery descriptions or milestones.
+5. **Restore/import:** normalize legacy full backups before canonical validation and restore. Partial accessible-view exports remain non-restorable.
+6. **Backfill:** after all writers and readers use the normalized shape, run a versioned, resumable backfill of stored workspace snapshots. Record per-workspace success/failure without deleting the original until verification passes.
+7. **Contract:** remove legacy field support only after all supported clients, restore paths and integrations have migrated.
+
+### Finance-only and Delivery-only projections
+
+- A Finance-only reader may receive stable IDs and generic labels such as `Restricted project` for referenced projects, but no project name, client, description, milestones, tasks or delivery notes. These references must be marked as projection-only and must never be persisted.
+- A Delivery-only reader receives full delivery records but no project value/paid/paymentDue, scope-change fees, time-entry rates, expenses, payment records or Finance rate inputs.
+- When a visible record refers to a hidden record, expose only the minimum stable reference needed for the visible workflow. Do not expose hidden record counts, names, email addresses or descriptive content.
+- Global search, My Day, Guided Setup, dashboards, exports and record pickers must consume the same projection, not re-query canonical records.
+
+### Required tests before removing the dependency
+
+- Legacy v1 to normalized v2 conversion is idempotent and preserves all monetary amounts, IDs, dates, approval status and historical time costs.
+- Repeated migration does not duplicate financial records.
+- Finance-only projection contains no Delivery descriptions or CRM data.
+- Delivery-only projection contains no Finance fields, rates, balances or payment metadata.
+- A Delivery mutation cannot alter any Finance collection; a Finance mutation cannot alter any Delivery collection.
+- Restore of legacy backups normalizes correctly; partial exports are rejected.
+- Property-based tests cover missing optional fields, zero amounts, approved/declined changes, orphaned references, duplicate IDs and partial migrations.
+- Two-account browser tests prove that hidden values do not appear in DOM, network responses, search indexes, notifications, export files or local recovery.
+
+**Release gate:** keep Delivery and Finance coupled and keep custom profiles disabled until the normalized model, read projections, mutation checks, restore/import and every derived read surface pass this test set.
