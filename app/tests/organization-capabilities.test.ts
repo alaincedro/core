@@ -349,7 +349,7 @@ test("organization read endpoints enforce capability checks before protected rec
 test("organization mutation handlers authorize the required capability before protected writes", () => {
   const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
   const handler = (code: string, method: string) => {
-    const matches = [...code.matchAll(/(?:^|\\n)\\s*(GET|POST|PUT|PATCH|DELETE): async/g)];
+    const matches = [...code.matchAll(/(?:^|\n)\s*(GET|POST|PUT|PATCH|DELETE): async/g)];
     const index = matches.findIndex((match) => match[1] === method);
     assert.ok(index >= 0, method + " handler exists");
     const start = matches[index].index ?? 0;
@@ -385,7 +385,7 @@ test("organization mutation handlers authorize the required capability before pr
 
 test("public storefront order creation remains separate from staff organization capabilities", () => {
   const orders = readFileSync(new URL("../src/routes/api/storefront.orders.ts", import.meta.url), "utf8");
-  const starts = [...orders.matchAll(/(?:^|\\n)\\s*(GET|POST|PATCH): async/g)];
+  const starts = [...orders.matchAll(/(?:^|\n)\s*(GET|POST|PATCH): async/g)];
   const postIndex = starts.findIndex((match) => match[1] === "POST");
   assert.ok(postIndex >= 0, "public order creation handler exists");
   const postStart = starts[postIndex].index ?? 0;
