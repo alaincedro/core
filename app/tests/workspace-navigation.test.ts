@@ -13,6 +13,7 @@ test("workspace section is restored from the current URL after a refresh", () =>
   assert.equal(getWorkspaceSection("?section=Leads"), "Leads");
   assert.equal(getWorkspaceSection("?section=Time+%26+Profit"), "Time & Profit");
   assert.equal(getWorkspaceSection("?section=Guides"), "Guides");
+  assert.equal(getWorkspaceSection("?section=Guided+Setup"), "Guided Setup");
   assert.equal(getWorkspaceSection("?section=Pages"), "Pages");
   assert.equal(getWorkspaceSection("?section=Data+Management"), "Data Management");
   assert.equal(getWorkspaceSection(""), "Today");
@@ -25,6 +26,7 @@ test("unknown or malformed workspace sections safely fall back to My Day", () =>
   assert.equal(resolveWorkspaceSection("Expenses"), "Expenses");
   assert.equal(resolveWorkspaceSection("Website Connect"), "Website Connect");
   assert.equal(resolveWorkspaceSection("Guides"), "Guides");
+  assert.equal(resolveWorkspaceSection("Guided Setup"), "Guided Setup");
   assert.equal(resolveWorkspaceSection("Pages"), "Pages");
   assert.equal(resolveWorkspaceSection("Data Management"), "Data Management");
   assert.equal(getWorkspaceSection("?section=__proto__"), "Today");
