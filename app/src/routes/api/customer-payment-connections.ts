@@ -8,7 +8,7 @@ import {
   readJson,
 } from "@/lib/accounts.server";
 import { bindings } from "@/lib/bindings.server";
-import { encryptCustomerPaymentSecret } from "@/lib/customer-payment-secrets.server";
+import { decryptCustomerPaymentSecret, encryptCustomerPaymentSecret } from "@/lib/customer-payment-secrets.server";
 
 type PaymentConnectionEnv = {
   PAYMENT_CREDENTIALS_ENCRYPTION_KEY?: string;
@@ -54,6 +54,46 @@ export const Route = createFileRoute("/api/customer-payment-connections")({
           });
         } catch {
           return json({ error: "Payment settings could not be loaded." }, 503);
+        }
+      },
+      POST: async ({ request }) => {
+        try {
+          return await withSameOriginUser(request, async (user) => {
+            const body = await readJson(request, 2_000);
+            const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
+            if (!validOrganizationId(organizationId) || body?.action !== "activate-sandbox") {
+              return json({ error: "Choose a valid sandbox activation request." }, 400);
+            }
+            const membership = await getOrganizationMembership(organizationId, user.id);
+            if (!membership || membership.role !== "owner") {
+              return json({ error: "Only the workspace owner can activate sandbox payments." }, 403);
+            }
+            const encryptionKey = bindings().PAYMENT_CREDENTIALS_ENCRYPTION_KEY;
+            if (!encryptionKey) return json({ error: "Secure payment credential storage is not configured." }, 503);
+            const connection = await db().prepare(
+              "SELECT encrypted_secret_key,secret_key_iv,environment FROM commerce_payment_connections WHERE organization_id=? AND provider='flutterwave'",
+            ).bind(organizationId).first<{ encrypted_secret_key: string; secret_key_iv: string; environment: string }>();
+            if (!connection || connection.environment !== "sandbox") {
+              return json({ error: "Save a Flutterwave sandbox connection first." }, 409);
+            }
+            const secretKey = await decryptCustomerPaymentSecret({
+              ciphertext: connection.encrypted_secret_key,
+              iv: connection.secret_key_iv,
+            }, {
+              encryptionKey,
+              organizationId,
+              purpose: "provider_secret_key",
+            });
+            if (!secretKey.startsWith("FLWSECK_TEST-")) {
+              return json({ error: "Only sandbox credentials can be activated." }, 409);
+            }
+            await db().prepare(
+              "UPDATE commerce_payment_connections SET status='active',updated_at=datetime('now') WHERE organization_id=? AND provider='flutterwave' AND environment='sandbox'",
+            ).bind(organizationId).run();
+            return json({ activated: true, environment: "sandbox", status: "active" });
+          });
+        } catch {
+          return json({ error: "Sandbox payments could not be activated." }, 503);
         }
       },
       PUT: async ({ request }) => {
