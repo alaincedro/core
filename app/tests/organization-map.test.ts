@@ -64,3 +64,14 @@ test("My Access is presented as a read-only explanation of the enforced role pol
   assert.ok(legacy.includes("WORKSPACE_RESTORE_REQUIRED"));
   assert.ok(legacy.includes("}, 410)"));
 });
+
+
+test("Organization Map can switch to another organization without merging its workspace", () => {
+  const component = readFileSync(new URL("../src/components/organization-map.tsx", import.meta.url), "utf8");
+  const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.ok(component.includes("onSwitchOrganization(item.id)"));
+  assert.ok(component.includes("Switch workspace"));
+  assert.ok(component.includes("These remain separate organizations"));
+  assert.ok(app.includes("onSwitchOrganization={switchOrganization}"));
+  assert.ok(app.includes("function switchOrganization(organizationId: string)"));
+});
