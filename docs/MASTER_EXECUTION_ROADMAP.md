@@ -200,3 +200,12 @@ The verified read-surface inventory is recorded in `docs/product/ORGANIZATION_AC
 - Latest application code commit remains `847b0cd619f1dc1c826335c3458d3d24f9385655`; the newer main head is documentation-only.
 - The next engineering task remains the server-side projection for `GET /api/workspace`, followed by search, notifications, exports and restore/recovery parity.
 - The only external release blocker is still the authorized repository owner configuring the `RESEND_API_KEY` GitHub Actions repository secret. Never request the value in chat or commit it.
+
+
+## Organization Map Phase 2 — first server-side projection slice
+
+The first Q-016 implementation branch, `feat/organization-workspace-read-projection`, adds domain read capabilities and a server-owned allowlist projection for organization workspace reads. It also requires read+write capability parity for changed-key mutations and full domain read access for complete snapshot restores.
+
+Existing owner/admin/member access is preserved. Delivery and Finance remain a coupled read boundary because financial values are embedded in project records. The API denies mismatched Delivery/Finance grants rather than leaking data.
+
+This is not the completion of Q-016 and does not enable custom access profiles. Import, local recovery, export labeling, derived UI and all direct read paths still require parity work. See `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`, section 12.
