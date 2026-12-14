@@ -107,9 +107,13 @@ function AreaGlyph({ number }: { number: string }) {
 }
 
 function Index() {
-  const { registrationEnabled, accountHref, status } = usePublicSystemStatus();
   const { customDomainPage } = Route.useLoaderData();
   if (customDomainPage) return <CustomDomainPageView result={customDomainPage} />;
+  return <MarketingHome />;
+}
+
+function MarketingHome() {
+  const { registrationEnabled, accountHref, status } = usePublicSystemStatus();
   const accountActionHref = accountHref;
   const accountActionLabel = registrationEnabled ? "Create your workspace" : "Sign in to Core";
   return (
