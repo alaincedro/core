@@ -223,6 +223,7 @@ test("workspace mutation routes require read and write capabilities for every ch
   assert.ok(mutationHelper.includes("WORKSPACE_MUTATION_READ_CAPABILITIES"));
   assert.ok(mutationHelper.includes("resolveWorkspaceMutationReadCapabilities"));
   assert.ok(mutationRoute.includes("requiredReadCapabilities.every"));
+  assert.ok(mutationRoute.includes('hasOrganizationCapability(membership.role, "workspace.read")'));
 });
 
 test("complete workspace restore requires every domain read capability", () => {
