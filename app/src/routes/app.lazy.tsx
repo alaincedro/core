@@ -618,6 +618,7 @@ function Workspace() {
       setLocalDataValid(true);
       workspaceAccessRef.current = null;
       setAllowedWorkspaceSections(null);
+      setAllowedWorkspaceCapabilities(null);
       setClients([]);
       setSelectedClientId(null);
       setLeads([]);
