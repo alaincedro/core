@@ -864,8 +864,14 @@ function Workspace() {
             }
             throw new Error(uploaded.error || "Could not move this browser's workspace to your cloud account.");
           }
-          cloudVersionRef.current = Number.isSafeInteger(uploaded.version) ? uploaded.version : 1;
-          workspaceBaselineRef.current = local as Record<string, unknown>;
+          const normalizedResponse = await fetch(`/api/workspace?organizationId=${encodeURIComponent(activeOrganizationId)}`, { cache: "no-store" });
+          const normalized = await normalizedResponse.json();
+          if (!normalizedResponse.ok || !validWorkspaceReadProjection(normalized.data)) {
+            throw new Error("The restored workspace could not be verified.");
+          }
+          cloudVersionRef.current = Number.isSafeInteger(normalized.version) ? normalized.version : uploaded.version;
+          workspaceBaselineRef.current = normalized.data;
+          workspaceAccessRef.current = normalized.access?.complete === true;
         }
         canSync = true;
         if (active) {
