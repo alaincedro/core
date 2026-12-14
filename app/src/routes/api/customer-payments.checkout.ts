@@ -40,7 +40,7 @@ export const Route = createFileRoute("/api/customer-payments/checkout")({
           const body = await readJson(request, 2_000);
           const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
           const orderId = typeof body?.orderId === "string" ? body.orderId : "";
-          if (!/^org_[A-Za-z0-9]{8,80}$/.test(organizationId) || !/^ord_[a-f0-9-]{36}$/.test(orderId)) {
+          if (!/^org_[A-Za-z0-9]{8,80}$/.test(organizationId) || !/^ord_[a-f0-9]{32}$/.test(orderId)) {
             return json({ error: "Choose a valid order." }, 400);
           }
 
