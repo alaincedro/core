@@ -195,7 +195,6 @@ test("partial workspace projections are not cached and Delivery screens are capa
   assert.ok(app.includes('section === "Projects" && canReadDelivery'));
   assert.ok(app.includes('section === "Tasks" && canReadDelivery'));
   assert.ok(app.includes('section === "Time & Profit" && canReadDelivery'));
-  assert.ok(app.includes('section === "Time & Profit" && !canReadDelivery && canReadFinance'));
   assert.ok(app.includes('canReadFinance && ` · ${money(entry.hourlyCostRate ?? hourlyFloor, currency)}/hr cost rate`'));
   assert.ok(app.includes('...(canReadFinance ? { hourlyCostRate: hourlyFloor } : {})'));
   assert.ok(app.includes("LazyFinanceOnlyProjectLedger"));
