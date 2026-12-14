@@ -109,3 +109,13 @@ test("legacy and direct snapshot writers recheck the actor's current membership 
   assert.match(website, /AND role=\?\) RETURNING version/);
   assert.match(proposalShare, /AND role=\?\)"/);
 });
+
+test("explicit workspace restore is versioned, role-bound and separated from ordinary autosave", () => {
+  const restore = readFileSync(new URL("../src/routes/api/workspace.restore.ts", import.meta.url), "utf8");
+  const legacy = readFileSync(new URL("../src/routes/api/workspace.ts", import.meta.url), "utf8");
+  assert.match(restore, /hasOrganizationCapability\(membership\?\.role, "workspace\.restore"\)/);
+  assert.match(restore, /restoreReason === "device-migration"/);
+  assert.match(restore, /restoreReason === "conflict-resolution"/);
+  assert.match(restore, /AND role=\?\) RETURNING version,updated_at/);
+  assert.match(legacy, /WORKSPACE_RESTORE_REQUIRED/);
+});
