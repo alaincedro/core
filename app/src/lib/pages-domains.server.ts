@@ -39,7 +39,7 @@ export type PageDomainDto = {
 export type CustomDomainPage =
   | { kind: "pending" }
   | { kind: "unavailable" }
-  | { kind: "store"; slug: string; canonicalUrl: string }
+  | { kind: "store"; name: string; slug: string; canonicalUrl: string }
   | {
       kind: "page";
       canonicalUrl: string;
@@ -179,8 +179,9 @@ export function getCloudflareHostnameState(state: CloudflareHostnameState) {
         .filter(record => typeof record.txt_name === "string" && typeof record.txt_value === "string")
         .map(record => ({ txt_name: record.txt_name.slice(0, 255), txt_value: record.txt_value.slice(0, 500) }))
     : [];
+  const failed = ["blocked", "deleted", "pending_blocked", "test_blocked", "test_failed"].includes(cloudflareStatus) || ["timed_out", "validation_timed_out"].includes(sslStatus);
   return {
-    status: cloudflareStatus === "active" && sslStatus === "active" ? "active" as const : "pending" as const,
+    status: failed ? "failed" as const : cloudflareStatus === "active" && sslStatus === "active" ? "active" as const : "pending" as const,
     cloudflareStatus: cloudflareStatus.slice(0, 80),
     sslStatus: sslStatus.slice(0, 80),
     ownershipTxtName: typeof ownership?.name === "string" ? ownership.name.slice(0, 255) : null,
@@ -193,12 +194,13 @@ export async function resolveCustomDomainPage(hostname: string): Promise<CustomD
   const host = hostname.toLowerCase().replace(/\.$/, "");
   if (!host || host === "core.crt.rw" || host === "localhost" || host === "127.0.0.1") return null;
   const row = await db().prepare(
-    "SELECT d.status AS domain_status,d.ssl_status,p.status AS page_status,p.page_type,p.slug,r.is_published,s.name AS snapshot_name,s.slug AS snapshot_slug,s.page_type AS snapshot_type,s.content_json,s.seo_title,s.seo_description FROM page_domains d JOIN pages p ON p.id=d.page_id AND p.organization_id=d.organization_id LEFT JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 LEFT JOIN page_publications s ON s.page_id=p.id AND s.organization_id=p.organization_id AND s.is_current=1 AND s.page_version=p.version WHERE d.hostname=? COLLATE NOCASE AND d.status<>'removed' LIMIT 1",
+    "SELECT d.status AS domain_status,d.ssl_status,p.status AS page_status,p.page_type,p.name,p.slug,r.is_published,s.name AS snapshot_name,s.slug AS snapshot_slug,s.page_type AS snapshot_type,s.content_json,s.seo_title,s.seo_description FROM page_domains d JOIN pages p ON p.id=d.page_id AND p.organization_id=d.organization_id LEFT JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 LEFT JOIN page_publications s ON s.page_id=p.id AND s.organization_id=p.organization_id AND s.is_current=1 AND s.page_version=p.version WHERE d.hostname=? COLLATE NOCASE AND d.status<>'removed' LIMIT 1",
   ).bind(host).first<{
     domain_status: string;
     ssl_status: string;
     page_status: string;
     page_type: string;
+    name: string;
     slug: string;
     is_published: number | null;
     snapshot_name: string | null;
@@ -214,7 +216,7 @@ export async function resolveCustomDomainPage(hostname: string): Promise<CustomD
   const canonicalUrl = "https://" + host + "/";
   if (row.page_type === "store") {
     return row.is_published === 1
-      ? { kind: "store", slug: row.slug, canonicalUrl }
+      ? { kind: "store", name: row.name.slice(0, 120), slug: row.slug, canonicalUrl }
       : { kind: "unavailable" };
   }
   if (!row.snapshot_name || !row.snapshot_slug || !row.content_json ||
