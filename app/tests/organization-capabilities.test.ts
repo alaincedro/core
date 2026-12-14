@@ -253,7 +253,7 @@ test("organization workspace response describes completeness and the app refuses
   const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
   const workspace = read("../src/routes/api/workspace.ts");
   const app = read("../src/routes/app.lazy.tsx");
-  assert.ok(workspace.includes("hasFullOrganizationWorkspaceReadAccess(role)"));
+  assert.ok(workspace.includes("hasFullOrganizationWorkspaceReadAccess(viewerRole)"));
   assert.ok(workspace.includes("readableCapabilities: ORGANIZATION_WORKSPACE_READ_CAPABILITIES.filter"));
   assert.ok(workspace.includes("capabilities: [...new Set(ORGANIZATION_CAPABILITIES.filter"));
   assert.ok(workspace.includes("availableSections: getAvailableWorkspaceSections(capabilities, complete)"));
@@ -268,7 +268,7 @@ test("organization workspace response describes completeness and the app refuses
 
 test("organization workspace API exposes projection completeness for safe export and restore decisions", () => {
   const workspace = readFileSync(new URL("../src/routes/api/workspace.ts", import.meta.url), "utf8");
-  assert.ok(workspace.includes("hasFullOrganizationWorkspaceReadAccess(role)"));
+  assert.ok(workspace.includes("hasFullOrganizationWorkspaceReadAccess(viewerRole)"));
   assert.ok(workspace.includes("readableCapabilities: ORGANIZATION_WORKSPACE_READ_CAPABILITIES.filter"));
   assert.ok(workspace.includes("version: row.version ?? null, access"));
 });
