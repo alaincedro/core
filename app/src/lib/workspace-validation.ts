@@ -371,5 +371,23 @@ export function validWorkspaceReadProjection(value: unknown): value is Record<st
     "projectFinancials", "scopeChangeFinancials", "timeEntryCosts", "scopeChangeApprovalStates", "timeEntryCostSummaries",
     "notificationReadIds", "mutedNotificationCategories",
   ];
-  return optionalCollections.every((key) => value[key] === undefined || Array.isArray(value[key]));
+  if (!optionalCollections.every((key) => value[key] === undefined || Array.isArray(value[key]))) return false;
+  if (Array.isArray(value.projectFinancials) && !value.projectFinancials.every((item) =>
+    isRecord(item) && Number.isSafeInteger(item.id) && Number.isFinite(item.value) && Number.isFinite(item.paid) &&
+    (item.paymentDue === undefined || typeof item.paymentDue === "string")
+  )) return false;
+  if (Array.isArray(value.scopeChangeFinancials) && !value.scopeChangeFinancials.every((item) =>
+    isRecord(item) && Number.isSafeInteger(item.id) && Number.isSafeInteger(item.projectId) && Number.isFinite(item.fee)
+  )) return false;
+  if (Array.isArray(value.timeEntryCosts) && !value.timeEntryCosts.every((item) =>
+    isRecord(item) && Number.isSafeInteger(item.id) && Number.isSafeInteger(item.projectId) && Number.isFinite(item.hourlyCostRate)
+  )) return false;
+  if (Array.isArray(value.scopeChangeApprovalStates) && !value.scopeChangeApprovalStates.every((item) =>
+    isRecord(item) && Number.isSafeInteger(item.id) && typeof item.approved === "boolean"
+  )) return false;
+  if (Array.isArray(value.timeEntryCostSummaries) && !value.timeEntryCostSummaries.every((item) =>
+    isRecord(item) && Number.isSafeInteger(item.id) && Number.isSafeInteger(item.projectId) &&
+    Number.isFinite(item.costAmount) && item.costAmount >= 0
+  )) return false;
+  return true;
 }
