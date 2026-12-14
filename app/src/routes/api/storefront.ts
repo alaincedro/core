@@ -5,7 +5,7 @@ type PublicProduct = {
   id: number; name: string; description: string; category: string;
   kind: string; price: number; currency: string; createdAt: string;
 };
-type OrganizationRow = { name: string; data_json: string };
+type OrganizationRow = { id: string; name: string; data_json: string; slug: string | null };
 const fileRequiredKinds = new Set(["Download", "Template", "Audio & video", "Software"]);
 
 export const Route = createFileRoute("/api/storefront")({
@@ -17,9 +17,27 @@ export const Route = createFileRoute("/api/storefront")({
           const shop = (params.get("shop") || "").trim().toLowerCase();
           const requestedOrganizationId = params.get("organizationId") || "";
           if (!shop && !/^org_[a-zA-Z0-9]{8,80}$/.test(requestedOrganizationId)) return json({ error: "A valid shop address is required." }, 400);
-          const row = shop
-            ? await db().prepare("SELECT o.id,o.name,w.data_json,s.slug FROM commerce_storefronts s JOIN organizations o ON o.id=s.organization_id JOIN organization_workspaces w ON w.organization_id=o.id WHERE s.slug=? COLLATE NOCASE").bind(shop).first<OrganizationRow & {id:string;slug:string}>()
-            : await db().prepare("SELECT o.id,o.name,w.data_json,s.slug FROM organizations o JOIN organization_workspaces w ON w.organization_id=o.id LEFT JOIN commerce_storefronts s ON s.organization_id=o.id WHERE o.id=?").bind(requestedOrganizationId).first<OrganizationRow & {id:string;slug:string|null}>();
+          let row: OrganizationRow | null = null;
+          if (shop) {
+            row = await db().prepare(
+              "SELECT o.id,o.name,w.data_json,p.slug FROM pages p JOIN organizations o ON o.id=p.organization_id JOIN organization_workspaces w ON w.organization_id=o.id WHERE p.slug=? COLLATE NOCASE AND p.page_type='store' AND p.status='published'",
+            ).bind(shop).first<OrganizationRow>();
+            if (!row) {
+              // Read-only fallback for a workspace not yet backfilled; Pages remains canonical.
+              row = await db().prepare(
+                "SELECT o.id,o.name,w.data_json,s.slug FROM commerce_storefronts s JOIN organizations o ON o.id=s.organization_id JOIN organization_workspaces w ON w.organization_id=o.id WHERE s.slug=? COLLATE NOCASE AND NOT EXISTS (SELECT 1 FROM pages p WHERE p.organization_id=o.id AND p.page_type='store')",
+              ).bind(shop).first<OrganizationRow>();
+            }
+          } else {
+            row = await db().prepare(
+              "SELECT o.id,o.name,w.data_json,p.slug FROM pages p JOIN organizations o ON o.id=p.organization_id JOIN organization_workspaces w ON w.organization_id=o.id WHERE p.organization_id=? AND p.page_type='store' AND p.status='published'",
+            ).bind(requestedOrganizationId).first<OrganizationRow>();
+            if (!row) {
+              row = await db().prepare(
+                "SELECT o.id,o.name,w.data_json,s.slug FROM commerce_storefronts s JOIN organizations o ON o.id=s.organization_id JOIN organization_workspaces w ON w.organization_id=o.id WHERE o.id=? AND NOT EXISTS (SELECT 1 FROM pages p WHERE p.organization_id=o.id AND p.page_type='store')",
+              ).bind(requestedOrganizationId).first<OrganizationRow>();
+            }
+          }
           const organizationId = row?.id || "";
           if (!row) return json({ error: "This storefront is not available." }, 404);
           const data = JSON.parse(row.data_json) as { digitalProducts?: unknown };
