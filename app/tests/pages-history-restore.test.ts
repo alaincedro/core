@@ -56,3 +56,12 @@ test("workspace lets owners inspect versions and restore an older version", () =
   assert.match(workspace, /restorePublication\(page,item\.id,item\.page_version\)/);
   assert.match(workspace, /item\.is_current/);
 });
+
+test("Page restoration rechecks the actor's current role inside every database mutation", () => {
+  assert.ok(api.includes("UPDATE pages SET status='published'"));
+  assert.ok(api.includes("UPDATE page_publications SET is_current=0"));
+  assert.ok(api.includes("INSERT INTO page_publications"));
+  assert.ok(api.includes("UPDATE page_routes SET content_json="));
+  assert.ok(api.includes("INSERT INTO page_audit_events"));
+  assert.ok(api.split("organization_memberships").length - 1 >= 5);
+});

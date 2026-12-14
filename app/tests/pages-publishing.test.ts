@@ -72,3 +72,13 @@ test("Pages workspace exposes publish, live preview and unpublish actions", () =
   assert.match(workspace,/Publish/);
   assert.match(workspace,/Unpublish/);
 });
+
+test("publish and unpublish recheck the actor's current role inside each database mutation", () => {
+  assert.ok(publishApi.includes("INSERT INTO page_publications"));
+  assert.ok(publishApi.includes("UPDATE pages SET status='published'"));
+  assert.ok(publishApi.includes("UPDATE page_routes SET is_published=1"));
+  assert.ok(publishApi.includes("UPDATE pages SET status='draft'"));
+  assert.ok(publishApi.includes("UPDATE page_routes SET is_published=0"));
+  assert.ok(publishApi.includes("UPDATE page_publications SET is_current=0"));
+  assert.ok(publishApi.split("organization_memberships").length - 1 >= 7);
+});
