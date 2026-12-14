@@ -21,6 +21,8 @@ test("Finance-only summaries include approved fees and derived labour costs with
 
   assert.deepEqual(result, [{
     id: 2,
+    baseValue: 1000,
+    approvedScopeChangeFees: 100,
     value: 1100,
     paid: 300,
     outstanding: 800,
@@ -42,6 +44,8 @@ test("Finance-only summaries do not invent projects or expose unapproved scope f
   );
   assert.deepEqual(result, [{
     id: 9,
+    baseValue: 500,
+    approvedScopeChangeFees: 0,
     value: 500,
     paid: 500,
     outstanding: 0,
