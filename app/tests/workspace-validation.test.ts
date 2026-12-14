@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { validWorkspaceData } from "../src/lib/workspace-validation.ts";
+import { validWorkspaceData, validWorkspaceReadProjection } from "../src/lib/workspace-validation.ts";
 import { CURRENCIES } from "../src/lib/currencies.ts";
 
 const validWorkspace = () => ({
@@ -428,4 +428,29 @@ test("rejects invalid private file metadata on digital products", () => {
     }],
   };
   assert.equal(validWorkspaceData(data), false);
+});
+
+test("projected workspace validation accepts redacted cross-domain references without weakening canonical validation", () => {
+  const projection = {
+    clients: [],
+    leads: [],
+    savedProposals: [{
+      id: 1, client: "A client", clientEmail: "client@example.test", clientCompany: "",
+      contactName: "", project: "A project", deliverables: "Work", timeline: "",
+      amount: 100, terms: "", currency: "USD", status: "Accepted",
+      createdAt: "2026-12-01T00:00:00.000Z", acceptedAt: "2026-12-02T00:00:00.000Z",
+    }],
+    projects: [],
+    expenses: [],
+    tasks: [],
+    timeEntries: [],
+    scopeChanges: [],
+    paymentRecords: [],
+    digitalProducts: [],
+    notificationReadIds: [],
+    mutedNotificationCategories: [],
+  };
+  assert.equal(validWorkspaceReadProjection(projection), true);
+  assert.equal(validWorkspaceData(projection), false);
+  assert.equal(validWorkspaceReadProjection({ ...projection, projects: null }), false);
 });

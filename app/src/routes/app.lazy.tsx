@@ -6,7 +6,7 @@ import {
   calculateProjectContribution,
   formatDuration,
 } from "@/lib/project-economics";
-import { validWorkspaceData } from "@/lib/workspace-validation";
+import { validWorkspaceData, validWorkspaceReadProjection } from "@/lib/workspace-validation";
 import { diffWorkspaceMutation } from "@/lib/organization-workspace-mutations";
 import { BrandLogo } from "@/components/brand-logo";
 import { WorkspaceMegaMenu } from "@/components/workspace-mega-menu";
@@ -228,6 +228,7 @@ function Workspace() {
   const [inviteLink, setInviteLink] = useState("");
   const [inviteEmailSent, setInviteEmailSent] = useState(false);
   const [cloudReady, setCloudReady] = useState(false);
+  const workspaceAccessRef = useRef<boolean | null>(null);
   const [cloudResolved, setCloudResolved] = useState(false);
   const [cloudConflict, setCloudConflict] = useState(false);
   const [backupExported, setBackupExported] = useState(false);
@@ -318,6 +319,28 @@ function Workspace() {
   const workspaceStorageKey = (organizationId = activeOrganizationId) =>
     `core-workspace-v2:${account?.id || ""}:${organizationId}`;
 
+  function clearWorkspaceView() {
+    setClients([]);
+    setLeads([]);
+    setSavedProposals([]);
+    setProjects([]);
+    setExpenses([]);
+    setTasks([]);
+    setTimeEntries([]);
+    setScopeChanges([]);
+    setPaymentRecords([]);
+    setDigitalProducts([]);
+    setNotificationReadIds([]);
+    setMutedNotificationCategories([]);
+    setCurrency("USD");
+    setRateInputs({ monthlyPay: "", expenses: "", hours: "", projectHours: "", contingency: "", targetMargin: "" });
+    setProposal((current) => ({ ...current, client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", clientId: "", lineItems: [] }));
+    workspaceAccessRef.current = null;
+    setCloudConflict(false);
+    workspaceBaselineRef.current = null;
+    cloudVersionRef.current = null;
+  }
+
   async function refreshWorkspaceBaseline() {
     const organizationId = activeOrganizationId;
     const session = workspaceSessionRef.current;
@@ -326,8 +349,15 @@ function Workspace() {
     try {
       const response = await fetch("/api/workspace?organizationId=" + encodeURIComponent(organizationId), { cache: "no-store" });
       const latest = await response.json();
-      if (!response.ok || !validWorkspaceData(latest.data)) throw new Error("The updated workspace could not be refreshed.");
+      if (response.status === 401 || response.status === 403) {
+        if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
+        clearWorkspaceView();
+        setCloudStatus("Workspace access changed; cached data is hidden.");
+        return;
+      }
+      if (!response.ok || !validWorkspaceReadProjection(latest.data)) throw new Error("The updated workspace could not be refreshed.");
       if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
+      workspaceAccessRef.current = latest.access?.complete === true;
       workspaceBaselineRef.current = latest.data as Record<string, unknown>;
       cloudVersionRef.current = Number.isSafeInteger(latest.version) ? latest.version : cloudVersionRef.current;
       setCloudReady(true);
@@ -566,6 +596,7 @@ function Workspace() {
     if (!accessChecked || !activeOrganizationId) return;
     try {
       setLocalDataValid(true);
+      workspaceAccessRef.current = null;
       setClients([]);
       setSelectedClientId(null);
       setLeads([]);
@@ -704,6 +735,7 @@ function Workspace() {
         if (!account || !active) return;
         workspaceBaselineRef.current = null;
         setCloudReady(false);
+        setCloudResolved(false);
         // Authentication was already verified by checkAccess(). Reuse that
         // session state and load the status + authorized workspace concurrently
         // instead of performing a second /api/auth/me round trip on every refresh.
@@ -719,14 +751,20 @@ function Workspace() {
         }
         if (!cloudResponse.ok) {
           if (cloudResponse.status === 401 || cloudResponse.status === 403) {
-            if (active) setCloudStatus("Your records are saved on this device.");
+            if (active) {
+              clearWorkspaceView();
+              setCloudStatus("No workspace access; cached data is hidden.");
+            }
             return;
           }
           throw new Error("Your account is signed in, but cloud storage is unavailable.");
         }
         const cloud = await cloudResponse.json();
+        if (active) {
+          workspaceAccessRef.current = cloud.access?.complete === true;
+        }
         if (cloud.updatedAt && cloud.data && typeof cloud.data === "object") {
-          if (!validWorkspaceData(cloud.data)) {
+          if (!validWorkspaceReadProjection(cloud.data)) {
             setCloudStatus(
               "Cloud data failed validation. Your browser copy was preserved and no overwrite was attempted.",
             );
@@ -759,6 +797,11 @@ function Workspace() {
           if (data.rateInputs) setRateInputs(data.rateInputs);
           if (data.proposal) setProposal(data.proposal);
         } else {
+          if (cloud.access?.complete !== true) {
+            clearWorkspaceView();
+            setCloudStatus("Full restore requires all workspace areas. Device copy preserved.");
+            return;
+          }
           let rawLocal = localStorage.getItem(workspaceStorageKey(activeOrganizationId))
             ?? (activeOrganization?.isPersonal ? localStorage.getItem(`core-workspace-v2:${account.id}`) : null);
           if (!rawLocal) {
@@ -1511,6 +1554,14 @@ function Workspace() {
     );
   }
   function exportWorkspace() {
+    if (workspaceAccessRef.current === null) {
+      setNotice("Workspace access unavailable; export cancelled.");
+      return;
+    }
+    if (!localDataValid && workspaceAccessRef.current !== true) {
+      setNotice("Raw recovery export requires full workspace access.");
+      return;
+    }
     if (!localDataValid && account) {
       const raw = localStorage.getItem(workspaceStorageKey());
       if (raw) {
@@ -1527,8 +1578,10 @@ function Workspace() {
     }
     const backup = {
       format: "core-workspace-backup",
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
+      scope: workspaceAccessRef.current === true ? "full-workspace" : "accessible-view",
+      complete: workspaceAccessRef.current === true,
       data: {
         clients,
         leads,
@@ -1556,11 +1609,17 @@ function Workspace() {
     link.click();
     URL.revokeObjectURL(url);
     setBackupExported(true);
-    setNotice("Workspace backup downloaded. Keep it somewhere private and secure.");
+    setNotice(workspaceAccessRef.current === true
+      ? "Complete workspace backup downloaded. Keep it somewhere private and secure."
+      : "Accessible-view export downloaded. Restricted data is omitted; this file cannot restore a workspace.");
   }
 
   async function keepDeviceWorkspace() {
     if (!cloudConflict || !backupExported || !localDataValid || !account) return;
+    if (workspaceAccessRef.current !== true) {
+      setCloudStatus("A partial view cannot replace a full workspace.");
+      return;
+    }
     if (!confirm("Replace the cloud workspace with the copy saved on this device? Other device changes may be overwritten. Download a backup first.")) return;
     try {
       const latest = await fetch(`/api/workspace?organizationId=${encodeURIComponent(activeOrganizationId)}`, { cache: "no-store" });
@@ -1600,10 +1659,16 @@ function Workspace() {
   async function importWorkspace(file?: File) {
     if (!file) return;
     try {
+      if (workspaceAccessRef.current !== true) {
+        throw new Error("Full backup import requires access to every workspace area.");
+      }
       if (file.size > 5 * 1024 * 1024) {
         throw new Error("Backup files must be 5 MB or smaller.");
       }
       const parsed = JSON.parse(await file.text());
+      if (parsed?.complete === false || parsed?.scope === "accessible-view") {
+        throw new Error("Partial accessible-view exports cannot be imported as full backups.");
+      }
       const data = parsed?.data ?? parsed;
       if (
         !data ||

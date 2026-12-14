@@ -356,3 +356,13 @@ export function validWorkspaceData(data: Record<string, unknown>) {
   }
   return true;
 }
+
+
+/**
+ * Validate the transport shape of a server-projected organization workspace.
+ * Canonical relationship integrity is checked on the server against the full
+ * snapshot; this client-side check must not reject safe redacted references.
+ */
+export function validWorkspaceReadProjection(value: unknown): value is Record<string, unknown> {
+  return isRecord(value) && Array.isArray(value.clients) && Array.isArray(value.projects) && Array.isArray(value.expenses);
+}
