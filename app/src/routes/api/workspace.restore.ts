@@ -29,6 +29,7 @@ export const Route = createFileRoute("/api/workspace/restore")({
           if (restoreReason !== "device-migration" && restoreReason !== "conflict-resolution") {
             return json({ error: "Choose a supported workspace restore reason." }, 400);
           }
+          // Device migration is insert-only; only an explicitly confirmed conflict restore may replace a versioned snapshot.
           const expectedVersion = body.expectedVersion;
           if (restoreReason === "device-migration" && expectedVersion !== null) {
             return json({ error: "Initial device migration must not replace an existing workspace." }, 400);
