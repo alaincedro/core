@@ -12,7 +12,6 @@ import { WorkspaceMegaMenu } from "@/components/workspace-mega-menu";
 
 import type { ManagedRecord } from "@/components/workspace-data-manager";
 import { DataTable } from "@/components/data-table";
-import { LeadPipelineBoard } from "@/components/lead-pipeline-board";
 import { buildWorkspaceSectionUrl, getWorkspaceSection, resolveWorkspaceSection } from "@/lib/workspace-navigation";
 import { buildMyDayActions, getMyDayQueueTarget } from "@/lib/my-day";
 import { toCsv } from "@/lib/csv-export";
@@ -25,6 +24,7 @@ const LazyWorkspaceDataManager = lazy(() => import("@/components/workspace-data-
 const LazyWorkspaceGuideCenter = lazy(() => import("@/components/workspace-guide-center").then((module) => ({ default: module.WorkspaceGuideCenter })));
 const LazyGuidedSetupPanel = lazy(() => import("@/components/guided-setup-panel").then((module) => ({ default: module.GuidedSetupPanel })));
 const LazyPagesWorkspace = lazy(() => import("@/components/pages-workspace").then((module) => ({ default: module.PagesWorkspace })));
+const LazyLeadPipelineBoard = lazy(() => import("@/components/lead-pipeline-board").then((module) => ({ default: module.LeadPipelineBoard })));
 
 
 type WorkspaceIconName = "home" | "clients" | "projects" | "tasks" | "money" | "documents" | "more" | "commerce" | "pages";
@@ -3160,7 +3160,7 @@ function Workspace() {
                           { key: "stage", label: "Stage", getValue: (row) => row.stage, render: (row) => <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${row.stage === "Won" ? "border-[#B7DCC6] bg-[#F0F8F3] text-[#176B4A]" : row.stage === "Lost" ? "border-[#E2E1DC] bg-[#F5F5F3] text-[#62635F]" : row.stage === "Proposal" ? "border-[#D8D3F0] bg-[#F5F3FC] text-[#5B4A91]" : row.stage === "Qualified" ? "border-[#E9D8B5] bg-[#FBF7EF] text-[#8A641D]" : "border-[#D8E3F2] bg-[#F3F7FC] text-[#3F5F88]"}`}>{row.stage}</span> },
                         ]}
                       />
-                    ) : leadView === "board" ? <LeadPipelineBoard
+                    ) : leadView === "board" ? <Suspense fallback={<p className="rounded-lg bg-[#F8F8F6] p-4 text-xs text-[#62635F]">Loading lead pipeline…</p>}><LazyLeadPipelineBoard
                       leads={leads}
                       members={(members.some((member) => member.email === account?.email) ? members : [...members, ...(account ? [{ userId: account.id, email: account.email, role: activeOrganization?.role || "member", joinedAt: "" } as OrganizationMember] : [])]).map(({userId,email})=>({userId,email}))}
                       currency={currency}
@@ -3171,7 +3171,7 @@ function Workspace() {
                       onFollowUpChange={(id,date)=>setLeads(items=>items.map(item=>item.id===id?{...item,nextFollowUp:date}:item))}
                       onNextActionChange={(id,nextAction)=>setLeads(items=>items.map(item=>item.id===id?{...item,nextAction}:item))}
                       onMarkContacted={(id)=>{setLeads(items=>items.map(item=>item.id===id?{...item,lastContactedAt:new Date().toISOString()}:item));setNotice("Last contact updated. Set the next follow-up date and action when needed.");}}
-                    /> : <div className="mt-5 space-y-3">
+                    /></Suspense> : <div className="mt-5 space-y-3">
                       {leads.length ? leads.map((lead) => (
                         <article key={lead.id} className="rounded-xl border border-[#E2E1DC] p-4">
                           <div className="flex flex-wrap items-start justify-between gap-3">
