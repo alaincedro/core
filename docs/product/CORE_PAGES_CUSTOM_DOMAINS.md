@@ -22,7 +22,7 @@ Cloudflare must be configured before the application integration is enabled:
 1. Add the SaaS zone to the CORE Cloudflare account and enable Cloudflare for SaaS.
 2. Create a proxied fallback-origin DNS record and set it as the SaaS fallback origin. Wait until Cloudflare reports the fallback origin as active.
 3. Create a proxied CNAME target under crt.rw for customer DNS instructions. It must resolve through the configured fallback origin.
-4. Route custom-hostname traffic to the CORE Worker with the * / * Worker route. Audit existing zone hostnames first and add more-specific exclusions for any non-CORE services that must bypass this Worker.
+4. Route custom-hostname traffic to the CORE Worker with the all-traffic wildcard Worker route. Audit existing zone hostnames first and add more-specific exclusions for any non-CORE services that must bypass this Worker.
 5. Test the route with a non-production hostname before enabling customer connections.
 
 Cloudflare for SaaS requires both hostname validation and certificate validation. The application requests TXT-based hostname ownership verification and TXT-based DV certificate validation. It treats a domain as active only when the Custom Hostname status and SSL status are both active.
