@@ -99,7 +99,7 @@ export function mergeWorkspaceMutation(
     ? new Set(recordsForMutation(current.projects).filter((item) => !nextProjectIds.has(item.id)).map((item) => item.id))
     : new Set<unknown>();
   if (removedProjectIds.size) {
-    merged.projectFinancials = recordsForMutation(merged.projectFinancials).filter((item) => !removedProjectIds.has(item.projectId));
+    merged.projectFinancials = recordsForMutation(merged.projectFinancials).filter((item) => !removedProjectIds.has(item.id));
     merged.scopeChangeFinancials = recordsForMutation(merged.scopeChangeFinancials).filter((item) => !removedProjectIds.has(item.projectId));
     merged.timeEntryCosts = recordsForMutation(merged.timeEntryCosts).filter((item) => !removedProjectIds.has(item.projectId));
   }
@@ -109,7 +109,7 @@ export function mergeWorkspaceMutation(
   }
   if (Array.isArray(changes.timeEntries)) {
     const nextIds = new Set(recordsForMutation(changes.timeEntries).map((item) => item.id));
-    merged.timeEntryCosts = recordsForMutation(merged.timeEntryCosts).filter((item) => nextIds.has(item.timeEntryId));
+    merged.timeEntryCosts = recordsForMutation(merged.timeEntryCosts).filter((item) => nextIds.has(item.id));
   }
   const currentProjectIds = new Set((Array.isArray(current.projects) ? current.projects : [])
     .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item))
@@ -118,9 +118,9 @@ export function mergeWorkspaceMutation(
   for (const project of Array.isArray(changes.projects) ? changes.projects : []) {
     if (!project || typeof project !== "object" || Array.isArray(project)) continue;
     const record = project as Record<string, unknown>;
-    if (currentProjectIds.has(record.id) || projectFinancials.some((item) => item && typeof item === "object" && (item as Record<string, unknown>).projectId === record.id)) continue;
+    if (currentProjectIds.has(record.id) || projectFinancials.some((item) => item && typeof item === "object" && (item as Record<string, unknown>).id === record.id)) continue;
     if (!["value", "paid", "paymentDue"].some((key) => Object.prototype.hasOwnProperty.call(record, key))) {
-      projectFinancials.push({ id: record.id, projectId: record.id, value: 0, paid: 0, paymentDue: "" });
+      projectFinancials.push({ id: record.id, value: 0, paid: 0, paymentDue: "" });
     }
   }
   merged.projectFinancials = projectFinancials;
@@ -131,9 +131,9 @@ export function mergeWorkspaceMutation(
   for (const change of Array.isArray(changes.scopeChanges) ? changes.scopeChanges : []) {
     if (!change || typeof change !== "object" || Array.isArray(change)) continue;
     const record = change as Record<string, unknown>;
-    if (currentScopeChangeIds.has(record.id) || scopeChangeFinancials.some((item) => item && typeof item === "object" && (item as Record<string, unknown>).scopeChangeId === record.id)) continue;
+    if (currentScopeChangeIds.has(record.id) || scopeChangeFinancials.some((item) => item && typeof item === "object" && (item as Record<string, unknown>).id === record.id)) continue;
     if (!Object.prototype.hasOwnProperty.call(record, "fee")) {
-      scopeChangeFinancials.push({ id: record.id, scopeChangeId: record.id, projectId: record.projectId, fee: 0 });
+      scopeChangeFinancials.push({ id: record.id, projectId: record.projectId, fee: 0 });
     }
   }
   merged.scopeChangeFinancials = scopeChangeFinancials;
