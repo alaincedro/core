@@ -113,7 +113,7 @@ test("sensitive organization route families consume the centralized capability c
 test("organization workspace reads and writes use the centralized compatibility capabilities", () => {
   const workspace = readFileSync(new URL("../src/routes/api/workspace.ts", import.meta.url), "utf8");
   assert.ok(workspace.includes('hasOrganizationCapability(row.member_role, "workspace.read")'));
-  assert.ok(workspace.includes('hasOrganizationCapability(membership?.role, "workspace.write")'));
+  assert.ok(workspace.includes('hasOrganizationCapability(organizationRole, "workspace.write")'));
   assert.equal(hasOrganizationCapability("member", "workspace.read"), true);
   assert.equal(hasOrganizationCapability("member", "workspace.write"), true);
   assert.equal(hasOrganizationCapability("unknown", "workspace.write"), false);
