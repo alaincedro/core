@@ -69,8 +69,11 @@ export function projectOrganizationWorkspace(
   const projectFinanceById = new Map(projectFinancials.map((item) => [item.id, item]));
   const scopeChangeFinanceById = new Map(scopeChangeFinancials.map((item) => [item.id, item]));
   const timeEntryCostById = new Map(timeEntryCosts.map((item) => [item.id, item]));
-  const scopeChangesById = new Map((asArray(source.scopeChanges) as Array<{ id: number; status: string }>).map((item) => [item.id, item]));
-  const timeEntriesById = new Map((asArray(source.timeEntries) as Array<{ id: number; projectId: number; startedAt: string; endedAt: string | null }>).map((item) => [item.id, item]));
+  const projectRecords = cloneRecords(asArray(source.projects)) as Array<{ id: number }>;
+  const scopeChangeRecords = cloneRecords(asArray(source.scopeChanges)) as Array<{ id: number; status: string }>;
+  const timeEntryRecords = cloneRecords(asArray(source.timeEntries)) as Array<{ id: number; projectId: number; startedAt: string; endedAt: string | null }>;
+  const scopeChangesById = new Map(scopeChangeRecords.map((item) => [item.id, item]));
+  const timeEntriesById = new Map(timeEntryRecords.map((item) => [item.id, item]));
   // These projection-only summaries let Finance calculate totals without
   // receiving hidden Delivery descriptions, status text or time records.
   const scopeChangeApprovalStates = canReadFinance
@@ -111,21 +114,21 @@ export function projectOrganizationWorkspace(
     costAmount,
   }));
   const projects = canReadDelivery
-    ? cloneRecords(asArray(source.projects)).map((project) => {
+    ? projectRecords.map((project) => {
         if (!canReadFinance) return project;
         const finance = projectFinanceById.get(project.id);
         return { ...project, value: finance?.value ?? 0, paid: finance?.paid ?? 0, paymentDue: finance?.paymentDue ?? "" };
       })
     : [];
   const scopeChanges = canReadDelivery
-    ? cloneRecords(asArray(source.scopeChanges)).map((change) => {
+    ? scopeChangeRecords.map((change) => {
         if (!canReadFinance) return change;
         const finance = scopeChangeFinanceById.get(change.id);
         return finance ? { ...change, fee: finance.fee } : change;
       })
     : [];
   const timeEntries = canReadDelivery
-    ? cloneRecords(asArray(source.timeEntries)).map((entry) => {
+    ? timeEntryRecords.map((entry) => {
         if (!canReadFinance) return entry;
         const cost = timeEntryCostById.get(entry.id);
         return cost ? { ...entry, hourlyCostRate: cost.hourlyCostRate } : entry;
