@@ -35,6 +35,15 @@ const recordsForMutation = (value: unknown): Record<string, unknown>[] =>
     ? value.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item))
     : [];
 
+const hasFinancialFields = (changes: unknown, key: string, fields: string[]) => {
+  if (!changes || typeof changes !== "object" || Array.isArray(changes)) return false;
+  const value = (changes as Record<string, unknown>)[key];
+  return Array.isArray(value) && value.some((item) =>
+    Boolean(item) && typeof item === "object" && !Array.isArray(item) &&
+    fields.some((field) => Object.prototype.hasOwnProperty.call(item, field)),
+  );
+};
+
 /** Unknown keys and empty patches fail closed. */
 export function resolveWorkspaceMutationCapabilities(
   changes: unknown,
@@ -48,15 +57,9 @@ export function resolveWorkspaceMutationCapabilities(
     if (!Object.prototype.hasOwnProperty.call(WORKSPACE_MUTATION_CAPABILITIES, key)) return null;
     capabilities.add(WORKSPACE_MUTATION_CAPABILITIES[key as WorkspaceMutationKey]);
   }
-  const hasFinancialFields = (key: string, fields: string[]) =>
-    Array.isArray((changes as Record<string, unknown>)[key]) &&
-    ((changes as Record<string, unknown>)[key] as unknown[]).some((item) =>
-      Boolean(item) && typeof item === "object" && !Array.isArray(item) &&
-      fields.some((field) => Object.prototype.hasOwnProperty.call(item, field)),
-    );
-  if (hasFinancialFields("projects", ["value", "paid", "paymentDue"]) ||
-      hasFinancialFields("scopeChanges", ["fee"]) ||
-      hasFinancialFields("timeEntries", ["hourlyCostRate"])) {
+  if (hasFinancialFields(changes, "projects", ["value", "paid", "paymentDue"]) ||
+      hasFinancialFields(changes, "scopeChanges", ["fee"]) ||
+      hasFinancialFields(changes, "timeEntries", ["hourlyCostRate"])) {
     capabilities.add("finance.write");
   }
   if (current && Array.isArray((changes as Record<string, unknown>).projects)) {
@@ -256,15 +259,9 @@ export function resolveWorkspaceMutationReadCapabilities(
   const capabilities = new Set<OrganizationCapability>(
     Object.keys(changes).map((key) => WORKSPACE_MUTATION_READ_CAPABILITIES[key as WorkspaceMutationKey]),
   );
-  const hasFinancialFields = (key: string, fields: string[]) =>
-    Array.isArray((changes as Record<string, unknown>)[key]) &&
-    ((changes as Record<string, unknown>)[key] as unknown[]).some((item) =>
-      Boolean(item) && typeof item === "object" && !Array.isArray(item) &&
-      fields.some((field) => Object.prototype.hasOwnProperty.call(item, field)),
-    );
-  if (hasFinancialFields("projects", ["value", "paid", "paymentDue"]) ||
-      hasFinancialFields("scopeChanges", ["fee"]) ||
-      hasFinancialFields("timeEntries", ["hourlyCostRate"]) ||
+  if (hasFinancialFields(changes, "projects", ["value", "paid", "paymentDue"]) ||
+      hasFinancialFields(changes, "scopeChanges", ["fee"]) ||
+      hasFinancialFields(changes, "timeEntries", ["hourlyCostRate"]) ||
       resolveWorkspaceMutationCapabilities(changes, current)?.includes("finance.write")) {
     capabilities.add("finance.read");
   }
