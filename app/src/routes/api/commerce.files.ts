@@ -159,7 +159,8 @@ export const Route = createFileRoute("/api/commerce/files")({
               !productIds.every((id) => Number.isSafeInteger(id) && Number(id) > 0)) {
               return json({ error: "Choose between 1 and 100 valid products." }, 400);
             }
-            if (!hasOrganizationCapability((await getOrganizationMembership(organizationId, user.id))?.role, "commerce.files.delete")) {
+            const membership = await getOrganizationMembership(organizationId, user.id);
+            if (!membership || !hasOrganizationCapability(membership.role, "commerce.files.delete")) {
               return json({ error: "You do not have access to this workspace." }, 403);
             }
             const workspace = await db().prepare(
@@ -179,21 +180,21 @@ export const Route = createFileRoute("/api/commerce/files")({
             const files = await db().prepare(
               "SELECT product_id,object_key FROM commerce_product_files WHERE organization_id=? AND product_id IN (" + placeholders + ")",
             ).bind(organizationId, ...selected).all<{ product_id: number; object_key: string }>();
+            const currentMembership = await getOrganizationMembership(organizationId, user.id);
+            if (!currentMembership || currentMembership.role !== membership.role || !hasOrganizationCapability(currentMembership.role, "commerce.files.delete")) {
+              return json({ error: "Your organization access changed. Refresh and try again." }, 403);
+            }
             const bucket = bindings().STORAGE;
             if ((files.results || []).length && !bucket) return json({ error: "Private file storage is not configured. Product files were not removed." }, 503);
             if (bucket) {
               for (const file of files.results || []) await bucket.delete(file.object_key);
             }
-            const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || !hasOrganizationCapability(membership.role, "commerce.files.delete")) {
-              return json({ error: "Your organization access changed. Refresh and try again." }, 403);
-            }
             const deleted = await db().prepare(
               "DELETE FROM commerce_product_files WHERE organization_id=? AND product_id IN (" + placeholders + ") AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
-            ).bind(organizationId, ...selected, organizationId, user.id, membership.role).run();
+            ).bind(organizationId, ...selected, organizationId, user.id, currentMembership.role).run();
             if (!deleted.meta.changes && (files.results || []).length) {
               const currentRole = await getOrganizationMembership(organizationId, user.id);
-              if (!currentRole || currentRole.role !== membership.role || !hasOrganizationCapability(currentRole.role, "commerce.files.delete")) {
+              if (!currentRole || currentRole.role !== currentMembership.role || !hasOrganizationCapability(currentRole.role, "commerce.files.delete")) {
                 // The object deletion already succeeded under the prior authorization; finish removing its now-invalid metadata.
                 await db().prepare(
                   "DELETE FROM commerce_product_files WHERE organization_id=? AND product_id IN (" + placeholders + ")",
