@@ -106,21 +106,18 @@ test("Finance-only projection exposes financial collections without Delivery or 
     assert.deepEqual(result.data[key], [], key);
   }
   assert.equal((result.data.projectFinancials as unknown[]).length, 1);
-  assert.equal((result.data.scopeChangeFinancials as unknown[]).length, 1);
-  assert.equal((result.data.timeEntryCosts as unknown[]).length, 1);
+  assert.deepEqual(result.data.scopeChangeFinancials, []);
+  assert.deepEqual(result.data.timeEntryCosts, []);
   const projectFinance = (result.data.projectFinancials as Record<string, unknown>[])[0];
-  const scopeFinance = (result.data.scopeChangeFinancials as Record<string, unknown>[])[0];
-  const timeCost = (result.data.timeEntryCosts as Record<string, unknown>[])[0];
   const payment = (result.data.paymentRecords as Record<string, unknown>[])[0];
   assert.equal(projectFinance.id, 2);
   assert.equal(projectFinance.value, 5000);
   assert.equal("name" in projectFinance, false);
-  assert.equal("description" in scopeFinance, false);
-  assert.equal("description" in timeCost, false);
   assert.equal("note" in payment, false);
   assert.equal("rateInputs" in result.data, true);
   assert.equal(result.data.currency, "USD");
-  assert.deepEqual(result.data.scopeChangeApprovalStates, [{ id: 6, approved: false }]);
+  assert.deepEqual(result.data.scopeChangeApprovalStates, []);
+  assert.deepEqual(result.data.approvedScopeChangeFeeTotals, []);
   assert.deepEqual(result.data.timeEntryCostSummaries, [{ projectId: 2, costAmount: 120 }]);
   const serialized = JSON.stringify(result.data);
   for (const privateValue of ["Launch", "Confidential Client", "Private time note", "Private scope change", "Private payment", "Private Co"]) {
@@ -128,7 +125,7 @@ test("Finance-only projection exposes financial collections without Delivery or 
   }
 });
 
-test("Finance projection exposes only derived scope approval and time-cost summaries", () => {
+test("Finance-only projection aggregates approved scope fees and labour costs without per-record IDs", () => {
   const source = canonical();
   source.scopeChanges[0].status = "Approved";
   source.scopeChanges[0].clientApprovalReference = "approved-reference";
@@ -137,10 +134,13 @@ test("Finance projection exposes only derived scope approval and time-cost summa
   const result = projectOrganizationWorkspace(source, decide(capabilities));
   assert.equal(result.ok, true);
   if (!result.ok) return;
-  assert.deepEqual(result.data.scopeChangeApprovalStates, [{ id: 6, approved: true }]);
+  assert.deepEqual(result.data.scopeChangeFinancials, []);
+  assert.deepEqual(result.data.scopeChangeApprovalStates, []);
+  assert.deepEqual(result.data.timeEntryCosts, []);
+  assert.deepEqual(result.data.approvedScopeChangeFeeTotals, [{ projectId: 2, feeTotal: 100 }]);
   assert.deepEqual(result.data.timeEntryCostSummaries, [{ projectId: 2, costAmount: 120 }]);
   const serialized = JSON.stringify({
-    scopeChangeApprovalStates: result.data.scopeChangeApprovalStates,
+    approvedScopeChangeFeeTotals: result.data.approvedScopeChangeFeeTotals,
     timeEntryCostSummaries: result.data.timeEntryCostSummaries,
   });
   for (const hidden of ["Private scope change", "Private detail", "approved-reference", "Private time note", "2026-12-01T10:00:00.000Z"]) {
