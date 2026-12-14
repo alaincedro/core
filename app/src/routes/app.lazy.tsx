@@ -333,31 +333,8 @@ function Workspace() {
     setNotificationReadIds([]);
     setMutedNotificationCategories([]);
     setCurrency("USD");
-    setRateInputs({
-      monthlyPay: "4200",
-      expenses: "650",
-      hours: "90",
-      projectHours: "24",
-      contingency: "15",
-      targetMargin: "20",
-    });
-    setProposal({
-      documentType: "proposal",
-      client: "",
-      clientEmail: "",
-      project: "",
-      deliverables: "",
-      timeline: "",
-      amount: "",
-      terms: "",
-      leadId: "",
-      clientId: "",
-      lineItems: [{ id: 1, description: "", quantity: "1", unitPrice: "" }],
-      discountPercent: "0",
-      taxPercent: "0",
-      validUntil: "",
-      quoteNumber: "",
-    });
+    setRateInputs({ monthlyPay: "", expenses: "", hours: "", projectHours: "", contingency: "", targetMargin: "" });
+    setProposal((current) => ({ ...current, client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", clientId: "", lineItems: [] }));
     setWorkspaceAccess({ available: false, complete: false });
     setCloudConflict(false);
     workspaceBaselineRef.current = null;
