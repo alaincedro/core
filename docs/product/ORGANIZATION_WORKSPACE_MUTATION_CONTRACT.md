@@ -1,6 +1,6 @@
 # CORE — Organization Workspace Mutation Contract
 
-**Status:** Engineering design for Q-015, 14 December 2026  
+**Status:** Organization snapshot cutover complete; granular access rollout pending, 14 December 2026  
 **Scope:** Safely replace whole-document organization workspace writes with module-owned mutations while preserving existing customer data and client behavior.
 
 ## 1. Why this migration is required
@@ -164,3 +164,16 @@ The first release keeps the compatibility role matrix unchanged. Once the new wr
 - No silent role changes or access reductions.
 - No deletion, schema reset or destructive customer-data migration.
 - No production data seeding outside the designated Founder-created test accounts.
+
+
+## 11. Actual cutover status — 14 December 2026
+
+The organization snapshot compatibility retirement has been implemented:
+
+- `PUT /api/workspace?organizationId=…` checks that the caller is an organization member with the existing workspace-write capability, then returns HTTP 410 and `WORKSPACE_RESTORE_REQUIRED`. It does not replace the organization snapshot.
+- Browser autosave uses changed-key `POST /api/workspace/mutations` with the last server-confirmed version.
+- Initial device migration and deliberate conflict resolution use `POST /api/workspace/restore`, with distinct insert-only and versioned-replacement reasons.
+- Personal workspace writes remain on the personal workspace path and are not treated as organization writes.
+- Known direct server-side workspace writers retain their own actor, organization, version and current-role predicates. Public token and provider callback paths remain separately authorized service/customer workflows.
+
+Stage C is therefore complete for the organization-wide snapshot PUT. Stage D is not complete: the current role-to-capability mapping still preserves the owner/admin/member compatibility policy, and members retain the current broad workspace capabilities. Do not present the current map as custom or record-level authorization.
