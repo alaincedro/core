@@ -435,3 +435,176 @@ Inspect the live repository and production branch to produce a concrete file/rou
 Classify each item as **Keep**, **Adapt**, **Merge**, **Rename** or **Retire later**. Do not implement schema changes or delete existing code until this inventory is reviewed against the live code and open pull requests.
 
 This inventory is the required gate before Phase 1 implementation.
+
+
+## 15. Integrated Storefront plan — part of Pages, not a separate website product
+
+The Storefront is a first-class Page capability and preset within CORE Pages. It is not a second website builder and not a competing product area. The shared Pages Engine owns presentation, public URLs, domains, publishing, templates and SEO. The existing Commerce domain owns products, variants, inventory, orders, recorded payments, fulfilment and customer/order records.
+
+### 15.1 Default hosting and custom domains
+
+Every Page and Store Page can be published on CORE hosting first, using a memorable CORE address. The owner does not need to buy a domain or configure hosting to get started.
+
+Examples:
+- Store: `core.crt.rw/oilshop`
+- Multi-route store: `core.crt.rw/oilshop/about`, `core.crt.rw/oilshop/contact`
+- Custom domain after owner connects and verifies it: `www.oilshop.rw`
+
+A Store Page can therefore begin as a normal CORE-hosted page and later use the owner's own domain. Custom domain is optional, not a prerequisite or separate hosting product.
+
+Domain behavior:
+- CORE username URL is assigned and usable as soon as the page is published.
+- Owner can connect a domain they control through DNS/ownership verification.
+- CORE verifies ownership and provisions TLS before marking the domain active.
+- Once configured, the custom domain becomes the canonical public address; the CORE URL remains a working alias and redirects to the canonical address where appropriate.
+- Existing links, search indexing and old paths are protected with deliberate canonical and redirect rules.
+- Domain setup must never imply that CORE sells the domain; domain registration remains with the user's registrar unless a supported registrar integration is separately delivered.
+
+### 15.2 Existing storefront implementation to preserve
+
+The following capabilities were delivered in the storefront work and are part of the baseline, not new work to rebuild:
+
+**PR #196 — Memorable shop usernames and public storefronts**
+- Unique, reserved-word-protected shop usernames and short public paths such as `/oilshop`.
+- Owner/admin shop address management in Commerce.
+- Public storefront resolution by username.
+- Public order-request resolution by shop username.
+- Dedicated responsive public shop page with product search and category filters.
+- Existing `/store?organizationId=...` links remain supported.
+- Existing order, manual payment verification and fulfilment flows remain unchanged.
+- Public storefront currently submits order requests; it does not claim to process payments on the page.
+
+**PR #197 — Searchable public shop directory**
+- Public directory at `/shops`.
+- Search by business name or shop username.
+- Direct directory link from each public storefront.
+- `/shops` reserved as a system route and unavailable as a merchant username.
+
+These changes are already merged into the mainline according to their pull-request records. Pages work must build on the current implementation, not recreate it.
+
+### 15.3 Storefront customer experience
+
+The storefront should deliver a polished, responsive shopping experience, not merely expose a product list. The initial and extended experience should include:
+
+- Strong branded storefront header: logo, shop name, cover/hero, description and clear contact details.
+- Clear navigation and featured collections.
+- Product discovery through search, category filters and useful sorting.
+- Product cards with imagery, price, availability and clear product detail links.
+- Product detail pages with descriptions, media, variants/options where supported, stock/availability and clear purchase/request actions.
+- Consistent cart and checkout experience when the actual checkout capability is implemented and enabled.
+- Clear order-request experience in the meantime, with accurate wording that does not pretend a payment has been processed.
+- Trust information: business identity/contact, delivery or collection policy, returns/refunds policy where applicable, and privacy information.
+- Accessible controls, fast mobile rendering, responsive product imagery and useful empty/loading/error states.
+
+The page owner should be able to customize brand presentation and approved layout sections without breaking the underlying Commerce flow or duplicating product records.
+
+### 15.4 Commerce workflow and capability maturity
+
+Keep the stages explicit and do not represent planned work as shipped:
+
+1. **Catalogue:** publish products/services from the canonical Commerce catalogue; only published/available items appear publicly.
+2. **Discovery:** public storefront, username, searchable `/shops` directory, product search and category filters.
+3. **Order request (current known behavior):** customer submits their details and order request; CORE records it for the shop to manage.
+4. **Order management:** private workspace order management, manual payment confirmation, fulfilment after payment confirmation, and cancellation.
+5. **Cart and hosted checkout (future extension):** multi-item cart, shipping/collection selection, order totals, discount handling and a secure checkout flow.
+6. **Gateway payments (future, provider-dependent):** actual payment processing, verified webhooks, transaction reconciliation and refunds. Manual payment records must remain distinguishable from gateway-verified transactions.
+7. **Fulfilment (incremental):** delivery/collection status, customer notifications and downloadable fulfilment where the product type supports it.
+8. **Reporting:** storefront views, product interest, order conversion, revenue and fulfilment reporting based on trustworthy events and canonical Commerce data.
+
+The existing storefront is currently an order-request experience, not a complete cart/live checkout. Do not claim otherwise until the corresponding checkout and gateway work has been built, tested and deployed.
+
+### 15.5 Unified Page and Commerce ownership
+
+- A Store Page belongs to an individual or organization workspace using the existing CORE ownership and permission model.
+- The shop username is the public slug for its Page. Avoid introducing a second competing username field if the existing shop username can be made the canonical Page slug safely.
+- Reuse existing owner/admin controls; map them into Page permissions rather than creating a parallel role system.
+- A Page may include store capability alongside business profile, portfolio, booking enquiry and other compatible sections.
+- Store sections reference canonical products, categories, inventory and orders. Never copy them into Page-specific product/order tables.
+- The public shop directory indexes eligible published Store Pages and searches their canonical display name and username.
+- Directory visibility should be an explicit publish/discovery setting; private or unlisted pages must not be exposed by directory search.
+- Existing shop URLs and order-request routes remain backward compatible through the transition.
+- Existing organization-ID storefront URLs remain supported; do not remove them merely because username routes are preferred.
+
+### 15.6 Commercial model
+
+Do not impose a percentage-of-sales commission as the default CORE business model. The prior Commerce direction favors transparent plan limits and predictable subscription pricing based on meaningful resource usage and capabilities, such as:
+- number of published Pages/storefronts;
+- product/catalogue capacity;
+- media/storage allowance;
+- monthly order volume where infrastructure cost justifies a limit;
+- team access and permissions;
+- custom domain and advanced branding capabilities;
+- analytics and automation capabilities.
+
+Any transaction or payment-provider charges must be separately disclosed and must not be confused with CORE subscription fees. Final plan limits and prices require the existing platform pricing decision process.
+
+## 16. Updated implementation sequence with Storefront merged
+
+The Pages and Storefront work should be delivered as one coordinated architecture:
+
+### Step 0 — Verify mainline and map the existing storefront (required now)
+- Confirm PR #196 and #197 code is present on main and inspect the actual changed files.
+- Inventory existing website editor/runtime, website records, domains, Website Connect and WordPress adapter.
+- Map existing shop username fields/routes to the proposed Page identity and route model.
+- Record current storefront, directory and legacy URL fixtures.
+- Classify all components Keep / Adapt / Merge / Rename / Retire later.
+- Check the open Pages architecture PR and any overlapping changes before editing shared files.
+
+### Step 1 — Unify identity and routing without breaking storefronts
+- Decide whether the existing shop record or website record is the canonical Page identity after inspecting actual schema and references.
+- Reuse the existing unique username and reserved-route validation if it meets Pages requirements; extend it rather than adding a second slug registry.
+- Ensure one Page can have multiple nested routes and optional verified custom domains.
+- Preserve `/shops`, `/{shopUsername}`, legacy `/store?organizationId=...` and public order-request resolution.
+- Add compatibility and route collision tests before enabling new routing.
+
+### Step 2 — Bring Storefront into the shared Pages editor
+- Show existing stores in Pages > All Pages as Store Pages.
+- Open the current storefront management/editing functionality through the shared Pages entry point.
+- Use one shared editor and renderer; store-specific sections configure canonical Commerce components.
+- Keep shop address management available to existing Commerce owners/admins during transition; redirect or consolidate navigation only after parity.
+- Support combined Business + Store + Portfolio/Booking capabilities on one Page where authorized.
+
+### Step 3 — Complete the storefront shopping journey
+- Improve product details, variants/options and product availability by extending existing Commerce models.
+- Design a multi-item cart and secure hosted checkout as a distinct later capability.
+- Keep order-request flow available until live checkout is actually ready.
+- Add delivery/collection options and clear fulfilment status as supported by backend operations.
+- Add payment gateway integrations only with verified provider setup, secure webhook handling and reconciliation.
+- Make all customer/order/payment activity appear in the shared CRM and Finance views without duplicate records.
+
+### Step 4 — Add custom-domain connection
+- Allow a Store Page or any other Page to use a verified owner-controlled custom domain.
+- Keep the CORE URL live as an alias and establish canonical redirects carefully.
+- Apply the same domain service across all Page types rather than building storefront-specific domain handling.
+
+### Step 5 — Directory, analytics and final consolidation
+- Keep `/shops` as the public shop discovery directory and integrate it with Pages discovery.
+- Preserve search by shop name and username, with explicit published/discoverable visibility.
+- Connect Page analytics to Commerce conversion and canonical order data.
+- Retire duplicate Website/Store navigation only after the shared Pages entry point exposes all existing management actions.
+
+## 17. Updated immediate task and acceptance gates
+
+The immediate task remains **CORE-PAGES-INV-001**, now explicitly including storefront inventory. It must produce a code-grounded mapping of:
+- PR #196 and #197 files, routes, schema and tests;
+- current shop username/slug and owner/admin management;
+- storefront product rendering, search, categories and order-request flow;
+- `/shops` directory and reserved route;
+- legacy `/store?organizationId=...` and public order-request compatibility;
+- current website editor, hosted page renderer and publishing;
+- custom-domain capabilities and actual Cloudflare bindings;
+- Website Connect, Website Inbox and WordPress adapter;
+- CRM/Commerce/Finance canonical entity relationships.
+
+**Do not begin a parallel Storefront rewrite.** First map and reuse the merged implementation. The next implementation must be additive, tested and reversible.
+
+Storefront-specific definition of done:
+1. Existing shops remain live at their current username URLs.
+2. Existing `/shops` discovery and search remain functional.
+3. Existing organization-ID storefront links and order requests remain compatible.
+4. Existing product, order, manual payment-confirmation and fulfilment behavior is preserved.
+5. Storefronts are represented as Store Pages in the unified Pages workspace without duplicate records.
+6. Owners can start with a CORE URL and connect a verified custom domain later.
+7. The shopping experience is polished and mobile-first.
+8. Cart, live checkout, automated payment and delivery are labelled as future until genuinely implemented and verified.
+9. The Websites product category can be retired only after all existing website and storefront functionality is accessible through Pages.
