@@ -1082,12 +1082,8 @@ function Workspace() {
   const canReadDelivery = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Projects");
   const canReadFinance = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Expenses");
   const financeBaseline = workspaceBaselineRef.current || {};
-  const financeProjectRecords = Array.isArray(financeBaseline.projectFinancials)
-    ? financeBaseline.projectFinancials as Array<{ id: number; value: number; paid: number; paymentDue?: string }>
-    : [];
-  const financeScopeRecords = Array.isArray(financeBaseline.scopeChangeFinancials)
-    ? financeBaseline.scopeChangeFinancials as Array<{ id: number; projectId: number; fee: number }>
-    : [];
+  const financeProjectRecords = projectFinancials;
+  const financeScopeRecords = scopeChangeFinancials;
   const financeApprovalStates = Array.isArray(financeBaseline.scopeChangeApprovalStates)
     ? financeBaseline.scopeChangeApprovalStates as Array<{ id: number; approved: boolean }>
     : [];
