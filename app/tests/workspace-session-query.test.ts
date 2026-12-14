@@ -78,7 +78,7 @@ test("an open organization workspace periodically revalidates access and hides s
   assert.match(app, /addEventListener\("focus", revalidate\)/);
   assert.match(app, /addEventListener\("visibilitychange", revalidate\)/);
   assert.match(app, /response.status === 401 \|\| response.status === 403/);
-  assert.match(app, /clearWorkspaceView\(\);\s*setCloudReady\(false\);\s*setCloudStatus\("Organization access changed/);
+  assert.match(app, /clearWorkspaceView\(\);\s*setCloudReady\(false\);\s*setCloudStatus\("Access revoked/);
   assert.match(app, /nextSignature !== currentSignature/);
   assert.match(app, /setConnectionRetryNonce\(\(value\) => value \+ 1\)/);
 });
