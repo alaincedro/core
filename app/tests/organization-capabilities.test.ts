@@ -213,3 +213,22 @@ test("current owner, admin and member compatibility grants include all first-sli
     }
   }
 });
+
+
+test("workspace mutation routes require read and write capabilities for every changed key", () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const mutationHelper = read("../src/lib/organization-workspace-mutations.ts");
+  const mutationRoute = read("../src/routes/api/workspace.mutations.ts");
+  assert.ok(mutationHelper.includes("WORKSPACE_MUTATION_READ_CAPABILITIES"));
+  assert.ok(mutationHelper.includes("resolveWorkspaceMutationReadCapabilities"));
+  assert.ok(mutationRoute.includes("requiredReadCapabilities.every"));
+});
+
+test("complete workspace restore requires every domain read capability", () => {
+  const restore = readFileSync(new URL("../src/routes/api/workspace.restore.ts", import.meta.url), "utf8");
+  assert.ok(restore.includes("hasFullOrganizationWorkspaceReadAccess(membership?.role)"));
+  assert.equal(hasFullOrganizationWorkspaceReadAccess("owner"), true);
+  assert.equal(hasFullOrganizationWorkspaceReadAccess("admin"), true);
+  assert.equal(hasFullOrganizationWorkspaceReadAccess("member"), true);
+  assert.equal(hasFullOrganizationWorkspaceReadAccess("unknown"), false);
+});
