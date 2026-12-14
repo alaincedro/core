@@ -198,11 +198,12 @@ test("partial workspace projections are not cached and Delivery screens are capa
   assert.ok(app.includes('canReadFinance && ` · ${money(entry.hourlyCostRate ?? hourlyFloor, currency)}/hr cost rate`'));
   assert.ok(app.includes('...(canReadFinance ? { hourlyCostRate: hourlyFloor } : {})'));
   assert.ok(app.includes("LazyFinanceOnlyProjectLedger"));
-  assert.ok(app.includes("function recordFinancePayment("));
-  assert.ok(app.includes("function updateFinanceProject("));
+  assert.ok(app.includes("setProjectFinancials={setProjectFinancials}"));
+  assert.ok(app.includes("setPaymentRecords={setPaymentRecords}"));
   const financeLedger = readFileSync(new URL("../src/components/finance-only-project-ledger.tsx", import.meta.url), "utf8");
-  assert.ok(financeLedger.includes("onRecordPayment"));
-  assert.ok(financeLedger.includes("onUpdateProjectFinance"));
+  assert.ok(financeLedger.includes("const recordFinancePayment"));
+  assert.ok(financeLedger.includes("const updateFinanceProject"));
+  assert.ok(financeLedger.includes("setPaymentRecords"));
   assert.ok(financeLedger.includes("Restricted project #"));
   assert.ok(app.includes("...(canReadFinance ? { value: Number(newProject.value)"));
   assert.ok(app.includes("...(canReadFinance ? { fee: Number(scopeChangeInput.fee) || 0 } : {})"));
@@ -210,6 +211,10 @@ test("partial workspace projections are not cached and Delivery screens are capa
   assert.ok(app.includes("canReadFinance && <div className=\"text-xs text-[#62635F]\">Received"));
   assert.ok(app.includes("entry.endedAt && canReadFinance"));
   assert.ok(app.includes('section === "Scope Control" && canReadDelivery'));
+  assert.ok(app.includes('section === "History" && canReadHistory'));
+  assert.ok(app.includes('section === "Leads" && canReadCrm'));
+  assert.ok(app.includes('section === "Clients" && canReadCrm'));
+  assert.ok(app.includes('section === "Proposals" && canReadProposals'));
   assert.ok(app.includes('section === "Pricing" && canReadFinance'));
   assert.ok(app.includes('section === "Pricing" && !canReadFinance'));
   assert.ok(app.includes('section === "Expenses"'));
