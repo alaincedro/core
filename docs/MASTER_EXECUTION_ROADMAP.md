@@ -274,3 +274,11 @@ The full field map and acceptance tests are in `docs/product/ORGANIZATION_ACCESS
 
 - Finance-only readers must receive the organization currency even when they do not have general workspace-preference access. Currency is required to interpret project values, expenses and payment records; exposing this one non-sensitive display context does not grant access to notification or other preference data.
 - The server projection now treats currency as readable when either Finance or workspace-preference access is present. Regression tests cover Finance-only, preference-only and denied cases.
+
+
+## Q-017 Finance-only workspace usability — 14 December 2026
+
+- The server projection now returns minimal Finance-only summaries: project financials keyed by stable IDs, a derived approved/not-approved flag for scope-change fees, and derived time-entry cost amounts without Delivery descriptions or time records.
+- The app's Expenses view now calculates Finance-only project totals from those summaries and displays safe generic project references, payment records and labour costs without project names or Delivery details.
+- Accessible-view exports now include the normalized Finance collections. They remain explicitly partial and cannot be imported as a full workspace.
+- Remaining gates: write-capability-aware controls, complete normalized Finance editing, all direct read-route parity, offline cache policy and two-account browser acceptance. Custom access profiles remain disabled.
