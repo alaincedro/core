@@ -8,7 +8,7 @@ type ProgressState = {
   step: number;
 };
 type Question = { id: string; title: string; help: string; optional?: boolean; options: { value: string; label: string }[] };
-type Recommendation = { key: string; title: string; reason: string; impact: string; target: string; targetLabel: string };
+type Recommendation = { key: string; title: string; reason: string; impact: string; target: string; targetLabel: string; restricted?: boolean };
 type SetupEvent = { eventType: string; recommendationKey: string | null; progressVersion: number; createdAt: string };
 
 const personalQuestions: Question[] = [
@@ -111,7 +111,7 @@ function buildQuestions(scope: Scope, answers: Record<string, string>, assessmen
   return [...base, ...followUps];
 }
 
-function buildRecommendations(scope: Scope, answers: Record<string, string>, assessment: Record<string, number>): Recommendation[] {
+function buildRecommendations(scope: Scope, answers: Record<string, string>, assessment: Record<string, number>, availableSections: readonly string[] = []): Recommendation[] {
   if (scope === "platform") {
     return [
       {
@@ -190,7 +190,7 @@ function buildRecommendations(scope: Scope, answers: Record<string, string>, ass
   if (answers.goal === "profit" || answers.role === "finance" || answers.role === "owner") {
     recommendations.push({
       key: "project_economics",
-      title: "Review Pricing and Time & Profit",
+      title: "Review Finance and project economics",
       reason: answers.profitFocus === "pricing"
         ? "You want to improve how work is priced."
         : answers.profitFocus === "costs"
@@ -199,7 +199,7 @@ function buildRecommendations(scope: Scope, answers: Record<string, string>, ass
             ? "You want to understand time and labour used on projects."
             : "You want clearer visibility into pricing, time or costs.",
       impact: "Confirm your cost assumptions first. CORE's contribution figures are estimates and are not a replacement for accounting.",
-      target: "Time & Profit", targetLabel: "Open Time & Profit",
+      target: "Expenses", targetLabel: "Open Finance",
     });
   }
   if (answers.goal === "team" || answers.role === "team") {
@@ -238,13 +238,32 @@ function buildRecommendations(scope: Scope, answers: Record<string, string>, ass
       target: "Clients", targetLabel: "Open Clients",
     });
   }
-  return recommendations;
+  const requiredSectionByRecommendation: Record<string, string> = {
+    customer_workflow: "Leads",
+    delivery_workflow: "Projects",
+    project_economics: "Expenses",
+    team_workspace: "Organization Map",
+    commerce_workflow: "Commerce",
+    migration_review: "Data Management",
+  };
+  return recommendations.map((item) => {
+    const requiredSection = requiredSectionByRecommendation[item.key];
+    if (!requiredSection || availableSections.includes(requiredSection)) return item;
+    return {
+      ...item,
+      restricted: true,
+      impact: item.impact + " Your current organization access does not include " + requiredSection + ". Ask an owner or admin to review your access.",
+      target: "Organization Map",
+      targetLabel: "Review access",
+    };
+  });
 }
 
 export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope: Scope; organizationId?: string; onNavigate?: (target: string) => void }) {
   const [progress, setProgress] = useState<ProgressState>({ answers: {}, decisions: {}, step: 0 });
   const [version, setVersion] = useState<number | null>(null);
   const [assessment, setAssessment] = useState<Record<string, number>>({});
+  const [availableSections, setAvailableSections] = useState<string[]>([]);
   const [events, setEvents] = useState<SetupEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -256,7 +275,7 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
   activeContextRef.current = contextKey;
 
   const questions = useMemo(() => buildQuestions(scope, progress.answers, assessment), [scope, progress.answers, assessment]);
-  const recommendations = useMemo(() => buildRecommendations(scope, progress.answers, assessment), [scope, progress.answers, assessment]);
+  const recommendations = useMemo(() => buildRecommendations(scope, progress.answers, assessment, availableSections), [scope, progress.answers, assessment, availableSections]);
   const isReview = progress.step >= questions.length;
   const decidedCount = recommendations.filter((item) => progress.decisions[item.key]).length;
   const complete = isReview && decidedCount === recommendations.length;
@@ -271,10 +290,11 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
     setError("");
     try {
       const response = await fetch(endpoint, { credentials: "same-origin" });
-      const result = await response.json() as { error?: string; progress?: { state: ProgressState; version: number } | null; assessment?: Record<string, number>; events?: SetupEvent[] };
+      const result = await response.json() as { error?: string; progress?: { state: ProgressState; version: number } | null; assessment?: Record<string, number>; access?: { availableSections?: string[] }; events?: SetupEvent[] };
       if (!response.ok) throw new Error(result.error || "Guided Setup could not be loaded.");
       if (requestId !== loadRequestRef.current || activeContextRef.current !== requestContext) return;
       setAssessment(result.assessment || {});
+      setAvailableSections(Array.isArray(result.access?.availableSections) ? result.access.availableSections : []);
       setEvents(Array.isArray(result.events) ? result.events : []);
       if (result.progress) {
         const state = result.progress.state;
@@ -303,6 +323,7 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
       setProgress({ answers: {}, decisions: {}, step: 0 });
       setVersion(null);
       setAssessment({});
+      setAvailableSections([]);
       setEvents([]);
       setSaving(false);
       setNotice("");
@@ -313,6 +334,7 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
     setProgress({ answers: {}, decisions: {}, step: 0 });
     setVersion(null);
     setAssessment({});
+    setAvailableSections([]);
     setEvents([]);
     setSaving(false);
     setNotice("");
@@ -470,7 +492,7 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
               {recommendations.map((item) => (
                 <article key={item.key} className="rounded-xl border border-[#E2E1DC] p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <h4 className="text-sm font-semibold">{item.title}</h4>
+                    <div className="flex flex-wrap items-center gap-2"><h4 className="text-sm font-semibold">{item.title}</h4>{item.restricted && <span className="rounded-full bg-[#FFF5E8] px-2.5 py-1 text-[10px] font-semibold text-[#8A5A20]">Access restricted</span>}</div>
                     {progress.decisions[item.key] && <span className="rounded-full bg-[#F2F5F2] px-2.5 py-1 text-[10px] font-semibold capitalize text-[#475569]">{progress.decisions[item.key]}</span>}
                   </div>
                   <p className="mt-2 text-xs leading-5 text-[#62635F]">{item.reason}</p>
