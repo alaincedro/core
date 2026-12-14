@@ -354,3 +354,14 @@ Next engineering task: implement the normalized financial data adapter and canon
 - **Q-017:** normalized Finance collections, mutation preservation, independent Delivery/Finance projection and Finance-only employee experience are implemented and merged. No destructive production migration was included.
 - **Q-016 remains IN_PROGRESS.** Custom access profiles remain disabled. Remaining gates: direct organization read-route parity, write-control parity, restricted-view/offline cache policy, restore/import review, derived-surface parity and two-account browser acceptance.
 - **Next task selected:** audit all remaining organization-scoped read and mutation endpoints against the typed capability catalog; add route-level allow/deny tests without changing owner/admin/member outcomes. Public/customer/service/Black principals must remain separate.
+
+
+## Verified continuation update — 14 December 2026, 21:58 UTC
+
+- **PR #269 — Make Guided Setup respect organization access — merged** at `b44dd90efa068962c7e3468287eb235459bc3a43`.
+- Core CI passed, including domain tests, workspace tests, production application build and client performance budgets. Public website validation also passed.
+- Personal Onboarding now receives the server-authorized available workspace sections with its assessment. Recommendations for inaccessible CRM, Delivery, Finance, Commerce or full-workspace migration tools are marked **Access restricted** and direct the user to Organization Map to review access.
+- The project-economics recommendation now opens the Finance ledger in Expenses, which is the correct destination for Finance-only users. This is guidance only; destination APIs continue to enforce authorization.
+- No production data, permissions or credentials changed. Production deployment remains blocked by the required `RESEND_API_KEY` preflight; do not bypass it or share the secret in chat.
+- **Next task:** finish the direct read-route and write-control parity audit. Verify every organization-scoped read and mutation family against the typed capability catalog, add missing allow/deny regression tests, and preserve the separation of human-member, public/customer, integration/service and Black principals. Keep custom access profiles disabled.
+
