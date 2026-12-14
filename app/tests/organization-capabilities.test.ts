@@ -6,6 +6,7 @@ import {
   ORGANIZATION_ROLE_CAPABILITIES,
   canManageOrganizationMember,
   hasOrganizationCapability,
+  hasFullOrganizationWorkspaceReadAccess,
   isOrganizationCapability,
   isOrganizationRole,
 } from "../src/lib/organization-capabilities.ts";
