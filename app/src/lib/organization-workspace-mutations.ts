@@ -30,9 +30,15 @@ export const WORKSPACE_MUTATION_CAPABILITIES = {
 export type WorkspaceMutationKey = keyof typeof WORKSPACE_MUTATION_CAPABILITIES;
 export type WorkspaceMutationChanges = Partial<Record<WorkspaceMutationKey, unknown>>;
 
+const recordsForMutation = (value: unknown): Record<string, unknown>[] =>
+  Array.isArray(value)
+    ? value.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item))
+    : [];
+
 /** Unknown keys and empty patches fail closed. */
 export function resolveWorkspaceMutationCapabilities(
   changes: unknown,
+  current?: Record<string, unknown>,
 ): OrganizationCapability[] | null {
   if (!changes || typeof changes !== "object" || Array.isArray(changes)) return null;
   const keys = Object.keys(changes);
@@ -53,6 +59,29 @@ export function resolveWorkspaceMutationCapabilities(
       hasFinancialFields("timeEntries", ["hourlyCostRate"])) {
     capabilities.add("finance.write");
   }
+  if (current && Array.isArray((changes as Record<string, unknown>).projects)) {
+    const nextIds = new Set(((changes as Record<string, unknown>).projects as unknown[])
+      .filter((item) => item && typeof item === "object" && !Array.isArray(item))
+      .map((item) => (item as Record<string, unknown>).id));
+    const removed = recordsForMutation(current.projects).filter((item) => !nextIds.has(item.id));
+    if (removed.length) capabilities.add("finance.write");
+  }
+  if (current && Array.isArray((changes as Record<string, unknown>).scopeChanges)) {
+    const nextIds = new Set(((changes as Record<string, unknown>).scopeChanges as unknown[])
+      .filter((item) => item && typeof item === "object" && !Array.isArray(item))
+      .map((item) => (item as Record<string, unknown>).id));
+    const removed = recordsForMutation(current.scopeChanges).filter((item) => !nextIds.has(item.id));
+    const financialIds = new Set(recordsForMutation(current.scopeChangeFinancials).map((item) => item.scopeChangeId));
+    if (removed.some((item) => financialIds.has(item.id))) capabilities.add("finance.write");
+  }
+  if (current && Array.isArray((changes as Record<string, unknown>).timeEntries)) {
+    const nextIds = new Set(((changes as Record<string, unknown>).timeEntries as unknown[])
+      .filter((item) => item && typeof item === "object" && !Array.isArray(item))
+      .map((item) => (item as Record<string, unknown>).id));
+    const removed = recordsForMutation(current.timeEntries).filter((item) => !nextIds.has(item.id));
+    const financialIds = new Set(recordsForMutation(current.timeEntryCosts).map((item) => item.timeEntryId));
+    if (removed.some((item) => financialIds.has(item.id))) capabilities.add("finance.write");
+  }
   return [...capabilities];
 }
 
@@ -63,6 +92,25 @@ export function mergeWorkspaceMutation(
   options: { canReadCrm?: boolean; canReadDelivery?: boolean } = {},
 ): Record<string, unknown> {
   const merged = { ...current, ...changes };
+  const nextProjectIds = Array.isArray(changes.projects)
+    ? new Set(recordsForMutation(changes.projects).map((item) => item.id))
+    : null;
+  const removedProjectIds = nextProjectIds
+    ? new Set(recordsForMutation(current.projects).filter((item) => !nextProjectIds.has(item.id)).map((item) => item.id))
+    : new Set<unknown>();
+  if (removedProjectIds.size) {
+    merged.projectFinancials = recordsForMutation(merged.projectFinancials).filter((item) => !removedProjectIds.has(item.projectId));
+    merged.scopeChangeFinancials = recordsForMutation(merged.scopeChangeFinancials).filter((item) => !removedProjectIds.has(item.projectId));
+    merged.timeEntryCosts = recordsForMutation(merged.timeEntryCosts).filter((item) => !removedProjectIds.has(item.projectId));
+  }
+  if (Array.isArray(changes.scopeChanges)) {
+    const nextIds = new Set(recordsForMutation(changes.scopeChanges).map((item) => item.id));
+    merged.scopeChangeFinancials = recordsForMutation(merged.scopeChangeFinancials).filter((item) => nextIds.has(item.scopeChangeId));
+  }
+  if (Array.isArray(changes.timeEntries)) {
+    const nextIds = new Set(recordsForMutation(changes.timeEntries).map((item) => item.id));
+    merged.timeEntryCosts = recordsForMutation(merged.timeEntryCosts).filter((item) => nextIds.has(item.timeEntryId));
+  }
   const currentProjectIds = new Set((Array.isArray(current.projects) ? current.projects : [])
     .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item))
     .map((item) => item.id));
@@ -200,8 +248,9 @@ const WORKSPACE_MUTATION_READ_CAPABILITIES = {
 
 export function resolveWorkspaceMutationReadCapabilities(
   changes: unknown,
+  current?: Record<string, unknown>,
 ): OrganizationCapability[] | null {
-  if (!resolveWorkspaceMutationCapabilities(changes) || !changes || typeof changes !== "object" || Array.isArray(changes)) {
+  if (!resolveWorkspaceMutationCapabilities(changes, current) || !changes || typeof changes !== "object" || Array.isArray(changes)) {
     return null;
   }
   const capabilities = new Set<OrganizationCapability>(
@@ -215,7 +264,8 @@ export function resolveWorkspaceMutationReadCapabilities(
     );
   if (hasFinancialFields("projects", ["value", "paid", "paymentDue"]) ||
       hasFinancialFields("scopeChanges", ["fee"]) ||
-      hasFinancialFields("timeEntries", ["hourlyCostRate"])) {
+      hasFinancialFields("timeEntries", ["hourlyCostRate"]) ||
+      resolveWorkspaceMutationCapabilities(changes, current)?.includes("finance.write")) {
     capabilities.add("finance.read");
   }
   return [...capabilities];
