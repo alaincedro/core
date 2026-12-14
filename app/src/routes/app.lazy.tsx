@@ -1527,7 +1527,7 @@ function Workspace() {
         description: timeInput.description.trim() || "Work session",
         startedAt: new Date().toISOString(),
         endedAt: null,
-        hourlyCostRate: hourlyFloor,
+        ...(canReadFinance ? { hourlyCostRate: hourlyFloor } : {}),
       },
     ]);
     setNotice("Timer started.");
