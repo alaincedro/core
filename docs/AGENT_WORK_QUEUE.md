@@ -90,6 +90,8 @@ The 10 December audit found that feature completeness was prioritized over coher
 | P1 | Product + Engineering + QA/Security | Establish safe, realistic test fixtures for Founder-created test accounts across every new CORE module | Explicit test-account/workspace allowlist; linked representative records and lifecycle states; TEST/DEMO labels; deterministic idempotent seed/reset; strict tenant isolation; no real personal data, live payments, outbound email or external side effects; automated isolation/repeat/reset tests | Approved — Q-014; implementation not started |
 
 
+| P1 | Product Architecture + Product Design + CTO + QA/Security | Complete the CORE Organization Map discovery and capability foundation | `docs/product/ORGANIZATION_OPERATING_MAP_SPEC.md` and `docs/product/ORGANIZATION_AUTHORIZATION_INVENTORY.md`; complete route/entity inventory; central capability contract; no UI-only authorization; preserve tenant isolation; automated deny/allow regression tests | Architecture approved; first-pass authorization inventory completed; full route audit and capability implementation in progress |
+
 | Priority | Accountable role | Next action | Acceptance evidence | Status |
 |---|---|---|---|---|
 | P0 | Product + Engineering | Complete Guided Setup for Platform Setup and Personal Onboarding (`docs/product/GUIDED_SETUP_SPEC.md`) | Adaptive role-aware questions; assess existing configuration; explain recommendations and impacts; explicit decisions; enforce permissions; persist progress per user/organisation; atomic audit history; migration safety; accessibility | Implemented — PR #168 merged and migration 0021 deployed; final manual platform-wide browser/accessibility acceptance remains deferred as directed |
