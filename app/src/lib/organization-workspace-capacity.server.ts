@@ -1,4 +1,4 @@
-import { currentUser, db } from "@/lib/accounts.server";
+import { currentUser, db, json } from "@/lib/accounts.server";
 import { EFFECTIVE_PLAN_SQL, findWorkspaceCapacityViolation } from "@/lib/plan-entitlements";
 
 type WorkspaceUser = NonNullable<Awaited<ReturnType<typeof currentUser>>>;
@@ -26,4 +26,20 @@ export async function getWorkspaceCapacityCheck(
     workspacePlan,
     capacityViolation: findWorkspaceCapacityViolation(previousData, nextData, workspacePlan),
   };
+}
+
+export function workspaceCapacityError(
+  capacity: Awaited<ReturnType<typeof getWorkspaceCapacityCheck>>,
+) {
+  if (!capacity.capacityViolation) return null;
+  const { workspacePlan, capacityViolation } = capacity;
+  const featureLabel = capacityViolation.feature.replace(/([A-Z])/g, " $1").toLowerCase();
+  return json({
+    error: `Your ${workspacePlan === "pro" ? "Pro" : "Free"} workspace has reached its ${featureLabel} capacity (${capacityViolation.limit}). Existing records remain available. Remove an unused record or upgrade your plan before saving.`,
+    code: "PLAN_CAPACITY_LIMIT",
+    feature: capacityViolation.feature,
+    current: capacityViolation.current,
+    limit: capacityViolation.limit,
+    plan: workspacePlan,
+  }, 403);
 }
