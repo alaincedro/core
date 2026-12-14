@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { withSignedInUser, withSameOriginUser, consumeRateLimit, db, getOrganizationMembership, json, readJson, readOrganizationRequest, sha256 } from "@/lib/accounts.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 import { hasOrganizationCapability } from "@/lib/organization-capabilities";
+import { normalizeWorkspaceFinancials, validNormalizedWorkspaceFinancials } from "@/lib/workspace-financial-normalization";
 
 type FormRow = {
   id: string; public_id: string; organization_id: string; name: string;
@@ -127,6 +128,7 @@ export const Route = createFileRoute("/api/website/connect")({
               return json({ verified: true });
             }
             if (action === "createLead") {
+              if (!hasOrganizationCapability(role.role, "crm.write")) return json({ error: "You do not have permission to create CRM leads." }, 403);
               const submissionId = typeof body?.submissionId === "string" ? body.submissionId : "";
               const submission = await db().prepare(
                 "SELECT id,contact_name,email,company,phone,message FROM website_submissions WHERE id=? AND form_id=? AND organization_id=?",
@@ -146,7 +148,7 @@ export const Route = createFileRoute("/api/website/connect")({
               try {
                 const parsed = JSON.parse(workspace.data_json) as unknown;
                 if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid workspace");
-                data = parsed as Record<string, unknown>;
+                data = normalizeWorkspaceFinancials(parsed as Record<string, unknown>);
               } catch { return json({ error: "Workspace data could not be read. No changes were made." }, 500); }
               const leads = Array.isArray(data.leads) ? data.leads as Record<string, unknown>[] : [];
               const existingLead = leads.find((lead) => lead && lead.sourceSubmissionId === submissionId);
@@ -169,7 +171,7 @@ export const Route = createFileRoute("/api/website/connect")({
                 ...(submission.message.trim() ? { sourceMessage: submission.message.trim().slice(0, 4_000) } : {}),
               };
               const nextData = { ...data, leads: [lead, ...leads] };
-              if (!validWorkspaceData(nextData)) return json({ error: "The enquiry could not be safely added to this workspace. No changes were made." }, 422);
+              if (!validWorkspaceData(nextData) || !validNormalizedWorkspaceFinancials(nextData)) return json({ error: "The enquiry could not be safely added to this workspace. No changes were made." }, 422);
               const saved = await db().prepare(
                 "UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?) RETURNING version",
               ).bind(JSON.stringify(nextData), organizationId, workspace.version, organizationId, user.id, role?.role ?? "")

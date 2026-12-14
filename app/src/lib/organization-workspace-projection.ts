@@ -1,4 +1,6 @@
 import type { OrganizationCapability } from "./organization-capabilities.ts";
+import { normalizeWorkspaceFinancials, validNormalizedWorkspaceFinancials } from "./workspace-financial-normalization.ts";
+import { validWorkspaceData } from "./workspace-validation.ts";
 
 /**
  * Server-owned projection of the canonical organization workspace.
@@ -27,8 +29,8 @@ export type WorkspaceProjectionResult =
   | { ok: true; data: Record<string, unknown> }
   | {
       ok: false;
-      code: "WORKSPACE_READ_DEPENDENCY";
-      requiredCapabilities: ["delivery.read", "finance.read"];
+      code: "WORKSPACE_READ_DEPENDENCY" | "WORKSPACE_FINANCIAL_DATA_INVALID";
+      requiredCapabilities: Array<"delivery.read" | "finance.read">;
     };
 
 const asArray = (value: unknown): Record<string, unknown>[] =>
@@ -50,6 +52,10 @@ export function projectOrganizationWorkspace(
   canonical: Record<string, unknown>,
   canRead: WorkspaceReadDecision,
 ): WorkspaceProjectionResult {
+  const source = normalizeWorkspaceFinancials(canonical);
+  if (!validWorkspaceData(source) || !validNormalizedWorkspaceFinancials(source)) {
+    return { ok: false, code: "WORKSPACE_FINANCIAL_DATA_INVALID", requiredCapabilities: [] };
+  }
   const canReadDelivery = canRead("delivery.read");
   const canReadFinance = canRead("finance.read");
 
@@ -68,22 +74,52 @@ export function projectOrganizationWorkspace(
   const canReadCommerce = canRead("commerce.catalog.read");
   const canReadPreferences = canRead("workspace.preferences.read");
 
+  const projectFinancials = cloneRecords(asArray(source.projectFinancials));
+  const scopeChangeFinancials = cloneRecords(asArray(source.scopeChangeFinancials));
+  const timeEntryCosts = cloneRecords(asArray(source.timeEntryCosts));
+  const projectFinanceById = new Map(projectFinancials.map((item) => [item.id, item]));
+  const scopeChangeFinanceById = new Map(scopeChangeFinancials.map((item) => [item.id, item]));
+  const timeEntryCostById = new Map(timeEntryCosts.map((item) => [item.id, item]));
+  const projects = canReadDelivery
+    ? cloneRecords(asArray(source.projects)).map((project) => {
+        if (!canReadFinance) return project;
+        const finance = projectFinanceById.get(project.id);
+        return { ...project, value: finance?.value ?? 0, paid: finance?.paid ?? 0, paymentDue: finance?.paymentDue ?? "" };
+      })
+    : [];
+  const scopeChanges = canReadDelivery
+    ? cloneRecords(asArray(source.scopeChanges)).map((change) => {
+        if (!canReadFinance) return change;
+        const finance = scopeChangeFinanceById.get(change.id);
+        return finance ? { ...change, fee: finance.fee } : change;
+      })
+    : [];
+  const timeEntries = canReadDelivery
+    ? cloneRecords(asArray(source.timeEntries)).map((entry) => {
+        if (!canReadFinance) return entry;
+        const cost = timeEntryCostById.get(entry.id);
+        return cost ? { ...entry, hourlyCostRate: cost.hourlyCostRate } : entry;
+      })
+    : [];
   const data: Record<string, unknown> = {
-    clients: canReadCrm ? cloneRecords(asArray(canonical.clients)) : [],
-    leads: canReadCrm ? cloneRecords(asArray(canonical.leads)) : [],
-    projects: canReadDelivery ? cloneRecords(asArray(canonical.projects)) : [],
-    expenses: canReadFinance ? cloneRecords(asArray(canonical.expenses)) : [],
-    tasks: canReadDelivery ? cloneRecords(asArray(canonical.tasks)) : [],
-    timeEntries: canReadFinance ? cloneRecords(asArray(canonical.timeEntries)) : [],
-    scopeChanges: canReadDelivery ? cloneRecords(asArray(canonical.scopeChanges)) : [],
-    paymentRecords: canReadFinance ? cloneRecords(asArray(canonical.paymentRecords)) : [],
-    digitalProducts: canReadCommerce ? cloneRecords(asArray(canonical.digitalProducts)) : [],
-    notificationReadIds: canReadPreferences ? [...(Array.isArray(canonical.notificationReadIds) ? canonical.notificationReadIds : [])] : [],
-    mutedNotificationCategories: canReadPreferences ? [...(Array.isArray(canonical.mutedNotificationCategories) ? canonical.mutedNotificationCategories : [])] : [],
+    clients: canReadCrm ? cloneRecords(asArray(source.clients)) : [],
+    leads: canReadCrm ? cloneRecords(asArray(source.leads)) : [],
+    projects,
+    projectFinancials: canReadFinance ? projectFinancials : [],
+    expenses: canReadFinance ? cloneRecords(asArray(source.expenses)) : [],
+    tasks: canReadDelivery ? cloneRecords(asArray(source.tasks)) : [],
+    timeEntries,
+    timeEntryCosts: canReadFinance ? timeEntryCosts : [],
+    scopeChanges,
+    scopeChangeFinancials: canReadFinance ? scopeChangeFinancials : [],
+    paymentRecords: canReadFinance ? cloneRecords(asArray(source.paymentRecords)) : [],
+    digitalProducts: canReadCommerce ? cloneRecords(asArray(source.digitalProducts)) : [],
+    notificationReadIds: canReadPreferences ? [...(Array.isArray(source.notificationReadIds) ? source.notificationReadIds : [])] : [],
+    mutedNotificationCategories: canReadPreferences ? [...(Array.isArray(source.mutedNotificationCategories) ? source.mutedNotificationCategories : [])] : [],
   };
 
   if (canReadProposals) {
-    const proposals = cloneRecords(asArray(canonical.savedProposals));
+    const proposals = cloneRecords(asArray(source.savedProposals));
     if (!canReadCrm) {
       for (const proposal of proposals) {
         // Proposal content remains in the Proposals domain, but CRM record
@@ -93,8 +129,8 @@ export function projectOrganizationWorkspace(
       }
     }
     data.savedProposals = proposals;
-    if (canonical.proposal && typeof canonical.proposal === "object" && !Array.isArray(canonical.proposal)) {
-      const proposal = { ...(canonical.proposal as Record<string, unknown>) };
+    if (source.proposal && typeof source.proposal === "object" && !Array.isArray(source.proposal)) {
+      const proposal = { ...(source.proposal as Record<string, unknown>) };
       if (!canReadCrm) proposal.leadId = "";
       data.proposal = proposal;
     }
@@ -121,12 +157,12 @@ export function projectOrganizationWorkspace(
     });
   }
 
-  if (canReadFinance && canonical.rateInputs && typeof canonical.rateInputs === "object" && !Array.isArray(canonical.rateInputs)) {
-    data.rateInputs = { ...(canonical.rateInputs as Record<string, unknown>) };
+  if (canReadFinance && source.rateInputs && typeof source.rateInputs === "object" && !Array.isArray(source.rateInputs)) {
+    data.rateInputs = { ...(source.rateInputs as Record<string, unknown>) };
   }
 
-  if (canReadPreferences && typeof canonical.currency === "string") {
-    data.currency = canonical.currency;
+  if (canReadPreferences && typeof source.currency === "string") {
+    data.currency = source.currency;
   }
 
   // Intentionally do not spread canonical: newly added keys must be explicitly
@@ -144,7 +180,10 @@ export const WORKSPACE_READ_CAPABILITIES = {
   tasks: "delivery.read",
   scopeChanges: "delivery.read",
   expenses: "finance.read",
-  timeEntries: "finance.read",
+  timeEntries: "delivery.read",
+  projectFinancials: "finance.read",
+  scopeChangeFinancials: "finance.read",
+  timeEntryCosts: "finance.read",
   paymentRecords: "finance.read",
   rateInputs: "finance.read",
   digitalProducts: "commerce.catalog.read",

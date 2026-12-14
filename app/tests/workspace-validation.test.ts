@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { validWorkspaceData, validWorkspaceReadProjection } from "../src/lib/workspace-validation.ts";
+import { normalizeWorkspaceFinancials, validNormalizedWorkspaceFinancials } from "../src/lib/workspace-financial-normalization.ts";
 import { CURRENCIES } from "../src/lib/currencies.ts";
 
 const validWorkspace = () => ({
@@ -453,4 +454,58 @@ test("projected workspace validation accepts redacted cross-domain references wi
   assert.equal(validWorkspaceReadProjection(projection), true);
   assert.equal(validWorkspaceData(projection), false);
   assert.equal(validWorkspaceReadProjection({ ...projection, projects: null }), false);
+});
+
+
+test("normalizes legacy Delivery financial fields into separate Finance collections without changing values", () => {
+  const legacy = validWorkspace();
+  const normalized = normalizeWorkspaceFinancials(legacy);
+  assert.equal(normalized.workspaceSchemaVersion, 2);
+  assert.deepEqual(normalized.projects, [{
+    id: 2, name: "Brand film", client: "Client", status: "In progress",
+    due: "2026-12-31", estimatedHours: 20, scopeSummary: "One film",
+    includedRevisions: 2, usedRevisions: 1,
+  }]);
+  assert.deepEqual(normalized.projectFinancials, [{ id: 2, value: 1_000, paid: 200 }]);
+  assert.deepEqual(normalized.scopeChangeFinancials, [{ id: 6, projectId: 2, fee: 100 }]);
+  assert.deepEqual(normalized.timeEntryCosts, [{ id: 5, projectId: 2, hourlyCostRate: 35 }]);
+  assert.equal("fee" in (normalized.scopeChanges as Record<string, unknown>[])[0], false);
+  assert.equal("hourlyCostRate" in (normalized.timeEntries as Record<string, unknown>[])[0], false);
+  assert.equal(validWorkspaceData(normalized), true);
+  assert.equal(validNormalizedWorkspaceFinancials(normalized), true);
+  assert.deepEqual(normalizeWorkspaceFinancials(normalized), normalized);
+});
+
+test("normalized Finance values remain authoritative when a projected Delivery write omits hidden fields", () => {
+  const normalized = normalizeWorkspaceFinancials(validWorkspace());
+  const next = normalizeWorkspaceFinancials({
+    ...normalized,
+    projects: [{ ...(normalized.projects as Record<string, unknown>[])[0], name: "Updated delivery name" }],
+    scopeChanges: [{ ...(normalized.scopeChanges as Record<string, unknown>[])[0], hours: 4 }],
+    timeEntries: [{ ...(normalized.timeEntries as Record<string, unknown>[])[0], description: "Updated time note" }],
+  });
+  assert.equal((next.projectFinancials as Record<string, unknown>[])[0].value, 1_000);
+  assert.equal((next.projectFinancials as Record<string, unknown>[])[0].paid, 200);
+  assert.equal((next.scopeChangeFinancials as Record<string, unknown>[])[0].fee, 100);
+  assert.equal((next.timeEntryCosts as Record<string, unknown>[])[0].hourlyCostRate, 35);
+});
+
+
+test("normalized Finance collections reject fields owned by Delivery or other domains", () => {
+  const normalized = normalizeWorkspaceFinancials(validWorkspace());
+  const projectFinancials = normalized.projectFinancials as Record<string, unknown>[];
+  const scopeChangeFinancials = normalized.scopeChangeFinancials as Record<string, unknown>[];
+  const timeEntryCosts = normalized.timeEntryCosts as Record<string, unknown>[];
+  assert.equal(validNormalizedWorkspaceFinancials({ ...normalized, projectFinancials: [{ ...projectFinancials[0], clientNotes: "private" }] }), false);
+  assert.equal(validNormalizedWorkspaceFinancials({ ...normalized, scopeChangeFinancials: [{ ...scopeChangeFinancials[0], description: "delivery detail" }] }), false);
+  assert.equal(validNormalizedWorkspaceFinancials({ ...normalized, timeEntryCosts: [{ ...timeEntryCosts[0], description: "delivery detail" }] }), false);
+});
+
+test("normalized workspaces reject missing project financial records and incomplete legacy values", () => {
+  const normalized = normalizeWorkspaceFinancials(validWorkspace());
+  assert.equal(validNormalizedWorkspaceFinancials({ ...normalized, projectFinancials: [] }), false);
+  const legacy = validWorkspace();
+  legacy.projects[0].value = undefined as never;
+  legacy.projects[0].paid = undefined as never;
+  assert.equal(validNormalizedWorkspaceFinancials(normalizeWorkspaceFinancials(legacy)), false);
 });

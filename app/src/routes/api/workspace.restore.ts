@@ -4,6 +4,7 @@ import { readOrganizationWorkspaceWriteBody, requireOrganizationWorkspaceWriter 
 import { getWorkspaceCapacityCheck, workspaceCapacityError } from "@/lib/organization-workspace-capacity.server";
 import { hasFullOrganizationWorkspaceReadAccess, hasOrganizationCapability } from "@/lib/organization-capabilities";
 import { validWorkspaceData } from "@/lib/workspace-validation";
+import { normalizeWorkspaceFinancials, validNormalizedWorkspaceFinancials } from "@/lib/workspace-financial-normalization";
 
 type RestoreReason = "device-migration" | "conflict-resolution";
 
@@ -39,8 +40,12 @@ export const Route = createFileRoute("/api/workspace/restore")({
             return json({ error: "A valid current workspace version is required. Refresh and try again." }, 428);
           }
 
-          const data = body.data as Record<string, unknown> | null;
-          if (!data || typeof data !== "object" || Array.isArray(data) || !validWorkspaceData(data)) {
+          const rawData = body.data as Record<string, unknown> | null;
+          if (!rawData || typeof rawData !== "object" || Array.isArray(rawData)) {
+            return json({ error: "Workspace records are invalid or exceed supported limits." }, 400);
+          }
+          const data = normalizeWorkspaceFinancials(rawData);
+          if (!validWorkspaceData(data) || !validNormalizedWorkspaceFinancials(data)) {
             return json({ error: "Workspace records are invalid or exceed supported limits." }, 400);
           }
           const serialized = JSON.stringify(data);
@@ -81,10 +86,11 @@ export const Route = createFileRoute("/api/workspace/restore")({
           if (current?.data_json) {
             try {
               const parsed: unknown = JSON.parse(current.data_json);
-              if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || !validWorkspaceData(parsed as Record<string, unknown>)) {
+              if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
                 return json({ error: "Existing workspace data is invalid. Contact support before restoring." }, 500);
               }
-              previousData = parsed as Record<string, unknown>;
+              previousData = normalizeWorkspaceFinancials(parsed as Record<string, unknown>);
+              if (!validWorkspaceData(previousData) || !validNormalizedWorkspaceFinancials(previousData)) return json({ error: "Existing workspace data is invalid. Contact support before restoring." }, 500);
             } catch {
               return json({ error: "Existing workspace data could not be read. Contact support before restoring." }, 500);
             }

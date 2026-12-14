@@ -5,6 +5,7 @@ import { getWorkspaceCapacityCheck, workspaceCapacityError } from "@/lib/organiz
 import { validWorkspaceData } from "@/lib/workspace-validation";
 import { hasFullOrganizationWorkspaceReadAccess, hasOrganizationCapability, ORGANIZATION_WORKSPACE_READ_CAPABILITIES } from "@/lib/organization-capabilities";
 import { projectOrganizationWorkspace } from "@/lib/organization-workspace-projection";
+import { normalizeWorkspaceFinancials, validNormalizedWorkspaceFinancials } from "@/lib/workspace-financial-normalization";
 
 export const Route = createFileRoute("/api/workspace")({
   server: {
@@ -55,7 +56,7 @@ export const Route = createFileRoute("/api/workspace")({
                 error: "This combination of Delivery and Finance access cannot yet be provided safely.",
                 code: projection.code,
                 requiredCapabilities: projection.requiredCapabilities,
-              }, 403);
+              }, projection.code === "WORKSPACE_READ_DEPENDENCY" ? 403 : 500);
             }
             data = projection.data;
           }
@@ -85,8 +86,8 @@ export const Route = createFileRoute("/api/workspace")({
           if (!body || !body.data || typeof body.data !== "object" || Array.isArray(body.data)) {
             return json({ error: "Invalid workspace data." }, 400);
           }
-          const data = body.data as Record<string, unknown>;
-          if (!validWorkspaceData(data)) {
+          const data = normalizeWorkspaceFinancials(body.data as Record<string, unknown>);
+          if (!validWorkspaceData(data) || !validNormalizedWorkspaceFinancials(data)) {
             return json(
               { error: "Workspace records are invalid or exceed supported limits." },
               400,
@@ -130,7 +131,7 @@ export const Route = createFileRoute("/api/workspace")({
               if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
                 return json({ error: "Existing workspace data is invalid. Contact support before saving." }, 500);
               }
-              previousData = parsed as Record<string, unknown>;
+              previousData = normalizeWorkspaceFinancials(parsed as Record<string, unknown>);
             } catch {
               return json({ error: "Existing workspace data could not be read. Contact support before saving." }, 500);
             }

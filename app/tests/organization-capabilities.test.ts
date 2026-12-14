@@ -279,3 +279,35 @@ test("workspace UI clears stale organization data and distinguishes partial expo
   assert.ok(app.includes("A partial view cannot replace a full workspace."));
   assert.ok(app.includes("workspaceAccessRef.current !== true"));
 });
+
+
+test("workspace migration and autosave preserve normalized Finance records", () => {
+  const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  const restore = readFileSync(new URL("../src/routes/api/workspace.restore.ts", import.meta.url), "utf8");
+  assert.ok(app.includes("...baseline,"));
+  assert.ok(app.includes("await refreshWorkspaceBaseline()"));
+  assert.ok(restore.includes("normalizeWorkspaceFinancials(rawData)"));
+  assert.ok(restore.includes("validNormalizedWorkspaceFinancials(data)"));
+  assert.ok(restore.includes("normalizeWorkspaceFinancials(parsed as Record<string, unknown>)"));
+});
+
+
+test("all direct organization workspace writers normalize legacy financial fields before persistence", () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const commerce = read("../src/routes/api/storefront.orders.ts");
+  const proposals = read("../src/routes/api/proposals.share.ts");
+  const website = read("../src/routes/api/website.connect.ts");
+  const personalWorkspace = read("../src/routes/api/workspace.ts");
+  assert.ok(commerce.includes("normalizeWorkspaceFinancials(JSON.parse(workspace.data_json)"));
+  assert.ok(commerce.includes("validWorkspaceData(data)"));
+  assert.ok(commerce.includes("validNormalizedWorkspaceFinancials(data)"));
+  assert.ok(commerce.includes('hasOrganizationCapability(membership.role, "crm.write")'));
+  assert.ok(proposals.includes("normalizeWorkspaceFinancials(JSON.parse(latest.data_json)"));
+  assert.ok(proposals.includes("validWorkspaceData(latestData)"));
+  assert.ok(proposals.includes("validNormalizedWorkspaceFinancials(latestData)"));
+  assert.ok(proposals.includes('hasOrganizationCapability(membership.role, "proposals.write")'));
+  assert.ok(website.includes("normalizeWorkspaceFinancials(parsed as Record<string, unknown>)"));
+  assert.ok(website.includes("validNormalizedWorkspaceFinancials(nextData)"));
+  assert.ok(website.includes('hasOrganizationCapability(role.role, "crm.write")'));
+  assert.ok(personalWorkspace.includes("normalizeWorkspaceFinancials(body.data as Record<string, unknown>)"));
+});

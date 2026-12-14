@@ -317,9 +317,9 @@ The first projection slice correctly fails closed when Delivery and Finance gran
 
 The canonical workspace model should introduce three explicit Finance collections:
 
-- `projectFinancials`: one record per project, keyed by `projectId`, containing contract value, amount paid and payment due date.
-- `scopeChangeFinancials`: one record per scope change, keyed by `scopeChangeId` and `projectId`, containing the fee. The Finance read projection may expose only a derived approved/not-approved flag where needed for financial calculations.
-- `timeEntryCosts`: one record per time entry, keyed by `timeEntryId` and `projectId`, containing the hourly cost rate and any server-derived cost amount required for Finance reporting.
+- `projectFinancials`: one record per project, keyed by `id` (equal to the project ID), containing contract value, amount paid and payment due date.
+- `scopeChangeFinancials`: one record per scope change, keyed by `id` (equal to the scope-change ID) with its `projectId`, containing the fee. The Finance read projection may expose only a derived approved/not-approved flag where needed for financial calculations.
+- `timeEntryCosts`: one record per time entry, keyed by `id` (equal to the time-entry ID) with its `projectId`, containing the hourly cost rate and any server-derived cost amount required for Finance reporting.
 
 After normalization, Delivery records must not contain contract values, paid totals, payment dates, change fees or hourly cost rates. Finance collections must not contain delivery descriptions, client notes or unrelated operational details.
 

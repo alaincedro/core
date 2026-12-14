@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { hasOrganizationCapability } from "@/lib/organization-capabilities";
+import { normalizeWorkspaceFinancials, validNormalizedWorkspaceFinancials } from "@/lib/workspace-financial-normalization";
+import { validWorkspaceData } from "@/lib/workspace-validation";
 import { consumeRateLimit, withSameOriginUser, db, getOrganizationMembership, isValidEmail, requireOrganizationAccess, json, normalizeEmail, readJson, readOrganizationRequest, sameOrigin } from "@/lib/accounts.server";
 
 type Product = { id: number; name: string; kind: string; price: number; currency: string; status: string };
@@ -96,7 +98,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
             if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !/^ord_[a-f0-9-]{36}$/.test(orderId) || (!paymentStatus && !fulfillmentStatus && !linkCustomer)) return json({ error: "Choose a valid order update." }, 400);
             if (linkCustomer) {
               const membership = await getOrganizationMembership(organizationId, user.id);
-              if (!membership || !hasOrganizationCapability(membership.role, "orders.manage")) return json({ error: "Only workspace owners and admins can link orders to client records." }, 403);
+              if (!membership || !hasOrganizationCapability(membership.role, "orders.manage") || !hasOrganizationCapability(membership.role, "crm.write")) return json({ error: "You need order-management and CRM access to link an order to a client." }, 403);
               const database = db();
               const order = await database.prepare(
                 "SELECT customer_name,customer_email,client_id FROM commerce_orders WHERE id=? AND organization_id=?",
@@ -108,7 +110,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
               ).bind(organizationId).first<{ data_json: string; version: number }>();
               if (!workspace) return json({ error: "Workspace data could not be found." }, 404);
               let data: Record<string, unknown>;
-              try { data = JSON.parse(workspace.data_json) as Record<string, unknown>; }
+              try { data = normalizeWorkspaceFinancials(JSON.parse(workspace.data_json) as Record<string, unknown>); }
               catch { return json({ error: "Workspace data could not be read." }, 500); }
               const clients = Array.isArray(data.clients) ? data.clients as WorkspaceClient[] : [];
               let client = clients.find((item) =>
@@ -128,6 +130,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
                   notes: "Added from Commerce order " + orderId + ".",
                 };
                 data.clients = [...clients, client];
+                if (!validWorkspaceData(data) || !validNormalizedWorkspaceFinancials(data)) return json({ error: "The customer could not be safely added to this workspace." }, 409);
                 nextDataJson = JSON.stringify(data);
                 clientCreated = true;
               }

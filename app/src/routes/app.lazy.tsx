@@ -864,8 +864,7 @@ function Workspace() {
             }
             throw new Error(uploaded.error || "Could not move this browser's workspace to your cloud account.");
           }
-          cloudVersionRef.current = Number.isSafeInteger(uploaded.version) ? uploaded.version : 1;
-          workspaceBaselineRef.current = local as Record<string, unknown>;
+          await refreshWorkspaceBaseline();
         }
         canSync = true;
         if (active) {
@@ -906,6 +905,7 @@ function Workspace() {
         const baseline = workspaceBaselineRef.current;
         if (!baseline) throw new Error("Cloud sync is reconnecting. Your browser copy remains saved.");
         const snapshot: Record<string, unknown> = {
+          ...baseline,
           clients,
           leads,
           savedProposals,
@@ -1637,8 +1637,7 @@ function Workspace() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not save this device's copy.");
-      cloudVersionRef.current = result.version;
-      workspaceBaselineRef.current = { clients, leads, savedProposals, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, digitalProducts, notificationReadIds, mutedNotificationCategories, currency, rateInputs, proposal };
+      await refreshWorkspaceBaseline();
       setCloudConflict(false);
       setCloudReady(true);
       setCloudStatus("Cloud workspace connected · This device's copy is now saved.");

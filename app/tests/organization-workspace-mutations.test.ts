@@ -6,6 +6,7 @@ import {
   diffWorkspaceMutation,
   mergeWorkspaceMutation,
   resolveWorkspaceMutationCapabilities,
+  resolveWorkspaceMutationReadCapabilities,
 } from "../src/lib/organization-workspace-mutations.ts";
 
 test("workspace mutation registry maps each canonical collection to one capability domain", () => {
@@ -15,7 +16,7 @@ test("workspace mutation registry maps each canonical collection to one capabili
   assert.deepEqual(resolveWorkspaceMutationCapabilities({ projects: [], tasks: [] }), ["delivery.write"]);
   assert.deepEqual(resolveWorkspaceMutationCapabilities({ expenses: [], paymentRecords: [] }), ["finance.write"]);
   assert.deepEqual(resolveWorkspaceMutationCapabilities({ digitalProducts: [] }), ["commerce.catalog.write"]);
-  assert.deepEqual(resolveWorkspaceMutationCapabilities({ currency: "USD", proposal: {} }), ["workspace.preferences.write"]);
+  assert.deepEqual(resolveWorkspaceMutationCapabilities({ currency: "USD", proposal: {} }), ["workspace.preferences.write", "proposals.write"]);
 });
 
 test("unknown, empty and non-object workspace mutations fail closed", () => {
@@ -60,6 +61,12 @@ test("workspace mutation merge changes only explicitly named keys", () => {
     leads: [{ id: 4, name: "Updated lead" }],
     projects: current.projects,
     currency: "RWF",
+    workspaceSchemaVersion: 2,
+    projectFinancials: [],
+    scopeChanges: [],
+    scopeChangeFinancials: [],
+    timeEntries: [],
+    timeEntryCosts: [],
   });
   assert.deepEqual(current.leads, [{ id: 2, name: "Existing lead" }]);
 });
@@ -69,7 +76,10 @@ test("workspace mutation endpoint enforces membership, capabilities, merged vali
   assert.match(route, /getOrganizationMembership\(organizationId, user\.id\)/);
   assert.match(route, /hasOrganizationCapability\(membership\.role, "workspace\.read"\)/);
   assert.match(route, /requiredCapabilities\.every\(\(capability\) => hasOrganizationCapability/);
+  assert.match(route, /resolveWorkspaceMutationCapabilities\(changes, currentData\)/);
+  assert.match(route, /resolveWorkspaceMutationReadCapabilities\(changes, currentData\)/);
   assert.match(route, /mergeWorkspaceMutation\(currentData, changes/);
+  assert.match(route, /validNormalizedWorkspaceFinancials\(merged\)/);
   assert.match(route, /validWorkspaceData\(merged\)/);
   assert.match(route, /WHERE organization_id=\? AND version=\?/);
   assert.match(route, /AND role=\?\) RETURNING version,updated_at/);
@@ -184,4 +194,45 @@ test("workspace mutation endpoint preserves redacted CRM references using curren
   const route = readFileSync(new URL("../src/routes/api/workspace.mutations.ts", import.meta.url), "utf8");
   assert.match(route, /canReadCrm: hasOrganizationCapability\(membership\.role, "crm\.read"\)/);
   assert.match(route, /mergeWorkspaceMutation\(currentData, changes as WorkspaceMutationChanges/);
+});
+
+
+test("legacy financial fields inside Delivery patches require Finance read and write", () => {
+  const changes = {
+    projects: [{ id: 2, value: 1200, paid: 200, paymentDue: "2026-12-31" }],
+    scopeChanges: [{ id: 6, fee: 150 }],
+    timeEntries: [{ id: 5, hourlyCostRate: 40 }],
+  };
+  assert.deepEqual(resolveWorkspaceMutationCapabilities(changes), ["delivery.write", "finance.write"]);
+  assert.deepEqual(resolveWorkspaceMutationReadCapabilities(changes), ["delivery.read", "finance.read"]);
+});
+
+test("deleting Delivery records with financial dependencies requires Finance access", () => {
+  const current = {
+    projects: [{ id: 2, name: "Project" }],
+    projectFinancials: [{ id: 2, value: 1000, paid: 100 }],
+    scopeChanges: [{ id: 6, projectId: 2 }],
+    scopeChangeFinancials: [{ id: 6, projectId: 2, fee: 100 }],
+    timeEntries: [{ id: 5, projectId: 2 }],
+    timeEntryCosts: [{ id: 5, projectId: 2, hourlyCostRate: 35 }],
+  };
+  const changes = { projects: [], scopeChanges: [], timeEntries: [] };
+  assert.deepEqual(resolveWorkspaceMutationCapabilities(changes, current), ["delivery.write", "finance.write"]);
+  assert.deepEqual(resolveWorkspaceMutationReadCapabilities(changes, current), ["delivery.read", "finance.read"]);
+  const merged = mergeWorkspaceMutation(current, changes, { canReadCrm: true, canReadDelivery: true });
+  assert.deepEqual(merged.projectFinancials, []);
+  assert.deepEqual(merged.scopeChangeFinancials, []);
+  assert.deepEqual(merged.timeEntryCosts, []);
+});
+
+test("new Delivery records receive zero-value Finance records without requiring a client-supplied amount", () => {
+  const merged = mergeWorkspaceMutation(
+    { workspaceSchemaVersion: 2, projects: [], projectFinancials: [], scopeChanges: [], scopeChangeFinancials: [], timeEntries: [], timeEntryCosts: [] },
+    {
+      projects: [{ id: 20, name: "New project", client: "Client", status: "In progress", due: "" }],
+      scopeChanges: [{ id: 21, projectId: 20, title: "Change", description: "Work", hours: 2, status: "Proposed", clientApprovalReference: "", createdAt: "2026-12-10T08:00:00.000Z" }],
+    },
+  );
+  assert.deepEqual(merged.projectFinancials, [{ id: 20, value: 0, paid: 0, paymentDue: "" }]);
+  assert.deepEqual(merged.scopeChangeFinancials, [{ id: 21, projectId: 20, fee: 0 }]);
 });

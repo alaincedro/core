@@ -2,13 +2,13 @@ import { CURRENCIES } from "./currencies.ts";
 
 type WorkspaceProject = {
   id: number;
-  value: number;
-  paid: number;
+  value?: number;
+  paid?: number;
 };
 
 type ScopeChange = {
   projectId: number;
-  fee: number;
+  fee?: number;
   status: string;
 };
 
@@ -175,8 +175,8 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         isShortText(item.client, 200) &&
         (item.clientId === undefined || (typeof item.clientId === "number" && clients.some((client) => (client as Record<string, unknown>).id === item.clientId))) &&
         projectStatuses.has(String(item.status)) &&
-        isStoredAmount(item.value) &&
-        isStoredAmount(item.paid) &&
+        ((item.value === undefined && item.paid === undefined) ||
+          (item.value !== undefined && item.paid !== undefined && isStoredAmount(item.value) && isStoredAmount(item.paid))) &&
         isShortText(item.due, 10) &&
         (item.paymentDue === undefined || (isShortText(item.paymentDue, 10) && (!item.paymentDue || Number.isFinite(Date.parse(item.paymentDue))))) &&
         (item.estimatedHours === undefined || isStoredAmount(item.estimatedHours)) &&
@@ -274,7 +274,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         projectIds.has(item.projectId) &&
         isShortText(item.title, 200) &&
         isShortText(item.description, 4_000) &&
-        isStoredAmount(item.fee) &&
+        (item.fee === undefined || isStoredAmount(item.fee)) &&
         isStoredAmount(item.hours) &&
         ["Proposed", "Approved", "Declined"].includes(String(item.status)) &&
         isShortText(item.clientApprovalReference, 300) &&
@@ -300,9 +300,10 @@ export function validWorkspaceData(data: Record<string, unknown>) {
   ) return false;
 
   for (const project of projects as WorkspaceProject[]) {
+    if (typeof project.value !== "number" || typeof project.paid !== "number") continue;
     const approvedFees = (scopeChanges as ScopeChange[])
       .filter((change) => change.projectId === project.id && change.status === "Approved")
-      .reduce((total, change) => total + change.fee, 0);
+      .reduce((total, change) => total + (change.fee ?? 0), 0);
     if (project.paid > project.value + approvedFees) return false;
   }
 
