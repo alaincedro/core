@@ -386,3 +386,15 @@ test("Time tracking mutations require delivery.write in the workspace UI and han
   assert.ok(app.includes("{entry.endedAt && ("));
   assert.ok(app.includes("disabled={!canWriteDelivery}"));
 });
+
+
+test("Finance-only search and notifications use safe restricted project references", () => {
+  const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.ok(app.includes("...(!canReadDelivery && canReadFinance ? projectFinancials.filter"));
+  assert.ok(app.includes('detail: "Restricted project #" + project.id + " · " + money(Math.max(0, project.value - project.paid), currency) + " outstanding"'));
+  assert.ok(app.includes('target: "Expenses"'));
+  assert.ok(app.includes("...(canReadFinance ? paymentRecords.map"));
+  assert.ok(app.includes('"Restricted project #" + item.projectId'));
+  assert.ok(app.includes('canReadDelivery ? "Projects" as const : "Expenses" as const'));
+  assert.ok(app.includes('project.client + " · " + project.name + " · " + money(Math.max(0, getProjectValue(project) - project.paid), currency) + " outstanding"'));
+});
