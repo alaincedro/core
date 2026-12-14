@@ -255,6 +255,7 @@ test("organization workspace response describes completeness and the app refuses
   const app = read("../src/routes/app.lazy.tsx");
   assert.ok(workspace.includes("hasFullOrganizationWorkspaceReadAccess(role)"));
   assert.ok(workspace.includes("readableCapabilities: ORGANIZATION_WORKSPACE_READ_CAPABILITIES.filter"));
+  assert.ok(workspace.includes("capabilities: [...new Set(ORGANIZATION_CAPABILITIES.filter"));
   assert.ok(app.includes("validWorkspaceReadProjection(cloud.data)"));
   assert.ok(app.includes("clearWorkspaceView()"));
   assert.ok(app.includes("scope: workspaceAccessRef.current === true ? \"full-workspace\" : \"accessible-view\""));
