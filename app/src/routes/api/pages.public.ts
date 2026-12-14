@@ -56,7 +56,7 @@ export const Route = createFileRoute("/api/pages/public")({
 
           // Store Pages continue to use the existing Commerce-backed storefront renderer.
           const store = await db().prepare(
-            "SELECT p.slug,d.hostname AS custom_hostname FROM pages p JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 LEFT JOIN page_domains d ON d.page_id=p.id AND d.organization_id=p.organization_id AND d.status='active' AND d.ssl_status='active' WHERE p.slug=? COLLATE NOCASE AND p.page_type='store' AND p.status='published' AND r.is_published=1 LIMIT 1",
+            "SELECT p.slug,d.hostname AS custom_hostname FROM pages p JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 AND r.is_published=1 LEFT JOIN page_domains d ON d.page_id=p.id AND d.organization_id=p.organization_id AND d.status='active' AND d.ssl_status='active' AND d.dns_status='verified' WHERE p.slug=? COLLATE NOCASE AND p.page_type='store' AND p.status='published' LIMIT 1",
           ).bind(slug).first<PublishedStoreRow>();
           if (store) {
             return json({ kind: "store", canonicalUrl: customDomainsEnabled && store.custom_hostname ? "https://" + store.custom_hostname + "/" : null }, 200, {
