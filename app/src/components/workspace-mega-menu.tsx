@@ -35,9 +35,9 @@ const groups: NavigationGroup[] = [
   ]},
 ];
 
-export function WorkspaceMegaMenu({ section, onNavigate, allowedSections }: { section: string; onNavigate: (target: string) => void; allowedSections: readonly string[] }) {
+export function WorkspaceMegaMenu({ section, onNavigate, allowedSections }: { section: string; onNavigate: (target: string) => void; allowedSections?: readonly string[] }) {
   const visibleGroups = groups
-    .map((group) => ({ ...group, items: group.items.filter((item) => allowedSections.includes(item.target)) }))
+    .map((group) => ({ ...group, items: allowedSections ? group.items.filter((item) => allowedSections.includes(item.target)) : group.items }))
     .filter((group) => group.items.length > 0);
   const activeGroup = visibleGroups.find((group) => group.items.some((item) => item.target === section))?.title ?? visibleGroups[0]?.title ?? "Overview";
   const [openGroup, setOpenGroup] = useState(activeGroup);
