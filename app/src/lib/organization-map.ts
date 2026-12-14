@@ -2,7 +2,7 @@ import {
   hasOrganizationCapability,
   type OrganizationCapability,
   type OrganizationRole,
-} from "@/lib/organization-capabilities";
+} from "./organization-capabilities.ts";
 
 export type OrganizationMapAccessState = "available" | "limited" | "request";
 
