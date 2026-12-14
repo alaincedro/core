@@ -3155,7 +3155,7 @@ function Workspace() {
                         onChange={(e) => setNewProject((v) => ({ ...v, name: e.target.value }))}
                       />
                     </label>
-                    <label className="block">
+                    {canReadFinance && <label className="block">
                       <span className="mb-2 block text-xs text-[#62635F]">Agreed project fee ({currency})</span>
                       <input
                         className={inputClass}
@@ -3166,7 +3166,7 @@ function Workspace() {
                         value={newProject.value}
                         onChange={(e) => setNewProject((v) => ({ ...v, value: e.target.value }))}
                       />
-                    </label>
+                    </label>}
                     {clients.length > 0 && (
                       <label className="block">
                         <span className="mb-2 block text-xs text-[#62635F]">Client · optional</span>
@@ -3184,7 +3184,7 @@ function Workspace() {
                         </select>
                       </label>
                     )}
-                    {newProject.value && Number(newProject.value) > 0 && newProject.estimatedHours && Number(newProject.estimatedHours) > 0 && (
+                    {canReadFinance && newProject.value && Number(newProject.value) > 0 && newProject.estimatedHours && Number(newProject.estimatedHours) > 0 && (
                       <div className="rounded-xl border border-[#059669]/20 bg-[#059669]/[.06] p-4" aria-live="polite">
                         <p className="text-xs font-bold uppercase tracking-[.14em] text-[#059669]">Quick project check</p>
                         <p className="mt-2 text-sm font-semibold">{money(Number(newProject.value) - Number(newProject.estimatedHours) * hourlyFloor, currency)}</p>
@@ -3206,10 +3206,10 @@ function Workspace() {
                           <span className="mb-2 block text-xs text-[#62635F]">Delivery date</span>
                           <input className={inputClass} type="date" value={newProject.due} onChange={(e) => setNewProject((v) => ({ ...v, due: e.target.value }))} />
                         </label>
-                        <label className="block">
+                        {canReadFinance && <label className="block">
                           <span className="mb-2 block text-xs text-[#62635F]">Agreed payment date · optional</span>
                           <input className={inputClass} type="date" value={newProject.paymentDue} onChange={(e) => setNewProject((v) => ({ ...v, paymentDue: e.target.value }))} />
-                        </label>
+                        </label>}
                         <label className="block">
                           <span className="mb-2 block text-xs text-[#62635F]">Included revision rounds</span>
                           <input className={inputClass} type="number" min="0" step="1" value={newProject.includedRevisions} onChange={(e) => setNewProject((v) => ({ ...v, includedRevisions: e.target.value }))} />
@@ -3237,7 +3237,7 @@ function Workspace() {
                               <div className="text-sm font-semibold">{p.name}</div>
                               <div className="mt-1 text-xs text-[#62635F]">
                                 {p.client} · Delivery: {p.due || "No deadline"}
-                                {p.paymentDue ? ` · Payment due: ${p.paymentDue}${p.paymentDue < localDateKey() && p.paid < getProjectValue(p) ? " · OVERDUE" : ""}` : ""}
+                                {canReadFinance && p.paymentDue ? ` · Payment due: ${p.paymentDue}${p.paymentDue < localDateKey() && p.paid < getProjectValue(p) ? " · OVERDUE" : ""}` : ""}
                               </div>
                               {p.scopeSummary && (
                                 <div className="mt-2 max-w-xl text-xs leading-5 text-[#62635F]">
@@ -3256,9 +3256,9 @@ function Workspace() {
                                 <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#F0F0EC]"><div className="h-full rounded-full bg-[#059669]" style={{ width: (tasks.filter((task) => task.projectId === p.id).length ? Math.round(tasks.filter((task) => task.projectId === p.id && task.done).length / tasks.filter((task) => task.projectId === p.id).length * 100) : 0) + "%" }} /></div>
                               </div>
                             </div>
-                            <div className="text-sm font-semibold">
+                            {canReadFinance && <div className="text-sm font-semibold">
                               {money(getProjectValue(p), currency)}
-                            </div>
+                            </div>}
                           </div>
                           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                             <label className="sr-only" htmlFor={`project-status-${p.id}`}>Project status for {p.name}</label>
@@ -3279,14 +3279,14 @@ function Workspace() {
                               <option>In progress</option>
                               <option>Completed</option>
                             </select>
-                            <div className="text-xs text-[#62635F]">Received {money(p.paid, currency)} · Outstanding {money(Math.max(0, getProjectValue(p) - p.paid), currency)}</div>
-                            <button
+                            {canReadFinance && <div className="text-xs text-[#62635F]">Received {money(p.paid, currency)} · Outstanding {money(Math.max(0, getProjectValue(p) - p.paid), currency)}</div>}
+                            {canReadFinance && <button
                               onClick={() => downloadInvoice(p)}
                               className="text-xs font-semibold text-[#059669]"
                             >
                               Invoice ↓
-                            </button>
-                            <button onClick={() => { setNewProject({ name: p.name + " (copy)", client: p.client, value: String(getProjectValue(p)), due: "", paymentDue: "", estimatedHours: String(p.estimatedHours || ""), scopeSummary: p.scopeSummary || "", includedRevisions: String(p.includedRevisions ?? 2) }); setNotice("Project details loaded as a starting template. Review the fee, client and dates before creating it."); }} className="text-xs font-semibold text-[#059669]">Use as template</button>
+                            </button>}
+                            <button onClick={() => { setNewProject({ name: p.name + " (copy)", client: p.client, value: canReadFinance ? String(getProjectValue(p)) : "", due: "", paymentDue: "", estimatedHours: String(p.estimatedHours || ""), scopeSummary: p.scopeSummary || "", includedRevisions: String(p.includedRevisions ?? 2) }); setNotice("Project details loaded as a starting template. Review the fee, client and dates before creating it."); }} className="text-xs font-semibold text-[#059669]">Use as template</button>
                             <button
                               onClick={() => {
                                 if (
@@ -3322,7 +3322,7 @@ function Workspace() {
                               Delete
                             </button>
                           </div>
-                          <details className="mt-4 rounded-xl border border-[#E2E1DC] px-3 py-3">
+                          {canReadFinance && <details className="mt-4 rounded-xl border border-[#E2E1DC] px-3 py-3">
                             <summary className="cursor-pointer text-xs font-semibold text-[#62635F]">Payments · {paymentRecords.filter((record) => record.projectId === p.id).length} recorded</summary>
                             <label className="mt-3 block text-xs text-[#62635F]">Agreed payment date
                               <input className={`${inputClass} mt-1`} type="date" value={p.paymentDue || ""} onChange={(e) => setProjects((items) => items.map((item) => item.id === p.id ? { ...item, paymentDue: e.target.value } : item))} />
@@ -3337,7 +3337,7 @@ function Workspace() {
                             {paymentRecords.filter((record) => record.projectId === p.id).length > 0 && <div className="mt-4 space-y-2 border-t border-[#E2E1DC] pt-3">{paymentRecords.filter((record) => record.projectId === p.id).sort((a,b) => b.date.localeCompare(a.date)).map((record) => <div key={record.id} className="flex flex-wrap justify-between gap-2 text-xs"><span className="text-[#62635F]">{record.date} · {record.method}{record.note ? ` · ${record.note}` : ""}</span><strong>{money(record.amount, currency)}</strong></div>)}</div>}
                             {getProjectValue(p) > p.paid && <button onClick={() => void copyPaymentFollowUp(p)} className="mt-4 text-xs font-semibold text-[#059669]">Copy payment follow-up message ↗</button>}
                             <p className="mt-2 text-xs leading-4 text-[#62635F]">Records payments you have already received. It does not collect money or verify bank transactions.</p>
-                          </details>
+                          </details>}
                           <details className="mt-3 rounded-xl border border-[#E2E1DC] px-3 py-3">
                             <summary className="cursor-pointer text-xs font-semibold text-[#62635F]">Milestones · {(p.milestones || []).filter((milestone) => milestone.done).length}/{(p.milestones || []).length} complete</summary>
                             <div className="mt-3 space-y-2">
