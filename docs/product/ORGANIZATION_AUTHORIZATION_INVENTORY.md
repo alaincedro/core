@@ -67,7 +67,7 @@ This matrix records the behavior visible in the reviewed handlers. It is not a s
 2. **Authorization is distributed.** Routes independently call `getOrganizationMembership`, inspect role strings, or use `requireOrganizationAccess`. This makes drift likely and prevents one trustworthy effective-access explanation.
 3. **Role meanings vary by route.** Some member actions are allowed by membership alone; others are owner/admin-only; some are owner-only. The behavior is not yet represented in a typed, centrally testable capability catalog.
 4. **Shared product attachments are membership-writable.** The file API needs a capability decision, especially because attachments may be required for a published digital product.
-5. **Proposal sharing is consequential.** The create-share handler checks membership but does not apply the same owner/admin role check used by some other management surfaces.
+5. **Proposal sharing is consequential.** Both create-share and revoke handlers currently check membership without an owner/admin role. Any member can create a client-facing link (optionally sending email) or revoke an existing link.
 6. **No first-class teams/units or cross-organization link model exists in the reviewed organization migrations.**
 7. **Audit coverage is uneven.** Some page/domain operations write audit events; organization membership and all module mutations do not yet share one consistent audit contract.
 
