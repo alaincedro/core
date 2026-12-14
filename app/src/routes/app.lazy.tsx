@@ -2646,7 +2646,7 @@ function Workspace() {
                         {!teamWorkload.length && <p className="py-5 text-sm text-[#62635F]">Assign tasks to team members to see workload distribution.</p>}
                       </div>
                     </section>
-                    {canReadFinance && <section className={panelClass}>
+                    {canReadFinance && canReadDelivery && <section className={panelClass}>
                       <div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[#059669]">PROJECT ECONOMICS</p><h3 className="mt-2 text-lg font-semibold">Financial snapshot</h3></div>
                       <div className="mt-5 space-y-3">
                         <div className="flex items-center justify-between gap-3"><span className="text-sm text-[#62635F]">Outstanding balance</span><strong className="text-sm">{money(outstanding, currency)}</strong></div>
