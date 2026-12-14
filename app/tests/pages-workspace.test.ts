@@ -50,3 +50,14 @@ test("Pages workspace owns Page creation and Store Page address controls", () =>
 test("Pages workspace does not imply custom-domain hosting is already live", () => {
   assert.match(pagesUi, /Custom-domain connection is part of the Pages rollout/);
 });
+
+test("Page creation, editing and archiving recheck the current role inside every write", () => {
+  assert.match(pagesApi, /INSERT INTO pages[\\s\\S]*organization_memberships/);
+  assert.match(pagesApi, /INSERT INTO page_routes[\\s\\S]*m\\.role=\\?/);
+  assert.match(pagesApi, /UPDATE pages SET name=.*organization_memberships/);
+  assert.match(pagesApi, /UPDATE page_routes SET title=.*m\\.role=\\?/);
+  assert.match(pagesApi, /UPDATE page_routes SET content_json=.*m\\.role=\\?/);
+  assert.match(pagesApi, /UPDATE page_routes SET seo_title=.*m\\.role=\\?/);
+  assert.match(pagesApi, /UPDATE pages SET status='archived'.*organization_memberships/);
+  assert.match(pagesApi, /UPDATE page_publications SET is_current=0.*m\\.role=\\?/);
+});
