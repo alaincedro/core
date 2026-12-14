@@ -40,6 +40,7 @@ export const Route = createFileRoute("/api/website/connect")({
             if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !role) {
               return json({ error: "Choose a workspace you belong to." }, 403);
             }
+            if (!hasOrganizationCapability(role.role, "website.connections.read")) return json({ error: "You do not have permission to view Website Connect." }, 403);
             const canManage = hasOrganizationCapability(role.role, "website.connections.manage");
             const [forms, submissions] = await Promise.all([
               db().prepare("SELECT id,public_id,organization_id,name,website_domain,CASE WHEN ?=1 THEN verification_token ELSE '' END AS verification_token,verified_at,is_active,created_at FROM website_forms WHERE organization_id=? ORDER BY created_at DESC")

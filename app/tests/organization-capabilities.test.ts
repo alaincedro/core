@@ -173,3 +173,15 @@ test("organization Guided Setup workspace assessment requires the canonical work
   assert.ok(getStart >= 0 && capabilityCheck > getStart && workspaceRead > capabilityCheck);
   assert.ok(guided.includes('SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?'));
 });
+
+
+test("organization read endpoints enforce their canonical domain capabilities", () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const pages = read("../src/routes/api/pages.ts");
+  const website = read("../src/routes/api/website.connect.ts");
+  const shares = read("../src/routes/api/proposals.share.ts");
+  assert.ok(pages.includes('hasOrganizationCapability(membership.role, "pages.read")'));
+  assert.ok(website.includes('hasOrganizationCapability(role.role, "website.connections.read")'));
+  assert.ok(shares.includes('hasOrganizationCapability(membership.role, "proposals.read")'));
+  assert.ok(shares.includes("const { organizationId, membership } = access;"));
+});
