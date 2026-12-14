@@ -61,6 +61,12 @@ test("workspace mutation merge changes only explicitly named keys", () => {
     leads: [{ id: 4, name: "Updated lead" }],
     projects: current.projects,
     currency: "RWF",
+    workspaceSchemaVersion: 2,
+    projectFinancials: [],
+    scopeChanges: [],
+    scopeChangeFinancials: [],
+    timeEntries: [],
+    timeEntryCosts: [],
   });
   assert.deepEqual(current.leads, [{ id: 2, name: "Existing lead" }]);
 });
