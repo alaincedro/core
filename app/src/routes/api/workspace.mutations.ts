@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { db, getOrganizationMembership, json, readJson } from "@/lib/accounts.server";
-import { requireOrganizationWorkspaceWriter } from "@/lib/organization-workspace-access.server";
+import { db, getOrganizationMembership, json } from "@/lib/accounts.server";
+import { readOrganizationWorkspaceWriteBody, requireOrganizationWorkspaceWriter } from "@/lib/organization-workspace-access.server";
 import { getWorkspaceCapacityCheck, workspaceCapacityError } from "@/lib/organization-workspace-capacity.server";
 import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 import {
@@ -19,10 +19,13 @@ export const Route = createFileRoute("/api/workspace/mutations")({
           if (access instanceof Response) return access;
           const { user } = access;
 
-          const body = await readJson(request, 500_000);
-          if (!body || Object.keys(body).some((key) => !["organizationId", "expectedVersion", "changes"].includes(key))) {
-            return json({ error: "Choose valid workspace changes." }, 400);
-          }
+          const bodyOrResponse = await readOrganizationWorkspaceWriteBody(
+            request,
+            ["organizationId", "expectedVersion", "changes"],
+            "Choose valid workspace changes.",
+          );
+          if (bodyOrResponse instanceof Response) return bodyOrResponse;
+          const body = bodyOrResponse;
 
           const organizationId = typeof body.organizationId === "string" ? body.organizationId : "";
           const expectedVersion = body.expectedVersion;
