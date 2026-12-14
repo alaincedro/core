@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
+  notFound,
   createRootRouteWithContext,
   useRouter,
   HeadContent,
@@ -18,6 +19,7 @@ import { BrandLogo } from "../components/brand-logo";
 // repo by the marketplace meta API and read at BUILD time — no runtime fetch.
 // Editing it via the app settings UI rewrites this file and redeploys the app.
 import appMetaJson from "../app-meta.json";
+import { getCurrentDomainPage } from "../lib/pages-domains.functions";
 
 declare const __HF_DESIGN_INSPECTOR__: boolean;
 
@@ -156,6 +158,11 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: async ({ location }) => {
+    const customDomainPage = await getCurrentDomainPage();
+    if (customDomainPage && location.pathname !== "/") throw notFound();
+    return { customDomainPage };
+  },
   // Read the committed page metadata at build time (no runtime fetch).
   head: () => buildHead(appMeta),
   shellComponent: RootShell,
