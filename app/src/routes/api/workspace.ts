@@ -76,7 +76,8 @@ export const Route = createFileRoute("/api/workspace")({
               availableSections: getAvailableWorkspaceSections(capabilities, complete),
             };
           };
-          const access = getAccess(organizationId ? role : "owner");
+          const accessRole = organizationId ? (typeof role === "string" ? role : "unknown") : "owner";
+          const access = getAccess(accessRole);
           return json({ data, updatedAt: row.updated_at || null, version: row.version ?? null, access });
         } catch {
           return json({ error: "Workspace service unavailable." }, 503);
