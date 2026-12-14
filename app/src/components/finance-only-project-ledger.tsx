@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Currency } from "@/lib/currencies";
-import type { FinanceOnlyProjectSummary } from "@/lib/finance-only-workspace-summary";
+import { buildFinanceOnlyProjectSummaries } from "@/lib/finance-only-workspace-summary";
 
 type PaymentRecord = {
   id: number;
@@ -14,7 +14,9 @@ type PaymentRecord = {
 type Props = {
   title?: string;
   description?: string;
-  projects: readonly FinanceOnlyProjectSummary[];
+  projectFinancials: readonly { id: number; value: number; paid: number; paymentDue?: string }[];
+  approvedScopeChangeFeeTotals: readonly { projectId: number; feeTotal: number }[];
+  timeEntryCostSummaries: readonly { projectId: number; costAmount: number }[];
   paymentRecords: readonly PaymentRecord[];
   currency: Currency;
   showSummary?: boolean;
@@ -39,7 +41,9 @@ function formatMoney(value: number, currency: Currency) {
 export function FinanceOnlyProjectLedger({
   title = "Project financial overview",
   description = "Delivery details are restricted. Projects are shown using safe reference IDs only.",
-  projects,
+  projectFinancials,
+  approvedScopeChangeFeeTotals,
+  timeEntryCostSummaries,
   paymentRecords,
   currency,
   showSummary = false,
@@ -49,6 +53,7 @@ export function FinanceOnlyProjectLedger({
 }: Props) {
   const [paymentDrafts, setPaymentDrafts] = useState<Record<number, { amount: string; date: string; method: string; note: string }>>({});
   const [financeDrafts, setFinanceDrafts] = useState<Record<number, { baseValue: string; paymentDue: string }>>({});
+  const projects = buildFinanceOnlyProjectSummaries(projectFinancials, approvedScopeChangeFeeTotals, timeEntryCostSummaries);
   const totalValue = projects.reduce((total, project) => total + project.value, 0);
   const collected = projects.reduce((total, project) => total + project.paid, 0);
   const outstanding = Math.max(0, totalValue - collected);
