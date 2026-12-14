@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { isValidPageSlug, normalizePageSlug, type PageType } from "@/lib/pages";
-import type { PageContent } from "@/lib/pages-content";
+import { PAGE_TEMPLATES, defaultPageTemplateForType, type PageContent, type PageTemplateId } from "@/lib/pages-content";
 const LazyPageEditor = lazy(() => import("@/components/page-editor").then(module => ({default:module.PageEditor})));
 
 type PageRecord = {
@@ -45,6 +45,7 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
   const [newName,setNewName]=useState("");
   const [newSlug,setNewSlug]=useState("");
   const [newType,setNewType]=useState<PageType>("business");
+  const [newTemplate,setNewTemplate]=useState<PageTemplateId>("business");
   const [pageDrafts,setPageDrafts]=useState<Record<string,{name:string;slug:string}>>({});
   const [notice,setNotice]=useState("");
   const [editingPageId,setEditingPageId]=useState<string|null>(null);
@@ -96,10 +97,10 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
     if(!newName.trim())return;
     setBusy(true);setError("");setNotice("");
     try {
-      const response=await fetch("/api/pages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({organizationId,name:newName,slug:newSlug,pageType:newType})});
+      const response=await fetch("/api/pages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({organizationId,name:newName,slug:newSlug,pageType:newType,templateId:newTemplate})});
       const data=await response.json();
       if(!response.ok)throw new Error(data.error||"Page could not be created.");
-      setNewName("");setNewSlug("");setNewType("business");
+      setNewName("");setNewSlug("");setNewType("business");setNewTemplate("business");
       setNotice("Draft Page created. Your content remains private until you publish it.");
       await loadPages();
     } catch(reason) {setError(reason instanceof Error?reason.message:"Page could not be created.");}
@@ -233,9 +234,10 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-[#52735A]">ALL PAGES</p><h3 className="mt-2 text-xl font-semibold">Create a new Page</h3><p className="mt-1 text-sm text-[#62635F]">Start with a purpose. You can add more capabilities as your online presence grows.</p></div>
       </div>
-      {canManage?<form className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-[1.2fr_1fr_1fr_auto]" onSubmit={event=>void createPage(event)}>
+      {canManage?<form className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-[1.2fr_1fr_1.2fr_1fr_auto]" onSubmit={event=>void createPage(event)}>
         <label className="text-xs font-medium text-[#62635F]">Page name<input required minLength={2} maxLength={120} value={newName} onChange={event=>{setNewName(event.target.value);setNewSlug(normalizePageSlug(event.target.value));}} placeholder="e.g. Cedro Studio" className="mt-2 w-full rounded-xl border border-[#DCE4DA] px-3 py-3 text-sm outline-none focus:border-[#52735A]"/></label>
-        <label className="text-xs font-medium text-[#62635F]">Page type<select value={newType} onChange={event=>setNewType(event.target.value as PageType)} className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-white px-3 py-3 text-sm outline-none focus:border-[#52735A]">{CREATABLE_PAGE_TYPES.map(type=><option key={type} value={type}>{PAGE_TYPE_LABELS[type]}</option>)}</select></label>
+        <label className="text-xs font-medium text-[#62635F]">Page type<select value={newType} onChange={event=>{const type=event.target.value as PageType;setNewType(type);setNewTemplate(defaultPageTemplateForType(type));}} className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-white px-3 py-3 text-sm outline-none focus:border-[#52735A]">{CREATABLE_PAGE_TYPES.map(type=><option key={type} value={type}>{PAGE_TYPE_LABELS[type]}</option>)}</select></label>
+        <label className="text-xs font-medium text-[#62635F]">Starting layout<select value={newTemplate} onChange={event=>setNewTemplate(event.target.value as PageTemplateId)} className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-white px-3 py-3 text-sm outline-none focus:border-[#52735A]">{PAGE_TEMPLATES.filter(template=>template.pageTypes.includes(newType as "business"|"personal"|"portfolio"|"booking"|"landing"|"organization")).map(template=><option key={template.id} value={template.id}>{template.label}</option>)}</select><span className="mt-1 block text-[10px] leading-4 text-[#788478]">{PAGE_TEMPLATES.find(template=>template.id===newTemplate)?.description}</span></label>
         <label className="text-xs font-medium text-[#62635F]">CORE username<div className="mt-2 flex overflow-hidden rounded-xl border border-[#DCE4DA]"><span className="flex items-center border-r border-[#DCE4DA] bg-[#F8FAF7] px-2 text-[10px] text-[#788478]">/</span><input required minLength={3} maxLength={30} value={newSlug} onChange={event=>setNewSlug(normalizePageSlug(event.target.value))} placeholder="your-page" className="min-w-0 flex-1 px-3 py-3 text-sm outline-none"/></div></label>
         <button type="submit" disabled={busy||!newName.trim()||!isValidPageSlug(normalizePageSlug(newSlug))} className="self-end rounded-xl bg-[#52735A] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{busy?"Saving…":"Create Page"}</button>
       </form>:<p className="mt-4 text-sm text-[#62635F]">Only workspace owners and admins can create or manage Pages.</p>}
