@@ -39,7 +39,7 @@ export const Route = createFileRoute("/api/customer-payments/webhook")({
             return json({ error: "Invalid webhook payload." }, 400);
           }
           const event = readFlutterwaveWebhookEvent(payload);
-          if (!event || !/^\d{1,32}$/.test(event.id) || !/^core_[a-f0-9-]{36}$/.test(event.txRef)) {
+          if (!event || !/^\d{1,32}$/.test(event.id) || !/^core_[a-f0-9]{32}$/.test(event.txRef)) {
             return json({ received: true, ignored: true });
           }
 
@@ -76,7 +76,7 @@ export const Route = createFileRoute("/api/customer-payments/webhook")({
           }
 
           const database = db();
-          const payloadHash = await sha256(Array.from(bytes).map((value) => value.toString(16).padStart(2, "0")).join(""));
+          const payloadHash = await sha256(new TextDecoder().decode(bytes));
           await database.prepare(
             "INSERT OR IGNORE INTO commerce_payment_events (provider,event_id,payload_sha256) VALUES ('flutterwave',?,?)",
           ).bind(event.id, payloadHash).run();
