@@ -60,7 +60,7 @@ export function PageEditor({pageName,pageSlug,initialContent,initialSeoTitle,ini
     <div className="flex max-h-dvh w-full max-w-6xl flex-col overflow-hidden bg-[#F7F8F5] shadow-2xl sm:max-h-[92dvh] sm:rounded-3xl">
       <header className="flex items-center justify-between gap-4 border-b border-[#E4E8E0] bg-white px-5 py-4 sm:px-7">
         <div><p className="text-[10px] font-semibold uppercase tracking-[.18em] text-[#66806B]">PAGE EDITOR</p><h2 className="mt-1 text-lg font-semibold text-[#17231D]">{pageName}</h2></div>
-        <div className="flex items-center gap-2"><button type="button" onClick={()=>setPreview(value=>!value)} className="rounded-xl border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A] lg:hidden">{preview?"Edit sections":"Preview"}</button><button type="button" onClick={onClose} className="rounded-xl px-3 py-2 text-xs font-semibold text-[#69736A]">Close</button></div>
+        <div className="flex items-center gap-2"><button type="button" onClick={()=>setPreview(value=>!value)} className="rounded-xl border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A]">{preview?"Edit sections":"Preview"}</button><button type="button" onClick={onClose} className="rounded-xl px-3 py-2 text-xs font-semibold text-[#69736A]">Close</button></div>
       </header>
       {preview?<div className="flex-1 overflow-y-auto px-5 py-8 sm:px-10"><div className="mx-auto max-w-5xl space-y-5"><div className="rounded-2xl border border-dashed border-[#C9D4C6] bg-white p-4 text-center text-xs text-[#788478]">Private preview · only workspace members can see this draft</div><PageContentRenderer content={content}/></div></div>:
       <div className="flex-1 min-h-0 overflow-hidden">
@@ -111,10 +111,10 @@ export function PageEditor({pageName,pageSlug,initialContent,initialSeoTitle,ini
               <button type="button" aria-pressed={previewDevice==="mobile"} onClick={()=>setPreviewDevice("mobile")} className={"rounded-lg px-2 py-2 text-[11px] font-semibold "+(previewDevice==="mobile"?"bg-white text-[#17231D] shadow-sm":"text-[#788478]")}>Mobile</button>
             </div>
           </div>
-          <div className={"mx-auto w-full rounded-xl border border-[#DCE4DA] bg-[#F7F8F5] p-2 shadow-sm "+(previewDevice==="mobile"?"max-w-[390px]":previewDevice==="tablet"?"max-w-[768px]":"max-w-none")}>
+          <div className="overflow-x-auto pb-2"><div className="rounded-xl border border-[#DCE4DA] bg-[#F7F8F5] p-2 shadow-sm" style={{width:previewDevice==="mobile"?"390px":previewDevice==="tablet"?"768px":"1024px"}}>
             <div className="mb-2 flex items-center gap-1.5 rounded-md bg-white px-2 py-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#D8DDD5]"/><span className="h-1.5 w-1.5 rounded-full bg-[#D8DDD5]"/><span className="h-1.5 w-1.5 rounded-full bg-[#D8DDD5]"/><span className="ml-2 truncate text-[9px] text-[#8A9188]">core.crt.rw/{pageSlug}</span></div>
             <div className="max-h-[calc(92dvh-220px)] overflow-y-auto rounded-lg bg-[#F7F8F5]"><div className="p-2"><PageContentRenderer content={content}/></div></div>
-          </div>
+          </div></div>
         </aside>
         </div>
       </div>}
