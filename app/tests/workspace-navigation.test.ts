@@ -56,7 +56,7 @@ test("workspace navigation exposes a dedicated setup and guides destination", ()
   const route = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
   const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
   const guideCenter = readFileSync(new URL("../src/components/workspace-guide-center.tsx", import.meta.url), "utf8");
-  assert.match(route, /<WorkspaceMegaMenu section=\{section\}/);
+  assert.match(route, /<LazyWorkspaceMegaMenu section=\{section\}/);
   assert.ok(route.includes("allowedSections={allowedWorkspaceSections ?? undefined}"));
   assert.match(route, /section === "Guides"/);
   assert.match(route, /section === "Pages"/);
