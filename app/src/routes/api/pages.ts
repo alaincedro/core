@@ -72,11 +72,11 @@ export const Route = createFileRoute("/api/pages")({
             try {
               await db().batch([
                 db().prepare(
-                  "INSERT INTO pages (id,organization_id,created_by,name,slug,page_type,status,is_discoverable,content_json,theme_json,settings_json,schema_version,version) VALUES (?,?,?,?,?,?,'draft',0,'{}','{}','{}',1,1)",
-                ).bind(pageId, organizationId, user.id, name, slug, pageType),
+                  "INSERT INTO pages (id,organization_id,created_by,name,slug,page_type,status,is_discoverable,content_json,theme_json,settings_json,schema_version,version) SELECT ?,?,?,?,?,?,'draft',0,'{}','{}','{}',1,1 WHERE EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
+                ).bind(pageId, organizationId, user.id, name, slug, pageType, organizationId, user.id, membership.role),
                 db().prepare(
-                  "INSERT INTO page_routes (id,page_id,path,title,content_json,is_home,is_published) VALUES (?,?,'/',?,?,1,0)",
-                ).bind(routeId, pageId, name, initialContent),
+                  "INSERT INTO page_routes (id,page_id,path,title,content_json,is_home,is_published) SELECT ?,?,'/',?,?,1,0 WHERE EXISTS (SELECT 1 FROM pages p JOIN organization_memberships m ON m.organization_id=p.organization_id WHERE p.id=? AND p.organization_id=? AND m.user_id=? AND m.role=?)",
+                ).bind(routeId, pageId, name, initialContent, pageId, organizationId, user.id, membership.role),
               ]);
             } catch {
               return json({ error: pageType === "store" ? "This workspace already has a Store Page or the username is taken." : "That username is already in use. Choose another." }, 409);
@@ -129,22 +129,22 @@ export const Route = createFileRoute("/api/pages")({
             try {
               const statements = [
                 db().prepare(
-                  "UPDATE pages SET name=?,slug=?,updated_at=datetime('now'),version=version+1 WHERE id=? AND organization_id=?",
-                ).bind(nextName, nextSlug, pageId, organizationId),
+                  "UPDATE pages SET name=?,slug=?,updated_at=datetime('now'),version=version+1 WHERE id=? AND organization_id=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
+                ).bind(nextName, nextSlug, pageId, organizationId, organizationId, user.id, membership.role),
                 db().prepare(
-                  "UPDATE page_routes SET title=?,updated_at=datetime('now') WHERE page_id=? AND is_home=1",
-                ).bind(nextName, pageId),
+                  "UPDATE page_routes SET title=?,updated_at=datetime('now') WHERE page_id=? AND is_home=1 AND EXISTS (SELECT 1 FROM pages p JOIN organization_memberships m ON m.organization_id=p.organization_id WHERE p.id=? AND p.organization_id=? AND m.user_id=? AND m.role=?)",
+                ).bind(nextName, pageId, pageId, organizationId, user.id, membership.role),
               ];
               if (content) statements.push(db().prepare(
-                "UPDATE page_routes SET content_json=?,updated_at=datetime('now') WHERE page_id=? AND is_home=1",
-              ).bind(JSON.stringify(content), pageId));
+                "UPDATE page_routes SET content_json=?,updated_at=datetime('now') WHERE page_id=? AND is_home=1 AND EXISTS (SELECT 1 FROM pages p JOIN organization_memberships m ON m.organization_id=p.organization_id WHERE p.id=? AND p.organization_id=? AND m.user_id=? AND m.role=?)",
+              ).bind(JSON.stringify(content), pageId, pageId, organizationId, user.id, membership.role));
               if (hasSeoTitle || hasSeoDescription) statements.push(db().prepare(
-                "UPDATE page_routes SET seo_title=?,seo_description=?,updated_at=datetime('now') WHERE page_id=? AND is_home=1",
-              ).bind(nextSeoTitle, nextSeoDescription, pageId));
+                "UPDATE page_routes SET seo_title=?,seo_description=?,updated_at=datetime('now') WHERE page_id=? AND is_home=1 AND EXISTS (SELECT 1 FROM pages p JOIN organization_memberships m ON m.organization_id=p.organization_id WHERE p.id=? AND p.organization_id=? AND m.user_id=? AND m.role=?)",
+              ).bind(nextSeoTitle, nextSeoDescription, pageId, pageId, organizationId, user.id, membership.role));
               if (page.page_type === "store" && nextSlug !== page.slug) {
                 statements.push(db().prepare(
-                  "INSERT INTO commerce_storefronts (organization_id,slug) VALUES (?,?) ON CONFLICT(organization_id) DO UPDATE SET slug=excluded.slug,updated_at=datetime('now')",
-                ).bind(organizationId, nextSlug));
+                  "INSERT INTO commerce_storefronts (organization_id,slug) SELECT ?,? WHERE EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?) ON CONFLICT(organization_id) DO UPDATE SET slug=excluded.slug,updated_at=datetime('now')",
+                ).bind(organizationId, nextSlug, organizationId, user.id, membership.role));
               }
               await db().batch(statements);
             } catch { return json({ error: "That username is already in use. Choose another." }, 409); }
@@ -172,20 +172,20 @@ export const Route = createFileRoute("/api/pages")({
             const auditId = "paudit_" + crypto.randomUUID().replace(/-/g, "");
             const statements = [
               db().prepare(
-                "UPDATE pages SET status='archived',is_discoverable=0,published_at=NULL,updated_at=datetime('now'),version=version+1 WHERE id=? AND organization_id=? AND version=? AND status=?",
-              ).bind(pageId, organizationId, page.version, page.status),
+                "UPDATE pages SET status='archived',is_discoverable=0,published_at=NULL,updated_at=datetime('now'),version=version+1 WHERE id=? AND organization_id=? AND version=? AND status=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
+              ).bind(pageId, organizationId, page.version, page.status, organizationId, user.id, membership.role),
               db().prepare(
-                "UPDATE page_routes SET is_published=0,updated_at=datetime('now') WHERE page_id=? AND EXISTS (SELECT 1 FROM pages p WHERE p.id=? AND p.organization_id=? AND p.status='archived' AND p.version=?)",
+                "UPDATE page_routes SET is_published=0,updated_at=datetime('now') WHERE page_id=? AND EXISTS (SELECT 1 FROM pages p JOIN organization_memberships m ON m.organization_id=p.organization_id WHERE p.id=? AND p.organization_id=? AND p.status='archived' AND p.version=? AND m.user_id=? AND m.role=?)",
+              ).bind(pageId, pageId, organizationId, nextVersion, user.id, membership.role),
+              db().prepare(
+                "UPDATE page_publications SET is_current=0 WHERE page_id=? AND is_current=1 AND EXISTS (SELECT 1 FROM pages p JOIN organization_memberships m ON m.organization_id=p.organization_id WHERE p.id=? AND p.organization_id=? AND p.status='archived' AND p.version=? AND m.user_id=? AND m.role=?)",
               ).bind(pageId, pageId, organizationId, nextVersion),
               db().prepare(
-                "UPDATE page_publications SET is_current=0 WHERE page_id=? AND is_current=1 AND EXISTS (SELECT 1 FROM pages p WHERE p.id=? AND p.organization_id=? AND p.status='archived' AND p.version=?)",
-              ).bind(pageId, pageId, organizationId, nextVersion),
-              db().prepare(
-                "INSERT INTO page_audit_events (id,organization_id,page_id,actor_user_id,event_type,metadata_json,occurred_at) SELECT ?,?,?,?,'archived','{}',unixepoch() WHERE EXISTS (SELECT 1 FROM pages WHERE id=? AND organization_id=? AND status='archived' AND version=?)",
-              ).bind(auditId, organizationId, pageId, user.id, pageId, organizationId, nextVersion),
+                "INSERT INTO page_audit_events (id,organization_id,page_id,actor_user_id,event_type,metadata_json,occurred_at) SELECT ?,?,?,?,'archived','{}',unixepoch() WHERE EXISTS (SELECT 1 FROM pages p JOIN organization_memberships m ON m.organization_id=p.organization_id WHERE p.id=? AND p.organization_id=? AND p.status='archived' AND p.version=? AND m.user_id=? AND m.role=?)",
+              ).bind(auditId, organizationId, pageId, user.id, pageId, organizationId, nextVersion, user.id, membership.role),
             ];
             if (page.page_type === "store") statements.push(
-              db().prepare("DELETE FROM commerce_storefronts WHERE organization_id=? AND EXISTS (SELECT 1 FROM pages WHERE id=? AND organization_id=? AND status='archived' AND version=?)").bind(organizationId, pageId, organizationId, nextVersion),
+              db().prepare("DELETE FROM commerce_storefronts WHERE organization_id=? AND EXISTS (SELECT 1 FROM pages p JOIN organization_memberships m ON m.organization_id=p.organization_id WHERE p.id=? AND p.organization_id=? AND p.status='archived' AND p.version=? AND m.user_id=? AND m.role=?)").bind(organizationId, pageId, organizationId, nextVersion, user.id, membership.role),
             );
             const results = await db().batch(statements);
             if (!(results[0]?.meta?.changes)) return json({ error: "The Page changed before it could be archived. Refresh and try again." }, 409);
