@@ -53,7 +53,7 @@ const SECTION_READ_REQUIREMENTS: Partial<Record<WorkspaceSection, readonly strin
   History: ["crm.read", "proposals.read", "delivery.read"],
   Projects: ["delivery.read"],
   Tasks: ["delivery.read"],
-  "Time & Profit": ["delivery.read", "finance.read"],
+  "Time & Profit": ["delivery.read"],
   Pricing: ["finance.read"],
   Expenses: ["finance.read"],
   "Scope Control": ["delivery.read"],
