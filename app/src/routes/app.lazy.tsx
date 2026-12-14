@@ -3134,13 +3134,6 @@ function Workspace() {
                 <p className="text-xs leading-5 text-[#62635F]">Website Connect preserves the original enquiry and lets your team add it to Leads when it is ready for follow-up. Adding a lead does not automatically create a client or mark the enquiry as a sale.</p>
               </div>
             )}
-            {section === "Time & Profit" && !canReadDelivery && canReadFinance && (
-              <section className={panelClass}>
-                <h2 className="text-lg font-semibold">Financial profitability view</h2>
-                <p className="mt-2 text-sm text-[#62635F]">Project values, approved fees, labour costs and payment balances are available in Expenses. Delivery time logs remain restricted.</p>
-                <button onClick={() => setSection("Expenses")} className="fos-primary-button mt-4 rounded-lg px-4 py-2 text-xs font-semibold">Open Finance</button>
-              </section>
-            )}
             {section === "Scope Control" && canReadDelivery && (
               <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                 <div className={panelClass}>
