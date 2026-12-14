@@ -8,7 +8,7 @@ type PaymentRecord = {
   amount: number;
   date: string;
   method: string;
-  note?: string;
+  note: string;
 };
 
 type Props = {
