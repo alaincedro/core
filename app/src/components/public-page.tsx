@@ -44,15 +44,14 @@ export function PublicPage({ slug }: { slug: string }) {
   useEffect(() => {
     if (!result || result.kind !== "page") return;
     document.title = result.page.seoTitle || result.page.name + " — CORE";
-    if (result.page.seoDescription) {
-      let description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-      if (!description) {
-        description = document.createElement("meta");
-        description.name = "description";
-        document.head.appendChild(description);
-      }
-      description.content = result.page.seoDescription;
+    const descriptionText = result.page.seoDescription || result.page.name + " on CORE.";
+    let description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (!description) {
+      description = document.createElement("meta");
+      description.name = "description";
+      document.head.appendChild(description);
     }
+    description.content = descriptionText;
     const setSocialMeta = (property:string,content:string) => {
       let meta = document.querySelector<HTMLMetaElement>(`meta[property="${property}"]`);
       if (!meta) {
@@ -63,7 +62,7 @@ export function PublicPage({ slug }: { slug: string }) {
       meta.content = content;
     };
     setSocialMeta("og:title",result.page.seoTitle||result.page.name+" — CORE");
-    setSocialMeta("og:description",result.page.seoDescription);
+    setSocialMeta("og:description",descriptionText);
   }, [result]);
 
   if (result?.kind === "store") return <PublicStorefront shop={slug} />;
