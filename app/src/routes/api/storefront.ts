@@ -13,11 +13,18 @@ export const Route = createFileRoute("/api/storefront")({
     handlers: {
       GET: async ({ request }) => {
         try {
-          const organizationId = new URL(request.url).searchParams.get("organizationId") || "";
-          if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId)) return json({ error: "A valid storefront is required." }, 400);
-          const row = await db().prepare(
-            "SELECT o.name,w.data_json FROM organizations o JOIN organization_workspaces w ON w.organization_id=o.id WHERE o.id=?",
-          ).bind(organizationId).first<OrganizationRow>();
+          const params = new URL(request.url).searchParams;
+          const shop = (params.get("shop") || "").trim().toLowerCase();
+          const requestedOrganizationId = params.get("organizationId") || "";
+          if (!shop && !/^org_[a-zA-Z0-9]{8,80}$/.test(requestedOrganizationId)) return json({ error: "A valid shop address is required." }, 400);
+          const row = shop
+            ? await db().prepare(
+                "SELECT o.id,o.name,w.data_json,s.slug FROM commerce_storefronts s JOIN organizations o ON o.id=s.organization_id JOIN organization_workspaces w ON w.organization_id=o.id WHERE s.slug=? COLLATE NOCASE",
+              ).bind(shop).first<OrganizationRow & {id:string;slug:string}>()
+            : await db().prepare(
+                "SELECT o.id,o.name,w.data_json,NULL AS slug FROM organizations o JOIN organization_workspaces w ON w.organization_id=o.id WHERE o.id=?",
+              ).bind(requestedOrganizationId).first<OrganizationRow & {id:string;slug:string|null}>();
+          const organizationId = row?.id || "";
           if (!row) return json({ error: "This storefront is not available." }, 404);
           const data = JSON.parse(row.data_json) as { digitalProducts?: unknown };
           const products = Array.isArray(data.digitalProducts) ? data.digitalProducts : [];
@@ -46,7 +53,7 @@ export const Route = createFileRoute("/api/storefront")({
               createdAt: typeof item.createdAt === "string" ? item.createdAt : "",
             });
           }
-          return json({ store: { name: row.name }, products: readyProducts }, 200, {
+          return json({ store: { name: row.name, slug: row.slug || "" }, products: readyProducts }, 200, {
             "Cache-Control": "public, max-age=60, s-maxage=60",
           });
         } catch {
