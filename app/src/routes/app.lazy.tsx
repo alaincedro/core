@@ -3100,7 +3100,7 @@ function Workspace() {
                 <p className="text-xs leading-5 text-[#62635F]">Website Connect preserves the original enquiry and lets your team add it to Leads when it is ready for follow-up. Adding a lead does not automatically create a client or mark the enquiry as a sale.</p>
               </div>
             )}
-            {section === "Pricing" && (
+            {section === "Pricing" && canReadFinance && (
               <div className="grid gap-5 xl:grid-cols-[1fr_.85fr]">
                 <div className={panelClass}>
                   <div className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">
@@ -3489,7 +3489,7 @@ function Workspace() {
                 </div>
               </div>
             )}
-            {section === "Projects" && (
+            {section === "Projects" && canReadDelivery && (
               <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                 <div className={panelClass}>
                   <p className="text-xs font-bold uppercase tracking-[.18em] text-[#059669]">
@@ -3722,7 +3722,7 @@ function Workspace() {
                 </div>
               </div>
             )}
-            {section === "Tasks" && (
+            {section === "Tasks" && canReadDelivery && (
               <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                 <div className={panelClass}>
                   <div className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">
@@ -3871,7 +3871,7 @@ function Workspace() {
                 </div>
               </div>
             )}
-            {section === "Time & Profit" && (
+            {section === "Time & Profit" && canReadDelivery && (
               <div className="space-y-5">
                 <div className="grid gap-3 sm:grid-cols-3">
                   {[
@@ -4126,7 +4126,7 @@ function Workspace() {
                 </div>
               </div>
             )}
-            {section === "Scope Control" && (
+            {section === "Scope Control" && canReadDelivery && (
               <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                 <div className={panelClass}>
                   <div className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">
@@ -4597,7 +4597,7 @@ function Workspace() {
               </div>
             )}
             {section === "Expenses" && (
-              <>
+              canReadFinance ? <>
                 <div className="grid gap-3 sm:grid-cols-3">
                   {[
                     ["Project value", money(totalValue, currency)],
@@ -4708,7 +4708,7 @@ function Workspace() {
                     </p>
                   </div>
                 </div>
-              </>
+              </> : <div className={panelClass}><h2 className="text-lg font-semibold">Finance access is restricted</h2><p className="mt-2 text-sm text-[#62635F]">Ask an organization owner or administrator to review your Finance access.</p></div>
             )}
             <div className="mt-8 flex flex-col gap-4 border-t border-[#E2E1DC] pt-5">
               <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#62635F]">
