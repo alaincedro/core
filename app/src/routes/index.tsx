@@ -4,26 +4,40 @@ import { BrandLogo } from "@/components/brand-logo";
 import { PricingPlans } from "@/components/pricing-plans";
 import { MarketingFooter } from "@/components/marketing-footer";
 import { MarketingHeader } from "@/components/marketing-header";
+import { CustomDomainPageView } from "@/components/public-page";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    links: [{ rel: "canonical", href: "https://core.crt.rw/" }],
-    meta: [
-      { title: "Core — Everything runs from the Core." },
-      {
-        name: "description",
-        content:
-          "The unified revenue and operations workspace for client relationships, proposals, projects, delivery and daily business visibility.",
-      },
-      { property: "og:title", content: "Core — Everything runs from the Core." },
-      {
-        property: "og:description",
-        content:
-          "Everything runs from the Core. Connect the work, revenue and operations that keep your business moving.",
-      },
-      { property: "og:type", content: "website" },
-    ],
-  }),
+  loader: ({ context }) => ({ customDomainPage: context.customDomainPage }),
+  head: ({ loaderData }) => {
+    const customPage = loaderData?.customDomainPage;
+    if (customPage?.kind === "page") return {
+      links: [{ rel: "canonical", href: customPage.canonicalUrl }],
+      meta: [
+        { title: customPage.page.seoTitle || customPage.page.name },
+        { name: "description", content: customPage.page.seoDescription || customPage.page.name },
+        { property: "og:title", content: customPage.page.seoTitle || customPage.page.name },
+        { property: "og:description", content: customPage.page.seoDescription || customPage.page.name },
+        { property: "og:type", content: "website" },
+      ],
+    };
+    if (customPage?.kind === "store") return {
+      links: [{ rel: "canonical", href: customPage.canonicalUrl }],
+      meta: [{ title: customPage.name }, { property: "og:title", content: customPage.name }, { property: "og:type", content: "website" }],
+    };
+    if (customPage?.kind === "pending" || customPage?.kind === "unavailable") return {
+      meta: [{ title: customPage.kind === "pending" ? "Connecting your domain" : "Page unavailable" }],
+    };
+    return {
+      links: [{ rel: "canonical", href: "https://core.crt.rw/" }],
+      meta: [
+        { title: "Core — Everything runs from the Core." },
+        { name: "description", content: "The unified revenue and operations workspace for client relationships, proposals, projects, delivery and daily business visibility." },
+        { property: "og:title", content: "Core — Everything runs from the Core." },
+        { property: "og:description", content: "Everything runs from the Core. Connect the work, revenue and operations that keep your business moving." },
+        { property: "og:type", content: "website" },
+      ],
+    };
+  },
   component: Index,
 });
 
@@ -93,6 +107,12 @@ function AreaGlyph({ number }: { number: string }) {
 }
 
 function Index() {
+  const { customDomainPage } = Route.useLoaderData();
+  if (customDomainPage) return <CustomDomainPageView result={customDomainPage} />;
+  return <MarketingHome />;
+}
+
+function MarketingHome() {
   const { registrationEnabled, accountHref, status } = usePublicSystemStatus();
   const accountActionHref = accountHref;
   const accountActionLabel = registrationEnabled ? "Create your workspace" : "Sign in to Core";
