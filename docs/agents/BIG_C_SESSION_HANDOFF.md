@@ -218,6 +218,13 @@ The checkpoint below records the former external-runner setup and is retained fo
 - **Next engineering action:** continue the highest-value existing workflow reliability improvement; do not expand speculative feature scope while customer validation remains open. The Product Overview is queued as P1 and should be coordinated with positioning validation.
 - **Testing boundary:** continue automated checks; defer manual browser/accessibility acceptance until the final platform-wide testing phase, as directed.
 
+## Management Overview follow-up visibility — 14 December 2026
+
+- **PR #217:** https://github.com/alaincedro/core/pull/217 — merged to `main` at `b90e1115009f08f0d7670c9c65769bf8cd8979bb`.
+- Adds an explicit overdue lead follow-up count to Management Overview and a direct link to Leads; closed Won/Lost and undated leads are excluded. Reusable helper and regression tests added.
+- **Core CI:** run `49293651142` passed. **Public-site validation:** run `49293651134` passed.
+- **Production deployment:** run `49293896316` was in progress at the latest check. Build had not yet completed; endpoint verification, Lighthouse and Black release recording were still pending. Verify this run before claiming production release.
+
 ## New-session resume instruction
 “Resume Core with BIG C. Read `docs/agents/BIG_C_SESSION_HANDOFF.md` and `docs/agents/PROJECT_CONTINUATION_AGENT.md` first. Verify all recorded GitHub and production state live, then continue the first incomplete next action. Do not restart completed work or ask me to repeat repository context. At each completed task boundary, reassess and execute the next safe, highest-value task.”
 
