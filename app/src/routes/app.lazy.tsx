@@ -254,6 +254,7 @@ function Workspace() {
   const cloudSaveInFlightRef = useRef(false);
   const cloudSavePendingRef = useRef(false);
   const workspaceSessionRef = useRef(0);
+  const workspaceAccessSignatureRef = useRef<string | null>(null);
   const [cloudStatus, setCloudStatus] = useState("Checking account and cloud storage…");
   const [rateInputs, setRateInputs] = useState({
     monthlyPay: "4200",
@@ -349,6 +350,7 @@ function Workspace() {
     setRateInputs({ monthlyPay: "", expenses: "", hours: "", projectHours: "", contingency: "", targetMargin: "" });
     setProposal((current) => ({ ...current, client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", clientId: "", lineItems: [] }));
     workspaceAccessRef.current = null;
+    workspaceAccessSignatureRef.current = null;
     setAllowedWorkspaceSections([]);
     setAllowedWorkspaceCapabilities([]);
     setCloudConflict(false);
@@ -373,6 +375,11 @@ function Workspace() {
       if (!response.ok || !validWorkspaceReadProjection(latest.data)) throw new Error("The updated workspace could not be refreshed.");
       if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
       workspaceAccessRef.current = latest.access?.complete === true;
+      workspaceAccessSignatureRef.current = JSON.stringify({
+        complete: latest.access?.complete === true,
+        sections: Array.isArray(latest.access?.availableSections) ? [...latest.access.availableSections].sort() : [],
+        capabilities: Array.isArray(latest.access?.capabilities) ? [...latest.access.capabilities].sort() : [],
+      });
       setAllowedWorkspaceSections(Array.isArray(latest.access?.availableSections) ? latest.access.availableSections : []);
       setAllowedWorkspaceCapabilities(Array.isArray(latest.access?.capabilities) ? latest.access.capabilities : []);
       workspaceBaselineRef.current = latest.data as Record<string, unknown>;
@@ -740,6 +747,63 @@ function Workspace() {
     allowedWorkspaceSections,
   ]);
 
+  // Re-check organization access while a workspace is open. A member may have
+  // had their role or capabilities changed in another session/device; hiding
+  // data only on the next page load would leave the old projection visible.
+  useEffect(() => {
+    if (!ready || !accessChecked || !account || !activeOrganizationId || !cloudReady) return;
+    let active = true;
+    let checking = false;
+    const organizationId = activeOrganizationId;
+    const session = workspaceSessionRef.current;
+    const revalidate = async () => {
+      if (checking || document.visibilityState === "hidden") return;
+      checking = true;
+      try {
+        const response = await fetch("/api/workspace?organizationId=" + encodeURIComponent(organizationId), { cache: "no-store" });
+        if (!active || session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
+        if (response.status === 401 || response.status === 403) {
+          clearWorkspaceView();
+          setCloudReady(false);
+          setCloudStatus("Organization access changed. Previously loaded workspace data has been hidden.");
+          return;
+        }
+        if (!response.ok) return;
+        const latest = await response.json();
+        if (!active || session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
+        if (!validWorkspaceReadProjection(latest.data)) return;
+        const nextSignature = JSON.stringify({
+          complete: latest.access?.complete === true,
+          sections: Array.isArray(latest.access?.availableSections) ? [...latest.access.availableSections].sort() : [],
+          capabilities: Array.isArray(latest.access?.capabilities) ? [...latest.access.capabilities].sort() : [],
+        });
+        const currentSignature = workspaceAccessSignatureRef.current;
+        if (currentSignature !== null && nextSignature !== currentSignature) {
+          clearWorkspaceView();
+          setCloudReady(false);
+          setCloudStatus("Your organization access changed. Refreshing the workspace with your current permissions…");
+          setConnectionRetryNonce((value) => value + 1);
+        }
+      } catch {
+        // A temporary network failure must not overwrite current work or
+        // silently change the locally displayed authorization state.
+      } finally {
+        checking = false;
+      }
+    };
+    const onFocus = () => { void revalidate(); };
+    const onVisibility = () => { if (document.visibilityState === "visible") void revalidate(); };
+    const interval = window.setInterval(() => { void revalidate(); }, 30_000);
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [ready, accessChecked, account?.id, activeOrganizationId, cloudReady]);
+
   useEffect(() => {
     const handleOffline = () => {
       setNetworkOnline(false);
@@ -796,6 +860,11 @@ function Workspace() {
         const cloud = await cloudResponse.json();
         if (active) {
           workspaceAccessRef.current = cloud.access?.complete === true;
+          workspaceAccessSignatureRef.current = JSON.stringify({
+            complete: cloud.access?.complete === true,
+            sections: Array.isArray(cloud.access?.availableSections) ? [...cloud.access.availableSections].sort() : [],
+            capabilities: Array.isArray(cloud.access?.capabilities) ? [...cloud.access.capabilities].sort() : [],
+          });
           setAllowedWorkspaceSections(Array.isArray(cloud.access?.availableSections) ? cloud.access.availableSections : []);
           setAllowedWorkspaceCapabilities(Array.isArray(cloud.access?.capabilities) ? cloud.access.capabilities : []);
         }
