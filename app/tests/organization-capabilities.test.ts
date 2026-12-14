@@ -396,3 +396,28 @@ test("public storefront order creation remains separate from staff organization 
   assert.equal(publicCreate.includes("getOrganizationMembership("), false);
   assert.equal(publicCreate.includes('"orders.manage"'), false);
 });
+
+
+test("Website enquiry-to-CRM actions require CRM read and write capabilities", () => {
+  const website = readFileSync(new URL("../src/routes/api/website.connect.ts", import.meta.url), "utf8");
+  const createLead = website.indexOf('if (action === "createLead")');
+  const linkClient = website.indexOf('if (action === "linkClient")');
+  assert.ok(createLead >= 0 && linkClient > createLead);
+  for (const [action, start] of [["createLead", createLead], ["linkClient", linkClient]] as const) {
+    const nextAction = action === "createLead" ? linkClient : website.indexOf('if (action === "toggle")', linkClient);
+    const block = website.slice(start, nextAction > start ? nextAction : website.length);
+    assert.ok(block.includes('hasOrganizationCapability(role.role, "crm.read")'), action + " requires CRM read");
+    assert.ok(block.includes('hasOrganizationCapability(role.role, "crm.write")'), action + " requires CRM write");
+  }
+});
+
+test("Commerce order-to-client linking requires CRM read as well as CRM write", () => {
+  const orders = readFileSync(new URL("../src/routes/api/storefront.orders.ts", import.meta.url), "utf8");
+  const linkCustomer = orders.indexOf("if (linkCustomer)");
+  const customerQuery = orders.indexOf("SELECT customer_name,customer_email,client_id", linkCustomer);
+  assert.ok(linkCustomer >= 0 && customerQuery > linkCustomer);
+  const guard = orders.slice(linkCustomer, customerQuery);
+  assert.ok(guard.includes('hasOrganizationCapability(membership.role, "orders.manage")'));
+  assert.ok(guard.includes('hasOrganizationCapability(membership.role, "crm.read")'));
+  assert.ok(guard.includes('hasOrganizationCapability(membership.role, "crm.write")'));
+});
