@@ -1090,13 +1090,11 @@ function Workspace() {
   const financeTimeCostSummaries = Array.isArray(financeBaseline.timeEntryCostSummaries)
     ? financeBaseline.timeEntryCostSummaries as Array<{ projectId: number; costAmount: number }>
     : [];
-  const financeOnlyProjectSummaries = canReadFinance ? financeProjectRecords.map((record) => {
-    const approvedScopeChangeFees = financeApprovedScopeFeeTotals
-      .filter((item) => item.projectId === record.id)
-      .reduce((total, item) => total + item.feeTotal, 0);
-    const value = record.value + approvedScopeChangeFees;
-    return { id: record.id, baseValue: record.value, approvedScopeChangeFees, value, paid: record.paid, outstanding: Math.max(0, value - record.paid), paymentDue: record.paymentDue || "" };
-  }) : [];
+  const getFinanceProjectOutstanding = (projectId: number) => {
+    const record = financeProjectRecords.find((item) => item.id === projectId);
+    const approvedFees = financeApprovedScopeFeeTotals.filter((item) => item.projectId === projectId).reduce((total, item) => total + item.feeTotal, 0);
+    return Math.max(0, (record?.value ?? 0) + approvedFees - (record?.paid ?? 0));
+  };
   const getProjectValue = (project: Project) =>
     (Number.isFinite(project.value) ? project.value : 0) +
     scopeChanges
@@ -1109,10 +1107,10 @@ function Workspace() {
       .reduce((total, change) => total + change.hours, 0);
   const totalValue = canReadDelivery
     ? projects.reduce((s, p) => s + getProjectValue(p), 0)
-    : financeOnlyProjectSummaries.reduce((total, project) => total + project.value, 0);
+    : financeProjectRecords.reduce((total, project) => total + project.value, 0) + financeApprovedScopeFeeTotals.reduce((total, item) => total + item.feeTotal, 0);
   const collected = canReadDelivery
     ? projects.reduce((s, p) => s + (Number.isFinite(p.paid) ? p.paid : 0), 0)
-    : financeOnlyProjectSummaries.reduce((total, project) => total + project.paid, 0);
+    : financeProjectRecords.reduce((total, project) => total + project.paid, 0);
   const outstanding = totalValue - collected;
   const costTotal = expenses.reduce((s, e) => s + e.amount, 0);
   const activeProjects = projects.filter((p) => p.status !== "Completed").length;
@@ -1268,11 +1266,11 @@ function Workspace() {
       date: project.paymentDue || "",
       priority: 0,
     })),
-    ...(!canReadDelivery && canReadFinance ? financeOnlyProjectSummaries.filter((project) => project.paymentDue && project.paymentDue < notificationToday && project.outstanding > 0).map((project) => ({
+    ...(!canReadDelivery && canReadFinance ? financeProjectRecords.filter((project) => project.paymentDue && project.paymentDue < notificationToday && getFinanceProjectOutstanding(project.id) > 0).map((project) => ({
       id: "payment-overdue-restricted-" + project.id + "-" + project.paymentDue,
       category: "Finance",
       title: "Payment follow-up overdue",
-      detail: "Restricted project #" + project.id + " · " + money(project.outstanding, currency) + " outstanding",
+      detail: "Restricted project #" + project.id + " · " + money(getFinanceProjectOutstanding(project.id), currency) + " outstanding",
       target: "Expenses",
       date: project.paymentDue,
       priority: 0,
@@ -2000,13 +1998,13 @@ function Workspace() {
     } catch (error) { setNotice(error instanceof Error ? error.message : "The product file could not be downloaded."); }
   }
   function updateFinanceProject(projectId: number, finance: { baseValue: number; paymentDue: string }): boolean {
-    const summary = financeOnlyProjectSummaries.find((item) => item.id === projectId);
     const financialRecord = projectFinancials.find((item) => item.id === projectId);
-    if (!summary || !financialRecord) {
+    if (!financialRecord) {
       setNotice("The financial record is no longer available. Refresh the workspace and try again.");
       return false;
     }
-    const minimumBaseValue = Math.max(0, financialRecord.paid - summary.approvedScopeChangeFees);
+    const approvedFees = financeApprovedScopeFeeTotals.filter((item) => item.projectId === projectId).reduce((total, item) => total + item.feeTotal, 0);
+    const minimumBaseValue = Math.max(0, financialRecord.paid - approvedFees);
     if (!Number.isFinite(finance.baseValue) || finance.baseValue < minimumBaseValue ||
       (finance.paymentDue !== "" && !Number.isFinite(Date.parse(finance.paymentDue)))) {
       setNotice("Project value must cover payments already recorded, and the due date must be valid.");
@@ -2024,13 +2022,12 @@ function Workspace() {
       setNotice("A payment update is already being saved. Please wait.");
       return false;
     }
-    const project = financeOnlyProjectSummaries.find((item) => item.id === projectId);
     const financialRecord = projectFinancials.find((item) => item.id === projectId);
-    if (!project || !financialRecord) {
+    if (!financialRecord) {
       setNotice("The financial record is no longer available. Refresh the workspace and try again.");
       return false;
     }
-    if (!Number.isFinite(payment.amount) || payment.amount <= 0 || payment.amount > project.outstanding ||
+    if (!Number.isFinite(payment.amount) || payment.amount <= 0 || payment.amount > getFinanceProjectOutstanding(projectId) ||
       !payment.date || !Number.isFinite(Date.parse(payment.date)) || !payment.method.trim() || payment.note.length > 300) {
       setNotice("Enter a valid payment amount, date, method and reference note.");
       return false;
@@ -2642,7 +2639,7 @@ function Workspace() {
               const overdueTasks = openTasks.filter((task) => task.due && task.due < today);
               const overdueProjects = activeProjects.filter((project) => project.due && project.due < today);
               const overdueLeadFollowUps = countOverdueLeadFollowUps(leads, today);
-              const outstanding = canReadDelivery ? projects.reduce((sum, project) => sum + Math.max(0, getProjectValue(project) - (Number.isFinite(project.paid) ? project.paid : 0)), 0) : financeOnlyProjectSummaries.reduce((sum, project) => sum + project.outstanding, 0);
+              const outstanding = canReadDelivery ? projects.reduce((sum, project) => sum + Math.max(0, getProjectValue(project) - (Number.isFinite(project.paid) ? project.paid : 0)), 0) : financeProjectRecords.reduce((sum, project) => sum + getFinanceProjectOutstanding(project.id), 0);
               const recordedPayments = paymentRecords.reduce((sum, payment) => sum + Math.max(0, payment.amount || 0), 0);
               const recordedExpenses = expenses.reduce((sum, expense) => sum + Math.max(0, expense.amount || 0), 0);
               const contribution = activeProjects.reduce((sum, project) => sum + projectMetrics(project).contribution, 0);
@@ -2663,7 +2660,7 @@ function Workspace() {
                 count: leads.filter((lead) => lead.status === stage).length,
                 value: leads.filter((lead) => lead.status === stage).reduce((sum, lead) => sum + Math.max(0, lead.value || 0), 0),
               }));
-              const financeOverdueCount = financeOnlyProjectSummaries.filter((project) => project.paymentDue && project.paymentDue < today && project.outstanding > 0).length;
+              const financeOverdueCount = financeProjectRecords.filter((project) => project.paymentDue && project.paymentDue < today && getFinanceProjectOutstanding(project.id) > 0).length;
               const needsAttention = overdueTasks.length + overdueProjects.length + overdueLeadFollowUps + (!canReadDelivery && canReadFinance ? financeOverdueCount : 0);
               return (
                 <div className="space-y-6">
@@ -2695,8 +2692,8 @@ function Workspace() {
                       ...(canReadDelivery ? [{ label: "Active projects", value: String(activeProjects.length), detail: openTasks.length + " open tasks", target: "Projects" }] : []),
                       ...(canReadFinance ? [{
                         label: canReadDelivery ? "Outstanding balance" : "Project financial records",
-                        value: canReadDelivery ? money(outstanding, currency) : String(financeOnlyProjectSummaries.length),
-                        detail: canReadDelivery ? financeOnlyProjectSummaries.filter((project) => project.outstanding > 0).length + " projects with a balance" : money(outstanding, currency) + " outstanding",
+                        value: canReadDelivery ? money(outstanding, currency) : String(financeProjectRecords.length),
+                        detail: canReadDelivery ? financeProjectRecords.filter((project) => getFinanceProjectOutstanding(project.id) > 0).length + " projects with a balance" : money(outstanding, currency) + " outstanding",
                         target: canReadDelivery ? "Projects" : "Expenses",
                       }] : []),
                     ].map((item) => (
@@ -4790,7 +4787,7 @@ function Workspace() {
                         <option value="">Business overhead / unassigned</option>
                         {canReadDelivery
                           ? projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)
-                          : financeOnlyProjectSummaries.map((project) => <option key={project.id} value={project.id}>Restricted project #{project.id}</option>)}
+                          : financeProjectRecords.map((project) => <option key={project.id} value={project.id}>Restricted project #{project.id}</option>)}
                       </select>
                       </label>
                       <label className="block fos-type-label text-[#62635F]">Amount ({currency})
