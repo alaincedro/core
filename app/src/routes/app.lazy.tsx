@@ -34,7 +34,7 @@ const LazyLeadPipelineBoard = lazy(() => import("@/components/lead-pipeline-boar
 type WorkspaceIconName = "home" | "clients" | "projects" | "tasks" | "money" | "documents" | "more" | "commerce" | "pages";
 
 function workspaceAccessSignature(access: { complete?: boolean; availableSections?: string[]; capabilities?: string[] }) {
-  return JSON.stringify([!!access.complete, (access.availableSections || []).sort(), (access.capabilities || []).sort()]);
+  return JSON.stringify([access.complete, access.availableSections, access.capabilities]);
 }
 
 function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
@@ -787,16 +787,15 @@ function Workspace() {
         checking = false;
       }
     };
-    const onFocus = () => { void revalidate(); };
-    const onVisibility = () => { if (document.visibilityState === "visible") void revalidate(); };
+    const onResume = () => { void revalidate(); };
     const interval = window.setInterval(() => { void revalidate(); }, 30_000);
-    window.addEventListener("focus", onFocus);
-    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("focus", onResume);
+    document.addEventListener("visibilitychange", onResume);
     return () => {
       active = false;
       window.clearInterval(interval);
-      window.removeEventListener("focus", onFocus);
-      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("focus", onResume);
+      document.removeEventListener("visibilitychange", onResume);
     };
   }, [ready, accessChecked, account?.id, activeOrganizationId, cloudReady]);
 
