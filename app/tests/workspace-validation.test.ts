@@ -491,6 +491,16 @@ test("normalized Finance values remain authoritative when a projected Delivery w
 });
 
 
+test("normalized Finance collections reject fields owned by Delivery or other domains", () => {
+  const normalized = normalizeWorkspaceFinancials(validWorkspace());
+  const projectFinancials = normalized.projectFinancials as Record<string, unknown>[];
+  const scopeChangeFinancials = normalized.scopeChangeFinancials as Record<string, unknown>[];
+  const timeEntryCosts = normalized.timeEntryCosts as Record<string, unknown>[];
+  assert.equal(validNormalizedWorkspaceFinancials({ ...normalized, projectFinancials: [{ ...projectFinancials[0], clientNotes: "private" }] }), false);
+  assert.equal(validNormalizedWorkspaceFinancials({ ...normalized, scopeChangeFinancials: [{ ...scopeChangeFinancials[0], description: "delivery detail" }] }), false);
+  assert.equal(validNormalizedWorkspaceFinancials({ ...normalized, timeEntryCosts: [{ ...timeEntryCosts[0], description: "delivery detail" }] }), false);
+});
+
 test("normalized workspaces reject missing project financial records and incomplete legacy values", () => {
   const normalized = normalizeWorkspaceFinancials(validWorkspace());
   assert.equal(validNormalizedWorkspaceFinancials({ ...normalized, projectFinancials: [] }), false);
