@@ -17,14 +17,14 @@ export const WORKSPACE_MUTATION_CAPABILITIES = {
   tasks: "delivery.write",
   scopeChanges: "delivery.write",
   expenses: "finance.write",
-  timeEntries: "finance.write",
+  timeEntries: "delivery.write",
   paymentRecords: "finance.write",
   digitalProducts: "commerce.catalog.write",
   notificationReadIds: "workspace.preferences.write",
   mutedNotificationCategories: "workspace.preferences.write",
   currency: "workspace.preferences.write",
-  rateInputs: "workspace.preferences.write",
-  proposal: "workspace.preferences.write",
+  rateInputs: "finance.write",
+  proposal: "proposals.write",
 } as const satisfies Record<string, OrganizationCapability>;
 
 export type WorkspaceMutationKey = keyof typeof WORKSPACE_MUTATION_CAPABILITIES;
@@ -63,6 +63,32 @@ export function mergeWorkspaceMutation(
   options: { canReadCrm?: boolean; canReadDelivery?: boolean } = {},
 ): Record<string, unknown> {
   const merged = { ...current, ...changes };
+  const currentProjectIds = new Set((Array.isArray(current.projects) ? current.projects : [])
+    .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item))
+    .map((item) => item.id));
+  const projectFinancials = Array.isArray(merged.projectFinancials) ? [...merged.projectFinancials] : [];
+  for (const project of Array.isArray(changes.projects) ? changes.projects : []) {
+    if (!project || typeof project !== "object" || Array.isArray(project)) continue;
+    const record = project as Record<string, unknown>;
+    if (currentProjectIds.has(record.id) || projectFinancials.some((item) => item && typeof item === "object" && (item as Record<string, unknown>).projectId === record.id)) continue;
+    if (!["value", "paid", "paymentDue"].some((key) => Object.prototype.hasOwnProperty.call(record, key))) {
+      projectFinancials.push({ id: record.id, projectId: record.id, value: 0, paid: 0, paymentDue: "" });
+    }
+  }
+  merged.projectFinancials = projectFinancials;
+  const currentScopeChangeIds = new Set((Array.isArray(current.scopeChanges) ? current.scopeChanges : [])
+    .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item))
+    .map((item) => item.id));
+  const scopeChangeFinancials = Array.isArray(merged.scopeChangeFinancials) ? [...merged.scopeChangeFinancials] : [];
+  for (const change of Array.isArray(changes.scopeChanges) ? changes.scopeChanges : []) {
+    if (!change || typeof change !== "object" || Array.isArray(change)) continue;
+    const record = change as Record<string, unknown>;
+    if (currentScopeChangeIds.has(record.id) || scopeChangeFinancials.some((item) => item && typeof item === "object" && (item as Record<string, unknown>).scopeChangeId === record.id)) continue;
+    if (!Object.prototype.hasOwnProperty.call(record, "fee")) {
+      scopeChangeFinancials.push({ id: record.id, scopeChangeId: record.id, projectId: record.projectId, fee: 0 });
+    }
+  }
+  merged.scopeChangeFinancials = scopeChangeFinancials;
 
   // The read projection redacts CRM references from projects and proposals.
   // When those visible domains are edited, restore the hidden relationship
@@ -162,7 +188,7 @@ const WORKSPACE_MUTATION_READ_CAPABILITIES = {
   tasks: "delivery.read",
   scopeChanges: "delivery.read",
   expenses: "finance.read",
-  timeEntries: "finance.read",
+  timeEntries: "delivery.read",
   paymentRecords: "finance.read",
   digitalProducts: "commerce.catalog.read",
   notificationReadIds: "workspace.preferences.read",
