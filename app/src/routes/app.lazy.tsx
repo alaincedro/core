@@ -689,7 +689,7 @@ function Workspace() {
 
   useEffect(() => {
     if (!ready || !cloudResolved || !localDataValid || !activeOrganizationId) return;
-    if (workspaceAccessRef.current !== true) {
+    if (account && workspaceAccessRef.current !== true) {
       // Partial projections are never written to the offline recovery cache.
       localStorage.removeItem(workspaceStorageKey());
       return;
