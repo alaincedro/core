@@ -905,17 +905,15 @@ function Workspace() {
         const baseline = workspaceBaselineRef.current;
         if (!baseline) throw new Error("Cloud sync is reconnecting. Your browser copy remains saved.");
         const snapshot: Record<string, unknown> = {
+          ...baseline,
           clients,
           leads,
           savedProposals,
           projects,
-          projectFinancials: baseline.projectFinancials ?? [],
           expenses,
           tasks,
           timeEntries,
-          timeEntryCosts: baseline.timeEntryCosts ?? [],
           scopeChanges,
-          scopeChangeFinancials: baseline.scopeChangeFinancials ?? [],
           paymentRecords,
           digitalProducts,
           notificationReadIds,
