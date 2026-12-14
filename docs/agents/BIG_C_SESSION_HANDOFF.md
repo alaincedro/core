@@ -369,3 +369,6 @@ The checkpoint below records the former external-runner setup and is retained fo
 - **Not enabled:** custom access profiles. Current role checks are still the effective policy.
 - **Next actions:** validate the branch with CI; inspect all route changes and tests; then cover import/local recovery, partial export labeling, Guided Setup/notifications/search/record pickers and direct read endpoints. Split Delivery/Finance data before enabling independent profiles. Never accept a partial view as a full restore.
 - **Production remains separately blocked** by the missing `RESEND_API_KEY` repository secret; no secret should be pasted into chat or committed.
+
+- The changed-key mutation merge preserves CRM client/lead references and hidden project links from the canonical snapshot when a caller cannot read those references. New records cannot smuggle hidden CRM/project IDs through the redacted view. This prevents an ordinary edit to a visible project or proposal from persisting a redaction placeholder or erasing an inaccessible relationship.
+- Both the base `workspace.read` capability and the relevant per-domain read plus write capabilities are required for organization workspace mutations. Full restore also requires the base workspace read capability.
