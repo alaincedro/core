@@ -69,6 +69,25 @@ async function getPageDomain(pageId: string, organizationId: string) {
   ).bind(pageId, organizationId).first<DomainRow>();
 }
 
+async function getAuthorizedPageDomain(
+  request: Request,
+  user: { id: string },
+  rateLimitKey: string,
+  rateLimit: number,
+  unavailableMessage: string,
+) {
+  const context = await authorizePageDomainRequest(
+    request, user, "body", ["organizationId", "pageId"], rateLimitKey, rateLimit, 2_000,
+  );
+  if ("response" in context) return context;
+  const { organizationId, pageId } = context;
+  const domain = await getPageDomain(pageId, organizationId);
+  if (!domain) return { response: json({ error: "Page domain not found." }, 404) };
+  const credentials = getPagesCloudflareCredentials();
+  if (!credentials) return { response: json({ error: unavailableMessage }, 503) };
+  return { organizationId, pageId, domain, credentials };
+}
+
 export const Route = createFileRoute("/api/pages/domains")({
   server: {
     handlers: {
@@ -163,15 +182,12 @@ export const Route = createFileRoute("/api/pages/domains")({
       PATCH: async ({ request }) => {
         try {
           return await withSameOriginUser(request, async user => {
-            const context = await authorizePageDomainRequest(
-              request, user, "body", ["organizationId", "pageId"], "pages-domain-refresh", 20, 2_000,
+            const context = await getAuthorizedPageDomain(
+              request, user, "pages-domain-refresh", 20,
+              "Cloudflare domain management is not configured for this CORE environment.",
             );
             if ("response" in context) return context.response;
-            const { organizationId, pageId } = context;
-            const domain = await getPageDomain(pageId, organizationId);
-            if (!domain) return json({ error: "Page domain not found." }, 404);
-            const credentials = getPagesCloudflareCredentials();
-            if (!credentials) return json({ error: "Cloudflare domain management is not configured for this CORE environment." }, 503);
+            const { organizationId, pageId, domain, credentials } = context;
             let cloudflareState;
             try {
               cloudflareState = await refreshCloudflareHostname(credentials, domain.cloudflare_hostname_id);
@@ -203,15 +219,12 @@ export const Route = createFileRoute("/api/pages/domains")({
       DELETE: async ({ request }) => {
         try {
           return await withSameOriginUser(request, async user => {
-            const context = await authorizePageDomainRequest(
-              request, user, "body", ["organizationId", "pageId"], "pages-domain-remove", 5, 2_000,
+            const context = await getAuthorizedPageDomain(
+              request, user, "pages-domain-remove", 5,
+              "Cloudflare domain management is not configured for this CORE environment.",
             );
             if ("response" in context) return context.response;
-            const { organizationId, pageId } = context;
-            const domain = await getPageDomain(pageId, organizationId);
-            if (!domain) return json({ error: "Page domain not found." }, 404);
-            const credentials = getPagesCloudflareCredentials();
-            if (!credentials) return json({ error: "Cloudflare domain management is not configured for this CORE environment." }, 503);
+            const { organizationId, pageId, domain, credentials } = context;
             try {
               await deleteCloudflareHostname(credentials, domain.cloudflare_hostname_id);
             } catch {
