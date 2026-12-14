@@ -265,6 +265,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         typeof item.startedAt === "string" &&
         Number.isFinite(Date.parse(item.startedAt)) &&
         (item.hourlyCostRate === undefined || isStoredAmount(item.hourlyCostRate)) &&
+        (data.workspaceSchemaVersion !== 2 || item.hourlyCostRate === undefined) &&
         (item.endedAt === null ||
           (typeof item.endedAt === "string" &&
             Number.isFinite(Date.parse(item.endedAt)) &&
@@ -282,6 +283,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         isShortText(item.title, 200) &&
         isShortText(item.description, 4_000) &&
         (item.fee === undefined || isStoredAmount(item.fee)) &&
+        (data.workspaceSchemaVersion !== 2 || item.fee === undefined) &&
         (item.fee !== undefined || scopeChangeFinancials.some((finance) => isRecord(finance) && finance.scopeChangeId === item.id && isStoredAmount(finance.fee))) &&
         isStoredAmount(item.hours) &&
         ["Proposed", "Approved", "Declined"].includes(String(item.status)) &&
