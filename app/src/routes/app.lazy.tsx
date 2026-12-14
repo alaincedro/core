@@ -1092,12 +1092,12 @@ function Workspace() {
   const financeTimeCostSummaries = Array.isArray(financeBaseline.timeEntryCostSummaries)
     ? financeBaseline.timeEntryCostSummaries as Array<{ id: number; projectId: number; costAmount: number }>
     : [];
-  const financeOnlyProjectSummaries = buildFinanceOnlyProjectSummaries(
+  const financeOnlyProjectSummaries = canReadFinance ? buildFinanceOnlyProjectSummaries(
     financeProjectRecords,
     financeScopeRecords,
     financeApprovalStates,
     financeTimeCostSummaries,
-  );
+  ) : [];
   const getProjectValue = (project: Project) =>
     (Number.isFinite(project.value) ? project.value : 0) +
     scopeChanges
@@ -1269,7 +1269,7 @@ function Workspace() {
       date: project.paymentDue || "",
       priority: 0,
     })),
-    ...(!canReadDelivery ? financeOnlyProjectSummaries.filter((project) => project.paymentDue && project.paymentDue < notificationToday && project.outstanding > 0).map((project) => ({
+    ...(!canReadDelivery && canReadFinance ? financeOnlyProjectSummaries.filter((project) => project.paymentDue && project.paymentDue < notificationToday && project.outstanding > 0).map((project) => ({
       id: "payment-overdue-restricted-" + project.id + "-" + project.paymentDue,
       category: "Finance",
       title: "Payment follow-up overdue",
