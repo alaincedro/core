@@ -3137,6 +3137,115 @@ function Workspace() {
                 <p className="text-xs leading-5 text-[#62635F]">Website Connect preserves the original enquiry and lets your team add it to Leads when it is ready for follow-up. Adding a lead does not automatically create a client or mark the enquiry as a sale.</p>
               </div>
             )}
+            {section === "Pricing" && canReadFinance && (
+              <div className="grid gap-5 xl:grid-cols-[1fr_.85fr]">
+                <div className={panelClass}>
+                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">
+                    Rate calculator
+                  </div>
+                  <h2 className="mt-3 text-2xl font-semibold">Know your minimum.</h2>
+                  <p className="mt-2 text-sm leading-6 text-[#62635F]">
+                    Set your monthly income target, business costs and realistic billable hours.
+                  </p>
+                  <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                    <label className="block">
+                      <span className="mb-2 block text-xs text-[#62635F]">Currency</span>
+                      <select
+                        className={inputClass}
+                        value={currency}
+                        onChange={(e) => {
+                          const next = e.target.value as Currency;
+                          const hasRecords =
+                            projects.length > 0 ||
+                            expenses.length > 0 ||
+                            Boolean(proposal.amount) ||
+                            rateInputs.monthlyPay !== "4200" ||
+                            rateInputs.expenses !== "650";
+                          if (
+                            next !== currency &&
+                            hasRecords &&
+                            !confirm(
+                              "Changing currency only changes the displayed currency label. It does not convert existing amounts. Continue?",
+                            )
+                          )
+                            return;
+                          setCurrency(next);
+                        }}
+                      >
+                        {CURRENCIES.map((code) => (
+                          <option key={code} value={code}>
+                            {code}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <p className="sm:col-span-2 -mt-1 text-xs leading-5 text-[#62635F]">
+                      Choose one currency for this workspace. Currency selection formats amounts; it
+                      does not convert exchange rates. Set it before entering records.
+                    </p>
+                    {[
+                      ["Monthly income target", "monthlyPay"],
+                      ["Monthly overhead (excluding project costs)", "expenses"],
+                      ["Billable hours per month", "hours"],
+                      ["Estimated project hours", "projectHours"],
+                      ["Contingency (%)", "contingency"],
+                      ["Target gross margin (%)", "targetMargin"],
+                    ].map(([label, key]) => (
+                      <label key={key} className="block">
+                        <span className="mb-2 block text-xs text-[#62635F]">{label}</span>
+                        <input
+                          className={inputClass}
+                          type="number"
+                          min="0"
+                          max={key === "targetMargin" ? "90" : undefined}
+                          value={
+                            rateInputs[key as keyof typeof rateInputs] ??
+                            (key === "targetMargin" ? "20" : "")
+                          }
+                          onChange={(e) => setRateInputs((v) => ({ ...v, [key]: e.target.value }))}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </div>
+                <div className="rounded-2xl bg-[#059669] p-6 text-[#FFFFFF]">
+                  <div className="text-xs font-bold uppercase tracking-[.16em] text-white">
+                    Your estimate
+                  </div>
+                  <div className="mt-8 text-sm font-medium text-white">Minimum hourly rate</div>
+                  <div className="mt-1 text-5xl font-semibold tracking-tight">
+                    {money(hourlyFloor, currency)}
+                    <span className="text-base"> / hr</span>
+                  </div>
+                  <div className="mt-8 border-t border-white/25 pt-5">
+                    <div className="text-sm font-medium text-white">Suggested project quote</div>
+                    <div className="mt-1 text-4xl font-semibold">{money(quote, currency)}</div>
+                    <div className="mt-3 flex items-center justify-between border-t border-white/25 pt-3 text-xs text-white">
+                      <span>Cost + contingency</span>
+                      <span>{money(projectCostWithBuffer, currency)}</span>
+                    </div>
+                    <p className="mt-3 text-xs leading-5 text-white">
+                      The quote is calculated to leave your selected gross margin after the
+                      estimated labour cost and contingency. It is a planning floor, not a guarantee
+                      that the market will accept the price. Add project-specific costs separately
+                      when preparing the proposal.
+                    </p>
+                    <button
+                      onClick={() => {
+                        setProposal((v) => ({ ...v, amount: quote.toFixed(2) }));
+                        setSection("Proposals");
+                        setNotice(
+                          "Your pricing estimate has been added to a new proposal. Complete the client and scope details before downloading.",
+                        );
+                      }}
+                      className="mt-6 w-full rounded-full bg-[#090A0C] px-5 py-3 text-sm font-bold text-[#FFFFFF] transition hover:bg-[#30415D]"
+                    >
+                      Use this quote in a proposal →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
             {section === "History" && canReadHistory && (() => {
               type HistoryItem = { id: string; kind: string; title: string; detail: string; date?: string; dateLabel: string; person: string; searchable: string };
               const normalized = historySearch.trim().toLowerCase();
