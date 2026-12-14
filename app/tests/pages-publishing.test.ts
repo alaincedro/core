@@ -50,6 +50,8 @@ test("publication history is immutable and audit records are tenant-scoped", () 
   assert.match(migration,/organization_id TEXT NOT NULL REFERENCES organizations/);
   assert.match(publishApi,/INSERT INTO page_audit_events/);
   assert.match(pagesApi,/UPDATE page_publications SET is_current=0/);
+  assert.match(pagesApi,/DELETE FROM commerce_storefronts WHERE organization_id=\\? AND EXISTS/);
+  assert.match(pagesApi,/nextName !== page.name && page.status !== "draft"/);
 });
 
 test("public resolver serves only the current published snapshot and keeps Store Pages compatible", () => {
