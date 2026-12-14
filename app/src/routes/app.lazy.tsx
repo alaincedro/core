@@ -33,6 +33,10 @@ const LazyLeadPipelineBoard = lazy(() => import("@/components/lead-pipeline-boar
 
 type WorkspaceIconName = "home" | "clients" | "projects" | "tasks" | "money" | "documents" | "more" | "commerce" | "pages";
 
+function workspaceAccessSignature(access: { complete?: boolean; availableSections?: string[]; capabilities?: string[] }) {
+  return [access.complete, access.availableSections, access.capabilities].join();
+}
+
 function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
@@ -254,6 +258,7 @@ function Workspace() {
   const cloudSaveInFlightRef = useRef(false);
   const cloudSavePendingRef = useRef(false);
   const workspaceSessionRef = useRef(0);
+  const workspaceAccessSignatureRef = useRef<string | null>(null);
   const [cloudStatus, setCloudStatus] = useState("Checking account and cloud storage…");
   const [rateInputs, setRateInputs] = useState({
     monthlyPay: "4200",
@@ -349,6 +354,7 @@ function Workspace() {
     setRateInputs({ monthlyPay: "", expenses: "", hours: "", projectHours: "", contingency: "", targetMargin: "" });
     setProposal((current) => ({ ...current, client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", clientId: "", lineItems: [] }));
     workspaceAccessRef.current = null;
+    workspaceAccessSignatureRef.current = null;
     setAllowedWorkspaceSections([]);
     setAllowedWorkspaceCapabilities([]);
     setCloudConflict(false);
@@ -362,7 +368,7 @@ function Workspace() {
     if (!organizationId) return;
     setCloudReady(false);
     try {
-      const response = await fetch("/api/workspace?organizationId=" + encodeURIComponent(organizationId), { cache: "no-store" });
+      const response = await fetch("/api/workspace?organizationId=" + encodeURIComponent(activeOrganizationId), { cache: "no-store" });
       const latest = await response.json();
       if (response.status === 401 || response.status === 403) {
         if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
@@ -373,6 +379,7 @@ function Workspace() {
       if (!response.ok || !validWorkspaceReadProjection(latest.data)) throw new Error("The updated workspace could not be refreshed.");
       if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
       workspaceAccessRef.current = latest.access?.complete === true;
+      workspaceAccessSignatureRef.current = workspaceAccessSignature(latest.access || {});
       setAllowedWorkspaceSections(Array.isArray(latest.access?.availableSections) ? latest.access.availableSections : []);
       setAllowedWorkspaceCapabilities(Array.isArray(latest.access?.capabilities) ? latest.access.capabilities : []);
       workspaceBaselineRef.current = latest.data as Record<string, unknown>;
@@ -740,6 +747,56 @@ function Workspace() {
     allowedWorkspaceSections,
   ]);
 
+  // Re-check organization access while a workspace is open. A member may have
+  // had their role or capabilities changed in another session/device; hiding
+  // data only on the next page load would leave the old projection visible.
+  useEffect(() => {
+    if (!ready || !accessChecked || !account || !activeOrganizationId || !cloudReady) return;
+    let active = true;
+    let checking = false;
+    const session = workspaceSessionRef.current;
+    const revalidate = async () => {
+      if (checking || document.visibilityState === "hidden") return;
+      checking = true;
+      try {
+        const response = await fetch("/api/workspace?organizationId=" + encodeURIComponent(activeOrganizationId), { cache: "no-store" });
+        if (!active || session !== workspaceSessionRef.current) return;
+        if (response.status === 401 || response.status === 403) {
+          clearWorkspaceView();
+          setCloudReady(false);
+          setCloudStatus("Access revoked.");
+          return;
+        }
+        if (!response.ok) return;
+        const latest = await response.json();
+        if (!active || session !== workspaceSessionRef.current) return;
+        if (!validWorkspaceReadProjection(latest.data)) return;
+        const nextSignature = workspaceAccessSignature(latest.access || {});
+        const currentSignature = workspaceAccessSignatureRef.current;
+        if (currentSignature !== null && nextSignature !== currentSignature) {
+          clearWorkspaceView();
+          setCloudReady(false);
+          setCloudStatus("Access changed. Reloading…");
+          setConnectionRetryNonce((value) => value + 1);
+        }
+      } catch {
+        // A temporary network failure must not overwrite current work or
+        // silently change the locally displayed authorization state.
+      } finally {
+        checking = false;
+      }
+    };
+    const interval = window.setInterval(revalidate, 30_000);
+    window.addEventListener("focus", revalidate);
+    document.addEventListener("visibilitychange", revalidate);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", revalidate);
+      document.removeEventListener("visibilitychange", revalidate);
+    };
+  }, [ready, accessChecked, account?.id, activeOrganizationId, cloudReady]);
+
   useEffect(() => {
     const handleOffline = () => {
       setNetworkOnline(false);
@@ -796,6 +853,7 @@ function Workspace() {
         const cloud = await cloudResponse.json();
         if (active) {
           workspaceAccessRef.current = cloud.access?.complete === true;
+          workspaceAccessSignatureRef.current = workspaceAccessSignature(cloud.access || {});
           setAllowedWorkspaceSections(Array.isArray(cloud.access?.availableSections) ? cloud.access.availableSections : []);
           setAllowedWorkspaceCapabilities(Array.isArray(cloud.access?.capabilities) ? cloud.access.capabilities : []);
         }
