@@ -373,15 +373,4 @@ test("Finance and workspace preference write capabilities gate Pricing and Expen
 });
 
 
-test("Finance and workspace preference write capabilities gate Pricing and Expenses controls", () => {
-  const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
-  assert.ok(app.includes('allowedWorkspaceCapabilities.includes("finance.write")'));
-  assert.ok(app.includes('allowedWorkspaceCapabilities.includes("workspace.preferences.write")'));
-  assert.ok(app.includes('allowedWorkspaceCapabilities.includes("proposals.write")'));
-  assert.ok(app.includes("if (!canWriteFinance) return;"));
-  assert.ok(app.includes("disabled={!canWriteFinance}"));
-  assert.ok(app.includes("disabled={!canWriteWorkspacePreferences}"));
-  assert.ok(app.includes("{canWriteFinance && <button"));
-  assert.ok(app.includes("{canWriteProposals && <button"));
-  assert.ok(app.includes("You have read-only Finance access."));
-});
+
