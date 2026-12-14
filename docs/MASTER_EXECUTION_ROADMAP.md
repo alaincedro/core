@@ -209,3 +209,12 @@ The first Q-016 implementation branch, `feat/organization-workspace-read-project
 Existing owner/admin/member access is preserved. Delivery and Finance remain a coupled read boundary because financial values are embedded in project records. The API denies mismatched Delivery/Finance grants rather than leaking data.
 
 This is not the completion of Q-016 and does not enable custom access profiles. Import, local recovery, export labeling, derived UI and all direct read paths still require parity work. See `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`, section 12.
+
+## Q-016 verified progress — 14 December 2026
+
+- **PR #249 merged** at `06ddc5705eaa61461f1239d640c0530eeb8d1d38`. Core CI and public-route validation passed. Organization workspace reads now use the server-owned allowlist projection; domain read capabilities were added without changing existing owner/admin/member access.
+- The same change requires both domain read and write capabilities for changed-key mutations, preserves redacted CRM/project relationships from the canonical snapshot during writes, and requires complete domain read access plus `workspace.read` and `workspace.restore` for full-snapshot restore.
+- **PR #250 merged** at `9463dc58a25ec53e32032e3dccd1c5283001c688`. Core CI and public-route validation passed. Guided Setup now derives all organization assessment counts from the same server-owned projection and fails closed on the Delivery/Finance dependency.
+- The Delivery/Finance dependency remains intentional until project financial fields are separated from delivery records. Existing roles still have both capabilities, so no current role loses access.
+- Custom access profiles remain disabled. Remaining gates: accessible-view export labeling, stale local recovery/import protection, Guided Setup restricted-state UX, My Day/search/record-picker parity, direct route inventory closure, Delivery/Finance data separation, profile-aware atomic authorization and two-account acceptance.
+- Production release remains separately blocked by the missing GitHub Actions repository secret `RESEND_API_KEY`; no deployment or production data migration was performed by these PRs.
