@@ -52,9 +52,6 @@ export function validWorkspaceData(data: Record<string, unknown>) {
   const scopeChanges = data.scopeChanges === undefined ? [] : data.scopeChanges;
   const paymentRecords = data.paymentRecords === undefined ? [] : data.paymentRecords;
   const digitalProducts = data.digitalProducts === undefined ? [] : data.digitalProducts;
-  const projectFinancials = data.projectFinancials === undefined ? [] : data.projectFinancials;
-  const scopeChangeFinancials = data.scopeChangeFinancials === undefined ? [] : data.scopeChangeFinancials;
-  const timeEntryCosts = data.timeEntryCosts === undefined ? [] : data.timeEntryCosts;
   const notificationReadIds = data.notificationReadIds === undefined ? [] : data.notificationReadIds;
   const mutedNotificationCategories = data.mutedNotificationCategories === undefined ? [] : data.mutedNotificationCategories;
   if (
@@ -82,10 +79,6 @@ export function validWorkspaceData(data: Record<string, unknown>) {
     paymentRecords.length > 10_000 ||
     !Array.isArray(digitalProducts) ||
     digitalProducts.length > 500 ||
-    !Array.isArray(projectFinancials) || projectFinancials.length > 500 ||
-    !Array.isArray(scopeChangeFinancials) || scopeChangeFinancials.length > 2_000 ||
-    !Array.isArray(timeEntryCosts) || timeEntryCosts.length > 10_000 ||
-    (data.workspaceSchemaVersion !== undefined && data.workspaceSchemaVersion !== 1 && data.workspaceSchemaVersion !== 2)
   )
     return false;
   if (
@@ -99,9 +92,6 @@ export function validWorkspaceData(data: Record<string, unknown>) {
     !isUniqueIds(scopeChanges) ||
     !isUniqueIds(paymentRecords) ||
     !isUniqueIds(digitalProducts) ||
-    !isUniqueIds(projectFinancials) ||
-    !isUniqueIds(scopeChangeFinancials) ||
-    !isUniqueIds(timeEntryCosts)
   )
     return false;
 
@@ -185,9 +175,8 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         isShortText(item.client, 200) &&
         (item.clientId === undefined || (typeof item.clientId === "number" && clients.some((client) => (client as Record<string, unknown>).id === item.clientId))) &&
         projectStatuses.has(String(item.status)) &&
-        ((item.value !== undefined && item.paid !== undefined && isStoredAmount(item.value) && isStoredAmount(item.paid)) ||
-          (projectFinancials.some((finance) => isRecord(finance) && finance.id === item.id && isStoredAmount(finance.value) && isStoredAmount(finance.paid)))) &&
-        (data.workspaceSchemaVersion !== 2 || (item.value === undefined && item.paid === undefined && item.paymentDue === undefined)) &&
+        ((item.value === undefined && item.paid === undefined) ||
+          (item.value !== undefined && item.paid !== undefined && isStoredAmount(item.value) && isStoredAmount(item.paid))) &&
         isShortText(item.due, 10) &&
         (item.paymentDue === undefined || (isShortText(item.paymentDue, 10) && (!item.paymentDue || Number.isFinite(Date.parse(item.paymentDue))))) &&
         (item.estimatedHours === undefined || isStoredAmount(item.estimatedHours)) &&
@@ -269,7 +258,6 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         typeof item.startedAt === "string" &&
         Number.isFinite(Date.parse(item.startedAt)) &&
         (item.hourlyCostRate === undefined || isStoredAmount(item.hourlyCostRate)) &&
-        (data.workspaceSchemaVersion !== 2 || item.hourlyCostRate === undefined) &&
         (item.endedAt === null ||
           (typeof item.endedAt === "string" &&
             Number.isFinite(Date.parse(item.endedAt)) &&
@@ -287,8 +275,6 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         isShortText(item.title, 200) &&
         isShortText(item.description, 4_000) &&
         (item.fee === undefined || isStoredAmount(item.fee)) &&
-        (data.workspaceSchemaVersion !== 2 || item.fee === undefined) &&
-        (item.fee !== undefined || scopeChangeFinancials.some((finance) => isRecord(finance) && finance.id === item.id && isStoredAmount(finance.fee))) &&
         isStoredAmount(item.hours) &&
         ["Proposed", "Approved", "Declined"].includes(String(item.status)) &&
         isShortText(item.clientApprovalReference, 300) &&
@@ -303,33 +289,6 @@ export function validWorkspaceData(data: Record<string, unknown>) {
     return false;
 
   if (
-    !projectFinancials.every((item) =>
-      isRecord(item) &&
-      typeof item.id === "number" && projectIds.has(item.id) &&
-      isStoredAmount(item.value) && isStoredAmount(item.paid) &&
-      (item.paymentDue === undefined || (isShortText(item.paymentDue, 10) && (!item.paymentDue || Number.isFinite(Date.parse(item.paymentDue))))),
-    )
-  ) return false;
-
-  if (
-    !scopeChangeFinancials.every((item) =>
-      isRecord(item) &&
-      typeof item.id === "number" &&
-      scopeChanges.some((change) => isRecord(change) && change.id === item.id && change.projectId === item.projectId) &&
-      isStoredAmount(item.fee),
-    )
-  ) return false;
-
-  if (
-    !timeEntryCosts.every((item) =>
-      isRecord(item) &&
-      typeof item.id === "number" &&
-      timeEntries.some((entry) => isRecord(entry) && entry.id === item.id && entry.projectId === item.projectId) &&
-      isStoredAmount(item.hourlyCostRate),
-    )
-  ) return false;
-
-  if (
     !paymentRecords.every(
       (item) =>
         isRecord(item) &&
@@ -341,16 +300,11 @@ export function validWorkspaceData(data: Record<string, unknown>) {
   ) return false;
 
   for (const project of projects as WorkspaceProject[]) {
-    const financial = (projectFinancials as Record<string, unknown>[]).find((item) => item.id === project.id);
-    const value = typeof financial?.value === "number" ? financial.value : project.value;
-    const paid = typeof financial?.paid === "number" ? financial.paid : project.paid;
+    if (typeof project.value !== "number" || typeof project.paid !== "number") continue;
     const approvedFees = (scopeChanges as ScopeChange[])
       .filter((change) => change.projectId === project.id && change.status === "Approved")
-      .reduce((total, change) => {
-        const finance = (scopeChangeFinancials as Record<string, unknown>[]).find((item) => item.id === (change as Record<string, unknown>).id);
-        return total + (typeof finance?.fee === "number" ? finance.fee : change.fee ?? 0);
-      }, 0);
-    if (typeof paid === "number" && typeof value === "number" && paid > value + approvedFees) return false;
+      .reduce((total, change) => total + (change.fee ?? 0), 0);
+    if (project.paid > project.value + approvedFees) return false;
   }
 
   if (
