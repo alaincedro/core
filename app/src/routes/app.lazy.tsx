@@ -1513,6 +1513,7 @@ function Workspace() {
     setNotice("Expense recorded. Project-linked costs will appear in profitability reports.");
   }
   function startTimer() {
+    if (!canWriteDelivery) return;
     if (!timeInput.projectId) {
       setNotice("Choose a project before starting a timer.");
       return;
@@ -1535,6 +1536,7 @@ function Workspace() {
     setNotice("Timer started.");
   }
   function stopTimer() {
+    if (!canWriteDelivery || !activeTimer) return;
     setTimeEntries((entries) =>
       entries.map((entry) =>
         entry.id === activeTimer.id ? { ...entry, endedAt: new Date().toISOString() } : entry,
