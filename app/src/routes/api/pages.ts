@@ -10,7 +10,7 @@ import {
   withSignedInUser,
 } from "@/lib/accounts.server";
 import { isValidPageSlug, normalizePageSlug, PAGE_TYPES, type PageType } from "@/lib/pages";
-import { parsePageContent } from "@/lib/pages-content";
+import { createPageTemplate, defaultPageTemplateForType, isPageTemplateId, PAGE_TEMPLATES, parsePageContent } from "@/lib/pages-content";
 
 const validOrganizationId = (value: string) => /^org_[a-zA-Z0-9]{8,80}$/.test(value);
 const validPageId = (value: string) => /^page_[a-f0-9-]{32,36}$/i.test(value);
@@ -51,21 +51,23 @@ export const Route = createFileRoute("/api/pages")({
           return await withSameOriginUser(request, async (user) => {
             if (!(await consumeRateLimit(request, "pages-create", 20))) return json({ error: "Too many requests. Try again later." }, 429);
             const { body, organizationId } = await readOrganizationRequest(request, 4_000);
-            if (!body || !hasOnlyKeys(body, ["organizationId","name","slug","pageType"])) return json({ error: "Choose a valid Page." }, 400);
+            if (!body || !hasOnlyKeys(body, ["organizationId","name","slug","pageType","templateId"])) return json({ error: "Choose a valid Page." }, 400);
             const name = typeof body.name === "string" ? body.name.trim() : "";
             const pageType = typeof body.pageType === "string" ? body.pageType as PageType : "business";
             const slug = normalizePageSlug(typeof body.slug === "string" && body.slug.trim() ? body.slug : name);
+            const templateId = body.templateId === undefined ? defaultPageTemplateForType(pageType) : body.templateId;
             if (!validOrganizationId(organizationId) || name.length < 2 || name.length > 120 ||
               ("pageType" in body && (typeof body.pageType !== "string" || !PAGE_TYPES.includes(pageType))) ||
               ("slug" in body && typeof body.slug !== "string") ||
-              !PAGE_TYPES.includes(pageType) || !isValidPageSlug(slug)) {
+              !PAGE_TYPES.includes(pageType) || !isValidPageSlug(slug) || !isPageTemplateId(templateId) ||
+              !PAGE_TEMPLATES.some(template=>template.id===templateId && template.pageTypes.includes(pageType as "business"|"personal"|"portfolio"|"booking"|"landing"|"organization"))) {
               return json({ error: "Enter a page name and a valid, available CORE username." }, 400);
             }
             const membership = await getOrganizationMembership(organizationId, user.id);
             if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can create Pages." }, 403);
             const pageId = "page_" + crypto.randomUUID().replace(/-/g, "");
             const routeId = "proute_" + crypto.randomUUID().replace(/-/g, "");
-            const initialContent = JSON.stringify({schemaVersion:1,sections:[]});
+            const initialContent = JSON.stringify(createPageTemplate(templateId));
             try {
               await db().batch([
                 db().prepare(
