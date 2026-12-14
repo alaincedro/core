@@ -368,3 +368,8 @@ Use an expand/normalize/contract sequence. Do not begin with a destructive SQL m
 ## Scope-change mutation preservation regression
 
 Normalized `scopeChangeFinancials` records use the stable `id` of their corresponding Delivery scope-change record. Any Delivery scope-change update must filter this collection by `id`, preserve matching Finance rows, remove only rows for deleted scope changes, and create a zero-value Finance row for a new scope change. A regression test must cover all three cases before Q-017 advances.
+
+
+## Finance currency context
+
+The organization currency is required to interpret all financial amounts. The read projection may include the currency field when either `finance.read` or `workspace.preferences.read` is granted. This is a narrow shared-context exception: Finance-only access does not expose notification IDs, muted categories or unrelated workspace preferences.
