@@ -6,7 +6,7 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 
 test("Core V5 semantic tokens are the active product design system", () => {
   const css = read("src/styles.css");
-  for (const token of ["--core-obsidian-void: #090A0C", "--core-warm-alabaster: #F8F8F6", "--core-elevated-slate: #14161B", "--core-hairline-stone: #E2E1DC", "--core-emerald-signal: #059669", "--core-emerald-hover: #047857", "--core-font-sans: \"Archivo\""]) {
+  for (const token of ["--core-obsidian-void: #090A0C", "--core-warm-alabaster: #F8F8F6", "--core-elevated-slate: #14161B", "--core-hairline-stone: #E2E1DC", "--core-emerald-signal: #059669", "--core-emerald-hover: #047857", "--core-font-sans: \"Inter\""]) {
     assert.ok(css.includes(token), `Missing Core V5 token: ${token}`);
   }
   assert.ok(css.includes('font-family: var(--core-font-sans)'));
