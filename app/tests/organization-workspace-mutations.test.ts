@@ -199,6 +199,7 @@ test("accessible-view export retains normalized Finance collections and Delivery
   assert.ok(app.includes('section === "Tasks" && canReadDelivery'));
   assert.ok(app.includes('section === "Time & Profit" && canReadDelivery'));
   assert.ok(app.includes('section === "Scope Control" && canReadDelivery'));
+  assert.ok(app.includes('section === "Pricing" && canReadFinance'));
   assert.ok(app.includes('section === "Expenses"'));
   assert.ok(app.includes("workspaceAccessRef.current === true"));
   const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
