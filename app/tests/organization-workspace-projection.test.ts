@@ -12,7 +12,7 @@ const canonical = () => ({
   projects: [{ id: 2, name: "Launch", client: "Confidential Client", clientId: 1, status: "In progress", value: 5000, paid: 1000, due: "2026-12-30" }],
   expenses: [{ id: 3, label: "Confidential expense", amount: 250, projectId: 2 }],
   tasks: [{ id: 4, title: "Private delivery task", done: false, due: "", projectId: 2 }],
-  timeEntries: [{ id: 5, projectId: 2, description: "Private time note", startedAt: "2026-12-01T10:00:00.000Z", endedAt: null, hourlyCostRate: 60 }],
+  timeEntries: [{ id: 5, projectId: 2, description: "Private time note", startedAt: "2026-12-01T10:00:00.000Z", endedAt: "2026-12-01T12:00:00.000Z", hourlyCostRate: 60 }],
   scopeChanges: [{ id: 6, projectId: 2, title: "Private scope change", description: "Private detail", fee: 100, hours: 2, status: "Proposed", clientApprovalReference: "", createdAt: "2026-12-01T00:00:00.000Z" }],
   paymentRecords: [{ id: 7, projectId: 2, amount: 500, date: "2026-12-01", method: "Bank", note: "Private payment" }],
   digitalProducts: [{ id: 8, name: "Private product", description: "Secret catalogue item", category: "Digital", kind: "Download", price: 10, currency: "USD", status: "Draft", createdAt: "2026-12-01T00:00:00.000Z" }],
@@ -118,9 +118,31 @@ test("Finance-only projection exposes financial collections without Delivery or 
   assert.equal("description" in timeCost, false);
   assert.equal("rateInputs" in result.data, true);
   assert.equal(result.data.currency, "USD");
+  assert.deepEqual(result.data.scopeChangeApprovalStates, [{ id: 6, approved: false }]);
+  assert.deepEqual(result.data.timeEntryCostSummaries, [{ id: 5, projectId: 2, costAmount: 120 }]);
   const serialized = JSON.stringify(result.data);
   for (const privateValue of ["Launch", "Confidential Client", "Private time note", "Private scope change", "Private Co"]) {
     assert.equal(serialized.includes(privateValue), false, privateValue);
+  }
+});
+
+test("Finance projection exposes only derived scope approval and time-cost summaries", () => {
+  const source = canonical();
+  source.scopeChanges[0].status = "Approved";
+  source.scopeChanges[0].clientApprovalReference = "approved-reference";
+  source.scopeChanges[0].approvedAt = "2026-12-02T10:00:00.000Z";
+  const capabilities = new Set<WorkspaceReadCapability>(["finance.read"]);
+  const result = projectOrganizationWorkspace(source, decide(capabilities));
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.deepEqual(result.data.scopeChangeApprovalStates, [{ id: 6, approved: true }]);
+  assert.deepEqual(result.data.timeEntryCostSummaries, [{ id: 5, projectId: 2, costAmount: 120 }]);
+  const serialized = JSON.stringify({
+    scopeChangeApprovalStates: result.data.scopeChangeApprovalStates,
+    timeEntryCostSummaries: result.data.timeEntryCostSummaries,
+  });
+  for (const hidden of ["Private scope change", "Private detail", "approved-reference", "Private time note", "2026-12-01T10:00:00.000Z"]) {
+    assert.equal(serialized.includes(hidden), false, hidden);
   }
 });
 
