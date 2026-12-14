@@ -289,3 +289,13 @@ The route audit identified a material limitation that must be resolved before cu
 Q-016 addresses this gap before access-profile activation. See `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md` for the domain mapping, safe reference projection, other read surfaces, migration stages and acceptance tests.
 
 Until Q-016 is complete, preserve the current role compatibility matrix and describe My Access only as an explanation of the existing policy. Do not claim module-level read isolation or activate custom profiles.
+
+
+## 21. Explicit read capability parity and remaining projection gap — 14 December 2026
+
+- PR #244 merged: Guided Setup's organization assessment now checks `workspace.read` before reading the workspace snapshot for domain counts.
+- PR #246 merged: Pages list, Website Connect forms/submissions and proposal-sharing metadata now explicitly check `pages.read`, `website.connections.read` and `proposals.read`.
+- Other current read paths use their existing capabilities, including `orders.read`, `commerce.files.read`, `payments.connections.read`, `members.read`, `invitations.manage`, `pages.manage`, `domains.manage` and `website.credentials.manage`.
+- The complete organization snapshot remains available through `GET /api/workspace` to members with `workspace.read`. This is the major remaining read boundary. Client-side search, notifications/My Day and local export are derived from that snapshot.
+- Workspace restore remains a full-snapshot operation. It must not accept a partial, permission-filtered view as a full restore source.
+- See `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`, section 11, for the route-by-route read inventory and Q-016 implementation target.

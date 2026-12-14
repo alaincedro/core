@@ -335,3 +335,14 @@ The checkpoint below records the former external-runner setup and is retained fo
 - **Next action:** inventory all workspace read surfaces and cross-domain dependencies (API, search, My Day, notifications, dashboards, exports, restore/import and local recovery), then implement one bounded server-side read projection slice.
 - **Guardrail:** existing role defaults remain unchanged. Do not assign custom profiles or claim module-level confidentiality until the full read and write paths enforce the effective capability decision. Keep production customer data untouched.
 - **Separate release blocker:** production deployment remains blocked by missing GitHub Actions repository secret `RESEND_API_KEY`. The authorized repository owner must configure it; do not ask for or accept its value in chat. After configuration, rerun deployment and verify endpoint checks, Lighthouse and signed release recording.
+
+
+## Q-016 implementation checkpoint — read-surface parity — 14 December 2026
+
+- **Current application main SHA:** `847b0cd619f1dc1c826335c3458d3d24f9385655`.
+- PR #244 merged: Guided Setup organization assessment now requires `workspace.read` before reading the organization workspace. PR Core CI and public-route validation passed.
+- PR #246 merged: `GET /api/pages`, `GET /api/website.connect` and `GET /api/proposals/share` now explicitly enforce `pages.read`, `website.connections.read` and `proposals.read`. Both PR validation suites passed.
+- **Main Core CI after PR #246:** run `49325009709` was in progress at the checkpoint. **Main Cloudflare deployment:** run `49325009760` was in progress; prior runs failed at the missing `RESEND_API_KEY` preflight.
+- Read-surface inventory: `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`, section 11.
+- **Remaining critical gap:** `GET /api/workspace` still returns the complete organization snapshot to any member with `workspace.read`. Global search, notifications/My Day and local export are derived from that loaded snapshot. A future restricted projection must also protect restore and local recovery.
+- **Next action:** implement and test the first server-side workspace read projection. Preserve cross-domain references with safe redacted stubs only where required; never persist stubs. Server mutation validation must continue to validate the full canonical snapshot. Do not enable custom profiles until search, notifications, exports, restore and all direct read routes follow the same policy.

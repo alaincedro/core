@@ -190,3 +190,37 @@ Do not rely on a cached capability list or a hidden button as the final authoriz
 - No silent role changes or broad permission reductions.
 - No production customer-data seeding or destructive migration.
 - No claim of granular access until the complete read and write paths enforce it.
+
+
+## 11. Verified read-surface inventory — 14 December 2026
+
+The following source review records the main employee-facing read paths and their current authorization state. This is an inventory checkpoint, not a claim that module-level projection is complete.
+
+| Surface | Current data returned | Current authorization | Q-016 requirement |
+|---|---|---|---|
+| `GET /api/workspace` | Complete canonical organization snapshot | Membership + `workspace.read` | Replace full snapshot with the domain-aware projection. |
+| Guided Setup organization assessment | Counts for clients, leads, projects, tasks, proposals, expenses, products, time entries, scope changes and payments | Membership + `workspace.read` after PR #244 | Filter each count by its corresponding effective read capability; avoid leaking counts for hidden domains. |
+| Client-side global search | Names, contact details, statuses, values and related project/payment details derived from the loaded snapshot | Inherits the full workspace snapshot | Search only the authorized projection; do not index hidden records. |
+| Client-side notifications / My Day | Task, lead, project and proposal information derived from the loaded snapshot | Inherits the full workspace snapshot | Filter by domain read capability before generating notifications or counts. |
+| Local workspace export | Browser-generated backup from the loaded workspace state | Inherits the full workspace snapshot | Label partial exports accurately; never treat a partial projection as a complete restore source. |
+| Workspace restore | Full snapshot replacement through the explicit restore contract | `workspace.restore` | Require full-workspace authority or introduce a scoped merge; a restricted user must not overwrite hidden domains. |
+| Pages | Organization Pages and page content | `pages.read` explicitly enforced by PR #246 | Continue capability-aware page detail and history checks. |
+| Website Connect | Website forms and customer submissions | `website.connections.read` explicitly enforced by PR #246 | Keep credential and verification-token fields separately protected. |
+| Proposal sharing | Proposal share status, response and view metadata | `proposals.read` explicitly enforced by PR #246 | Keep public proposal responses token-scoped and separate from employee access. |
+| Commerce orders | Customer order details | `orders.read` | Keep customer PII and order actions separately scoped. |
+| Private Commerce files | Private product file metadata and download | `commerce.files.read` | Preserve tenant-scoped object lookup and signed/private delivery. |
+| Payment settings | Provider, environment and connection status | `payments.connections.read` | Never return credentials or encrypted secret material. |
+| Organization members | Member identities and roles | `members.read` | Preserve member-list visibility rules and minimize personal data. |
+| Invitations | Pending invitation metadata | `invitations.manage` | Do not expose invite tokens or unrelated organization invitations. |
+| Organization Map | Organization summary, visible members, other memberships and safe system metadata | `organization.read`, `members.read` and per-system capability checks | Apply the effective profile-aware policy to every node and edge. |
+| Page history / domain settings / website credentials | Publication history, domain configuration and credential metadata | `pages.manage`, `domains.manage`, `website.credentials.manage` respectively | Keep privileged metadata distinct from ordinary page or website read access. |
+
+Public storefront and checkout endpoints, public website submissions, provider webhooks and public proposal responses are separate customer/service-principal workflows. They must remain scoped to published content, verified shop configuration, provider signatures or valid unrevoked proposal tokens; they must not be treated as employee read grants.
+
+### Read-gate parity completed
+
+- PR #244 merged: Guided Setup now checks `workspace.read` before reading the organization workspace for its assessment.
+- PR #246 merged: Pages, Website Connect and proposal-sharing read endpoints now check `pages.read`, `website.connections.read` and `proposals.read` respectively.
+- These changes preserve current role behavior because the current valid roles already possess those capabilities. They prepare the routes for future profile-aware policy; they do not yet filter the shared snapshot.
+
+The largest remaining boundary is still `GET /api/workspace` and the local UI surfaces derived from its full response. This is the first projection implementation target.
