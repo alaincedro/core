@@ -202,6 +202,12 @@ test("accessible-view export retains normalized Finance collections and Delivery
   assert.ok(app.includes('canReadFinance && ` · ${money(entry.hourlyCostRate ?? hourlyFloor, currency)}/hr cost rate`'));
   assert.ok(app.includes('...(canReadFinance ? { hourlyCostRate: hourlyFloor } : {})'));
   assert.ok(app.includes("LazyFinanceOnlyProjectLedger"));
+  assert.ok(app.includes("function recordFinancePayment("));
+  assert.ok(app.includes("function updateFinanceProject("));
+  const financeLedger = readFileSync(new URL("../src/components/finance-only-project-ledger.tsx", import.meta.url), "utf8");
+  assert.ok(financeLedger.includes("onRecordPayment"));
+  assert.ok(financeLedger.includes("onUpdateProjectFinance"));
+  assert.ok(financeLedger.includes("Restricted project #"));
   assert.ok(app.includes("...(canReadFinance ? { value: Number(newProject.value)"));
   assert.ok(app.includes("...(canReadFinance ? { fee: Number(scopeChangeInput.fee) || 0 } : {})"));
   assert.ok(app.includes("canReadFinance && p.paymentDue"));
