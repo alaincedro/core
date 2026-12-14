@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 import {
   consumeRateLimit,
   db,
@@ -42,7 +43,7 @@ export const Route = createFileRoute("/api/pages")({
             const result = await db().prepare(
               "SELECT p.id,p.name,p.slug,p.page_type,p.status,p.is_discoverable,p.version,p.created_at,p.updated_at,COALESCE(r.content_json,'{}') AS content_json,COALESCE(r.seo_title,'') AS seo_title,COALESCE(r.seo_description,'') AS seo_description FROM pages p LEFT JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 WHERE p.organization_id=? ORDER BY p.updated_at DESC LIMIT 100",
             ).bind(organizationId).all<PageRow>();
-            return json({ pages: result.results || [], canManage: ["owner", "admin"].includes(membership.role) });
+            return json({ pages: result.results || [], canManage: hasOrganizationCapability(membership.role, "pages.manage") });
           });
         } catch { return json({ error: "Pages could not be loaded." }, 503); }
       },
@@ -64,7 +65,7 @@ export const Route = createFileRoute("/api/pages")({
               return json({ error: "Enter a page name and a valid, available CORE username." }, 400);
             }
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can create Pages." }, 403);
+            if (!membership || !hasOrganizationCapability(membership.role, "pages.manage")) return json({ error: "Only workspace owners and admins can create Pages." }, 403);
             const pageId = "page_" + crypto.randomUUID().replace(/-/g, "");
             const routeId = "proute_" + crypto.randomUUID().replace(/-/g, "");
             const initialContent = JSON.stringify(createPageTemplate(templateId));
@@ -108,7 +109,7 @@ export const Route = createFileRoute("/api/pages")({
               (hasSeoDescription && (typeof body.seoDescription !== "string" || body.seoDescription.length > 300))) return json({ error: "Choose a valid Page update." }, 400);
             if (hasContent && !content) return json({ error: "Page content is invalid. Review the section fields and try again." }, 400);
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can edit Pages." }, 403);
+            if (!membership || !hasOrganizationCapability(membership.role, "pages.manage")) return json({ error: "Only workspace owners and admins can edit Pages." }, 403);
             const page = await db().prepare(
               "SELECT p.id,p.name,p.slug,p.page_type,p.status,COALESCE(r.seo_title,'') AS seo_title,COALESCE(r.seo_description,'') AS seo_description FROM pages p LEFT JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 WHERE p.id=? AND p.organization_id=?",
             ).bind(pageId, organizationId).first<{id:string;name:string;slug:string;page_type:PageType;status:string;seo_title:string;seo_description:string}>();
@@ -161,7 +162,7 @@ export const Route = createFileRoute("/api/pages")({
             const pageId = typeof body.pageId === "string" ? body.pageId : "";
             if (!validOrganizationId(organizationId) || !validPageId(pageId)) return json({ error: "Choose a valid Page." }, 400);
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can archive Pages." }, 403);
+            if (!membership || !hasOrganizationCapability(membership.role, "pages.manage")) return json({ error: "Only workspace owners and admins can archive Pages." }, 403);
             const page = await db().prepare(
               "SELECT id,page_type,status,version FROM pages WHERE id=? AND organization_id=?",
             ).bind(pageId, organizationId).first<{id:string;page_type:PageType;status:string;version:number}>();

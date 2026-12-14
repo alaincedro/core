@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 import { withSignedInUser, withSameOriginUser, db, getOrganizationMembership, json, readJson, readOrganizationRequest, sha256 } from "@/lib/accounts.server";
 
 export const Route = createFileRoute("/api/website/credentials")({
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/api/website/credentials")({
             const formId = url.searchParams.get("formId") || "";
             const role = await getOrganizationMembership(organizationId, user.id);
             if (!role) return json({ error: "Choose a workspace you belong to." }, 403);
-            if (!["owner", "admin"].includes(role.role)) return json({ keys: [] });
+            if (!hasOrganizationCapability(role.role, "website.credentials.manage")) return json({ keys: [] });
             const form = await db().prepare("SELECT id FROM website_forms WHERE id=? AND organization_id=?")
               .bind(formId, organizationId).first<{ id: string }>();
             if (!form) return json({ error: "Website connection not found." }, 404);
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/api/website/credentials")({
             const name = typeof body?.name === "string" ? body.name.trim() : "Server integration";
             if (name.length < 2 || name.length > 80) return json({ error: "Enter a credential name between 2 and 80 characters." }, 400);
             const role = await getOrganizationMembership(organizationId, user.id);
-            if (!role || !["owner", "admin"].includes(role.role)) return json({ error: "Only workspace owners and admins can create website API keys." }, 403);
+            if (!role || !hasOrganizationCapability(role.role, "website.credentials.manage")) return json({ error: "Only workspace owners and admins can create website API keys." }, 403);
             const form = await db().prepare("SELECT id,verified_at,is_active FROM website_forms WHERE id=? AND organization_id=?")
               .bind(formId, organizationId).first<{ id: string; verified_at: string | null; is_active: number }>();
             if (!form || !form.verified_at || !form.is_active) return json({ error: "Verify and activate this website before creating an API key." }, 422);
@@ -56,7 +57,7 @@ export const Route = createFileRoute("/api/website/credentials")({
             }
             const keyIds = [...new Set(rawIds as string[])];
             const role = await getOrganizationMembership(organizationId, user.id);
-            if (!role || !["owner", "admin"].includes(role.role)) return json({ error: "Only workspace owners and admins can revoke website API keys." }, 403);
+            if (!role || !hasOrganizationCapability(role.role, "website.credentials.manage")) return json({ error: "Only workspace owners and admins can revoke website API keys." }, 403);
             const placeholders = keyIds.map(() => "?").join(",");
             const result = await db().prepare(
               "UPDATE website_api_keys SET revoked_at=COALESCE(revoked_at,datetime('now')) WHERE id IN (" + placeholders + ") AND organization_id=? AND revoked_at IS NULL",

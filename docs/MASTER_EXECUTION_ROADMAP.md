@@ -129,3 +129,13 @@ The named Apple, Google and Meta roles are internal AI-assisted perspectives bas
 - PR #179 aligns billing status and customer-portal selection with the configured CORE Pro product boundary and rate-limits portal-session creation. It is deployed and production endpoint/Lighthouse/release-recording checks passed.
 - PR #180 closes organization invitation create/revoke authorization races by checking current owner/admin membership inside the write statements. Core CI and public-site validation passed; production deployment is in progress at this checkpoint.
 - Keep manual two-account organization acceptance for the final platform-wide testing phase, as directed by the Founder.
+
+
+## Organization Map engineering continuation — 14 December 2026
+
+- PR #226 — changed-key browser autosave — merged; main-branch Core CI and production deployment passed.
+- PR #227 — atomic role rechecks for direct and legacy snapshot writers — merged; main-branch Core CI and production deployment passed.
+- PR #229 — ongoing typed capability-catalog migration across invitations, member management, Pages, publication history, publishing, website API credentials and storefront order operations. Automated validation is pending.
+- Preserve existing customer data and the owner/admin/member compatibility policy throughout the migration.
+- Do not enable granular My Access or claim module-level isolation while the legacy full-snapshot endpoint remains available to organization members.
+- Next: complete route parity and regression tests, then inventory and migrate every remaining workspace snapshot writer before safely retiring the legacy write path.

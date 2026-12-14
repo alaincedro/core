@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 import {
   consumeRateLimit,
   db,
@@ -55,7 +56,7 @@ export const Route = createFileRoute("/api/pages/history")({
               return json({ error: "Choose a valid Page." }, 400);
             }
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || !["owner", "admin"].includes(membership.role)) {
+            if (!membership || !hasOrganizationCapability(membership.role, "pages.manage")) {
               return json({ error: "You cannot view this Page's publication history." }, 403);
             }
             const page = await db().prepare(
@@ -88,7 +89,7 @@ export const Route = createFileRoute("/api/pages/history")({
               return json({ error: "Choose a valid Page version to restore." }, 400);
             }
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || !["owner", "admin"].includes(membership.role)) {
+            if (!membership || !hasOrganizationCapability(membership.role, "pages.manage")) {
               return json({ error: "Only workspace owners and admins can restore Page versions." }, 403);
             }
             const page = await db().prepare(

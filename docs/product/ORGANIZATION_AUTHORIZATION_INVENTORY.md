@@ -207,3 +207,28 @@ Design and implement a backward-compatible, module-owned mutation contract for t
 ## 13. Module-owned mutation design
 
 The follow-on design is recorded in `docs/product/ORGANIZATION_WORKSPACE_MUTATION_CONTRACT.md`. It specifies an additive mutation endpoint that merges only explicitly named workspace keys into the current canonical snapshot, maps each key to a code-owned capability domain, validates the merged document, and uses an atomic version check tied to the caller's current membership role. The browser must send only keys changed from its last server-confirmed baseline. All direct server-side writers must use the same version discipline. The legacy whole-snapshot PUT path must be retired or restricted before differentiated module permissions or granular My Access claims are enabled.
+
+
+## 14. Capability route migration checkpoint — 14 December 2026
+
+- PR #226 migrated normal browser autosave to changed-key workspace mutations. Its main-branch Core CI and production deployment passed.
+- PR #227 added atomic current-role predicates to the legacy snapshot writer and the proposal, website-enquiry and commerce order-to-client direct writers. Its main-branch Core CI and production deployment passed.
+- PR #229 continues the compatibility migration to the typed catalog across organization invitations, member management, Pages, publication history, publishing, website API credentials and storefront order read/manage operations.
+- The route migration preserves the shipped owner/admin/member allow/deny outcomes. Owner-only admin grants remain separately represented by `members.grant_admin` and `invitations.invite_admin`.
+- The atomic SQL predicates remain in place where writes can race with role changes. Centralized capability checks do not replace mutation-time authorization.
+- PR #229 validation is pending. Do not treat its code as merged or deployed until checks pass and the merge is verified.
+- The legacy whole-snapshot `PUT /api/workspace` remains a compatibility path. Granular module permissions and user-facing My Access must remain unavailable until all workspace writers are migrated and the legacy path is retired or safely restricted.
+
+
+## 15. Workspace snapshot write-path audit — 14 December 2026
+
+The route-source audit distinguishes ongoing mutations from initial provisioning and public token workflows:
+
+- **Normal signed-in autosave:** `POST /api/workspace/mutations`, using the canonical changed-key registry, membership capability checks, merged-data validation, version compare-and-swap and atomic current-role recheck.
+- **Legacy signed-in compatibility:** `PUT /api/workspace` still accepts a full snapshot. Its current role is checked atomically, but it remains a broad replacement path and must be retired or safely restricted before granular access is enabled.
+- **Signed-in direct snapshot writers:** proposal email status updates, website enquiry-to-lead conversion and commerce order-to-client linking. These retain version checks and atomic membership-role predicates while migration proceeds.
+- **Public proposal response:** `POST /api/proposals/public` is a separate token-authorized customer action. It updates the canonical workspace using a version check and a still-valid, unrevoked proposal token; it must not be treated as an organization member or forced through a human-session permission check.
+- **Initial provisioning only:** account registration, personal-organization creation, invitation acceptance and personal-workspace-to-organization bootstrap can insert or copy an initial workspace snapshot. These are creation/migration paths, not ongoing replacement writers; they still require tenant-safe membership and idempotency checks.
+- **Read-only paths:** public storefront resolution, Commerce product-file reads, guided setup's workspace-derived suggestions, and Black's workspace counts do not mutate the organization snapshot.
+
+The audit confirms that public proposal responses and provisioning paths must remain explicitly documented exceptions. They do not justify retaining broad signed-in snapshot replacement for ordinary editing. The migration acceptance tests must cover all these distinct principals and write categories.

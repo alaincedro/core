@@ -7,11 +7,12 @@ const workspace = readFileSync(new URL("../src/components/pages-workspace.tsx", 
 const migration = readFileSync(new URL("../migrations/0026_page_publications.sql", import.meta.url), "utf8");
 const publicApi = readFileSync(new URL("../src/routes/api/pages.public.ts", import.meta.url), "utf8");
 
-test("publication history requires an authenticated owner or admin", () => {
+test("publication history requires authenticated page-management capability", () => {
   assert.match(api, /withSignedInUser/);
   assert.match(api, /withSameOriginUser/);
   assert.match(api, /getOrganizationMembership\(organizationId, user.id\)/);
-  assert.match(api, /\["owner", "admin"\]/);
+  assert.match(api, /hasOrganizationCapability/);
+  assert.match(api, /pages\.manage/);
   assert.match(api, /Only workspace owners and admins can restore Page versions/);
   assert.match(api, /You cannot view this Page's publication history/);
 });

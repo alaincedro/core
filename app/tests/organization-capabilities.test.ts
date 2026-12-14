@@ -118,3 +118,25 @@ test("organization workspace reads and writes use the centralized compatibility 
   assert.equal(hasOrganizationCapability("member", "workspace.write"), true);
   assert.equal(hasOrganizationCapability("unknown", "workspace.write"), false);
 });
+
+test("organization member, invitation, Pages and website credential routes use canonical capabilities", () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const invitations = read("../src/routes/api/organizations.invitations.ts");
+  const members = read("../src/routes/api/organizations.members.ts");
+  const pages = read("../src/routes/api/pages.ts");
+  const history = read("../src/routes/api/pages.history.ts");
+  const publication = read("../src/routes/api/pages.publish.ts");
+  const credentials = read("../src/routes/api/website.credentials.ts");
+  const orders = read("../src/routes/api/storefront.orders.ts");
+
+  assert.ok(invitations.includes('"invitations.manage"'));
+  assert.ok(invitations.includes('"invitations.invite_admin"'));
+  assert.ok(members.includes('"members.manage"'));
+  assert.ok(members.includes('"members.grant_admin"'));
+  assert.ok(pages.includes('"pages.manage"'));
+  assert.ok(history.includes('"pages.manage"'));
+  assert.ok(publication.includes('"pages.publish"'));
+  assert.ok(credentials.includes('"website.credentials.manage"'));
+  assert.ok(orders.includes('"orders.read"'));
+  assert.ok(orders.includes('"orders.manage"'));
+});

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 import { consumeRateLimit, withSameOriginUser, db, getOrganizationMembership, isValidEmail, requireOrganizationAccess, json, normalizeEmail, readJson, readOrganizationRequest, sameOrigin } from "@/lib/accounts.server";
 
 type Product = { id: number; name: string; kind: string; price: number; currency: string; status: string };
@@ -22,7 +23,8 @@ export const Route = createFileRoute("/api/storefront/orders")({
             isValidOrganizationId: (value) => /^org_[a-zA-Z0-9]{8,80}$/.test(value),
           });
           if (access instanceof Response) return access;
-          const { organizationId } = access;
+          const { organizationId, membership } = access;
+          if (!hasOrganizationCapability(membership.role, "orders.read")) return json({ error: "You do not have permission to view orders." }, 403);
           const rows = await db().prepare(
             "SELECT id,product_id,product_name,customer_name,customer_email,customer_note,amount,currency,payment_status,payment_reference,fulfillment_status,created_at,client_id FROM commerce_orders WHERE organization_id=? ORDER BY created_at DESC LIMIT 200",
           ).bind(organizationId).all<OrderRow>();
@@ -94,7 +96,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
             if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !/^ord_[a-f0-9-]{36}$/.test(orderId) || (!paymentStatus && !fulfillmentStatus && !linkCustomer)) return json({ error: "Choose a valid order update." }, 400);
             if (linkCustomer) {
               const membership = await getOrganizationMembership(organizationId, user.id);
-              if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can link orders to client records." }, 403);
+              if (!membership || !hasOrganizationCapability(membership.role, "orders.manage")) return json({ error: "Only workspace owners and admins can link orders to client records." }, 403);
               const database = db();
               const order = await database.prepare(
                 "SELECT customer_name,customer_email,client_id FROM commerce_orders WHERE id=? AND organization_id=?",
@@ -160,7 +162,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
             const membership = await db().prepare(
               "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
             ).bind(organizationId, user.id).first<{ role: string }>();
-            if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can update orders." }, 403);
+            if (!membership || !hasOrganizationCapability(membership.role, "orders.manage")) return json({ error: "Only workspace owners and admins can update orders." }, 403);
             const currentOrder = await db().prepare(
               "SELECT payment_status,fulfillment_status FROM commerce_orders WHERE id=? AND organization_id=?",
             ).bind(orderId, organizationId).first<{ payment_status: string; fulfillment_status: string }>();
