@@ -119,7 +119,10 @@ function BlackConsole() {
   const [loading, setLoading] = useState(true);
   const [signedOut, setSignedOut] = useState(false);
   const [error, setError] = useState("");
-  const [authenticated, setAuthenticated] = useState(false);\n  const [directoryBusyId, setDirectoryBusyId] = useState("");\n  const [directoryMessage, setDirectoryMessage] = useState("");\n  const [organizationDraft, setOrganizationDraft] = useState<OrganizationDraft | null>(null);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [directoryBusyId, setDirectoryBusyId] = useState("");
+  const [directoryMessage, setDirectoryMessage] = useState("");
+  const [organizationDraft, setOrganizationDraft] = useState<OrganizationDraft | null>(null);
 
   async function loadOverview(options: {
     accountsPage?: number;
