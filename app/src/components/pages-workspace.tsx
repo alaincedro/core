@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { isValidPageSlug, normalizePageSlug, type PageType } from "@/lib/pages";
 import { PAGE_TEMPLATES, defaultPageTemplateForType, type PageContent, type PageTemplateId } from "@/lib/pages-content";
+import type { PageDomainDto } from "@/lib/pages-domains.server";
 const LazyPageEditor = lazy(() => import("@/components/page-editor").then(module => ({default:module.PageEditor})));
 
 type PageRecord = {
@@ -52,6 +53,10 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
   const [editorSaving,setEditorSaving]=useState(false);
   const [historyPageId,setHistoryPageId]=useState<string|null>(null);
   const [publicationHistory,setPublicationHistory]=useState<Record<string,{id:string;page_version:number;name:string;slug:string;seo_title:string;seo_description:string;published_at:string;is_current:number}[]>>({});
+  const [domainBusy,setDomainBusy]=useState(false);
+  const [domainPanelPageId,setDomainPanelPageId]=useState<string|null>(null);
+  const [domainSettings,setDomainSettings]=useState<Record<string,{configured:boolean;cnameTarget:string|null;domain:PageDomainDto|null}>>({});
+  const [domainDrafts,setDomainDrafts]=useState<Record<string,string>>({});
 
   const shopPage=pages.find(page=>page.page_type==="store")||null;
   const otherPages=useMemo(()=>pages.filter(page=>page.page_type!=="store"&&page.status!=="archived"),[pages]);
@@ -172,6 +177,79 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
     finally {setBusy(false);}
   }
 
+  async function loadDomainSettings(page:PageRecord) {
+    if(domainPanelPageId===page.id){setDomainPanelPageId(null);return;}
+    setDomainPanelPageId(page.id);setDomainBusy(true);setError("");
+    try {
+      const response=await fetch("/api/pages/domains?organizationId="+encodeURIComponent(organizationId)+"&pageId="+encodeURIComponent(page.id),{cache:"no-store"});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Domain settings could not be loaded.");
+      setDomainSettings(current=>({...current,[page.id]:{configured:Boolean(data.configured),cnameTarget:typeof data.cnameTarget==="string"?data.cnameTarget:null,domain:data.domain||null}}));
+      if(data.domain?.hostname)setDomainDrafts(current=>({...current,[page.id]:data.domain.hostname}));
+    } catch(reason) {setError(reason instanceof Error?reason.message:"Domain settings could not be loaded.");}
+    finally {setDomainBusy(false);}
+  }
+
+  async function createPageDomain(page:PageRecord) {
+    const hostname=(domainDrafts[page.id]||"").trim();
+    if(!hostname)return;
+    setDomainBusy(true);setError("");setNotice("");
+    try {
+      const response=await fetch("/api/pages/domains",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({organizationId,pageId:page.id,hostname})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Custom domain could not be connected.");
+      setDomainSettings(current=>{const previous=current[page.id]||{configured:true,cnameTarget:null,domain:null};return {...current,[page.id]:{...previous,configured:true,domain:data.domain||null}};});
+      setNotice("Domain request created. Add the DNS records shown below, then refresh its status.");
+    } catch(reason) {setError(reason instanceof Error?reason.message:"Custom domain could not be connected.");}
+    finally {setDomainBusy(false);}
+  }
+
+  async function refreshPageDomain(page:PageRecord) {
+    setDomainBusy(true);setError("");setNotice("");
+    try {
+      const response=await fetch("/api/pages/domains",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({organizationId,pageId:page.id})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Domain status could not be refreshed.");
+      setDomainSettings(current=>{const previous=current[page.id]||{configured:true,cnameTarget:null,domain:null};return {...current,[page.id]:{...previous,domain:data.domain||null}};});
+      setNotice(data.domain?.status==="active"?"Custom domain and certificate are active.":"Domain status refreshed. Complete any remaining DNS or certificate checks.");
+    } catch(reason) {setError(reason instanceof Error?reason.message:"Domain status could not be refreshed.");}
+    finally {setDomainBusy(false);}
+  }
+
+  async function removePageDomain(page:PageRecord) {
+    const domain=domainSettings[page.id]?.domain;
+    if(!domain||!confirm("Disconnect "+domain.hostname+" from this Page? Its Cloudflare custom hostname and certificate will be removed."))return;
+    setDomainBusy(true);setError("");setNotice("");
+    try {
+      const response=await fetch("/api/pages/domains",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({organizationId,pageId:page.id})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Custom domain could not be removed.");
+      setDomainSettings(current=>({...current,[page.id]:{...current[page.id],domain:null}}));
+      setDomainDrafts(current=>({...current,[page.id]:""}));
+      setNotice("Custom domain disconnected.");
+    } catch(reason) {setError(reason instanceof Error?reason.message:"Custom domain could not be removed.");}
+    finally {setDomainBusy(false);}
+  }
+
+  function renderDomainPanel(page:PageRecord) {
+    if(domainPanelPageId!==page.id)return null;
+    const settings=domainSettings[page.id];
+    const domain=settings?.domain;
+    return <div className="mt-4 rounded-xl border border-[#E2E8DF] bg-[#F8FAF7] p-4">
+      <div className="flex items-center justify-between gap-3"><p className="text-xs font-semibold text-[#17231D]">Custom domain</p><button type="button" onClick={()=>setDomainPanelPageId(null)} className="text-xs text-[#788478]">Close</button></div>
+      {!settings?<p className="mt-3 text-xs text-[#788478]">Loading domain settings…</p>:!settings.configured&&!domain?<p className="mt-3 rounded-lg border border-[#E8DCC2] bg-[#FFF9ED] p-3 text-xs leading-5 text-[#7B6230]">Custom-domain hosting is not configured on this CORE environment yet. The platform needs its Cloudflare for SaaS zone, fallback origin and Worker route before domains can be activated.</p>:!domain?<div className="mt-3 space-y-3">
+        {page.status!=="published"?<p className="text-xs leading-5 text-[#788478]">Publish this Page before connecting a custom domain.</p>:<><label className="block text-xs font-medium text-[#62635F]">Your domain name<input value={domainDrafts[page.id]||""} onChange={event=>setDomainDrafts(current=>({...current,[page.id]:event.target.value}))} placeholder="www.example.com" maxLength={253} className="mt-2 w-full rounded-lg border border-[#DCE4DA] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#52735A]"/></label><button type="button" disabled={domainBusy||!(domainDrafts[page.id]||"").trim()} onClick={()=>void createPageDomain(page)} className="rounded-lg bg-[#17231D] px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-50">{domainBusy?"Connecting…":"Connect domain"}</button><p className="text-[11px] leading-5 text-[#788478]">Use a hostname such as www.example.com. Set the CNAME to DNS-only (not proxied); CORE verifies the target and provisions HTTPS after ownership checks.</p></>}
+      </div>:<div className="mt-3 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold text-[#17231D]">{domain.hostname}</p><span className={"rounded-full px-2.5 py-1 text-[10px] font-semibold "+(domain.status==="active"?"bg-[#E8F4EA] text-[#315C3A]":domain.status==="failed"?"bg-[#FBECEA] text-[#A0443E]":"bg-[#F4F1E8] text-[#826A32]")}>{domain.status==="active"?"Active":domain.status==="failed"?"Needs attention":"Pending"}</span></div>
+        <div className="rounded-lg bg-white p-3"><p className="text-[10px] font-semibold uppercase tracking-[.12em] text-[#788478]">DNS routing record</p><p className="mt-2 break-all text-xs text-[#17231D]">CNAME · {domain.hostname}</p><p className="mt-1 break-all text-xs text-[#52735A]">{domain.cnameTarget}</p><p className="mt-2 text-[10px] leading-4 text-[#788478]">CORE currently verifies DNS-only CNAME records on subdomains such as www.example.com. Redirect the apex/root domain to that hostname at your DNS provider.</p></div>
+        <div className="rounded-lg bg-white p-3"><p className="text-[10px] font-semibold uppercase tracking-[.12em] text-[#788478]">Domain ownership verification</p>{domain.ownershipTxtRecord?<><p className="mt-2 break-all text-xs text-[#17231D]">TXT · {domain.ownershipTxtRecord.name}</p><p className="mt-1 break-all text-xs text-[#52735A]">{domain.ownershipTxtRecord.value}</p></>:<p className="mt-2 text-xs text-[#788478]">Cloudflare is preparing the verification record. Refresh shortly.</p>}</div>
+        <div className="rounded-lg bg-white p-3"><p className="text-[10px] font-semibold uppercase tracking-[.12em] text-[#788478]">HTTPS certificate verification</p>{domain.certificateTxtRecords.length?domain.certificateTxtRecords.map((record,index)=><div key={record.txt_name+"-"+index} className="mt-2"><p className="break-all text-xs text-[#17231D]">TXT · {record.txt_name}</p><p className="mt-1 break-all text-xs text-[#52735A]">{record.txt_value}</p></div>):<p className="mt-2 text-xs text-[#788478]">Certificate validation records are not available yet. Refresh shortly.</p>}<p className="mt-2 text-[10px] text-[#788478]">Cloudflare: {domain.cloudflareStatus} · Certificate: {domain.sslStatus} · DNS target: {domain.dnsStatus}</p></div>
+        <div className="flex flex-wrap gap-2"><button type="button" disabled={domainBusy} onClick={()=>void refreshPageDomain(page)} className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A] disabled:opacity-50">Refresh status</button><button type="button" disabled={domainBusy} onClick={()=>void removePageDomain(page)} className="rounded-lg border border-[#E6D5D2] px-3 py-2 text-xs font-semibold text-[#A0443E] disabled:opacity-50">Disconnect</button></div>
+        <p className="text-[10px] leading-4 text-[#788478]">Last checked: {domain.lastCheckedAt?new Date(domain.lastCheckedAt).toLocaleString():"Not checked yet"}</p>
+      </div>}
+    </div>;
+  }
+
   async function archivePage(page:PageRecord) {
     if(!confirm("Archive “"+page.name+"”? Its public page will become unavailable. Products, orders, clients and other CORE records will remain untouched."))return;
     setBusy(true);setError("");setNotice("");
@@ -227,7 +305,7 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
       </div>
       <p className="mt-2 text-[11px] text-[#788478]">3–30 characters. Lowercase letters, numbers and single hyphens. The username must be unique.</p>
       {shopSlug&&shopPage?.status==="published"&&<a href={"/"+shopPage.slug} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-sm font-semibold text-[#52735A] underline">Open your Store Page ↗</a>}
-      {shopError&&<p role="alert" className="mt-3 text-xs text-[#A0443E]">{shopError}</p>}
+      {shopError&&<p role="alert" className="mt-3 text-xs text-[#A0443E]">{shopError}</p>}\n      {shopPage&&<button type="button" disabled={domainBusy} onClick={()=>void loadDomainSettings(shopPage)} className="mt-4 rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#526C57] disabled:opacity-50">Custom domain settings</button>}\n      {shopPage&&renderDomainPanel(shopPage)}
     </section>}
 
     <section className="rounded-2xl border border-[#E2E1DC] bg-white p-5 sm:p-6">
@@ -250,9 +328,9 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
         return <article key={page.id} className="rounded-2xl border border-[#E2E1DC] bg-white p-5">
           <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[.16em] text-[#788478]">{PAGE_TYPE_LABELS[page.page_type]}</p><h4 className="mt-1 text-lg font-semibold">{page.name}</h4></div><span className="rounded-full bg-[#F4F1E8] px-3 py-1 text-[10px] font-semibold capitalize text-[#826A32]">{page.status}</span></div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2"><label className="text-[11px] font-medium text-[#62635F]">Page name<input disabled={!canManage||busy||page.status!=="draft"} value={draft.name} onChange={event=>setPageDrafts(current=>({...current,[page.id]:{...draft,name:event.target.value}}))} className="mt-1 w-full rounded-lg border border-[#DCE4DA] px-3 py-2.5 text-sm disabled:bg-[#F8FAF7]"/></label><label className="text-[11px] font-medium text-[#62635F]">CORE username<input disabled={!canManage||busy||page.status!=="draft"} value={draft.slug} onChange={event=>setPageDrafts(current=>({...current,[page.id]:{...draft,slug:normalizePageSlug(event.target.value)}}))} className="mt-1 w-full rounded-lg border border-[#DCE4DA] px-3 py-2.5 text-sm disabled:bg-[#F8FAF7]"/></label></div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-[#788478]">core.crt.rw/{page.slug}</span>{canManage&&<div className="flex flex-wrap gap-2">{page.status==="draft"&&<><button type="button" disabled={busy} onClick={()=>void savePage(page)} className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A] disabled:opacity-50">Save details</button><button type="button" disabled={busy} onClick={()=>setEditingPageId(page.id)} className="rounded-lg bg-[#17231D] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Edit content</button><button type="button" disabled={busy} onClick={()=>void setPagePublished(page,true)} className="rounded-lg bg-[#52735A] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Publish</button></>}{page.status==="published"&&<><a href={"/"+page.slug} target="_blank" rel="noreferrer" className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A]">View live</a><button type="button" disabled={busy} onClick={()=>void setPagePublished(page,false)} className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#826A32] disabled:opacity-50">Unpublish</button></>}<button type="button" disabled={busy} onClick={()=>void loadPublicationHistory(page)} className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#526C57] disabled:opacity-50">Versions</button><button type="button" disabled={busy} onClick={()=>void archivePage(page)} className="rounded-lg px-3 py-2 text-xs font-semibold text-[#A0443E] disabled:opacity-50">Archive</button></div>}</div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-[#788478]">core.crt.rw/{page.slug}</span>{canManage&&<div className="flex flex-wrap gap-2">{page.status==="draft"&&<><button type="button" disabled={busy} onClick={()=>void savePage(page)} className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A] disabled:opacity-50">Save details</button><button type="button" disabled={busy} onClick={()=>setEditingPageId(page.id)} className="rounded-lg bg-[#17231D] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Edit content</button><button type="button" disabled={busy} onClick={()=>void setPagePublished(page,true)} className="rounded-lg bg-[#52735A] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Publish</button></>}{page.status==="published"&&<><a href={"/"+page.slug} target="_blank" rel="noreferrer" className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A]">View live</a><button type="button" disabled={busy} onClick={()=>void setPagePublished(page,false)} className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#826A32] disabled:opacity-50">Unpublish</button></>}<button type="button" disabled={busy||domainBusy} onClick={()=>void loadDomainSettings(page)} className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#526C57] disabled:opacity-50">Domains</button><button type="button" disabled={busy} onClick={()=>void loadPublicationHistory(page)} className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#526C57] disabled:opacity-50">Versions</button><button type="button" disabled={busy} onClick={()=>void archivePage(page)} className="rounded-lg px-3 py-2 text-xs font-semibold text-[#A0443E] disabled:opacity-50">Archive</button></div>}</div>
           <p className="mt-3 border-t border-[#ECEEE8] pt-3 text-xs leading-5 text-[#788478]">{page.status==="published"?"Visitors see the saved publication snapshot. Unpublish before changing its content.":"Draft content is private. Publish when the Page is ready to share."}</p>{historyPageId===page.id&&<div className="mt-4 rounded-xl border border-[#E2E8DF] bg-[#F8FAF7] p-3"><div className="flex items-center justify-between"><p className="text-xs font-semibold text-[#17231D]">Published versions</p><button type="button" onClick={()=>setHistoryPageId(null)} className="text-xs text-[#788478]">Close</button></div>{(publicationHistory[page.id]||[]).length?<ul className="mt-3 space-y-2">{publicationHistory[page.id].map(item=><li key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2"><span className="text-xs text-[#62635F]">Version {item.page_version} · {new Date(item.published_at).toLocaleString()}{item.is_current?" · Live":""}</span><button type="button" disabled={busy||page.status==="archived"||page.status==="suspended"||Boolean(item.is_current)} onClick={()=>void restorePublication(page,item.id,item.page_version)} className="rounded-lg border border-[#DCE4DA] px-3 py-1.5 text-xs font-semibold text-[#315C3A] disabled:opacity-40">Restore</button></li>)}</ul>:<p className="mt-3 text-xs text-[#788478]">No published versions yet.</p>}</div>}
-        </article>;
+        {renderDomainPanel(page)}\n        </article>;
       })}</div>:<div className="rounded-2xl border border-dashed border-[#DADDD5] bg-white p-10 text-center"><h4 className="text-base font-semibold">No additional Pages yet</h4><p className="mt-2 text-sm text-[#73766F]">Create a Business, Personal, Portfolio, Booking, Landing or Organization Page above.</p></div>}
     </section>
 
