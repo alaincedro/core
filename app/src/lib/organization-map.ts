@@ -200,7 +200,6 @@ export const ORGANIZATION_WORKFLOW_CATALOG: readonly WorkflowDefinition[] = [
     id: "client-to-project",
     label: "Take a client from first contact to delivery",
     description: "Move from a customer record to an approved proposal, project delivery and a draft invoice.",
-    access: "available",
     steps: [
       { id: "client", label: "Create or update the client", capability: "crm.write", route: "Leads", precondition: "The customer's contact details and requirements are known." },
       { id: "proposal", label: "Prepare the proposal", capability: "proposals.write", route: "Proposals", precondition: "The client and proposed scope are selected." },
@@ -213,7 +212,6 @@ export const ORGANIZATION_WORKFLOW_CATALOG: readonly WorkflowDefinition[] = [
     id: "website-enquiry",
     label: "Turn a website enquiry into a proposal",
     description: "Review a connected website enquiry, bring it into the CRM and prepare a client proposal.",
-    access: "available",
     steps: [
       { id: "review", label: "Review incoming enquiries", capability: "website.connections.read", route: "Website Connect", precondition: "A website form is connected and has received an enquiry." },
       { id: "convert", label: "Convert the enquiry into a CRM lead", capability: "website.connections.manage", route: "Website Connect", precondition: "The enquiry is valid and ready to become a lead." },
@@ -224,7 +222,6 @@ export const ORGANIZATION_WORKFLOW_CATALOG: readonly WorkflowDefinition[] = [
     id: "publish-page",
     label: "Create and publish a public page",
     description: "Prepare page content, publish it and connect a custom domain.",
-    access: "available",
     steps: [
       { id: "edit", label: "Create or edit the page", capability: "pages.manage", route: "Pages", precondition: "The page content and owner review are ready." },
       { id: "publish", label: "Publish the page", capability: "pages.publish", route: "Pages", precondition: "The page has been reviewed and approved." },
@@ -235,7 +232,6 @@ export const ORGANIZATION_WORKFLOW_CATALOG: readonly WorkflowDefinition[] = [
     id: "run-store",
     label: "Set up a shop and fulfil orders",
     description: "Manage products, prepare the storefront and handle customer orders.",
-    access: "available",
     steps: [
       { id: "catalog", label: "Manage the product catalogue", capability: "commerce.catalog.write", route: "Commerce", precondition: "Product details, prices and availability are confirmed." },
       { id: "files", label: "Attach private product files", capability: "commerce.files.write", route: "Commerce", precondition: "Files are approved for the relevant product." },
@@ -248,7 +244,6 @@ export const ORGANIZATION_WORKFLOW_CATALOG: readonly WorkflowDefinition[] = [
     id: "configure-payments",
     label: "Configure payment connections",
     description: "Save provider credentials and verify the sandbox connection before activation.",
-    access: "available",
     steps: [
       { id: "credentials", label: "Save payment provider credentials", capability: "payments.connections.manage", route: "Commerce", precondition: "The organization has an approved provider account and credentials." },
       { id: "activate", label: "Activate sandbox payments", capability: "payments.activate", route: "Commerce", precondition: "Test credentials and webhook configuration have been verified." },
@@ -258,7 +253,6 @@ export const ORGANIZATION_WORKFLOW_CATALOG: readonly WorkflowDefinition[] = [
     id: "manage-team",
     label: "Manage people and organization access",
     description: "Review membership, invite colleagues and maintain the correct access level.",
-    access: "available",
     steps: [
       { id: "review", label: "Review organization members", capability: "members.read", route: "More", precondition: "You are an active organization member." },
       { id: "invite", label: "Invite a colleague", capability: "invitations.manage", route: "More", precondition: "The colleague's work email and intended role are known." },
