@@ -31,7 +31,7 @@ test("domain management requires auth, owner/admin role, strict payloads and rat
   assert.match(domainService, /consumeRateLimit/);
   assert.match(domainService, /Only workspace owners and admins can manage Page domains/);
   assert.match(api, /Page not found/);
-  assert.match(api, /Enter a valid custom domain/);
+  assert.match(api, /Enter a valid domain name/);
 });
 
 test("hostname validation rejects URL syntax, IPs, local names and CORE-owned domains", () => {
@@ -92,7 +92,7 @@ test("custom domain pages render at the hostname root and block other applicatio
 
 test("CORE-hosted Page URLs expose active custom-domain canonical URLs", () => {
   assert.match(publicApi, /d\.hostname AS custom_hostname/);
-  assert.match(publicApi, /d\.status='active' AND d\.ssl_status='active'/);
+  assert.match(publicApi, /d\.status='active' AND d\.ssl_status='active' AND d\.dns_status='verified'/);
   assert.match(publicApi, /canonicalUrl:/);
   assert.match(sitemap, /resolveCustomDomainPage/);
   assert.match(sitemap, /canonicalUrl/);
@@ -104,4 +104,5 @@ test("Pages workspace supports domain setup for Store and non-Store Pages", () =
   assert.match(workspace, /renderDomainPanel\(shopPage\)/);
   assert.match(workspace, /Refresh status/);
   assert.match(workspace, /Disconnect/);
+  assert.match(workspace, /domain\.dnsStatus/);
 });
