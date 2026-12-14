@@ -4309,7 +4309,7 @@ function Workspace() {
                 </div>
               </div>
             )}
-            {section === "Proposals" && (
+            {section === "Proposals" && canReadProposals && (
               <div className="grid gap-5 xl:grid-cols-2">
                 <div className={panelClass}>
                   <div className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">Document builder</div>
@@ -4476,7 +4476,7 @@ function Workspace() {
                 </div>
               </div>
             )}
-            {section === "Proposals" && (
+            {section === "Proposals" && canReadProposals && (
               <div className={panelClass}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
