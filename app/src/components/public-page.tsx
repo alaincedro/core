@@ -53,6 +53,17 @@ export function PublicPage({ slug }: { slug: string }) {
       }
       description.content = result.page.seoDescription;
     }
+    const setSocialMeta = (property:string,content:string) => {
+      let meta = document.querySelector<HTMLMetaElement>(`meta[property="${property}"]`);
+      if (!meta) {
+        meta = document.createElement("meta");
+        meta.setAttribute("property",property);
+        document.head.appendChild(meta);
+      }
+      meta.content = content;
+    };
+    setSocialMeta("og:title",result.page.seoTitle||result.page.name+" — CORE");
+    setSocialMeta("og:description",result.page.seoDescription);
   }, [result]);
 
   if (result?.kind === "store") return <PublicStorefront shop={slug} />;
