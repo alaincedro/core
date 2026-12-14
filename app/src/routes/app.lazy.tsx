@@ -3956,7 +3956,7 @@ function Workspace() {
                         </button>}
                       </div>
                     ) : (
-                      <div className="mt-6 space-y-3">
+                      <fieldset disabled={!canWriteDelivery} className="mt-6 space-y-3">
                         <label className="block text-xs text-[#62635F]">
                           Project
                           <select
@@ -3998,7 +3998,7 @@ function Workspace() {
                             Create a project before tracking time.
                           </p>
                         )}
-                      </div>
+                      </fieldset>
                     )}
                   </div>
                   <div className={panelClass}>
