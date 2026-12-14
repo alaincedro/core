@@ -3,7 +3,7 @@ import { currentUser, db, json, readJson, sameOrigin, sessionToken, sha256 } fro
 import { EFFECTIVE_PLAN_SQL } from "@/lib/plan-entitlements";
 import { getWorkspaceCapacityCheck, workspaceCapacityError } from "@/lib/organization-workspace-capacity.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
-import { hasFullOrganizationWorkspaceReadAccess, hasOrganizationCapability, ORGANIZATION_WORKSPACE_READ_CAPABILITIES } from "@/lib/organization-capabilities";
+import { hasFullOrganizationWorkspaceReadAccess, hasOrganizationCapability, ORGANIZATION_CAPABILITIES, ORGANIZATION_WORKSPACE_READ_CAPABILITIES } from "@/lib/organization-capabilities";
 import { projectOrganizationWorkspace } from "@/lib/organization-workspace-projection";
 import { normalizeWorkspaceFinancials, validNormalizedWorkspaceFinancials } from "@/lib/workspace-financial-normalization";
 
@@ -66,8 +66,11 @@ export const Route = createFileRoute("/api/workspace")({
                 readableCapabilities: ORGANIZATION_WORKSPACE_READ_CAPABILITIES.filter((capability) =>
                   hasOrganizationCapability(role, capability),
                 ),
+                capabilities: [...new Set(ORGANIZATION_CAPABILITIES.filter((capability) =>
+                  hasOrganizationCapability(role, capability),
+                ))],
               }
-            : { complete: true, readableCapabilities: [] };
+            : { complete: true, readableCapabilities: [], capabilities: [] };
           return json({ data, updatedAt: row.updated_at || null, version: row.version ?? null, access });
         } catch {
           return json({ error: "Workspace service unavailable." }, 503);
