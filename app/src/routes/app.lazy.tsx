@@ -1071,7 +1071,7 @@ function Workspace() {
   const projectCostWithBuffer = pricing.projectCostWithBuffer;
   const quote = pricing.suggestedQuote;
   const canReadDelivery = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Projects");
-  const canWriteDelivery = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("delivery.write");
+  const canWriteDelivery = allowedWorkspaceCapabilities?.includes("delivery.write") ?? !account;
   const canReadCrm = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Leads");
   const canWriteCrm = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("crm.write");
   const canManageOrders = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("orders.manage");
@@ -1535,7 +1535,6 @@ function Workspace() {
     setNotice("Timer started.");
   }
   function stopTimer() {
-    if (!activeTimer) return;
     setTimeEntries((entries) =>
       entries.map((entry) =>
         entry.id === activeTimer.id ? { ...entry, endedAt: new Date().toISOString() } : entry,
