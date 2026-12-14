@@ -1998,18 +1998,7 @@ function Workspace() {
     } catch (error) { setNotice(error instanceof Error ? error.message : "The product file could not be downloaded."); }
   }
   function updateFinanceProject(projectId: number, finance: { baseValue: number; paymentDue: string }): boolean {
-    const financialRecord = projectFinancials.find((item) => item.id === projectId);
-    if (!financialRecord) {
-      setNotice("The financial record is no longer available. Refresh the workspace and try again.");
-      return false;
-    }
-    const approvedFees = financeApprovedScopeFeeTotals.filter((item) => item.projectId === projectId).reduce((total, item) => total + item.feeTotal, 0);
-    const minimumBaseValue = Math.max(0, financialRecord.paid - approvedFees);
-    if (!Number.isFinite(finance.baseValue) || finance.baseValue < minimumBaseValue ||
-      (finance.paymentDue !== "" && !Number.isFinite(Date.parse(finance.paymentDue)))) {
-      setNotice("Project value must cover payments already recorded, and the due date must be valid.");
-      return false;
-    }
+    if (!projectFinancials.some((item) => item.id === projectId)) return false;
     setProjectFinancials((items) => items.map((item) => item.id === projectId
       ? { ...item, value: finance.baseValue, paymentDue: finance.paymentDue || undefined }
       : item));
@@ -2018,33 +2007,12 @@ function Workspace() {
   }
 
   function recordFinancePayment(projectId: number, payment: { amount: number; date: string; method: string; note: string }): boolean {
-    if (financePaymentLockRef.current) {
-      setNotice("A payment update is already being saved. Please wait.");
-      return false;
-    }
-    const financialRecord = projectFinancials.find((item) => item.id === projectId);
-    if (!financialRecord) {
-      setNotice("The financial record is no longer available. Refresh the workspace and try again.");
-      return false;
-    }
-    if (!Number.isFinite(payment.amount) || payment.amount <= 0 || payment.amount > getFinanceProjectOutstanding(projectId) ||
-      !payment.date || !Number.isFinite(Date.parse(payment.date)) || !payment.method.trim() || payment.note.length > 300) {
-      setNotice("Enter a valid payment amount, date, method and reference note.");
-      return false;
-    }
-    const record: PaymentRecord = {
-      id: Date.now(),
-      projectId,
-      amount: payment.amount,
-      date: payment.date,
-      method: payment.method,
-      note: payment.note.trim(),
-    };
+    if (financePaymentLockRef.current || !projectFinancials.some((item) => item.id === projectId)) return false;
     financePaymentLockRef.current = true;
     setProjectFinancials((items) => items.map((item) => item.id === projectId
       ? { ...item, paid: item.paid + payment.amount }
       : item));
-    setPaymentRecords((items) => [...items, record]);
+    setPaymentRecords((items) => [...items, { id: Date.now(), projectId, ...payment }]);
     setNotice(`${money(payment.amount, currency)} payment recorded for restricted project #${projectId}.`);
     return true;
   }
