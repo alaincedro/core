@@ -31,6 +31,7 @@ export type PageDomainDto = {
   status: "pending" | "active" | "failed" | "removed";
   cloudflareStatus: string;
   sslStatus: string;
+  dnsStatus: "pending" | "verified";
   cnameTarget: string;
   ownershipTxtRecord: { name: string; value: string } | null;
   certificateTxtRecords: CloudflareValidationRecord[];
@@ -157,6 +158,28 @@ export async function deleteCloudflareHostname(
   if (!response.ok || payload.success !== true) throw new Error("Cloudflare hostname removal failed.");
 }
 
+export async function verifyPageDomainDns(hostname: string, cnameTarget: string): Promise<boolean> {
+  try {
+    const url = new URL("https://cloudflare-dns.com/dns-query");
+    url.searchParams.set("name", hostname);
+    url.searchParams.set("type", "CNAME");
+    const response = await fetch(url, {
+      headers: { Accept: "application/dns-json" },
+      signal: AbortSignal.timeout(5_000),
+    });
+    if (!response.ok) return false;
+    const payload = await response.json() as {
+      Answer?: { type?: number; data?: string }[];
+    };
+    return Array.isArray(payload.Answer) && payload.Answer.some(answer =>
+      answer.type === 5 && typeof answer.data === "string" &&
+      answer.data.trim().toLowerCase().replace(/\\.$/, "") === cnameTarget.toLowerCase(),
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function getCloudflareHostnameState(state: CloudflareHostnameState) {
   const sslStatus = state.ssl?.status || "pending_validation";
   const cloudflareStatus = state.status || "pending";
@@ -182,10 +205,11 @@ export async function resolveCustomDomainPage(hostname: string): Promise<CustomD
   const host = hostname.toLowerCase().replace(/\.$/, "");
   if (!host || host === "core.crt.rw" || host === "localhost" || host === "127.0.0.1") return null;
   const row = await db().prepare(
-    "SELECT d.status AS domain_status,d.ssl_status,p.status AS page_status,p.page_type,p.name,p.slug,r.is_published,s.name AS snapshot_name,s.slug AS snapshot_slug,s.page_type AS snapshot_type,s.content_json,s.seo_title,s.seo_description FROM page_domains d JOIN pages p ON p.id=d.page_id AND p.organization_id=d.organization_id LEFT JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 LEFT JOIN page_publications s ON s.page_id=p.id AND s.organization_id=p.organization_id AND s.is_current=1 AND s.page_version=p.version WHERE d.hostname=? COLLATE NOCASE AND d.status<>'removed' LIMIT 1",
+    "SELECT d.status AS domain_status,d.ssl_status,d.dns_status,p.status AS page_status,p.page_type,p.name,p.slug,r.is_published,s.name AS snapshot_name,s.slug AS snapshot_slug,s.page_type AS snapshot_type,s.content_json,s.seo_title,s.seo_description FROM page_domains d JOIN pages p ON p.id=d.page_id AND p.organization_id=d.organization_id LEFT JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 LEFT JOIN page_publications s ON s.page_id=p.id AND s.organization_id=p.organization_id AND s.is_current=1 AND s.page_version=p.version WHERE d.hostname=? COLLATE NOCASE AND d.status<>'removed' LIMIT 1",
   ).bind(host).first<{
     domain_status: string;
     ssl_status: string;
+    dns_status: string;
     page_status: string;
     page_type: string;
     name: string;
@@ -201,7 +225,7 @@ export async function resolveCustomDomainPage(hostname: string): Promise<CustomD
   if (!row) return null;
   if (!getPagesCloudflareConfig()) return { kind: "unavailable" };
   if (row.domain_status === "failed") return { kind: "unavailable" };
-  if (row.domain_status !== "active" || row.ssl_status !== "active") return { kind: "pending" };
+  if (row.domain_status !== "active" || row.ssl_status !== "active" || row.dns_status !== "verified") return { kind: "pending" };
   if (row.page_status !== "published") return { kind: "unavailable" };
   const canonicalUrl = "https://" + host + "/";
   if (row.page_type === "store") {
