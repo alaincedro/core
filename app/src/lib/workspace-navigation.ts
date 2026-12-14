@@ -13,6 +13,7 @@ export const WORKSPACE_SECTIONS = [
   "Pages",
   "More",
   "Guides",
+  "Guided Setup",
   "Data Management",
   "Scope Control",
   "Expenses",
@@ -41,4 +42,48 @@ export function buildWorkspaceSectionUrl(currentHref: string, value: string): st
   }
 
   return `${url.pathname}${url.search}${url.hash}`;
+}
+
+
+const SECTION_READ_REQUIREMENTS: Partial<Record<WorkspaceSection, readonly string[]>> = {
+  Today: ["crm.read", "proposals.read", "delivery.read", "finance.read"],
+  Overview: ["crm.read", "proposals.read", "delivery.read", "finance.read"],
+  Leads: ["crm.read"],
+  Clients: ["crm.read"],
+  History: ["crm.read", "proposals.read", "delivery.read"],
+  Projects: ["delivery.read"],
+  Tasks: ["delivery.read"],
+  "Time & Profit": ["delivery.read", "finance.read"],
+  Pricing: ["finance.read"],
+  Expenses: ["finance.read"],
+  "Scope Control": ["delivery.read"],
+  Proposals: ["proposals.read"],
+  Commerce: ["commerce.catalog.read", "commerce.files.read", "orders.read", "shop.manage", "payments.connections.read"],
+  Pages: ["pages.read"],
+  "Website Connect": ["website.connections.read"],
+  More: ["members.read", "organization.read", "workspace.preferences.read"],
+  "Organization Map": ["organization.read"],
+  "Guided Setup": ["workspace.read"],
+};
+
+export function isWorkspaceSectionAvailable(
+  value: string,
+  capabilities: readonly string[],
+  fullWorkspaceAccess = false,
+): boolean {
+  const section = resolveWorkspaceSection(value);
+  if (section === "Guides") return true;
+  if (section === "Data Management") return fullWorkspaceAccess;
+  const requirements = SECTION_READ_REQUIREMENTS[section];
+  if (!requirements) return true;
+  return requirements.some((capability) => capabilities.includes(capability));
+}
+
+export function getAvailableWorkspaceSections(
+  capabilities: readonly string[],
+  fullWorkspaceAccess = false,
+): WorkspaceSection[] {
+  return WORKSPACE_SECTIONS.filter((section) =>
+    isWorkspaceSectionAvailable(section, capabilities, fullWorkspaceAccess),
+  );
 }
