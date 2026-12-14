@@ -410,8 +410,8 @@ Pages is ready to replace Websites in the product navigation only when:
 
 1. There is one canonical Pages/website content source of truth.
 2. Existing Storefront routes and public shop behavior are preserved through the shared Pages runtime.
-3. Website Connect, hosted enquiry forms, WordPress and external website integrations remain compatible. Custom-domain hosting is implemented and verified as a new capability before it is marked complete.
-4. Website Connect and external CMS integrations remain compatible.
+3. Website Connect, hosted enquiry forms, WordPress and external website integrations remain compatible.
+4. Custom-domain hosting is implemented and verified as a new capability before it is marked complete.
 5. Page ownership and organization isolation are enforced server-side.
 6. Business, Personal, Store, Portfolio, Booking, Landing and Organization presets use the shared engine.
 7. Store, enquiry and booking capabilities connect to canonical CORE workflows and represent their real readiness accurately.
@@ -424,13 +424,12 @@ Pages is ready to replace Websites in the product navigation only when:
 **CORE-PAGES-INV-001 — Existing website and Storefront capability inventory**
 
 Completed against the `main` branch on 14 December 2026. The detailed file/route/schema inventory and Keep/Adapt/Merge/Retire decisions are recorded in `docs/product/CORE_PAGES_IMPLEMENTATION_INVENTORY.md`. The inventory covers:
-- website and public-page UI routes
-- public renderer and route resolution
-- website/page tables and migrations
-- Website Connect APIs, submission tables and inbox
-- WordPress adapter/plugin files and API contract
-- custom-domain and publishing logic
-- tests and deployment bindings
+- public Storefront routes and shop-directory UI/API
+- Website Connect UI, hosted enquiry form and browser/server APIs
+- current commerce, shop-username and website-intake migrations/tables
+- WordPress adapter/plugin and shared submission contract
+- verified absence of a Pages editor/content schema, published website renderer and custom-domain hosting implementation
+- existing automated test coverage and deployment configuration
 
 Items are classified as **Keep**, **Adapt**, **Merge**, **Rename** or **Retire later** in the inventory document. Phase 1 can now be designed against the real baseline. Do not drop production tables or remove compatibility routes until the replacement is deployed, backfilled, verified and rollback-safe.
 
