@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 import { withSameOriginUser, db, getOrganizationMembership, requireOrganizationAccess, json, readJson, } from "@/lib/accounts.server";
 
 type MemberRow = { user_id: string; email: string; role: "owner" | "admin" | "member"; created_at: string };
@@ -40,13 +41,13 @@ export const Route = createFileRoute("/api/organizations/members")({
             if (!organizationId || !userId || !role) return json({ error: "Member and role are required." }, 400);
             const database = db();
             const actor = await getOrganizationMembership(organizationId, user.id);
-            if (!actor || !["owner", "admin"].includes(actor.role)) {
+            if (!actor || !hasOrganizationCapability(actor.role, "members.manage")) {
               return json({ error: "Only organization owners and admins can change member roles." }, 403);
             }
             const target = await getOrganizationMembership(organizationId, userId);
             if (!target) return json({ error: "Organization member not found." }, 404);
             if (target.role === "owner") return json({ error: "The organization owner role cannot be changed here." }, 403);
-            if (role === "admin" && actor.role !== "owner") {
+            if (role === "admin" && !hasOrganizationCapability(actor.role, "members.grant_admin")) {
               return json({ error: "Only the organization owner can grant admin access." }, 403);
             }
             if (actor.role === "admin" && target.role !== "member") {
