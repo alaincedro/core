@@ -78,7 +78,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
     !Array.isArray(paymentRecords) ||
     paymentRecords.length > 10_000 ||
     !Array.isArray(digitalProducts) ||
-    digitalProducts.length > 500 ||
+    digitalProducts.length > 500
   )
     return false;
   if (
@@ -91,7 +91,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
     !isUniqueIds(timeEntries) ||
     !isUniqueIds(scopeChanges) ||
     !isUniqueIds(paymentRecords) ||
-    !isUniqueIds(digitalProducts) ||
+    !isUniqueIds(digitalProducts)
   )
     return false;
 
