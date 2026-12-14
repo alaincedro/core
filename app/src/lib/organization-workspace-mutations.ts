@@ -1,4 +1,5 @@
 import type { OrganizationCapability } from "./organization-capabilities.ts";
+import { normalizeWorkspaceFinancials } from "./workspace-financial-normalization.ts";
 
 /**
  * Code-owned mapping from canonical workspace keys to the capability required
@@ -10,6 +11,9 @@ export const WORKSPACE_MUTATION_CAPABILITIES = {
   leads: "crm.write",
   savedProposals: "proposals.write",
   projects: "delivery.write",
+  projectFinancials: "finance.write",
+  scopeChangeFinancials: "finance.write",
+  timeEntryCosts: "finance.write",
   tasks: "delivery.write",
   scopeChanges: "delivery.write",
   expenses: "finance.write",
@@ -35,10 +39,19 @@ export function resolveWorkspaceMutationCapabilities(
   if (keys.length === 0) return null;
   const capabilities = new Set<OrganizationCapability>();
   for (const key of keys) {
-    if (!Object.prototype.hasOwnProperty.call(WORKSPACE_MUTATION_CAPABILITIES, key)) {
-      return null;
-    }
+    if (!Object.prototype.hasOwnProperty.call(WORKSPACE_MUTATION_CAPABILITIES, key)) return null;
     capabilities.add(WORKSPACE_MUTATION_CAPABILITIES[key as WorkspaceMutationKey]);
+  }
+  const hasFinancialFields = (key: string, fields: string[]) =>
+    Array.isArray((changes as Record<string, unknown>)[key]) &&
+    ((changes as Record<string, unknown>)[key] as unknown[]).some((item) =>
+      Boolean(item) && typeof item === "object" && !Array.isArray(item) &&
+      fields.some((field) => Object.prototype.hasOwnProperty.call(item, field)),
+    );
+  if (hasFinancialFields("projects", ["value", "paid", "paymentDue"]) ||
+      hasFinancialFields("scopeChanges", ["fee"]) ||
+      hasFinancialFields("timeEntries", ["hourlyCostRate"])) {
+    capabilities.add("finance.write");
   }
   return [...capabilities];
 }
@@ -50,12 +63,11 @@ export function mergeWorkspaceMutation(
   options: { canReadCrm?: boolean; canReadDelivery?: boolean } = {},
 ): Record<string, unknown> {
   const merged = { ...current, ...changes };
-  if (options.canReadCrm !== false) return merged;
 
   // The read projection redacts CRM references from projects and proposals.
   // When those visible domains are edited, restore the hidden relationship
   // fields from the canonical snapshot rather than persisting placeholders.
-  if (Array.isArray(changes.projects)) {
+  if (options.canReadCrm === false && Array.isArray(changes.projects)) {
     const existingProjects = new Map(
       (Array.isArray(current.projects) ? current.projects : [])
         .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item))
@@ -86,25 +98,30 @@ export function mergeWorkspaceMutation(
       if (!item || typeof item !== "object" || Array.isArray(item)) return item;
       const proposal = { ...(item as Record<string, unknown>) };
       const existing = existingProposals.get(proposal.id);
+      const existing = existingProposals.get(proposal.id);
       if (existing) {
-        if (Object.prototype.hasOwnProperty.call(existing, "clientId")) proposal.clientId = existing.clientId;
-        else delete proposal.clientId;
-        if (Object.prototype.hasOwnProperty.call(existing, "leadId")) proposal.leadId = existing.leadId;
-        else delete proposal.leadId;
+        if (options.canReadCrm === false) {
+          if (Object.prototype.hasOwnProperty.call(existing, "clientId")) proposal.clientId = existing.clientId;
+          else delete proposal.clientId;
+          if (Object.prototype.hasOwnProperty.call(existing, "leadId")) proposal.leadId = existing.leadId;
+          else delete proposal.leadId;
+        }
         if (options.canReadDelivery === false) {
           if (Object.prototype.hasOwnProperty.call(existing, "projectId")) proposal.projectId = existing.projectId;
           else delete proposal.projectId;
         }
       } else {
-        delete proposal.clientId;
-        proposal.leadId = null;
+        if (options.canReadCrm === false) {
+          delete proposal.clientId;
+          proposal.leadId = null;
+        }
         if (options.canReadDelivery === false) delete proposal.projectId;
       }
       return proposal;
     });
   }
 
-  if (changes.proposal && typeof changes.proposal === "object" && !Array.isArray(changes.proposal)) {
+  if (options.canReadCrm === false && changes.proposal && typeof changes.proposal === "object" && !Array.isArray(changes.proposal)) {
     const previousDraft = current.proposal;
     const nextDraft = { ...(changes.proposal as Record<string, unknown>) };
     if (previousDraft && typeof previousDraft === "object" && !Array.isArray(previousDraft) &&
@@ -116,7 +133,7 @@ export function mergeWorkspaceMutation(
     merged.proposal = nextDraft;
   }
 
-  return merged;
+  return normalizeWorkspaceFinancials(merged);
 }
 
 /** Return only canonical keys whose values differ from the last confirmed snapshot. */
@@ -140,6 +157,9 @@ const WORKSPACE_MUTATION_READ_CAPABILITIES = {
   leads: "crm.read",
   savedProposals: "proposals.read",
   projects: "delivery.read",
+  projectFinancials: "finance.read",
+  scopeChangeFinancials: "finance.read",
+  timeEntryCosts: "finance.read",
   tasks: "delivery.read",
   scopeChanges: "delivery.read",
   expenses: "finance.read",
@@ -159,9 +179,19 @@ export function resolveWorkspaceMutationReadCapabilities(
   if (!resolveWorkspaceMutationCapabilities(changes) || !changes || typeof changes !== "object" || Array.isArray(changes)) {
     return null;
   }
-  return [...new Set(
-    Object.keys(changes).map((key) =>
-      WORKSPACE_MUTATION_READ_CAPABILITIES[key as WorkspaceMutationKey],
-    ),
-  )];
+  const capabilities = new Set<OrganizationCapability>(
+    Object.keys(changes).map((key) => WORKSPACE_MUTATION_READ_CAPABILITIES[key as WorkspaceMutationKey]),
+  );
+  const hasFinancialFields = (key: string, fields: string[]) =>
+    Array.isArray((changes as Record<string, unknown>)[key]) &&
+    ((changes as Record<string, unknown>)[key] as unknown[]).some((item) =>
+      Boolean(item) && typeof item === "object" && !Array.isArray(item) &&
+      fields.some((field) => Object.prototype.hasOwnProperty.call(item, field)),
+    );
+  if (hasFinancialFields("projects", ["value", "paid", "paymentDue"]) ||
+      hasFinancialFields("scopeChanges", ["fee"]) ||
+      hasFinancialFields("timeEntries", ["hourlyCostRate"])) {
+    capabilities.add("finance.read");
+  }
+  return [...capabilities];
 }
