@@ -74,7 +74,7 @@ test("signed-in workspaces never hydrate a private local snapshot before server 
 test("an open organization workspace periodically revalidates access and hides stale data when permissions change", () => {
   const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
   assert.match(app, /workspaceAccessSignatureRef = useRef<string \| null>\(null\)/);
-  assert.match(app, /setInterval\(\(\) => \{ void revalidate\(\); \}, 30_000\)/);
+  assert.match(app, /setInterval\(revalidate, 30_000\)/);
   assert.match(app, /addEventListener\("focus", revalidate\)/);
   assert.match(app, /addEventListener\("visibilitychange", revalidate\)/);
   assert.match(app, /response.status === 401 \|\| response.status === 403/);
