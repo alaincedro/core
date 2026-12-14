@@ -1036,7 +1036,7 @@ function Workspace() {
     Commerce: "Manage products, orders, payment records and fulfilment.",
     Pages: "Create and manage your public business pages, shop and website integrations.",
     More: "Manage the tools and settings that support your workspace.",
-    "Organization Map": "See your organization and access."
+    "Organization Map": "See your organization and access.",
     "Guided Setup": "Answer a few questions, review CORE recommendations and track your onboarding progress.",
     Guides: "Set up your workspace and learn how to use every part of CORE.",
   };
