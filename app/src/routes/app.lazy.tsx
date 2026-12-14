@@ -229,6 +229,7 @@ function Workspace() {
   const [inviteEmailSent, setInviteEmailSent] = useState(false);
   const [cloudReady, setCloudReady] = useState(false);
   const workspaceAccessRef = useRef<boolean | null>(null);
+  const workspaceReadCapabilitiesRef = useRef<string[]>([]);
   const [cloudResolved, setCloudResolved] = useState(false);
   const [cloudConflict, setCloudConflict] = useState(false);
   const [backupExported, setBackupExported] = useState(false);
@@ -336,6 +337,7 @@ function Workspace() {
     setRateInputs({ monthlyPay: "", expenses: "", hours: "", projectHours: "", contingency: "", targetMargin: "" });
     setProposal((current) => ({ ...current, client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", clientId: "", lineItems: [] }));
     workspaceAccessRef.current = null;
+    workspaceReadCapabilitiesRef.current = [];
     setCloudConflict(false);
     workspaceBaselineRef.current = null;
     cloudVersionRef.current = null;
@@ -358,6 +360,9 @@ function Workspace() {
       if (!response.ok || !validWorkspaceReadProjection(latest.data)) throw new Error("The updated workspace could not be refreshed.");
       if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
       workspaceAccessRef.current = latest.access?.complete === true;
+      workspaceReadCapabilitiesRef.current = Array.isArray(latest.access?.readableCapabilities)
+        ? latest.access.readableCapabilities.filter((item: unknown): item is string => typeof item === "string")
+        : [];
       workspaceBaselineRef.current = latest.data as Record<string, unknown>;
       cloudVersionRef.current = Number.isSafeInteger(latest.version) ? latest.version : cloudVersionRef.current;
       setCloudReady(true);
@@ -597,6 +602,7 @@ function Workspace() {
     try {
       setLocalDataValid(true);
       workspaceAccessRef.current = null;
+    workspaceReadCapabilitiesRef.current = [];
       setClients([]);
       setSelectedClientId(null);
       setLeads([]);
@@ -762,6 +768,9 @@ function Workspace() {
         const cloud = await cloudResponse.json();
         if (active) {
           workspaceAccessRef.current = cloud.access?.complete === true;
+          workspaceReadCapabilitiesRef.current = Array.isArray(cloud.access?.readableCapabilities)
+            ? cloud.access.readableCapabilities.filter((item: unknown): item is string => typeof item === "string")
+            : [];
         }
         if (cloud.updatedAt && cloud.data && typeof cloud.data === "object") {
           if (!validWorkspaceReadProjection(cloud.data)) {
@@ -1036,18 +1045,54 @@ function Workspace() {
   const hourlyFloor = pricing.loadedHourlyCost;
   const projectCostWithBuffer = pricing.projectCostWithBuffer;
   const quote = pricing.suggestedQuote;
+  const canReadDelivery = workspaceAccessRef.current === null || workspaceAccessRef.current === true || workspaceReadCapabilitiesRef.current.includes("delivery.read");
+  const canReadFinance = workspaceAccessRef.current === null || workspaceAccessRef.current === true || workspaceReadCapabilitiesRef.current.includes("finance.read");
+  const financeBaseline = workspaceBaselineRef.current || {};
+  const financeProjectRecords = Array.isArray(financeBaseline.projectFinancials)
+    ? financeBaseline.projectFinancials as Array<{ id: number; value: number; paid: number; paymentDue?: string }>
+    : [];
+  const financeScopeRecords = Array.isArray(financeBaseline.scopeChangeFinancials)
+    ? financeBaseline.scopeChangeFinancials as Array<{ id: number; projectId: number; fee: number }>
+    : [];
+  const financeApprovalStates = Array.isArray(financeBaseline.scopeChangeApprovalStates)
+    ? financeBaseline.scopeChangeApprovalStates as Array<{ id: number; approved: boolean }>
+    : [];
+  const financeTimeCostSummaries = Array.isArray(financeBaseline.timeEntryCostSummaries)
+    ? financeBaseline.timeEntryCostSummaries as Array<{ id: number; projectId: number; costAmount: number }>
+    : [];
+  const approvedScopeChangeIds = new Set(financeApprovalStates.filter((item) => item.approved).map((item) => item.id));
+  const financeOnlyProjectSummaries = financeProjectRecords.map((record) => {
+    const approvedFees = financeScopeRecords
+      .filter((item) => item.projectId === record.id && approvedScopeChangeIds.has(item.id))
+      .reduce((total, item) => total + item.fee, 0);
+    const value = record.value + approvedFees;
+    return {
+      id: record.id,
+      value,
+      paid: record.paid,
+      outstanding: Math.max(0, value - record.paid),
+      paymentDue: record.paymentDue || "",
+      labourCost: financeTimeCostSummaries
+        .filter((item) => item.projectId === record.id)
+        .reduce((total, item) => total + item.costAmount, 0),
+    };
+  });
   const getProjectValue = (project: Project) =>
-    project.value +
+    (Number.isFinite(project.value) ? project.value : 0) +
     scopeChanges
       .filter((change) => change.projectId === project.id && change.status === "Approved")
-      .reduce((total, change) => total + change.fee, 0);
+      .reduce((total, change) => total + (Number.isFinite(change.fee) ? change.fee : 0), 0);
   const getProjectHourBudget = (project: Project) =>
     (project.estimatedHours || 0) +
     scopeChanges
       .filter((change) => change.projectId === project.id && change.status === "Approved")
       .reduce((total, change) => total + change.hours, 0);
-  const totalValue = projects.reduce((s, p) => s + getProjectValue(p), 0);
-  const collected = projects.reduce((s, p) => s + p.paid, 0);
+  const totalValue = canReadDelivery
+    ? projects.reduce((s, p) => s + getProjectValue(p), 0)
+    : financeOnlyProjectSummaries.reduce((total, project) => total + project.value, 0);
+  const collected = canReadDelivery
+    ? projects.reduce((s, p) => s + (Number.isFinite(p.paid) ? p.paid : 0), 0)
+    : financeOnlyProjectSummaries.reduce((total, project) => total + project.paid, 0);
   const outstanding = totalValue - collected;
   const costTotal = expenses.reduce((s, e) => s + e.amount, 0);
   const activeProjects = projects.filter((p) => p.status !== "Completed").length;
@@ -1592,6 +1637,9 @@ function Workspace() {
         timeEntries,
         scopeChanges,
         paymentRecords,
+        projectFinancials: Array.isArray(workspaceBaselineRef.current?.projectFinancials) ? workspaceBaselineRef.current.projectFinancials : [],
+        scopeChangeFinancials: Array.isArray(workspaceBaselineRef.current?.scopeChangeFinancials) ? workspaceBaselineRef.current.scopeChangeFinancials : [],
+        timeEntryCosts: Array.isArray(workspaceBaselineRef.current?.timeEntryCosts) ? workspaceBaselineRef.current.timeEntryCosts : [],
         digitalProducts,
         notificationReadIds,
         mutedNotificationCategories,
@@ -4092,11 +4140,9 @@ function Workspace() {
                         }
                       >
                         <option value="">Choose project</option>
-                        {projects.map((project) => (
-                          <option key={project.id} value={project.id}>
-                            {project.name}
-                          </option>
-                        ))}
+                        {canReadDelivery
+                          ? projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)
+                          : financeOnlyProjectSummaries.map((project) => <option key={project.id} value={project.id}>Restricted project #{project.id}</option>)}
                       </select>
                     </label>
                     <label className="block fos-type-label text-[#62635F]">Change title
@@ -4542,7 +4588,7 @@ function Workspace() {
               </div>
             )}
             {section === "Expenses" && (
-              <>
+              canReadFinance ? <>
                 <div className="grid gap-3 sm:grid-cols-3">
                   {[
                     ["Project value", money(totalValue, currency)],
@@ -4555,6 +4601,24 @@ function Workspace() {
                     </div>
                   ))}
                 </div>
+                {!canReadDelivery && <section className={panelClass}>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div><h2 className="text-lg font-semibold">Project financial overview</h2><p className="mt-1 text-xs text-[#62635F]">Delivery details are restricted. Projects are shown using safe reference IDs only.</p></div>
+                    <span className="text-xs text-[#62635F]">{financeOnlyProjectSummaries.length} financial records</span>
+                  </div>
+                  {financeOnlyProjectSummaries.length ? <div className="mt-4 space-y-3">
+                    {financeOnlyProjectSummaries.map((project) => <article key={project.id} className="rounded-xl border border-[#E7E8E3] p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-sm font-semibold">Restricted project #{project.id}</h3><p className="mt-1 text-[11px] text-[#62635F]">{project.paymentDue ? "Payment due " + project.paymentDue : "No payment due date recorded"}</p></div><span className="text-sm font-semibold">{money(project.outstanding, currency)} outstanding</span></div>
+                      <div className="mt-3 grid gap-2 text-xs sm:grid-cols-4">
+                        <div><span className="text-[#62635F]">Project value</span><p className="mt-1 font-semibold">{money(project.value, currency)}</p></div>
+                        <div><span className="text-[#62635F]">Collected</span><p className="mt-1 font-semibold">{money(project.paid, currency)}</p></div>
+                        <div><span className="text-[#62635F]">Labour cost</span><p className="mt-1 font-semibold">{money(project.labourCost, currency)}</p></div>
+                        <div><span className="text-[#62635F]">Outstanding</span><p className="mt-1 font-semibold">{money(project.outstanding, currency)}</p></div>
+                      </div>
+                    </article>)}
+                  </div> : <p className="mt-4 rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">No project financial records are available.</p>}
+                  {paymentRecords.length > 0 && <div className="mt-5 border-t border-[#E2E1DC] pt-4"><h3 className="text-sm font-semibold">Recorded payments</h3><div className="mt-3 space-y-2">{paymentRecords.map((payment) => <div key={payment.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#F8F8F6] p-3"><div><p className="text-xs font-semibold">Restricted project #{payment.projectId}</p><p className="mt-1 text-[11px] text-[#62635F]">{payment.date} · {payment.method}{payment.note ? " · " + payment.note : ""}</p></div><span className="text-sm font-semibold">{money(payment.amount, currency)}</span></div>)}</div></div>}
+                </section>}
                 <div className="mt-5 grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                   <div className={panelClass}>
                     <h2 className="text-xl font-semibold">Record a cost</h2>
@@ -4624,7 +4688,7 @@ function Workspace() {
                               <div className="text-sm">{e.label}</div>
                               <div className="mt-1 text-xs text-[#62635F]">
                                 {projects.find((project) => project.id === e.projectId)?.name ||
-                                  "Business overhead"}
+                                  (e.projectId ? "Restricted project #" + e.projectId : "Business overhead")}
                               </div>
                             </div>
                             <div className="flex items-center gap-4">
@@ -4653,7 +4717,7 @@ function Workspace() {
                     </p>
                   </div>
                 </div>
-              </>
+              </> : <div className={panelClass}><h2 className="text-lg font-semibold">Finance access is restricted</h2><p className="mt-2 text-sm text-[#62635F]">Ask an organization owner or administrator to review your Finance access.</p></div>
             )}
             <div className="mt-8 flex flex-col gap-4 border-t border-[#E2E1DC] pt-5">
               <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#62635F]">
