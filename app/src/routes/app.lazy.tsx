@@ -701,6 +701,7 @@ function Workspace() {
       try {
         if (!account || !active) return;
         workspaceBaselineRef.current = null;
+        setCloudReady(false);
         // Authentication was already verified by checkAccess(). Reuse that
         // session state and load the status + authorized workspace concurrently
         // instead of performing a second /api/auth/me round trip on every refresh.
