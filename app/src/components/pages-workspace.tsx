@@ -167,7 +167,7 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
       const response=await fetch("/api/pages/domains",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({organizationId,pageId:page.id,hostname})});
       const data=await response.json();
       if(!response.ok)throw new Error(data.error||"Custom domain could not be connected.");
-      setDomainSettings(current=>({...current,[page.id]:{...current[page.id],configured:true,domain:data.domain}}));
+      setDomainSettings(current=>{const previous=current[page.id]||{configured:true,cnameTarget:null,domain:null};return {...current,[page.id]:{...previous,configured:true,domain:data.domain||null}};});
       setNotice("Domain request created. Add the DNS records shown below, then refresh its status.");
     } catch(reason) {setError(reason instanceof Error?reason.message:"Custom domain could not be connected.");}
     finally {setDomainBusy(false);}
@@ -179,7 +179,7 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
       const response=await fetch("/api/pages/domains",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({organizationId,pageId:page.id})});
       const data=await response.json();
       if(!response.ok)throw new Error(data.error||"Domain status could not be refreshed.");
-      setDomainSettings(current=>({...current,[page.id]:{...current[page.id],domain:data.domain}}));
+      setDomainSettings(current=>{const previous=current[page.id]||{configured:true,cnameTarget:null,domain:null};return {...current,[page.id]:{...previous,domain:data.domain||null}};});
       setNotice(data.domain?.status==="active"?"Custom domain and certificate are active.":"Domain status refreshed. Complete any remaining DNS or certificate checks.");
     } catch(reason) {setError(reason instanceof Error?reason.message:"Domain status could not be refreshed.");}
     finally {setDomainBusy(false);}
