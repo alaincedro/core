@@ -154,3 +154,11 @@ The named Apple, Google and Meta roles are internal AI-assisted perspectives bas
 - PR #235 — custom-domain mutation authorization — merged; automated validation passed. Production release status remains subject to the separate deployment endpoint verification.
 - PR #236 — Store Page, private Commerce files, payment connection and proposal-link mutation-time role checks — pending automated validation.
 - Continue route-by-route authorization parity and race-condition review. Preserve the current owner/admin/member policy and keep granular My Access disabled until all shared-snapshot writers are migrated and the legacy full-snapshot route is safely retired or restricted.
+
+
+## Production email delivery release gate — 14 December 2026
+
+- The latest production readiness snapshot reports `databaseConfigured=true` and `databaseAvailable=true`, but `emailDeliveryConfigured=false` and `emailLinksEnabled=false`. Consequently, public account registration and password-reset links are correctly disabled by the readiness contract.
+- `MAIL_FROM` is already set in the production Wrangler configuration. The missing Worker secret is `RESEND_API_KEY`.
+- PR #238 (pending): require `RESEND_API_KEY` as a GitHub Actions repository secret before production migrations/deployment, then synchronize it to the production Worker without logging its value.
+- Do not weaken or remove the production readiness contract to make deployment appear successful. If the repository secret is absent, the workflow must stop before migrations and report the exact configuration requirement.
