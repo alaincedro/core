@@ -1,3 +1,9 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { validWorkspaceData, validWorkspaceReadProjection } from "../src/lib/workspace-validation.ts";
+import { normalizeWorkspaceFinancials, validNormalizedWorkspaceFinancials } from "../src/lib/workspace-financial-normalization.ts";
+import { CURRENCIES } from "../src/lib/currencies.ts";
+
 test("workspace read projections reject malformed optional Finance collections", () => {
   const valid = { clients: [], projects: [], expenses: [], projectFinancials: [], scopeChangeFinancials: [], timeEntryCosts: [], scopeChangeApprovalStates: [], timeEntryCostSummaries: [] };
   assert.equal(validWorkspaceReadProjection(valid), true);
@@ -5,12 +11,6 @@ test("workspace read projections reject malformed optional Finance collections",
   assert.equal(validWorkspaceReadProjection({ ...valid, scopeChangeApprovalStates: null }), false);
   assert.equal(validWorkspaceReadProjection({ ...valid, timeEntryCostSummaries: "invalid" }), false);
 });
-
-import assert from "node:assert/strict";
-import { test } from "node:test";
-import { validWorkspaceData, validWorkspaceReadProjection } from "../src/lib/workspace-validation.ts";
-import { normalizeWorkspaceFinancials, validNormalizedWorkspaceFinancials } from "../src/lib/workspace-financial-normalization.ts";
-import { CURRENCIES } from "../src/lib/currencies.ts";
 
 const validWorkspace = () => ({
   clients: [{ id: 1, name: "Client", email: "client@example.com", company: "Studio" }],
