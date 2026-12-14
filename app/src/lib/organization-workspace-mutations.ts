@@ -71,7 +71,7 @@ export function resolveWorkspaceMutationCapabilities(
       .filter((item) => item && typeof item === "object" && !Array.isArray(item))
       .map((item) => (item as Record<string, unknown>).id));
     const removed = recordsForMutation(current.scopeChanges).filter((item) => !nextIds.has(item.id));
-    const financialIds = new Set(recordsForMutation(current.scopeChangeFinancials).map((item) => item.scopeChangeId));
+    const financialIds = new Set(recordsForMutation(current.scopeChangeFinancials).map((item) => item.id));
     if (removed.some((item) => financialIds.has(item.id) || Object.prototype.hasOwnProperty.call(item, "fee"))) capabilities.add("finance.write");
   }
   if (current && Array.isArray((changes as Record<string, unknown>).timeEntries)) {
@@ -79,7 +79,7 @@ export function resolveWorkspaceMutationCapabilities(
       .filter((item) => item && typeof item === "object" && !Array.isArray(item))
       .map((item) => (item as Record<string, unknown>).id));
     const removed = recordsForMutation(current.timeEntries).filter((item) => !nextIds.has(item.id));
-    const financialIds = new Set(recordsForMutation(current.timeEntryCosts).map((item) => item.timeEntryId));
+    const financialIds = new Set(recordsForMutation(current.timeEntryCosts).map((item) => item.id));
     if (removed.some((item) => financialIds.has(item.id) || Object.prototype.hasOwnProperty.call(item, "hourlyCostRate"))) capabilities.add("finance.write");
   }
   return [...capabilities];
