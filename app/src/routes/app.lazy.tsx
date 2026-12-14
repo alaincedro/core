@@ -171,6 +171,8 @@ function Workspace() {
   const [projectFinancials, setProjectFinancials] = useState<Array<{ id: number; value: number; paid: number; paymentDue?: string }>>([]);
   const [scopeChangeFinancials, setScopeChangeFinancials] = useState<Array<{ id: number; projectId: number; fee: number }>>([]);
   const [timeEntryCosts, setTimeEntryCosts] = useState<Array<{ id: number; projectId: number; hourlyCostRate: number }>>([]);
+  const financePaymentLockRef = useRef(false);
+  useEffect(() => { financePaymentLockRef.current = false; }, [projectFinancials, paymentRecords]);
   const [digitalProducts, setDigitalProducts] = useState<DigitalProduct[]>([]);
   const [commerceOrders, setCommerceOrders] = useState<CommerceOrder[]>([]);
   const [websiteForms, setWebsiteForms] = useState<WebsiteForm[]>([]);
@@ -2015,6 +2017,10 @@ function Workspace() {
   }
 
   function recordFinancePayment(projectId: number, payment: { amount: number; date: string; method: string; note: string }): boolean {
+    if (financePaymentLockRef.current) {
+      setNotice("A payment update is already being saved. Please wait.");
+      return false;
+    }
     const project = financeOnlyProjectSummaries.find((item) => item.id === projectId);
     const financialRecord = projectFinancials.find((item) => item.id === projectId);
     if (!project || !financialRecord) {
@@ -2034,6 +2040,7 @@ function Workspace() {
       method: payment.method,
       note: payment.note.trim(),
     };
+    financePaymentLockRef.current = true;
     setProjectFinancials((items) => items.map((item) => item.id === projectId
       ? { ...item, paid: item.paid + payment.amount }
       : item));
