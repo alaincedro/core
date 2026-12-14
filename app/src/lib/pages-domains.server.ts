@@ -2,6 +2,7 @@ import { consumeRateLimit, db, getOrganizationMembership, json, readJson } from 
 import { bindings } from "@/lib/bindings.server";
 import { parsePageContent, type PageContent } from "@/lib/pages-content";
 import { normalizeCustomHostname } from "@/lib/pages-domains";
+import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 export { normalizeCustomHostname } from "@/lib/pages-domains";
 
 const CLOUDFLARE_API = "https://api.cloudflare.com/client/v4";
@@ -95,7 +96,7 @@ export async function authorizePageDomainRequest(
     return { response: json({ error: "Choose a valid Page domain." }, 400) };
   }
   const membership = await getOrganizationMembership(organizationId, user.id);
-  if (!membership || !["owner", "admin"].includes(membership.role)) {
+  if (!hasOrganizationCapability(membership?.role, "domains.manage")) {
     return { response: json({ error: "Only workspace owners and admins can manage Page domains." }, 403) };
   }
   return { organizationId, pageId, values };
