@@ -180,17 +180,6 @@ function Workspace() {
   const [shopBusy, setShopBusy] = useState(false);
   const [shopError, setShopError] = useState("");
   const [shopLoaded, setShopLoaded] = useState(false);
-  useEffect(() => {
-    if (section !== "Commerce" || !activeOrganizationId) return;
-    let active = true;
-    setShopLoaded(false);
-    fetch("/api/storefront/shop?organizationId=" + encodeURIComponent(activeOrganizationId), { cache: "no-store" })
-      .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Shop settings could not be loaded."); if (active) setShopSlug(data.storefront?.slug || ""); })
-      .catch(reason => { if (active) setShopError(reason instanceof Error ? reason.message : "Shop settings could not be loaded."); })
-      .finally(() => { if (active) setShopLoaded(true); });
-    return () => { active = false; };
-  }, [section, activeOrganizationId]);
-
   const [notificationReadIds, setNotificationReadIds] = useState<string[]>([]);
   const [mutedNotificationCategories, setMutedNotificationCategories] = useState<string[]>([]);
   const [notificationCenterOpen, setNotificationCenterOpen] = useState(false);
@@ -290,6 +279,16 @@ function Workspace() {
   });
   const [notice, setNotice] = useState("Loading your workspace…");
   const activeOrganization = organizations.find((organization) => organization.id === activeOrganizationId) ?? null;
+  useEffect(() => {
+    if (section !== "Commerce" || !activeOrganizationId) return;
+    let active = true;
+    setShopLoaded(false);
+    fetch("/api/storefront/shop?organizationId=" + encodeURIComponent(activeOrganizationId), { cache: "no-store" })
+      .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Shop settings could not be loaded."); if (active) setShopSlug(data.storefront?.slug || ""); })
+      .catch(reason => { if (active) setShopError(reason instanceof Error ? reason.message : "Shop settings could not be loaded."); })
+      .finally(() => { if (active) setShopLoaded(true); });
+    return () => { active = false; };
+  }, [section, activeOrganizationId]);
   const dataManagerCollections = [
     { key: "clients", label: "Clients", description: "Customer records", items: clients as unknown as ManagedRecord[] },
     { key: "leads", label: "Leads", description: "Sales opportunities", items: leads as unknown as ManagedRecord[] },
