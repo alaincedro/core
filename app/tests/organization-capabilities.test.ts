@@ -272,7 +272,7 @@ test("workspace UI clears stale organization data and distinguishes partial expo
   const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
   assert.ok(app.includes("function clearWorkspaceView()"));
   assert.ok(app.includes("clearWorkspaceView();"));
-  assert.ok(app.includes("Cached data on this device is not displayed."));
+  assert.ok(app.includes("cached data is hidden"));
   assert.ok(app.includes("validWorkspaceReadProjection(cloud.data)"));
   assert.ok(app.includes('scope: workspaceAccess.complete ? "full-workspace" : "accessible-view"'));
   assert.ok(app.includes("parsed?.complete === false || parsed?.scope === \"accessible-view\""));
