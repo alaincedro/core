@@ -4845,9 +4845,6 @@ function Workspace() {
                         setProjectFinancials([]);
                         setScopeChangeFinancials([]);
                         setTimeEntryCosts([]);
-    setProjectFinancials([]);
-    setScopeChangeFinancials([]);
-    setTimeEntryCosts([]);
                         setDigitalProducts([]);
                         setProductInput({ name: "", description: "", category: "", kind: "Download", price: "" });
                         setEditingProductId(null);
