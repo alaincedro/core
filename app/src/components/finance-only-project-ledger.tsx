@@ -22,6 +22,11 @@ type Props = {
   onRecordPayment?: (projectId: number, payment: { amount: number; date: string; method: string; note: string }) => boolean;
 };
 
+function localDateValue() {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
 function formatMoney(value: number, currency: Currency) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -73,7 +78,7 @@ export function FinanceOnlyProjectLedger({
             <div><span className="text-[#62635F]">Outstanding</span><p className="mt-1 font-semibold">{formatMoney(project.outstanding, currency)}</p></div>
           </div>
           {onRecordPayment && project.outstanding > 0 && (() => {
-            const draft = paymentDrafts[project.id] ?? { amount: "", date: new Date().toISOString().slice(0, 10), method: "Bank transfer", note: "" };
+            const draft = paymentDrafts[project.id] ?? { amount: "", date: localDateValue(), method: "Bank transfer", note: "" };
             return <form className="mt-4 grid gap-2 border-t border-[#E7E8E3] pt-4 sm:grid-cols-2" onSubmit={(event) => {
               event.preventDefault();
               const amount = Number(draft.amount);
