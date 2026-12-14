@@ -4744,7 +4744,7 @@ function Workspace() {
                                 className="text-xs text-[#62635F] hover:text-red-700"
                               >
                                 Remove
-                              </button>
+                              </button>}
                             </div>
                           </div>
                         ))
