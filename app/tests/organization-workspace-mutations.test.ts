@@ -202,6 +202,11 @@ test("accessible-view export retains normalized Finance collections and Delivery
   assert.ok(app.includes('canReadFinance && ` · ${money(entry.hourlyCostRate ?? hourlyFloor, currency)}/hr cost rate`'));
   assert.ok(app.includes('...(canReadFinance ? { hourlyCostRate: hourlyFloor } : {})'));
   assert.ok(app.includes("LazyFinanceOnlyProjectLedger"));
+  assert.ok(app.includes("...(canReadFinance ? { value: Number(newProject.value)"));
+  assert.ok(app.includes("...(canReadFinance ? { fee: Number(scopeChangeInput.fee) || 0 } : {})"));
+  assert.ok(app.includes("canReadFinance && p.paymentDue"));
+  assert.ok(app.includes("canReadFinance && <div className=\"text-xs text-[#62635F]\">Received"));
+  assert.ok(app.includes("entry.endedAt && canReadFinance"));
   assert.ok(app.includes('section === "Scope Control" && canReadDelivery'));
   assert.ok(app.includes('section === "Pricing" && canReadFinance'));
   assert.ok(app.includes('section === "Pricing" && !canReadFinance'));
