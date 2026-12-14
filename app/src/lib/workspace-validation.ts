@@ -386,7 +386,7 @@ export function validWorkspaceReadProjection(value: unknown): value is Record<st
     isRecord(item) && typeof item.id === "number" && Number.isSafeInteger(item.id) && typeof item.approved === "boolean"
   )) return false;
   if (Array.isArray(value.timeEntryCostSummaries) && !value.timeEntryCostSummaries.every((item) =>
-    isRecord(item) && typeof item.id === "number" && Number.isSafeInteger(item.id) && typeof item.projectId === "number" && Number.isSafeInteger(item.projectId) &&
+    isRecord(item) && typeof item.projectId === "number" && Number.isSafeInteger(item.projectId) &&
     typeof item.costAmount === "number" && Number.isFinite(item.costAmount) && item.costAmount >= 0
   )) return false;
   return true;
