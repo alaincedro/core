@@ -86,6 +86,8 @@ test("workspace sections follow domain read capabilities and full-access restore
   assert.equal(isWorkspaceSectionAvailable("Leads", financeOnly), false);
   assert.equal(isWorkspaceSectionAvailable("Organization Map", financeOnly), false);
   assert.equal(isWorkspaceSectionAvailable("Guides", financeOnly), true);
+  assert.equal(isWorkspaceSectionAvailable("Guided Setup", ["workspace.read"]), true);
+  assert.equal(isWorkspaceSectionAvailable("Guided Setup", financeOnly), false);
   assert.equal(isWorkspaceSectionAvailable("Data Management", financeOnly, false), false);
   assert.equal(isWorkspaceSectionAvailable("Data Management", financeOnly, true), true);
   assert.deepEqual(getAvailableWorkspaceSections(financeOnly).filter((section) => ["Projects", "Tasks", "Expenses", "Pricing", "Time & Profit"].includes(section)), ["Time & Profit", "Pricing", "Expenses"]);
