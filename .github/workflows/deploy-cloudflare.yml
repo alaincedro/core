@@ -91,8 +91,8 @@ jobs:
 
           [vars]
           APP_SLUG = "core"
-          # Sender for account emails (crt.rw is verified in Resend). RESEND_API_KEY is a
-          # Worker secret set in the Cloudflare dashboard; secrets survive deploys.
+          # Sender for account emails (crt.rw is verified in Resend). RESEND_API_KEY is
+          # synchronized from the GitHub Actions secret after each production deploy.
           MAIL_FROM = "Core <no-reply@crt.rw>"
           BLACK_OWNER_EMAIL = "alain@crt.rw"
           # The Free/Pro capacity matrix is implemented and enforced server-side.
@@ -109,6 +109,18 @@ jobs:
           pattern = "core.crt.rw"
           custom_domain = true
           EOF
+
+      - name: Require production email delivery secret
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$RESEND_API_KEY" ]; then
+            echo "::error::RESEND_API_KEY is required for production email verification, account registration and password reset. Add it as a GitHub Actions repository secret before deploying."
+            exit 1
+          fi
+          echo "Production email delivery secret is available."
 
       - name: Guard against destructive migrations
         working-directory: app
@@ -147,6 +159,18 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: bunx --bun wrangler@4 deploy --config wrangler.production.toml
+
+      - name: Synchronize email delivery secret
+        working-directory: app
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s' "$RESEND_API_KEY" | bunx --bun wrangler@4 secret put RESEND_API_KEY --config wrangler.production.toml
+          echo "Email delivery secret synchronized to the production Worker."
 
       - name: Synchronize signed release reporting secret
         working-directory: app
