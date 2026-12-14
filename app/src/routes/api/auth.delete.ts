@@ -13,13 +13,16 @@ export const Route = createFileRoute("/api/auth/delete")({
             if (body?.confirm !== "DELETE") return json({ error: "Confirmation required." }, 400);
 
             const database = db();
-            const [ownedOrganization, sharedPersonalWorkspace] = await Promise.all([
+            const [ownedOrganization, sharedPersonalWorkspace, pendingPaymentAttempt] = await Promise.all([
               database.prepare(
                 "SELECT id FROM organizations WHERE created_by=? AND is_personal=0 LIMIT 1",
               ).bind(user.id).first<{ id: string }>(),
               database.prepare(
                 "SELECT m.user_id FROM organization_memberships m JOIN organizations o ON o.id=m.organization_id WHERE o.created_by=? AND o.is_personal=1 AND m.user_id!=? LIMIT 1",
               ).bind(user.id, user.id).first<{ user_id: string }>(),
+              database.prepare(
+                "SELECT a.id FROM commerce_payment_attempts a JOIN organizations o ON o.id=a.organization_id WHERE o.created_by=? AND o.is_personal=1 AND a.status='pending' LIMIT 1",
+              ).bind(user.id).first<{ id: string }>(),
             ]);
 
             if (ownedOrganization) {
@@ -30,6 +33,11 @@ export const Route = createFileRoute("/api/auth/delete")({
             if (sharedPersonalWorkspace) {
               return json({
                 error: "Other people still belong to this personal workspace. Remove them or transfer the workspace before deleting the account.",
+              }, 409);
+            }
+            if (pendingPaymentAttempt) {
+              return json({
+                error: "Resolve or allow the pending customer payment to finish before deleting this account. This protects payment reconciliation.",
               }, 409);
             }
 
