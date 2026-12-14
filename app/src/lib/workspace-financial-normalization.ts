@@ -100,6 +100,9 @@ export function validNormalizedWorkspaceFinancials(data: Record<string, unknown>
   if (
     !Array.isArray(data.projects) || !Array.isArray(data.scopeChanges) || !Array.isArray(data.timeEntries) ||
     !Array.isArray(data.projectFinancials) || !Array.isArray(data.scopeChangeFinancials) || !Array.isArray(data.timeEntryCosts) ||
+    projectFinancials.length !== (data.projectFinancials as unknown[]).length ||
+    scopeChangeFinancials.length !== (data.scopeChangeFinancials as unknown[]).length ||
+    timeEntryCosts.length !== (data.timeEntryCosts as unknown[]).length ||
     projectFinancials.length > 500 || scopeChangeFinancials.length > 2_000 || timeEntryCosts.length > 10_000 ||
     !uniqueRecords(projectFinancials) || !uniqueRecords(scopeChangeFinancials) || !uniqueRecords(timeEntryCosts)
   ) return false;
