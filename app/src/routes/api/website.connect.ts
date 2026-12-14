@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { withSignedInUser, withSameOriginUser, consumeRateLimit, db, getOrganizationMembership, json, readJson, readOrganizationRequest, sha256 } from "@/lib/accounts.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
+import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 
 type FormRow = {
   id: string; public_id: string; organization_id: string; name: string;
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/api/website/connect")({
             if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !role) {
               return json({ error: "Choose a workspace you belong to." }, 403);
             }
-            const canManage = ["owner", "admin"].includes(role.role);
+            const canManage = hasOrganizationCapability(role.role, "website.connections.manage");
             const [forms, submissions] = await Promise.all([
               db().prepare("SELECT id,public_id,organization_id,name,website_domain,CASE WHEN ?=1 THEN verification_token ELSE '' END AS verification_token,verified_at,is_active,created_at FROM website_forms WHERE organization_id=? ORDER BY created_at DESC")
                 .bind(canManage ? 1 : 0, organizationId).all<FormRow>(),
@@ -60,7 +61,7 @@ export const Route = createFileRoute("/api/website/connect")({
               return json({ error: "Enter a connection name and a valid website domain." }, 400);
             }
             const role = await getOrganizationMembership(organizationId, user.id);
-            if (!role || !["owner", "admin"].includes(role.role)) return json({ error: "Only workspace owners and admins can connect websites." }, 403);
+            if (!hasOrganizationCapability(role?.role, "website.connections.manage")) return json({ error: "Only workspace owners and admins can connect websites." }, 403);
             const existing = await db().prepare("SELECT id FROM website_forms WHERE organization_id=? AND website_domain=?")
               .bind(organizationId, domain).first<{ id: string }>();
             if (existing) return json({ error: "This website is already connected to this workspace." }, 409);
@@ -81,7 +82,7 @@ export const Route = createFileRoute("/api/website/connect")({
             const formId = typeof body?.formId === "string" ? body.formId : "";
             const action = body?.action;
             const role = await getOrganizationMembership(organizationId, user.id);
-            if (!role || !["owner", "admin"].includes(role.role)) return json({ error: "Only workspace owners and admins can manage website connections." }, 403);
+            if (!hasOrganizationCapability(role?.role, "website.connections.manage")) return json({ error: "Only workspace owners and admins can manage website connections." }, 403);
             const form = await db().prepare("SELECT id,website_domain,verification_token,verified_at FROM website_forms WHERE id=? AND organization_id=?")
               .bind(formId, organizationId).first<{ id: string; website_domain: string; verification_token: string; verified_at: string | null }>();
             if (!form) return json({ error: "Website connection not found." }, 404);
@@ -225,7 +226,7 @@ export const Route = createFileRoute("/api/website/connect")({
               return json({ error: "Choose between 1 and 100 valid website connections." }, 400);
             }
             const role = await getOrganizationMembership(organizationId, user.id);
-            if (!role || !["owner", "admin"].includes(role.role)) return json({ error: "Only workspace owners and admins can delete website connections." }, 403);
+            if (!hasOrganizationCapability(role?.role, "website.connections.manage")) return json({ error: "Only workspace owners and admins can delete website connections." }, 403);
             const formIds = [...new Set(rawIds as string[])];
             const placeholders = formIds.map(() => "?").join(",");
             const existing = await db().prepare(
