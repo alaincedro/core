@@ -3525,7 +3525,7 @@ function Workspace() {
                       "Projects with time",
                       String(new Set(timeEntries.map((entry) => entry.projectId)).size),
                     ],
-                    ["Loaded hourly cost", money(hourlyFloor, currency)],
+                    ...(canReadFinance ? [["Loaded hourly cost", money(hourlyFloor, currency)]] : []),
                   ].map(([label, value]) => (
                     <div key={label} className={panelClass}>
                       <div className="text-xs text-[#62635F]">{label}</div>
@@ -3643,7 +3643,7 @@ function Workspace() {
                                   <div className="text-sm font-semibold">{project.name}</div>
                                   <div className="mt-1 text-xs text-[#62635F]">{project.client}</div>
                                 </div>
-                                <div className="text-right">
+                                {canReadFinance && <div className="text-right">
                                   <div
                                     className={`text-sm font-semibold ${metrics.contribution >= 0 ? "text-[#059669]" : "text-rose-700"}`}
                                   >
@@ -3652,7 +3652,7 @@ function Workspace() {
                                   <div className="mt-1 text-xs text-[#62635F]">
                                     Estimated contribution
                                   </div>
-                                </div>
+                                </div>}
                               </div>
                               <div className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
                                 <div>
@@ -3661,24 +3661,24 @@ function Workspace() {
                                     {formatDuration(metrics.seconds)}
                                   </div>
                                 </div>
-                                <div>
+                                {canReadFinance && <div>
                                   <div className="text-[#62635F]">Labour cost</div>
                                   <div className="mt-1 font-semibold">
                                     {money(metrics.labourCost, currency)}
                                   </div>
-                                </div>
-                                <div>
+                                </div>}
+                                {canReadFinance && <div>
                                   <div className="text-[#62635F]">Direct costs</div>
                                   <div className="mt-1 font-semibold">
                                     {money(metrics.directCosts, currency)}
                                   </div>
-                                </div>
-                                <div>
+                                </div>}
+                                {canReadFinance && <div>
                                   <div className="text-[#62635F]">Contribution margin</div>
                                   <div className="mt-1 font-semibold">
                                     {metrics.margin.toFixed(1)}%
                                   </div>
-                                </div>
+                                </div>}
                               </div>
                               {project.estimatedHours ? (
                                 <div className="mt-4">
@@ -3736,7 +3736,7 @@ function Workspace() {
                                 {projects.find((project) => project.id === entry.projectId)?.name ||
                                   "Project removed"}{" "}
                                 · {new Date(entry.startedAt).toLocaleString()}
-                                {` · ${money(entry.hourlyCostRate ?? hourlyFloor, currency)}/hr cost rate`}
+                                {canReadFinance && ` · ${money(entry.hourlyCostRate ?? hourlyFloor, currency)}/hr cost rate`}
                               </div>
                             </div>
                             <div className="flex items-center gap-3">
