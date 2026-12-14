@@ -3,14 +3,21 @@ import { publicSitemapEntries } from '@/components/marketing-navigation'
 import { db } from '@/lib/accounts.server'
 
 type PageSitemapRow = { slug:string; lastmod:string | null }
-const xmlEscape = (value:string) => value.replace(/[<>&'"]/g, character => ({
-  '<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;',
-}[character] || character))
+const xmlEscape = (value:string) => value.replace(/[<>&'"]/g, character => {
+  switch (character) {
+    case '<': return '&lt;';
+    case '>': return '&gt;';
+    case '&': return '&amp;';
+    case '"': return '&quot;';
+    case "'": return '&apos;';
+    default: return character;
+  }
+})
 
 export const Route = createFileRoute('/sitemap.xml')({
   server: {
     handlers: {
-      GET: async ({ request }) => {
+      GET: async () => {
         const origin = 'https://core.crt.rw'
         const today = new Date().toISOString().split('T')[0]
         let pageEntries:PageSitemapRow[] = []
