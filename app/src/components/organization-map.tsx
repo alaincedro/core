@@ -33,7 +33,7 @@ function Status({ state, label }: { state: AccessState; label: string }) {
   return <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${styles}`}>{label}</span>;
 }
 
-export function OrganizationMap({ organizationId, onNavigate }: { organizationId: string; onNavigate: (target: string) => void }) {
+export function OrganizationMap({ organizationId, onNavigate, onSwitchOrganization }: { organizationId: string; onNavigate: (target: string) => void; onSwitchOrganization: (organizationId: string) => void }) {
   const [lens, setLens] = useState<Lens>("Structure");
   const [payload, setPayload] = useState<OrganizationMapPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -106,7 +106,7 @@ export function OrganizationMap({ organizationId, onNavigate }: { organizationId
           <section className="rounded-2xl border border-[#E2E1DC] bg-white p-5">
             <h3 className="text-base font-semibold text-[#18211B]">Other organizations you belong to</h3>
             <p className="mt-1 text-xs leading-5 text-[#68736B]">These remain separate organizations. Belonging to both does not combine their records or permissions.</p>
-            {otherOrganizations.length ? <div className="mt-4 space-y-2">{otherOrganizations.map((item) => <div key={item.id} className="rounded-xl bg-[#F7F8F5] p-3"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold text-[#202720]">{item.name}</p><p className="mt-1 text-[11px] capitalize text-[#818981]">{item.type.replaceAll("-", " ")}{item.isPersonal ? " · Personal" : ""}</p></div><span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold capitalize text-[#59635B]">{item.role}</span></div></div>)}</div> : <p className="mt-4 rounded-xl bg-[#F7F8F5] p-3 text-xs text-[#68736B]">You do not currently belong to another organization.</p>}
+            {otherOrganizations.length ? <div className="mt-4 space-y-2">{otherOrganizations.map((item) => <div key={item.id} className="rounded-xl bg-[#F7F8F5] p-3"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold text-[#202720]">{item.name}</p><p className="mt-1 text-[11px] capitalize text-[#818981]">{item.type.replaceAll("-", " ")}{item.isPersonal ? " · Personal" : ""}</p></div><span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold capitalize text-[#59635B]">{item.role}</span></div><button type="button" onClick={() => onSwitchOrganization(item.id)} aria-label={`Switch to ${item.name} workspace`} className="mt-3 text-xs font-semibold text-[#287653]">Switch workspace <span aria-hidden="true">↗</span></button></div>)}</div> : <p className="mt-4 rounded-xl bg-[#F7F8F5] p-3 text-xs text-[#68736B]">You do not currently belong to another organization.</p>}
           </section>
         </div>
       )}
