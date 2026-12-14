@@ -437,3 +437,52 @@ test("Website Connect and Commerce redact CRM links without crm.read", () => {
   assert.ok(app.includes("item.email && !item.client_id && canReadCrm && canWriteCrm"));
   assert.ok(app.includes("if (update.linkCustomer && (!canManageOrders || !canReadCrm || !canWriteCrm))"));
 });
+
+
+test("remaining organization read endpoints enforce the intended staff capability or owner-scoped boundary", () => {
+  const domainHelper = readFileSync(new URL("../src/lib/pages-domains.server.ts", import.meta.url), "utf8");
+  const domainRoute = readFileSync(new URL("../src/routes/api/pages.domains.ts", import.meta.url), "utf8");
+  const shop = readFileSync(new URL("../src/routes/api/storefront.shop.ts", import.meta.url), "utf8");
+  const credentials = readFileSync(new URL("../src/routes/api/website.credentials.ts", import.meta.url), "utf8");
+  const organizations = readFileSync(new URL("../src/routes/api/organizations.ts", import.meta.url), "utf8");
+  const exportRoute = readFileSync(new URL("../src/routes/api/workspace.export.ts", import.meta.url), "utf8");
+
+  const domainGet = domainRoute.slice(domainRoute.indexOf("GET: async"), domainRoute.indexOf("POST: async"));
+  assert.ok(domainGet.includes("authorizePageDomainRequest("));
+  assert.ok(domainHelper.includes('"domains.manage"'));
+  assert.ok(domainGet.indexOf("authorizePageDomainRequest(") < domainGet.indexOf('"SELECT id FROM pages'));
+
+  const shopGet = shop.slice(shop.indexOf("GET: async"), shop.indexOf("PUT: async"));
+  assert.ok(shopGet.includes('hasOrganizationCapability(membership?.role, "shop.manage")'));
+  assert.ok(shopGet.indexOf('"shop.manage"') < shopGet.indexOf('"SELECT slug,updated_at,status,is_discoverable FROM pages'));
+
+  const credentialsGet = credentials.slice(credentials.indexOf("GET: async"), credentials.indexOf("POST: async"));
+  assert.ok(credentialsGet.includes('hasOrganizationCapability(role.role, "website.credentials.manage")'));
+  assert.ok(credentialsGet.indexOf('"website.credentials.manage"') < credentialsGet.indexOf('"SELECT id,name,token_prefix'));
+
+  const organizationsGet = organizations.slice(organizations.indexOf("GET: async"), organizations.indexOf("POST: async"));
+  assert.ok(organizationsGet.includes("WHERE m.user_id=?"));
+  assert.ok(organizationsGet.includes(".bind(user.id)"));
+  assert.equal(organizationsGet.includes("SELECT data_json FROM organization_workspaces"), false);
+
+  assert.ok(exportRoute.includes("SELECT data_json, updated_at FROM workspaces WHERE user_id=?"));
+  assert.equal(exportRoute.includes("organization_workspaces"), false);
+});
+
+test("public and integration read/write principals do not inherit employee organization grants", () => {
+  const storefront = readFileSync(new URL("../src/routes/api/storefront.ts", import.meta.url), "utf8");
+  const publicProposals = readFileSync(new URL("../src/routes/api/proposals.public.ts", import.meta.url), "utf8");
+  const apiSubmissions = readFileSync(new URL("../src/routes/api/website.v1.submissions.ts", import.meta.url), "utf8");
+
+  assert.ok(storefront.includes("page_type='store' AND p.status='published'"));
+  assert.ok(storefront.includes("s.status='published'"));
+  assert.equal(storefront.includes("getOrganizationMembership("), false);
+
+  assert.ok(publicProposals.includes("token_hash"));
+  assert.ok(publicProposals.includes("revoked_at"));
+  assert.equal(publicProposals.includes("getOrganizationMembership("), false);
+
+  assert.ok(apiSubmissions.includes("authorization.match(/^Bearer (core_live_"));
+  assert.ok(apiSubmissions.includes("k.revoked_at IS NULL"));
+  assert.equal(apiSubmissions.includes("getOrganizationMembership("), false);
+});
