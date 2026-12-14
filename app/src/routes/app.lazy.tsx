@@ -1998,6 +1998,34 @@ function Workspace() {
       setNotice("Private product file downloaded.");
     } catch (error) { setNotice(error instanceof Error ? error.message : "The product file could not be downloaded."); }
   }
+  function recordFinancePayment(projectId: number, payment: { amount: number; date: string; method: string; note: string }): boolean {
+    const project = financeOnlyProjectSummaries.find((item) => item.id === projectId);
+    const financialRecord = projectFinancials.find((item) => item.id === projectId);
+    if (!project || !financialRecord) {
+      setNotice("The financial record is no longer available. Refresh the workspace and try again.");
+      return false;
+    }
+    if (!Number.isFinite(payment.amount) || payment.amount <= 0 || payment.amount > project.outstanding ||
+      !payment.date || !Number.isFinite(Date.parse(payment.date)) || !payment.method.trim() || payment.note.length > 300) {
+      setNotice("Enter a valid payment amount, date, method and reference note.");
+      return false;
+    }
+    const record: PaymentRecord = {
+      id: Date.now(),
+      projectId,
+      amount: payment.amount,
+      date: payment.date,
+      method: payment.method,
+      note: payment.note.trim(),
+    };
+    setProjectFinancials((items) => items.map((item) => item.id === projectId
+      ? { ...item, paid: item.paid + payment.amount }
+      : item));
+    setPaymentRecords((items) => [...items, record]);
+    setNotice(`${money(payment.amount, currency)} payment recorded for restricted project #${projectId}.`);
+    return true;
+  }
+
   function recordPayment(project: Project) {
     const input = paymentInputs[project.id] || { amount: "", date: localDateKey(), method: "Bank transfer", note: "" };
     const amount = Number(input.amount);
@@ -3141,6 +3169,7 @@ function Workspace() {
                     projects={financeOnlyProjectSummaries}
                     paymentRecords={paymentRecords}
                     currency={currency}
+                    onRecordPayment={recordFinancePayment}
                     showSummary
                     onOpenExpenses={() => setSection("Expenses")}
                   />
@@ -4679,6 +4708,7 @@ function Workspace() {
                       projects={financeOnlyProjectSummaries}
                       paymentRecords={paymentRecords}
                       currency={currency}
+                      onRecordPayment={recordFinancePayment}
                     />
                   </Suspense>
                 </div>}
