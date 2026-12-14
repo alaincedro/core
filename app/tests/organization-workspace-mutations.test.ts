@@ -35,6 +35,7 @@ test("module capability compatibility preserves existing workspace member access
     "finance.write",
     "commerce.catalog.write",
     "workspace.preferences.write",
+    "workspace.restore",
   ] as const) {
     assert.equal(hasOrganizationCapability("owner", capability), true, capability);
     assert.equal(hasOrganizationCapability("admin", capability), true, capability);
