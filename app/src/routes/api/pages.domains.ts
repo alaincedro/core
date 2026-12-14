@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
   db,
+  getOrganizationMembership,
   json,
   withSameOriginUser,
   withSignedInUser,
@@ -17,6 +18,7 @@ import {
   verifyPageDomainDns,
   type PageDomainDto,
 } from "@/lib/pages-domains.server";
+import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 
 type DomainRow = {
   id: string;
@@ -85,7 +87,7 @@ async function getAuthorizedPageDomain(
   if (!domain) return { response: json({ error: "Page domain not found." }, 404) };
   const credentials = getPagesCloudflareCredentials();
   if (!credentials) return { response: json({ error: unavailableMessage }, 503) };
-  return { organizationId, pageId, domain, credentials };
+  return { organizationId, pageId, domain, credentials, membershipRole: context.membershipRole };
 }
 
 export const Route = createFileRoute("/api/pages/domains")({
@@ -122,7 +124,7 @@ export const Route = createFileRoute("/api/pages/domains")({
               request, user, "body", ["organizationId", "pageId", "hostname"], "pages-domain-create", 5, 4_000,
             );
             if ("response" in context) return context.response;
-            const { organizationId, pageId, values } = context;
+            const { organizationId, pageId, values, membershipRole } = context;
             const hostname = typeof values.hostname === "string" ? normalizeCustomHostname(values.hostname) : null;
             if (!hostname) return json({ error: "Enter a valid domain name, such as www.example.com." }, 400);
 
@@ -187,7 +189,7 @@ export const Route = createFileRoute("/api/pages/domains")({
               "Cloudflare domain management is not configured for this CORE environment.",
             );
             if ("response" in context) return context.response;
-            const { organizationId, pageId, domain, credentials } = context;
+            const { organizationId, pageId, domain, credentials, membershipRole } = context;
             let cloudflareState;
             try {
               cloudflareState = await refreshCloudflareHostname(credentials, domain.cloudflare_hostname_id);
