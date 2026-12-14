@@ -1246,7 +1246,7 @@ function Workspace() {
       date: change.createdAt.slice(0, 10),
       priority: 1,
     })),
-    ...projects.filter((project) => project.paymentDue && project.paymentDue < notificationToday && getProjectValue(project) > project.paid).map((project) => ({
+    ...projects.filter((project) => canReadFinance && project.paymentDue && project.paymentDue < notificationToday && getProjectValue(project) > project.paid).map((project) => ({
       id: "payment-overdue-" + project.id + "-" + project.paymentDue,
       category: "Finance",
       title: "Payment follow-up overdue",
@@ -1255,6 +1255,15 @@ function Workspace() {
       date: project.paymentDue || "",
       priority: 0,
     })),
+    ...(!canReadDelivery && canReadFinance ? projectFinancials.filter((project) => project.paymentDue && project.paymentDue < notificationToday && project.value > project.paid).map((project) => ({
+      id: "payment-overdue-" + project.id + "-" + project.paymentDue,
+      category: "Finance",
+      title: "Payment follow-up overdue",
+      detail: "Restricted project #" + project.id + " · " + money(Math.max(0, project.value - project.paid), currency) + " outstanding",
+      target: "Expenses",
+      date: project.paymentDue || "",
+      priority: 0,
+    })) : []),
     ...savedProposals.filter((proposal) => proposal.status === "Accepted" && proposal.acceptedAt).map((proposal) => ({
       id: "proposal-accepted-" + proposal.id + "-" + proposal.acceptedAt,
       category: "Proposals",
@@ -1283,7 +1292,7 @@ function Workspace() {
     ...projects.map((item) => ({ id: "project-" + item.id, title: item.name, detail: [item.client, item.status, item.due ? "Due " + item.due : ""].filter(Boolean).join(" · "), target: "Projects" as const })),
     ...savedProposals.map((item) => ({ id: "proposal-" + item.id, title: item.project, detail: [item.client, item.clientEmail, item.status].filter(Boolean).join(" · "), target: "Proposals" as const })),
     ...tasks.map((item) => ({ id: "task-" + item.id, title: item.title, detail: [projects.find((project) => project.id === item.projectId)?.name, item.done ? "Completed" : "Open", item.due ? "Due " + item.due : ""].filter(Boolean).join(" · "), target: "Tasks" as const })),
-    ...(canReadDelivery ? paymentRecords.map((item) => ({ id: "payment-" + item.id, title: "Payment · " + (projects.find((project) => project.id === item.projectId)?.name || "Project"), detail: [money(item.amount, currency), item.date, item.method, item.note].filter(Boolean).join(" · "), target: "Projects" as const })) : []),
+    ...(canReadFinance ? paymentRecords.map((item) => ({ id: "payment-" + item.id, title: "Payment · " + (canReadDelivery ? (projects.find((project) => project.id === item.projectId)?.name || "Project") : "Restricted project #" + item.projectId), detail: [money(item.amount, currency), item.date, item.method, item.note].filter(Boolean).join(" · "), target: (canReadDelivery ? "Projects" : "Expenses") as const })) : []),
     ...expenses.map((item) => ({ id: "expense-" + item.id, title: item.label, detail: [projects.find((project) => project.id === item.projectId)?.name || (item.projectId ? "Restricted project #" + item.projectId : "Business overhead"), money(item.amount, currency)].join(" · "), target: "Expenses" as const })),
     ...scopeChanges.map((item) => ({ id: "scope-" + item.id, title: item.title, detail: [projects.find((project) => project.id === item.projectId)?.name, item.status, ...(canReadFinance ? [money(item.fee, currency)] : [])].filter(Boolean).join(" · "), target: "Scope Control" as const })),
   ].filter((item) => (item.title + " " + item.detail).toLowerCase().includes(searchTerm)).slice(0, 20) : [];
