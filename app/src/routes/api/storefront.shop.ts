@@ -63,7 +63,13 @@ export const Route = createFileRoute("/api/storefront/shop")({
             );
             try {
               const results = await database.batch(statements);
-              if (!results[0]?.meta?.changes) return json({ error: "The shop page could not be saved. Refresh and try again." }, 409);
+              if (!results[0]?.meta?.changes) {
+                const currentRole = await getOrganizationMembership(organizationId, user.id);
+                if (!currentRole || currentRole.role !== membership.role || !hasOrganizationCapability(currentRole.role, "shop.manage")) {
+                  return json({ error: "Your organization access changed. Refresh and try again." }, 403);
+                }
+                return json({ error: "The shop page could not be saved. Refresh and try again." }, 409);
+              }
             } catch { return json({ error: "That shop address is already in use. Choose another username." }, 409); }
             return json({ storefront: { slug, url: "/" + slug, published: true, discoverable: true } });
           });
@@ -86,7 +92,8 @@ export const Route = createFileRoute("/api/storefront/shop")({
             if (!results[0]?.meta?.changes) {
               const currentRole = await getOrganizationMembership(organizationId, user.id);
               if (!currentRole || currentRole.role !== membership.role || !hasOrganizationCapability(currentRole.role, "shop.unpublish")) return json({ error: "Your organization access changed. Refresh and try again." }, 403);
-              return json({ error: "The Store Page changed before it could be unpublished. Refresh and try again." }, 409);
+              // A missing Store Page is an idempotent unpublish; all statements remain membership-guarded.
+
             }
             return json({ removed: true, unpublished: true });
           });
