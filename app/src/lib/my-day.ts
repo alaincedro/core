@@ -40,6 +40,13 @@ export type MyDayScopeChange = {
   status: string;
 };
 
+export type MyDayFinanceProject = {
+  id: number;
+  value: number;
+  paid: number;
+  paymentDue?: string;
+};
+
 export type MyDayAction = {
   key: string;
   eyebrow: string;
@@ -58,6 +65,7 @@ type BuildMyDayActionsInput = {
   tasks: MyDayTask[];
   leads?: MyDayLead[];
   projects: MyDayProject[];
+  financeOnlyProjects?: MyDayFinanceProject[];
   scopeChanges: MyDayScopeChange[];
   getProjectValue: (project: MyDayProject) => number;
   formatMoney: (amount: number) => string;
@@ -74,6 +82,7 @@ export function buildMyDayActions({
   tasks,
   leads = [],
   projects,
+  financeOnlyProjects = [],
   scopeChanges,
   getProjectValue,
   formatMoney,
@@ -183,6 +192,30 @@ export function buildMyDayActions({
       label: "Review balance",
       tone: "attention" as const,
     })),
+    ...financeOnlyProjects
+      .filter((project) => project.paymentDue && project.paymentDue < today && project.value > project.paid)
+      .sort((a, b) => (a.paymentDue || "").localeCompare(b.paymentDue || "") || a.id - b.id)
+      .map((project) => ({
+        key: `finance-payment-${project.id}`,
+        eyebrow: "PAYMENT FOLLOW-UP",
+        title: `${formatMoney(project.value - project.paid)} outstanding`,
+        detail: `Restricted project #${project.id} · Payment due ${project.paymentDue}`,
+        target: "Expenses",
+        label: "Review balance",
+        tone: "attention" as const,
+      })),
+    ...financeOnlyProjects
+      .filter((project) => project.value > project.paid && !(project.paymentDue && project.paymentDue < today))
+      .sort((a, b) => (b.value - b.paid) - (a.value - a.paid) || a.id - b.id)
+      .map((project) => ({
+        key: `finance-balance-${project.id}`,
+        eyebrow: "OPEN BALANCE",
+        title: `${formatMoney(project.value - project.paid)} to collect`,
+        detail: `Restricted project #${project.id}${project.paymentDue ? ` · Due ${project.paymentDue}` : " · No payment due date recorded"}`,
+        target: "Expenses",
+        label: "Review balance",
+        tone: "normal" as const,
+      })),
     ...upcomingProjects.map((project) => ({
       key: `deadline-${project.id}`,
       eyebrow: "UPCOMING DEADLINE",
