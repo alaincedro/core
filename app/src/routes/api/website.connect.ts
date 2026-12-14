@@ -162,8 +162,8 @@ export const Route = createFileRoute("/api/website/connect")({
               const nextData = { ...data, leads: [lead, ...leads] };
               if (!validWorkspaceData(nextData)) return json({ error: "The enquiry could not be safely added to this workspace. No changes were made." }, 422);
               const saved = await db().prepare(
-                "UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=?) RETURNING version",
-              ).bind(JSON.stringify(nextData), organizationId, workspace.version, organizationId, user.id)
+                "UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?) RETURNING version",
+              ).bind(JSON.stringify(nextData), organizationId, workspace.version, organizationId, user.id, role?.role ?? "")
                 .first<{ version: number }>();
               if (!saved) {
                 const latest = await db().prepare(
