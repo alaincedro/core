@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  ORGANIZATION_CAPABILITIES,
   ORGANIZATION_ROLE_CAPABILITIES,
   canManageOrganizationMember,
   hasOrganizationCapability,
@@ -10,10 +9,11 @@ import {
 } from "../src/lib/organization-capabilities.ts";
 
 test("all defined capabilities have an explicit owner policy", () => {
-  assert.deepEqual(ORGANIZATION_ROLE_CAPABILITIES.owner, ORGANIZATION_CAPABILITIES);
   for (const capability of ORGANIZATION_CAPABILITIES) {
-    assert.equal(hasOrganizationCapability("owner", capability), true, capability);
+    const expected = !capability.startsWith("network.");
+    assert.equal(hasOrganizationCapability("owner", capability), expected, capability);
   }
+  assert.equal(ORGANIZATION_ROLE_CAPABILITIES.owner.includes("workspace.write"), true);
 });
 
 test("member compatibility preserves existing shared workspace and ordinary collaboration behavior", () => {
@@ -72,6 +72,7 @@ test("unknown roles and capabilities fail closed", () => {
   assert.equal(isOrganizationCapability("workspace.admin"), false);
   assert.equal(hasOrganizationCapability("superuser", "workspace.read"), false);
   assert.equal(hasOrganizationCapability("member", "network.grants.manage"), false);
+  assert.equal(hasOrganizationCapability("owner", "network.grants.manage"), false);
 });
 
 test("member management preserves owner and admin hierarchy constraints", () => {
