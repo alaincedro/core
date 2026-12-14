@@ -268,3 +268,9 @@ The full field map and acceptance tests are in `docs/product/ORGANIZATION_ACCESS
 - A regression was found in the scope-change cleanup path: normalized Finance rows are keyed by `id`, but Delivery scope-change mutations filtered them using the nonexistent `scopeChangeId` property.
 - Correct the key and add a regression test covering editing an existing scope change, removing a deleted scope-change Finance row, creating a zero-value Finance row for a new change, and leaving the original snapshot unchanged.
 - This is a data-preservation correction. It does not grant new Finance permissions or enable custom access profiles.
+
+
+## Finance projection context — 14 December 2026
+
+- Finance-only readers must receive the organization currency even when they do not have general workspace-preference access. Currency is required to interpret project values, expenses and payment records; exposing this one non-sensitive display context does not grant access to notification or other preference data.
+- The server projection now treats currency as readable when either Finance or workspace-preference access is present. Regression tests cover Finance-only, preference-only and denied cases.
