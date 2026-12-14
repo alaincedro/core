@@ -76,7 +76,10 @@ export const Route = createFileRoute("/api/workspace/mutations")({
             return json({ error: "Existing workspace data could not be read. Contact support before saving." }, 500);
           }
 
-          const merged = mergeWorkspaceMutation(currentData, changes as WorkspaceMutationChanges, { canReadCrm: hasOrganizationCapability(membership.role, "crm.read") });
+          const merged = mergeWorkspaceMutation(currentData, changes as WorkspaceMutationChanges, {
+            canReadCrm: hasOrganizationCapability(membership.role, "crm.read"),
+            canReadDelivery: hasOrganizationCapability(membership.role, "delivery.read"),
+          });
           if (!validWorkspaceData(merged)) {
             return json({ error: "Workspace changes are invalid or break existing record relationships." }, 400);
           }
