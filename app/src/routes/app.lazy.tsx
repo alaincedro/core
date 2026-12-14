@@ -3707,6 +3707,7 @@ function Workspace() {
                             {getProjectValue(p) > p.paid && <button onClick={() => void copyPaymentFollowUp(p)} className="mt-4 text-xs font-semibold text-[#059669]">Copy payment follow-up message ↗</button>}
                             <p className="mt-2 text-xs leading-4 text-[#62635F]">Records payments you have already received. It does not collect money or verify bank transactions.</p>
                           </details>
+                          )}
                           <details className="mt-3 rounded-xl border border-[#E2E1DC] px-3 py-3">
                             <summary className="cursor-pointer text-xs font-semibold text-[#62635F]">Milestones · {(p.milestones || []).filter((milestone) => milestone.done).length}/{(p.milestones || []).length} complete</summary>
                             <div className="mt-3 space-y-2">
