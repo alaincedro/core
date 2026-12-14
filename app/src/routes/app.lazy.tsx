@@ -1076,6 +1076,8 @@ function Workspace() {
   const canReadHistory = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("History");
   const canReadFinance = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Expenses");
   const canWriteFinance = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("finance.write");
+  const canWriteWorkspacePreferences = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("workspace.preferences.write");
+  const canWriteProposals = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("proposals.write");
   const financeBaseline = workspaceBaselineRef.current || {};
   const financeProjectRecords = projectFinancials;
   const financeApprovedScopeFeeTotals = Array.isArray(financeBaseline.approvedScopeChangeFeeTotals)
@@ -1490,6 +1492,7 @@ function Workspace() {
   }
 
   function addExpense() {
+    if (!canWriteFinance) return;
     if (!expenseInput.label.trim() || !expenseInput.amount || Number(expenseInput.amount) <= 0) {
       setNotice("Enter an expense name and an amount greater than zero.");
       return;
@@ -3132,11 +3135,13 @@ function Workspace() {
                   <p className="mt-2 text-sm leading-6 text-[#62635F]">
                     Set your monthly income target, business costs and realistic billable hours.
                   </p>
+                  {!canWriteFinance && <p className="mt-3 rounded-lg bg-[#F8F8F6] p-3 text-xs text-[#62635F]">Your Finance access is read-only. You can review these estimates, but an owner or admin must grant Finance editing access before you can change the assumptions.</p>}
                   <div className="mt-6 grid gap-4 sm:grid-cols-2">
                     <label className="block">
                       <span className="mb-2 block text-xs text-[#62635F]">Currency</span>
                       <select
                         className={inputClass}
+                        disabled={!canWriteWorkspacePreferences}
                         value={currency}
                         onChange={(e) => {
                           const next = e.target.value as Currency;
@@ -3181,6 +3186,7 @@ function Workspace() {
                         <input
                           className={inputClass}
                           type="number"
+                          disabled={!canWriteFinance}
                           min="0"
                           max={key === "targetMargin" ? "90" : undefined}
                           value={
@@ -3215,7 +3221,7 @@ function Workspace() {
                       that the market will accept the price. Add project-specific costs separately
                       when preparing the proposal.
                     </p>
-                    <button
+                    {canWriteProposals && <button
                       onClick={() => {
                         setProposal((v) => ({ ...v, amount: quote.toFixed(2) }));
                         setSection("Proposals");
@@ -3226,7 +3232,7 @@ function Workspace() {
                       className="mt-6 w-full rounded-full bg-[#090A0C] px-5 py-3 text-sm font-bold text-[#FFFFFF] transition hover:bg-[#30415D]"
                     >
                       Use this quote in a proposal →
-                    </button>
+                    </button>}
                   </div>
                 </div>
               </div>
@@ -3870,7 +3876,7 @@ function Workspace() {
                                 className="text-xs text-[#62635F] hover:text-rose-700"
                               >
                                 Remove
-                              </button>
+                              </button>}
                             </div>
                           );
                         })
@@ -4659,6 +4665,7 @@ function Workspace() {
                     <p className="mt-2 text-xs text-[#62635F]">
                       Track recurring and one-off business expenses.
                     </p>
+                    {!canWriteFinance && <p className="mt-3 rounded-lg bg-[#F8F8F6] p-3 text-xs text-[#62635F]">You have read-only Finance access. Ask an organization owner or admin to review your Finance editing permissions.</p>}
                     <div className="mt-5 space-y-3">
                       <label className="block fos-type-label text-[#62635F]">Expense name
                         <input
@@ -4694,6 +4701,7 @@ function Workspace() {
                         />
                       </label>
                       <button
+                        disabled={!canWriteFinance}
                         onClick={addExpense}
                         className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold"
                       >
@@ -4727,7 +4735,7 @@ function Workspace() {
                               <span className="text-sm font-semibold">
                                 {money(e.amount, currency)}
                               </span>
-                              <button
+                              {canWriteFinance && <button
                                 onClick={() => setExpenses((v) => v.filter((x) => x.id !== e.id))}
                                 aria-label={`Remove expense ${e.label}`}
                                 className="text-xs text-[#62635F] hover:text-red-700"
