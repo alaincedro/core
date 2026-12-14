@@ -7,6 +7,7 @@ import {
   formatDuration,
 } from "@/lib/project-economics";
 import { validWorkspaceData } from "@/lib/workspace-validation";
+import { diffWorkspaceMutation } from "@/lib/organization-workspace-mutations";
 import { BrandLogo } from "@/components/brand-logo";
 import { WorkspaceMegaMenu } from "@/components/workspace-mega-menu";
 
@@ -234,6 +235,7 @@ function Workspace() {
   const [syncRetryNonce, setSyncRetryNonce] = useState(0);
   const [connectionRetryNonce, setConnectionRetryNonce] = useState(0);
   const cloudVersionRef = useRef<number | null>(null);
+  const workspaceBaselineRef = useRef<Record<string, unknown> | null>(null);
   const cloudSaveInFlightRef = useRef(false);
   const cloudSavePendingRef = useRef(false);
   const workspaceSessionRef = useRef(0);
@@ -313,6 +315,29 @@ function Workspace() {
   const quotationTotal = quotationTotals.total;
   const workspaceStorageKey = (organizationId = activeOrganizationId) =>
     `core-workspace-v2:${account?.id || ""}:${organizationId}`;
+
+  async function refreshWorkspaceBaseline() {
+    const organizationId = activeOrganizationId;
+    const session = workspaceSessionRef.current;
+    if (!organizationId) return;
+    setCloudReady(false);
+    try {
+      const response = await fetch("/api/workspace?organizationId=" + encodeURIComponent(organizationId), { cache: "no-store" });
+      const latest = await response.json();
+      if (!response.ok || !validWorkspaceData(latest.data)) throw new Error("The updated workspace could not be refreshed.");
+      if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
+      workspaceBaselineRef.current = latest.data as Record<string, unknown>;
+      cloudVersionRef.current = Number.isSafeInteger(latest.version) ? latest.version : cloudVersionRef.current;
+      setCloudReady(true);
+    } catch {
+      if (session === workspaceSessionRef.current) {
+        setCloudReady(false);
+        setBackupExported(false);
+        setCloudConflict(true);
+        setCloudStatus("A server-side workspace update was saved, but this device could not refresh its baseline. Your local changes are preserved; refresh and reconcile before continuing.");
+      }
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -675,6 +700,8 @@ function Workspace() {
     async function connectCloud() {
       try {
         if (!account || !active) return;
+        workspaceBaselineRef.current = null;
+        setCloudReady(false);
         // Authentication was already verified by checkAccess(). Reuse that
         // session state and load the status + authorized workspace concurrently
         // instead of performing a second /api/auth/me round trip on every refresh.
@@ -704,6 +731,7 @@ function Workspace() {
             return;
           }
           cloudVersionRef.current = Number.isSafeInteger(cloud.version) ? cloud.version : 1;
+          workspaceBaselineRef.current = cloud.data as Record<string, unknown>;
           // Cloud is the single source of truth for a signed-in organization.
           // Browser storage is a cache, not a second competing workspace.
           localStorage.removeItem(workspaceStorageKey(activeOrganizationId));
@@ -792,6 +820,7 @@ function Workspace() {
             throw new Error(uploaded.error || "Could not move this browser's workspace to your cloud account.");
           }
           cloudVersionRef.current = Number.isSafeInteger(uploaded.version) ? uploaded.version : 1;
+          workspaceBaselineRef.current = local as Record<string, unknown>;
         }
         canSync = true;
         if (active) {
@@ -829,29 +858,37 @@ function Workspace() {
       const saveSession = workspaceSessionRef.current;
       const saveOrganizationId = activeOrganizationId;
       try {
-        const response = await fetch("/api/workspace", {
-          method: "PUT",
+        const baseline = workspaceBaselineRef.current;
+        if (!baseline) throw new Error("Cloud sync is reconnecting. Your browser copy remains saved.");
+        const snapshot: Record<string, unknown> = {
+          clients,
+          leads,
+          savedProposals,
+          projects,
+          expenses,
+          tasks,
+          timeEntries,
+          scopeChanges,
+          paymentRecords,
+          digitalProducts,
+          notificationReadIds,
+          mutedNotificationCategories,
+          currency,
+          rateInputs,
+          proposal,
+        };
+        const changes = diffWorkspaceMutation(baseline, snapshot);
+        if (Object.keys(changes).length === 0) {
+          setSyncFailed(false);
+          return;
+        }
+        const response = await fetch("/api/workspace/mutations", {
+          method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             organizationId: saveOrganizationId,
             expectedVersion: cloudVersionRef.current,
-            data: {
-              clients,
-              leads,
-              savedProposals,
-              projects,
-              expenses,
-              tasks,
-              timeEntries,
-              scopeChanges,
-              paymentRecords,
-              digitalProducts,
-              notificationReadIds,
-              mutedNotificationCategories,
-              currency,
-              rateInputs,
-              proposal,
-            },
+            changes,
           }),
         });
         const saved = await response.json();
@@ -869,6 +906,7 @@ function Workspace() {
               ? "Cloud workspace limit reached. Export a backup before removing older records."
               : saved.error || "Cloud sync failed. Your browser copy is still saved.",
           );
+        workspaceBaselineRef.current = { ...baseline, ...changes };
         cloudVersionRef.current = Number.isSafeInteger(saved.version) ? saved.version : cloudVersionRef.current;
         setSyncFailed(false);
         setCloudStatus("Cloud workspace connected · All changes saved.");
@@ -1537,6 +1575,7 @@ function Workspace() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not save this device's copy.");
       cloudVersionRef.current = result.version;
+      workspaceBaselineRef.current = { clients, leads, savedProposals, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, digitalProducts, notificationReadIds, mutedNotificationCategories, currency, rateInputs, proposal };
       setCloudConflict(false);
       setCloudReady(true);
       setCloudStatus("Cloud workspace connected · This device's copy is now saved.");
@@ -1774,6 +1813,8 @@ function Workspace() {
       } : item));
       if (update.linkCustomer && payload.clientCreated && payload.client && typeof payload.client.id === "number") {
         setClients((items) => items.some((client) => client.id === payload.client.id) ? items : [...items, payload.client as Client]);
+        if (Number.isSafeInteger(payload.workspaceVersion)) cloudVersionRef.current = payload.workspaceVersion;
+        void refreshWorkspaceBaseline();
       }
       setNotice(update.linkCustomer ? (payload.clientCreated ? "Customer added to Clients and linked to this order." : "Order linked to the existing client record.") : "Order updated.");
     } catch (error) {
@@ -1875,6 +1916,7 @@ function Workspace() {
       if (payload.emailSent && payload.statusUpdated) {
         if (Number.isSafeInteger(payload.workspaceVersion)) cloudVersionRef.current = payload.workspaceVersion;
         setSavedProposals((items) => items.map((item) => item.id === record.id ? { ...item, status: "Sent", sentAt: payload.sentAt || new Date().toISOString() } : item));
+        void refreshWorkspaceBaseline();
         if (record.leadId) setLeads((items) => items.map((lead) => lead.id === record.leadId ? { ...lead, status: "Proposal" } : lead));
       }
       try {
@@ -2929,7 +2971,7 @@ function Workspace() {
                 <div className={panelClass}>
                   <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-semibold">Website Inbox</h3><p className="mt-1 text-sm text-[#62635F]">Original enquiries are preserved separately from leads and client profiles.</p></div><span className="text-xs text-[#62635F]">{websiteSubmissions.length} submissions · latest 200</span></div>
                   <div className="mt-4 divide-y divide-[#E7ECF3]">
-                    {websiteSubmissions.map((item) => <article key={item.id} className="py-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h4 className="font-semibold">{item.contact_name}</h4><p className="mt-1 text-xs text-[#62635F]">{[item.email, item.phone, item.company, item.form_name].filter(Boolean).join(" · ")}</p></div><span className="text-xs text-[#62635F]">{new Date(item.created_at.replace(" ", "T") + (item.created_at.includes("Z") ? "" : "Z")).toLocaleString()}</span></div><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#334155]">{item.message}</p>{item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer" className="mt-2 inline-block break-all text-xs text-[#059669] underline">Source page ↗</a>}<p className="mt-2 text-xs text-[#62635F]">Status: {item.status === "new" ? "New" : item.status}{item.client_id ? " · Linked to client #" + item.client_id : ""}{leads.some((lead) => lead.sourceSubmissionId === item.id) ? " · Added to Leads" : ""}</p>{!leads.some((lead) => lead.sourceSubmissionId === item.id) && <button disabled={websiteConnectBusy} onClick={async () => { setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: item.form_id, action: "createLead", submissionId: item.id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Enquiry could not be added to Leads."); setLeads((current) => current.some((lead) => lead.sourceSubmissionId === item.id) ? current : [{ id: payload.leadId, name: item.contact_name, email: item.email, company: item.company, phone: item.phone || undefined, sourceMessage: item.message || undefined, source: "Website", value: 0, nextFollowUp: "", nextAction: "Review enquiry and make first contact", createdAt: new Date().toISOString(), status: "New", sourceSubmissionId: item.id }, ...current]); if (Number.isSafeInteger(payload.workspaceVersion)) cloudVersionRef.current = payload.workspaceVersion; setNotice(payload.alreadyExists ? "This enquiry was already in Leads." : "Website enquiry added to your lead pipeline."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Enquiry could not be added to Leads."); } finally { setWebsiteConnectBusy(false); } }} className="mt-3 rounded-lg bg-[#059669] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Add to Leads</button>}{item.email && !item.client_id && <button disabled={websiteConnectBusy} onClick={async () => { setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: item.form_id, action: "linkClient", submissionId: item.id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Enquiry could not be linked."); setWebsiteSubmissions((current) => current.map((entry) => entry.id === item.id ? { ...entry, client_id: payload.clientId, status: "linked" } : entry)); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Enquiry could not be linked."); } finally { setWebsiteConnectBusy(false); } }} className="ml-2 mt-3 rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold disabled:opacity-50">Link to existing client</button>}</article>)}
+                    {websiteSubmissions.map((item) => <article key={item.id} className="py-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h4 className="font-semibold">{item.contact_name}</h4><p className="mt-1 text-xs text-[#62635F]">{[item.email, item.phone, item.company, item.form_name].filter(Boolean).join(" · ")}</p></div><span className="text-xs text-[#62635F]">{new Date(item.created_at.replace(" ", "T") + (item.created_at.includes("Z") ? "" : "Z")).toLocaleString()}</span></div><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#334155]">{item.message}</p>{item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer" className="mt-2 inline-block break-all text-xs text-[#059669] underline">Source page ↗</a>}<p className="mt-2 text-xs text-[#62635F]">Status: {item.status === "new" ? "New" : item.status}{item.client_id ? " · Linked to client #" + item.client_id : ""}{leads.some((lead) => lead.sourceSubmissionId === item.id) ? " · Added to Leads" : ""}</p>{!leads.some((lead) => lead.sourceSubmissionId === item.id) && <button disabled={websiteConnectBusy} onClick={async () => { setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: item.form_id, action: "createLead", submissionId: item.id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Enquiry could not be added to Leads."); setLeads((current) => current.some((lead) => lead.sourceSubmissionId === item.id) ? current : [{ id: payload.leadId, name: item.contact_name, email: item.email, company: item.company, phone: item.phone || undefined, sourceMessage: item.message || undefined, source: "Website", value: 0, nextFollowUp: "", nextAction: "Review enquiry and make first contact", createdAt: new Date().toISOString(), status: "New", sourceSubmissionId: item.id }, ...current]); if (Number.isSafeInteger(payload.workspaceVersion)) cloudVersionRef.current = payload.workspaceVersion; void refreshWorkspaceBaseline(); setNotice(payload.alreadyExists ? "This enquiry was already in Leads." : "Website enquiry added to your lead pipeline."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Enquiry could not be added to Leads."); } finally { setWebsiteConnectBusy(false); } }} className="mt-3 rounded-lg bg-[#059669] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Add to Leads</button>}{item.email && !item.client_id && <button disabled={websiteConnectBusy} onClick={async () => { setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: item.form_id, action: "linkClient", submissionId: item.id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Enquiry could not be linked."); setWebsiteSubmissions((current) => current.map((entry) => entry.id === item.id ? { ...entry, client_id: payload.clientId, status: "linked" } : entry)); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Enquiry could not be linked."); } finally { setWebsiteConnectBusy(false); } }} className="ml-2 mt-3 rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold disabled:opacity-50">Link to existing client</button>}</article>)}
                     {!websiteSubmissions.length && <p className="py-8 text-center text-sm text-[#62635F]">Website enquiries will appear here after a verified connection receives its first submission.</p>}
                   </div>
                 </div>

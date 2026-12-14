@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { hasOrganizationCapability } from "../src/lib/organization-capabilities.ts";
 import {
+  diffWorkspaceMutation,
   mergeWorkspaceMutation,
   resolveWorkspaceMutationCapabilities,
 } from "../src/lib/organization-workspace-mutations.ts";
@@ -71,4 +72,30 @@ test("workspace mutation endpoint enforces membership, capabilities, merged vali
   assert.match(route, /WHERE organization_id=\? AND version=\?/);
   assert.match(route, /AND role=\?\) RETURNING version,updated_at/);
   assert.match(route, /currentVersion: current\.version/);
+});
+
+test("workspace autosave diff includes only changed canonical keys", () => {
+  const baseline = {
+    clients: [{ id: 1, name: "Client" }],
+    leads: [{ id: 2, name: "Lead" }],
+    projects: [],
+    tasks: [],
+    currency: "USD",
+  };
+  const current = {
+    ...baseline,
+    leads: [{ id: 2, name: "Updated lead" }],
+    currency: "RWF",
+    unrelatedUiState: true,
+  };
+  assert.deepEqual(diffWorkspaceMutation(baseline, current), {
+    leads: [{ id: 2, name: "Updated lead" }],
+    currency: "RWF",
+  });
+});
+
+test("order-to-client workspace mutation is role-bound and returns the advanced workspace version", () => {
+  const route = readFileSync(new URL("../src/routes/api/storefront.orders.ts", import.meta.url), "utf8");
+  assert.match(route, /AND EXISTS \(SELECT 1 FROM organization_memberships WHERE organization_id=\? AND user_id=\? AND role=\?\)/);
+  assert.match(route, /workspaceVersion: workspace\.version \+ 1/);
 });

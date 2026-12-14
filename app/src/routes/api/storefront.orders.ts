@@ -133,8 +133,8 @@ export const Route = createFileRoute("/api/storefront/orders")({
               if (clientCreated && nextDataJson) {
                 const results = await database.batch([
                   database.prepare(
-                    "UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=? AND data_json=?",
-                  ).bind(nextDataJson, organizationId, workspace.version, workspace.data_json),
+                    "UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=? AND data_json=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
+                  ).bind(nextDataJson, organizationId, workspace.version, workspace.data_json, organizationId, user.id, membership.role),
                   database.prepare(
                     "UPDATE commerce_orders SET client_id=?,updated_at=datetime('now') WHERE id=? AND organization_id=? AND client_id IS NULL AND EXISTS (SELECT 1 FROM organization_workspaces WHERE organization_id=? AND version=? AND data_json=?)",
                   ).bind(client.id, orderId, organizationId, organizationId, workspace.version + 1, nextDataJson),
@@ -154,7 +154,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
                   return json({ updated: true, clientId: latest.client_id, clientCreated: false });
                 }
               }
-              return json({ updated: true, clientId: client.id, clientCreated, ...(clientCreated ? { client } : {}) });
+              return json({ updated: true, clientId: client.id, clientCreated, ...(clientCreated ? { client, workspaceVersion: workspace.version + 1 } : {}) });
             }
             if (paymentReference.length > 160 || (paymentStatus === "confirmed" && paymentReference.length < 2)) return json({ error: "Add a short payment reference before confirming payment." }, 400);
             const membership = await db().prepare(

@@ -50,3 +50,17 @@ export function mergeWorkspaceMutation(
 ): Record<string, unknown> {
   return { ...current, ...changes };
 }
+
+/** Return only canonical keys whose values differ from the last confirmed snapshot. */
+export function diffWorkspaceMutation(
+  baseline: Record<string, unknown>,
+  current: Record<string, unknown>,
+): WorkspaceMutationChanges {
+  const changes: WorkspaceMutationChanges = {};
+  for (const key of Object.keys(WORKSPACE_MUTATION_CAPABILITIES) as WorkspaceMutationKey[]) {
+    if (JSON.stringify(baseline[key]) !== JSON.stringify(current[key])) {
+      changes[key] = current[key];
+    }
+  }
+  return changes;
+}
