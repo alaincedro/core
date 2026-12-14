@@ -17,6 +17,7 @@ export const WORKSPACE_SECTIONS = [
   "Scope Control",
   "Expenses",
   "Website Connect",
+  "Organization Map",
 ] as const;
 
 export type WorkspaceSection = (typeof WORKSPACE_SECTIONS)[number];
