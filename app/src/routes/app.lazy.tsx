@@ -228,7 +228,7 @@ function Workspace() {
   const [inviteLink, setInviteLink] = useState("");
   const [inviteEmailSent, setInviteEmailSent] = useState(false);
   const [cloudReady, setCloudReady] = useState(false);
-  const [workspaceAccess, setWorkspaceAccess] = useState<boolean | null>(null);
+  const workspaceAccessRef = useRef<boolean | null>(null);
   const [cloudResolved, setCloudResolved] = useState(false);
   const [cloudConflict, setCloudConflict] = useState(false);
   const [backupExported, setBackupExported] = useState(false);
@@ -335,7 +335,7 @@ function Workspace() {
     setCurrency("USD");
     setRateInputs({ monthlyPay: "", expenses: "", hours: "", projectHours: "", contingency: "", targetMargin: "" });
     setProposal((current) => ({ ...current, client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", clientId: "", lineItems: [] }));
-    setWorkspaceAccess(null);
+    workspaceAccessRef.current = null;
     setCloudConflict(false);
     workspaceBaselineRef.current = null;
     cloudVersionRef.current = null;
@@ -357,7 +357,7 @@ function Workspace() {
       }
       if (!response.ok || !validWorkspaceReadProjection(latest.data)) throw new Error("The updated workspace could not be refreshed.");
       if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
-      setWorkspaceAccess(latest.access?.complete === true);
+      workspaceAccessRef.current = latest.access?.complete === true;
       workspaceBaselineRef.current = latest.data as Record<string, unknown>;
       cloudVersionRef.current = Number.isSafeInteger(latest.version) ? latest.version : cloudVersionRef.current;
       setCloudReady(true);
@@ -596,7 +596,7 @@ function Workspace() {
     if (!accessChecked || !activeOrganizationId) return;
     try {
       setLocalDataValid(true);
-      setWorkspaceAccess(null);
+      workspaceAccessRef.current = null;
       setClients([]);
       setSelectedClientId(null);
       setLeads([]);
@@ -761,7 +761,7 @@ function Workspace() {
         }
         const cloud = await cloudResponse.json();
         if (active) {
-          setWorkspaceAccess(cloud.access?.complete === true);
+          workspaceAccessRef.current = cloud.access?.complete === true;
         }
         if (cloud.updatedAt && cloud.data && typeof cloud.data === "object") {
           if (!validWorkspaceReadProjection(cloud.data)) {
@@ -1554,11 +1554,11 @@ function Workspace() {
     );
   }
   function exportWorkspace() {
-    if (workspaceAccess === null) {
+    if (workspaceAccessRef.current === null) {
       setNotice("Workspace access unavailable; export cancelled.");
       return;
     }
-    if (!localDataValid && workspaceAccess !== true) {
+    if (!localDataValid && workspaceAccessRef.current !== true) {
       setNotice("Raw recovery export requires full workspace access.");
       return;
     }
@@ -1580,8 +1580,8 @@ function Workspace() {
       format: "core-workspace-backup",
       version: 3,
       exportedAt: new Date().toISOString(),
-      scope: workspaceAccess === true ? "full-workspace" : "accessible-view",
-      complete: workspaceAccess === true,
+      scope: workspaceAccessRef.current === true ? "full-workspace" : "accessible-view",
+      complete: workspaceAccessRef.current === true,
       data: {
         clients,
         leads,
@@ -1609,14 +1609,14 @@ function Workspace() {
     link.click();
     URL.revokeObjectURL(url);
     setBackupExported(true);
-    setNotice(workspaceAccess === true
+    setNotice(workspaceAccessRef.current === true
       ? "Complete workspace backup downloaded. Keep it somewhere private and secure."
       : "Accessible-view export downloaded. Restricted data is omitted; this file cannot restore a workspace.");
   }
 
   async function keepDeviceWorkspace() {
     if (!cloudConflict || !backupExported || !localDataValid || !account) return;
-    if (workspaceAccess !== true) {
+    if (workspaceAccessRef.current !== true) {
       setCloudStatus("A partial view cannot replace a full workspace.");
       return;
     }
@@ -1659,7 +1659,7 @@ function Workspace() {
   async function importWorkspace(file?: File) {
     if (!file) return;
     try {
-      if (workspaceAccess !== true) {
+      if (workspaceAccessRef.current !== true) {
         throw new Error("Full backup import requires access to every workspace area.");
       }
       if (file.size > 5 * 1024 * 1024) {
