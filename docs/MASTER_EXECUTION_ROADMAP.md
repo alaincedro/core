@@ -261,3 +261,12 @@ The full field map and acceptance tests are in `docs/product/ORGANIZATION_ACCESS
 - The grouped Work tool directory now opens each tool using its own domain read capability rather than the broad `workspace.read` gate.
 - Multi-domain Commerce opens when at least one supported Commerce read surface is available; individual actions remain separately capability-filtered.
 - The tool and Work Path builders accept a server-supplied capability decision callback. The current API continues to use the existing owner/admin/member policy; no custom profile or client-supplied grant is accepted.
+
+
+## Capability-aware workspace navigation — 14 December 2026
+
+- The workspace API now returns the current viewer's server-authorized capability catalog in addition to the workspace-read completeness signal.
+- Workspace sections and the desktop/mobile navigation are filtered by the corresponding domain capabilities. Data Management remains visible only when full workspace read access is available.
+- The Organization Map is now a direct destination in the workspace menu.
+- This is a presentation and navigation control only. Every read and write endpoint continues to enforce authorization independently; client state is never accepted as a grant.
+- Custom profiles remain disabled until Finance/Delivery field-level UI, derived read surfaces, offline cache behavior, restore/import and two-account acceptance are complete.
