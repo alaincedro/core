@@ -376,13 +376,14 @@ function Workspace() {
       const response = await fetch("/api/workspace?organizationId=" + encodeURIComponent(organizationId), { cache: "no-store" });
       const latest = await response.json();
       if (response.status === 401 || response.status === 403) {
+        if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
         clearWorkspaceView();
         setCloudStatus("Your access to this organization workspace has changed. Cached workspace data is not displayed.");
         return;
       }
       if (!response.ok || !validWorkspaceReadProjection(latest.data)) throw new Error("The updated workspace could not be refreshed.");
       if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
-      workspaceAccess && setWorkspaceAccess({ available: true, complete: latest.access?.complete === true, readableCapabilities: Array.isArray(latest.access?.readableCapabilities) ? latest.access.readableCapabilities.filter((item: unknown): item is string => typeof item === "string") : [] });
+      setWorkspaceAccess({ available: true, complete: latest.access?.complete === true, readableCapabilities: Array.isArray(latest.access?.readableCapabilities) ? latest.access.readableCapabilities.filter((item: unknown): item is string => typeof item === "string") : [] });
       workspaceBaselineRef.current = latest.data as Record<string, unknown>;
       cloudVersionRef.current = Number.isSafeInteger(latest.version) ? latest.version : cloudVersionRef.current;
       setCloudReady(true);
