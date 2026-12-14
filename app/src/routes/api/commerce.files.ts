@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { withSignedInUser, withSameOriginUser, db, getOrganizationMembership, json, readOrganizationRequest, } from "@/lib/accounts.server";
 import { bindings } from "@/lib/bindings.server";
+import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const allowedTypes = new Set([
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/api/commerce/files")({
             if (!organizationId || organizationId.length > 128 || !Number.isSafeInteger(productId) || productId <= 0) {
               return json({ error: "Choose a valid product and workspace." }, 400);
             }
-            if (!(await getOrganizationMembership(organizationId, user.id))) {
+            if (!hasOrganizationCapability((await getOrganizationMembership(organizationId, user.id))?.role, "commerce.files.read")) {
               return json({ error: "You do not have access to this workspace." }, 403);
             }
             const row = await db().prepare(
@@ -82,7 +83,7 @@ export const Route = createFileRoute("/api/commerce/files")({
               return json({ error: "Files must be between 1 byte and 25 MB." }, 413);
             }
             if (!request.body) return json({ error: "Choose a file to upload." }, 400);
-            if (!(await getOrganizationMembership(organizationId, user.id))) {
+            if (!hasOrganizationCapability((await getOrganizationMembership(organizationId, user.id))?.role, "commerce.files.write")) {
               return json({ error: "You do not have access to this workspace." }, 403);
             }
             const workspace = await db().prepare(
@@ -153,7 +154,7 @@ export const Route = createFileRoute("/api/commerce/files")({
               !productIds.every((id) => Number.isSafeInteger(id) && Number(id) > 0)) {
               return json({ error: "Choose between 1 and 100 valid products." }, 400);
             }
-            if (!(await getOrganizationMembership(organizationId, user.id))) {
+            if (!hasOrganizationCapability((await getOrganizationMembership(organizationId, user.id))?.role, "commerce.files.delete")) {
               return json({ error: "You do not have access to this workspace." }, 403);
             }
             const workspace = await db().prepare(
