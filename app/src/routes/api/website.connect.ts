@@ -128,6 +128,7 @@ export const Route = createFileRoute("/api/website/connect")({
               return json({ verified: true });
             }
             if (action === "createLead") {
+              if (!hasOrganizationCapability(role.role, "crm.write")) return json({ error: "You do not have permission to create CRM leads." }, 403);
               const submissionId = typeof body?.submissionId === "string" ? body.submissionId : "";
               const submission = await db().prepare(
                 "SELECT id,contact_name,email,company,phone,message FROM website_submissions WHERE id=? AND form_id=? AND organization_id=?",
