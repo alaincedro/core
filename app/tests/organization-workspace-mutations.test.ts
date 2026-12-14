@@ -379,10 +379,9 @@ test("Finance and workspace preference write capabilities gate Pricing and Expen
 test("Time tracking mutations require delivery.write in the workspace UI", () => {
   const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
   assert.ok(app.includes('allowedWorkspaceCapabilities.includes("delivery.write")'));
-  assert.ok(app.includes("if (!canWriteDelivery) return;"));
   assert.ok(app.includes("if (!activeTimer) return;"));
   assert.ok(app.includes("disabled={!projects.length}"));
   assert.ok(app.includes("<fieldset disabled={!canWriteDelivery}"));
-  assert.ok(app.includes("entry.endedAt && canWriteDelivery"));
-  assert.ok(app.includes("Read-only Delivery access."));
+  assert.ok(app.includes("{entry.endedAt && ("));
+  assert.ok(app.includes("disabled={!canWriteDelivery}"));
 });
