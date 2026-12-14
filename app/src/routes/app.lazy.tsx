@@ -803,10 +803,10 @@ function Workspace() {
             setCloudStatus("The local workspace failed validation and was not uploaded.");
             return;
           }
-          const upload = await fetch("/api/workspace", {
-            method: "PUT",
+          const upload = await fetch("/api/workspace/restore", {
+            method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ data: local, expectedVersion: null, organizationId: activeOrganizationId }),
+            body: JSON.stringify({ data: local, expectedVersion: null, organizationId: activeOrganizationId, restoreReason: "device-migration" }),
           });
           const uploaded = await upload.json();
           if (!upload.ok) {
@@ -1563,12 +1563,13 @@ function Workspace() {
       const latest = await fetch(`/api/workspace?organizationId=${encodeURIComponent(activeOrganizationId)}`, { cache: "no-store" });
       if (!latest.ok) throw new Error("Could not check the latest cloud version.");
       const current = await latest.json();
-      const response = await fetch("/api/workspace", {
-        method: "PUT",
+      const response = await fetch("/api/workspace/restore", {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           organizationId: activeOrganizationId,
           expectedVersion: current.version ?? null,
+          restoreReason: "conflict-resolution",
           data: { clients, leads, savedProposals, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, digitalProducts, notificationReadIds, mutedNotificationCategories, currency, rateInputs, proposal },
         }),
       });
