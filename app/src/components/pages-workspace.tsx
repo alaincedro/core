@@ -127,6 +127,18 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
     finally {setEditorSaving(false);}
   }
 
+  async function setPagePublished(page:PageRecord,publish:boolean) {
+    setBusy(true);setError("");setNotice("");
+    try {
+      const response=await fetch("/api/pages/publish",{method:publish?"POST":"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({organizationId,pageId:page.id})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||(publish?"Page could not be published.":"Page could not be unpublished."));
+      setNotice(publish?"Your Page is live at core.crt.rw/"+page.slug+".":"Your Page is now private. Its published snapshot has been retained.");
+      await loadPages();
+    } catch(reason) {setError(reason instanceof Error?reason.message:(publish?"Page could not be published.":"Page could not be unpublished."));}
+    finally {setBusy(false);}
+  }
+
   async function archivePage(page:PageRecord) {
     if(!confirm("Archive “"+page.name+"”? Its public page will become unavailable. Products, orders, clients and other CORE records will remain untouched."))return;
     setBusy(true);setError("");setNotice("");
@@ -204,8 +216,8 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
         return <article key={page.id} className="rounded-2xl border border-[#E2E1DC] bg-white p-5">
           <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[.16em] text-[#788478]">{PAGE_TYPE_LABELS[page.page_type]}</p><h4 className="mt-1 text-lg font-semibold">{page.name}</h4></div><span className="rounded-full bg-[#F4F1E8] px-3 py-1 text-[10px] font-semibold capitalize text-[#826A32]">{page.status}</span></div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2"><label className="text-[11px] font-medium text-[#62635F]">Page name<input disabled={!canManage||busy} value={draft.name} onChange={event=>setPageDrafts(current=>({...current,[page.id]:{...draft,name:event.target.value}}))} className="mt-1 w-full rounded-lg border border-[#DCE4DA] px-3 py-2.5 text-sm disabled:bg-[#F8FAF7]"/></label><label className="text-[11px] font-medium text-[#62635F]">CORE username<input disabled={!canManage||busy||page.status!=="draft"} value={draft.slug} onChange={event=>setPageDrafts(current=>({...current,[page.id]:{...draft,slug:normalizePageSlug(event.target.value)}}))} className="mt-1 w-full rounded-lg border border-[#DCE4DA] px-3 py-2.5 text-sm disabled:bg-[#F8FAF7]"/></label></div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-[#788478]">core.crt.rw/{page.slug}</span>{canManage&&<div className="flex gap-2"><button type="button" disabled={busy} onClick={()=>void savePage(page)} className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A] disabled:opacity-50">Save details</button>{page.status==="draft"&&<button type="button" disabled={busy} onClick={()=>setEditingPageId(page.id)} className="rounded-lg bg-[#17231D] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Edit content</button>}<button type="button" disabled={busy} onClick={()=>void archivePage(page)} className="rounded-lg px-3 py-2 text-xs font-semibold text-[#A0443E] disabled:opacity-50">Archive</button></div>}</div>
-          <p className="mt-3 border-t border-[#ECEEE8] pt-3 text-xs leading-5 text-[#788478]">Content can be edited and previewed privately. Public publishing is the next Pages implementation stage.</p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-[#788478]">core.crt.rw/{page.slug}</span>{canManage&&<div className="flex gap-2"><button type="button" disabled={busy} onClick={()=>void savePage(page)} className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A] disabled:opacity-50">Save details</button>{page.status==="draft"&&<><button type="button" disabled={busy} onClick={()=>setEditingPageId(page.id)} className="rounded-lg bg-[#17231D] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Edit content</button><button type="button" disabled={busy} onClick={()=>void setPagePublished(page,true)} className="rounded-lg bg-[#52735A] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Publish</button></>}{page.status==="published"&&<><a href={"/"+page.slug} target="_blank" rel="noreferrer" className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A]">View live</a><button type="button" disabled={busy} onClick={()=>void setPagePublished(page,false)} className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#826A32] disabled:opacity-50">Unpublish</button></>}<button type="button" disabled={busy} onClick={()=>void archivePage(page)} className="rounded-lg px-3 py-2 text-xs font-semibold text-[#A0443E] disabled:opacity-50">Archive</button></div>}</div>
+          <p className="mt-3 border-t border-[#ECEEE8] pt-3 text-xs leading-5 text-[#788478]">{page.status==="published"?"Visitors see the saved publication snapshot. Unpublish before changing its content.":"Draft content is private. Publish when the Page is ready to share."}</p>
         </article>;
       })}</div>:<div className="rounded-2xl border border-dashed border-[#DADDD5] bg-white p-10 text-center"><h4 className="text-base font-semibold">No additional Pages yet</h4><p className="mt-2 text-sm text-[#73766F]">Create a Business, Personal, Portfolio, Booking, Landing or Organization Page above.</p></div>}
     </section>
