@@ -1,3 +1,14 @@
+## Verified continuation update — 14 December 2026, 13:25 UTC
+
+- **PR #217:** merged at `b90e1115009f08f0d7670c9c65769bf8cd8979bb`; production workflow run `49293896316` completed with conclusion `success`. The overdue lead follow-up overview improvement is released.
+- **PR #218:** test-account fixture standard documentation PR remains open; implementation has not started. It requires realistic synthetic test records in Founder-created test accounts only, clear TEST/DEMO labels, deterministic idempotent seed/reset, tenant isolation and no external side effects.
+- **New product architecture task Q-015:** CORE Organization Map. Architecture proposal is in `docs/product/ORGANIZATION_OPERATING_MAP_SPEC.md`. PR is documentation-only; no runtime code or production data changed.
+- **Repository evidence:** existing D1 schema already has organizations, memberships (owner/admin/member), organization workspaces and invitations. Existing APIs support organization listing, member roles, invitations and workspace-scoped data. Existing navigation is a fixed mega-menu. This is a useful base, but there is not yet a unified organization graph, capability catalog, team/unit model, member-facing access explanation, workflow router or cross-organization relationship/sharing model.
+- **Research basis:** Notion teamspaces, Atlassian Teams/Teamwork Graph, Slack Atlas, Microsoft Viva Connections, NIST RBAC/ABAC and OWASP authorization guidance. The spec explicitly treats the proposed combination as an original CORE-specific synthesis, not a claim of guaranteed worldwide novelty.
+- **Next action:** review and merge the architecture specification after CI/document checks; then inventory all current server routes, canonical entities, and effective permissions before any schema or UI implementation. Build the map from existing source-of-truth data; do not create a duplicate graph store or silently change existing access.
+- **Safety boundary:** organization relationships alone grant no data access. Cross-organization sharing requires explicit, dual-authorized, narrow and revocable grants. All decisions are server-side, deny-by-default and tenant-scoped.
+- **Manual acceptance policy:** defer full browser/accessibility acceptance until CORE is fully built. Continue automated tests, typechecks, builds, migration safety and API authorization tests during development.
+
 ## Verified repository state — 13 December 2026
 
 This block supersedes older historical snapshots below. Verify live GitHub and production state before relying on any workflow status.
