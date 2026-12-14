@@ -88,6 +88,9 @@ const uniqueRecords = (items: WorkspaceRecord[]) =>
   items.every((item) => Number.isSafeInteger(item.id)) &&
   new Set(items.map((item) => item.id)).size === items.length;
 
+const hasOnlyKeys = (record: WorkspaceRecord, allowed: readonly string[]) =>
+  Object.keys(record).every((key) => allowed.includes(key));
+
 /** Server-side integrity checks for the normalized v2 Finance collections. */
 export function validNormalizedWorkspaceFinancials(data: Record<string, unknown>): boolean {
   if (data.workspaceSchemaVersion !== 2) return false;
@@ -104,7 +107,10 @@ export function validNormalizedWorkspaceFinancials(data: Record<string, unknown>
     scopeChangeFinancials.length !== (data.scopeChangeFinancials as unknown[]).length ||
     timeEntryCosts.length !== (data.timeEntryCosts as unknown[]).length ||
     projectFinancials.length > 500 || scopeChangeFinancials.length > 2_000 || timeEntryCosts.length > 10_000 ||
-    !uniqueRecords(projectFinancials) || !uniqueRecords(scopeChangeFinancials) || !uniqueRecords(timeEntryCosts)
+    !uniqueRecords(projectFinancials) || !uniqueRecords(scopeChangeFinancials) || !uniqueRecords(timeEntryCosts) ||
+    projectFinancials.some((item) => !hasOnlyKeys(item, ["id", "value", "paid", "paymentDue"])) ||
+    scopeChangeFinancials.some((item) => !hasOnlyKeys(item, ["id", "projectId", "fee"])) ||
+    timeEntryCosts.some((item) => !hasOnlyKeys(item, ["id", "projectId", "hourlyCostRate"]))
   ) return false;
 
   const projectIds = new Set(projects.map((item) => item.id));
