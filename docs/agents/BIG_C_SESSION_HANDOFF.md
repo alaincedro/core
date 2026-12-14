@@ -399,3 +399,13 @@ The app clears in-memory workspace records when the server returns 401/403, does
 - **Offline limitation remains:** until the server can be contacted, a previously authorized browser cache may remain available. This cannot be revoked remotely while the device is offline. Custom profiles remain disabled until the restricted-role offline-cache policy is resolved.
 - Q-016 remains IN_PROGRESS. Next priorities: separate Delivery and Finance data, restricted-state Guided Setup UX, direct read-route parity, record picker/My Day/search review, profile-aware effective capability resolution, import/recovery hardening, and two-account acceptance.
 - Production deployment remains separately blocked by missing GitHub Actions secret `RESEND_API_KEY`. These PRs do not deploy or migrate production data.
+
+
+## Next P0 engineering task — Q-017 Delivery/Finance normalization
+
+- **Status:** design defined; implementation not started.
+- **Reason:** project records embed Finance values (`value`, `paid`, `paymentDue)); scope changes embed `fee`; time entries embed `hourlyCostRate`. This makes independent Delivery/Finance permissions unsafe.
+- **Proposed canonical collections:** `projectFinancials`, `scopeChangeFinancials`, `timeEntryCosts`.
+- **Approach:** idempotent legacy normalizer; preserve IDs and historical amounts; update client UI to separate Delivery/Finance keys; normalize old full backups during restore; versioned resumable backfill only after compatibility tests.
+- **Do not:** run a destructive D1 migration, delete legacy fields or remove the Delivery/Finance fail-closed dependency before all readers, writers, restore/import, exports, search and local recovery are verified.
+- **Design:** `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`, section 13.

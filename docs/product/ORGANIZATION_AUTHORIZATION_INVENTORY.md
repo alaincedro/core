@@ -348,3 +348,10 @@ This is a first implementation slice, not profile activation. Imports, local rec
 - **Offline limitation remains:** until the server can be contacted, a previously authorized browser cache may remain available. This cannot be revoked remotely while the device is offline. Custom profiles remain disabled until the restricted-role offline-cache policy is resolved.
 - Q-016 remains IN_PROGRESS. Next priorities: separate Delivery and Finance data, restricted-state Guided Setup UX, direct read-route parity, record picker/My Day/search review, profile-aware effective capability resolution, import/recovery hardening, and two-account acceptance.
 - Production deployment remains separately blocked by missing GitHub Actions secret `RESEND_API_KEY`. These PRs do not deploy or migrate production data.
+
+
+## 23. Delivery/Finance field overlap — model split required
+
+The current project record stores `value`, `paid` and `paymentDue` beside Delivery fields. Scope-change records store both delivery hours/status and Finance fee. Time entries store both operational time data and hourly cost rates. The current projection therefore correctly denies independent Delivery/Finance grants.
+
+The approved direction is to move financial attributes into `projectFinancials`, `scopeChangeFinancials` and `timeEntryCosts`, with an idempotent legacy normalizer and separate mutation keys. See section 13 of `ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md` for the field map, migration sequence and acceptance tests. Do not remove the current fail-closed dependency or activate custom profiles before this work is complete.

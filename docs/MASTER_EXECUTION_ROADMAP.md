@@ -228,3 +228,10 @@ This is not the completion of Q-016 and does not enable custom access profiles. 
 - **Offline limitation remains:** until the server can be contacted, a previously authorized browser cache may remain available. This cannot be revoked remotely while the device is offline. Custom profiles remain disabled until the restricted-role offline-cache policy is resolved.
 - Q-016 remains IN_PROGRESS. Next priorities: separate Delivery and Finance data, restricted-state Guided Setup UX, direct read-route parity, record picker/My Day/search review, profile-aware effective capability resolution, import/recovery hardening, and two-account acceptance.
 - Production deployment remains separately blocked by missing GitHub Actions secret `RESEND_API_KEY`. These PRs do not deploy or migrate production data.
+
+
+## Next P0: normalize Delivery and Finance data boundaries
+
+The current canonical workspace embeds project contract value/paid/payment due, scope-change fees and time-entry cost rates inside Delivery records. This prevents safe independent module access. Q-017 defines the normalized collections `projectFinancials`, `scopeChangeFinancials` and `timeEntryCosts`, plus an idempotent legacy normalizer and staged backfill.
+
+The full field map and acceptance tests are in `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`, section 13. Keep Delivery and Finance coupled until the data split and all read/write/restore paths are verified.

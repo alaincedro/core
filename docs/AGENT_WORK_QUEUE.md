@@ -325,3 +325,19 @@ The app clears in-memory workspace records when the server returns 401/403, does
 - **Offline limitation remains:** until the server can be contacted, a previously authorized browser cache may remain available. This cannot be revoked remotely while the device is offline. Custom profiles remain disabled until the restricted-role offline-cache policy is resolved.
 - Q-016 remains IN_PROGRESS. Next priorities: separate Delivery and Finance data, restricted-state Guided Setup UX, direct read-route parity, record picker/My Day/search review, profile-aware effective capability resolution, import/recovery hardening, and two-account acceptance.
 - Production deployment remains separately blocked by missing GitHub Actions secret `RESEND_API_KEY`. These PRs do not deploy or migrate production data.
+
+
+## Q-017 — Normalize Delivery and Finance data boundaries
+
+| Field | Current state |
+|---|---|
+| Priority | P0 — blocker for independent module access |
+| Status | DESIGN DEFINED — implementation not started |
+| Objective | Remove Finance values from Delivery records so the two modules can be permissioned independently without exposing cross-domain fields. |
+| Proposed collections | `projectFinancials`, `scopeChangeFinancials`, `timeEntryCosts` |
+| Migration | Idempotent legacy normalization; expand/normalize/contract; versioned resumable backfill |
+| Safety | Preserve all historical monetary values and IDs; no destructive migration before verification |
+| Acceptance | Independent read/write projections, safe reference stubs, legacy restore compatibility, mutation isolation, two-account browser tests |
+| Dependency | Q-016 custom access profiles remain disabled; Delivery/Finance read grants remain coupled and fail closed. |
+
+Next engineering task: implement the normalized financial data adapter and canonical validation without changing production data, then migrate the workspace UI to separate Delivery and Finance mutation keys.
