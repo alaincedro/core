@@ -1090,7 +1090,7 @@ function Workspace() {
     ? financeBaseline.scopeChangeApprovalStates as Array<{ id: number; approved: boolean }>
     : [];
   const financeTimeCostSummaries = Array.isArray(financeBaseline.timeEntryCostSummaries)
-    ? financeBaseline.timeEntryCostSummaries as Array<{ id: number; projectId: number; costAmount: number }>
+    ? financeBaseline.timeEntryCostSummaries as Array<{ projectId: number; costAmount: number }>
     : [];
   const financeOnlyProjectSummaries = canReadFinance ? buildFinanceOnlyProjectSummaries(
     financeProjectRecords,
