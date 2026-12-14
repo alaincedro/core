@@ -108,7 +108,7 @@ export const Route = createFileRoute("/api/organizations/invitations")({
             ).bind(invitationId).first<{ organization_id: string }>();
             if (!invitation) return json({ error: "Pending invitation not found." }, 404);
             const membership = await getOrganizationMembership(invitation.organization_id, user.id);
-            if (!membership || !["owner", "admin"].includes(membership.role)) {
+            if (!membership || !hasOrganizationCapability(membership.role, "invitations.manage")) {
               return json({ error: "Only organization owners and admins can revoke invitations." }, 403);
             }
             const revoked = await db().prepare(
