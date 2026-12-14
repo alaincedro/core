@@ -320,6 +320,7 @@ function Workspace() {
     const organizationId = activeOrganizationId;
     const session = workspaceSessionRef.current;
     if (!organizationId) return;
+    setCloudReady(false);
     try {
       const response = await fetch("/api/workspace?organizationId=" + encodeURIComponent(organizationId), { cache: "no-store" });
       const latest = await response.json();
@@ -327,6 +328,7 @@ function Workspace() {
       if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
       workspaceBaselineRef.current = latest.data as Record<string, unknown>;
       cloudVersionRef.current = Number.isSafeInteger(latest.version) ? latest.version : cloudVersionRef.current;
+      setCloudReady(true);
     } catch {
       if (session === workspaceSessionRef.current) {
         setCloudReady(false);
