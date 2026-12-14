@@ -31,9 +31,8 @@ export function normalizeWorkspaceFinancials(input: Record<string, unknown>): Re
   const normalizedProjects = projects.map((project) => {
     const projectId = project.id;
     if (has(project, "value") || has(project, "paid") || has(project, "paymentDue")) {
-      upsertById(projectFinancials, "projectId", projectId, {
+      upsertById(projectFinancials, "id", projectId, {
         id: projectId,
-        projectId,
         ...(has(project, "value") ? { value: project.value } : {}),
         ...(has(project, "paid") ? { paid: project.paid } : {}),
         ...(has(project, "paymentDue") ? { paymentDue: project.paymentDue } : {}),
@@ -46,9 +45,8 @@ export function normalizeWorkspaceFinancials(input: Record<string, unknown>): Re
   const normalizedScopeChanges = scopeChanges.map((change) => {
     const scopeChangeId = change.id;
     if (has(change, "fee")) {
-      upsertById(scopeChangeFinancials, "scopeChangeId", scopeChangeId, {
+      upsertById(scopeChangeFinancials, "id", scopeChangeId, {
         id: scopeChangeId,
-        scopeChangeId,
         projectId: change.projectId,
         fee: change.fee,
       });
@@ -60,9 +58,8 @@ export function normalizeWorkspaceFinancials(input: Record<string, unknown>): Re
   const normalizedTimeEntries = timeEntries.map((entry) => {
     const timeEntryId = entry.id;
     if (has(entry, "hourlyCostRate")) {
-      upsertById(timeEntryCosts, "timeEntryId", timeEntryId, {
+      upsertById(timeEntryCosts, "id", timeEntryId, {
         id: timeEntryId,
-        timeEntryId,
         projectId: entry.projectId,
         hourlyCostRate: entry.hourlyCostRate,
       });
