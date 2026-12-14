@@ -44,7 +44,7 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
   const [notice,setNotice]=useState("");
 
   const shopPage=pages.find(page=>page.page_type==="store")||null;
-  const otherPages=useMemo(()=>pages.filter(page=>page.page_type!=="store"),[pages]);
+  const otherPages=useMemo(()=>pages.filter(page=>page.page_type!=="store"&&page.status!=="archived"),[pages]);
 
   async function loadPages() {
     setLoading(true);setError("");
@@ -129,7 +129,7 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[.2em] text-[#B7C9B8]">CORE PAGES</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-[-.04em] sm:text-4xl">Your business, online.</h2>
-          <p className="mt-3 text-sm leading-7 text-[#D0D8D0]">Create a page on CORE first. Share its short CORE address, then connect a domain you own when you're ready. Your pages, shop and customer enquiries belong to one workspace.</p>
+          <p className="mt-3 text-sm leading-7 text-[#D0D8D0]">Start with a short CORE address. Custom-domain connection is part of the Pages rollout; your pages, shop and customer enquiries will share one workspace.</p>
         </div>
         <div className="rounded-2xl border border-white/15 bg-white/5 px-4 py-3">
           <p className="text-[10px] font-semibold uppercase tracking-[.14em] text-[#B7C9B8]">YOUR PAGES</p>
@@ -158,7 +158,10 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
             <input disabled={!shopLoaded||busy} className="min-w-0 flex-1 bg-white px-3 py-3 text-sm outline-none disabled:bg-[#F8FAF7]" value={shopSlug} onChange={event=>{setShopSlug(normalizePageSlug(event.target.value));setShopError("");}} placeholder="yourshop" maxLength={30}/>
           </div>
         </label>
-        <button type="button" disabled={busy||!shopLoaded} onClick={()=>void saveShopAddress()} className="rounded-xl bg-[#17231D] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{busy?"Saving…":shopPage?.status==="published"?"Save shop address":"Publish Store Page"}</button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" disabled={busy||!shopLoaded} onClick={()=>void saveShopAddress()} className="rounded-xl bg-[#17231D] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{busy?"Saving…":shopPage?.status==="published"?"Save shop address":"Publish Store Page"}</button>
+          {shopPage&&shopPage.status!=="archived"&&<button type="button" disabled={busy} onClick={()=>void archivePage(shopPage)} className="rounded-xl border border-[#E6D5D2] px-4 py-3 text-sm font-semibold text-[#A0443E] disabled:opacity-50">Unpublish</button>}
+        </div>
       </div>
       <p className="mt-2 text-[11px] text-[#788478]">3–30 characters. Lowercase letters, numbers and single hyphens. The username must be unique.</p>
       {shopSlug&&shopPage?.status==="published"&&<a href={"/"+shopPage.slug} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-sm font-semibold text-[#52735A] underline">Open your Store Page ↗</a>}
