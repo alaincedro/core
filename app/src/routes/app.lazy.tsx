@@ -126,7 +126,7 @@ const localDateKey = (date = new Date()) => {
 
 function Workspace() {
   const [section, setSectionState] = useState("Today");
-  const [allowedWorkspaceSections, setWorkspaceCapabilities] = useState<string[] | null>(null);
+  const [allowedWorkspaceSections, setAllowedWorkspaceSections] = useState<string[] | null>(null);
 
   useEffect(() => {
     setSectionState(getWorkspaceSection(window.location.search));
@@ -345,7 +345,7 @@ function Workspace() {
     setRateInputs({ monthlyPay: "", expenses: "", hours: "", projectHours: "", contingency: "", targetMargin: "" });
     setProposal((current) => ({ ...current, client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", clientId: "", lineItems: [] }));
     workspaceAccessRef.current = null;
-    setWorkspaceCapabilities([]);
+    setAllowedWorkspaceSections([]);
     setCloudConflict(false);
     workspaceBaselineRef.current = null;
     cloudVersionRef.current = null;
@@ -368,7 +368,7 @@ function Workspace() {
       if (!response.ok || !validWorkspaceReadProjection(latest.data)) throw new Error("The updated workspace could not be refreshed.");
       if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
       workspaceAccessRef.current = latest.access?.complete === true;
-      setWorkspaceCapabilities(Array.isArray(latest.access?.availableSections) ? latest.access.availableSections : []);
+      setAllowedWorkspaceSections(Array.isArray(latest.access?.availableSections) ? latest.access.availableSections : []);
       workspaceBaselineRef.current = latest.data as Record<string, unknown>;
       cloudVersionRef.current = Number.isSafeInteger(latest.version) ? latest.version : cloudVersionRef.current;
       setCloudReady(true);
@@ -592,7 +592,7 @@ function Workspace() {
     workspaceSessionRef.current += 1;
     setCloudReady(false);
     setCloudResolved(false);
-    setWorkspaceCapabilities(null);
+    setAllowedWorkspaceSections(null);
     setCloudConflict(false);
     setSyncFailed(false);
     setLocalRecoveryFailed(false);
@@ -609,7 +609,7 @@ function Workspace() {
     try {
       setLocalDataValid(true);
       workspaceAccessRef.current = null;
-      setWorkspaceCapabilities(null);
+      setAllowedWorkspaceSections(null);
       setClients([]);
       setSelectedClientId(null);
       setLeads([]);
@@ -775,7 +775,7 @@ function Workspace() {
         const cloud = await cloudResponse.json();
         if (active) {
           workspaceAccessRef.current = cloud.access?.complete === true;
-          setWorkspaceCapabilities(Array.isArray(cloud.access?.availableSections) ? cloud.access.availableSections : []);
+          setAllowedWorkspaceSections(Array.isArray(cloud.access?.availableSections) ? cloud.access.availableSections : []);
         }
         if (cloud.updatedAt && cloud.data && typeof cloud.data === "object") {
           if (!validWorkspaceReadProjection(cloud.data)) {
