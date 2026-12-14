@@ -344,3 +344,55 @@ test("organization read endpoints enforce capability checks before protected rec
   assertReadGateBeforeQuery("../src/routes/api/organization-map.ts", "organization.read", "SELECT id,name,organization_type");
   assertReadGateBeforeQuery("../src/routes/api/guided-setup.ts", "workspace.read", "SELECT data_json FROM organization_workspaces");
 });
+
+
+test("organization mutation handlers authorize the required capability before protected writes", () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const handler = (code: string, method: string) => {
+    const matches = [...code.matchAll(/(?:^|\n)\s*(GET|POST|PUT|PATCH|DELETE): async/g)];
+    const index = matches.findIndex((match) => match[1] === method);
+    assert.ok(index >= 0, method + " handler exists");
+    const start = matches[index].index ?? 0;
+    const next = matches[index + 1]?.index ?? code.length;
+    return code.slice(start, next);
+  };
+  const assertGuardedWrite = (path: string, method: string, capability: string, statement: string) => {
+    const block = handler(read(path), method);
+    const gate = block.indexOf('"' + capability + '"');
+    const write = block.indexOf(statement);
+    assert.ok(gate >= 0, path + " " + method + " checks " + capability);
+    assert.ok(write > gate, path + " " + method + " checks authorization before " + statement);
+    assert.ok(
+      block.slice(write).includes("EXISTS (SELECT 1 FROM organization_memberships"),
+      path + " " + method + " rechecks current membership in the write statement",
+    );
+  };
+
+  assertGuardedWrite("../src/routes/api/pages.ts", "POST", "pages.manage", "INSERT INTO pages");
+  assertGuardedWrite("../src/routes/api/pages.ts", "PATCH", "pages.manage", "UPDATE pages SET");
+  assertGuardedWrite("../src/routes/api/pages.history.ts", "POST", "pages.manage", "UPDATE pages SET");
+  assertGuardedWrite("../src/routes/api/pages.publish.ts", "POST", "pages.publish", "INSERT INTO page_publications");
+  assertGuardedWrite("../src/routes/api/pages.publish.ts", "DELETE", "pages.publish", "UPDATE pages SET");
+  assertGuardedWrite("../src/routes/api/storefront.shop.ts", "PUT", "shop.manage", "UPDATE pages SET");
+  assertGuardedWrite("../src/routes/api/storefront.shop.ts", "DELETE", "shop.unpublish", "UPDATE pages SET");
+  assertGuardedWrite("../src/routes/api/organizations.members.ts", "PATCH", "members.manage", "UPDATE organization_memberships SET");
+  assertGuardedWrite("../src/routes/api/organizations.invitations.ts", "POST", "invitations.manage", "INSERT INTO organization_invitations");
+  assertGuardedWrite("../src/routes/api/organizations.invitations.ts", "DELETE", "invitations.manage", "UPDATE organization_invitations SET");
+  assertGuardedWrite("../src/routes/api/website.connect.ts", "POST", "website.connections.manage", "INSERT INTO website_forms");
+  assertGuardedWrite("../src/routes/api/website.connect.ts", "PATCH", "website.connections.manage", "UPDATE website_forms SET");
+  assertGuardedWrite("../src/routes/api/website.connect.ts", "DELETE", "website.connections.manage", "DELETE FROM website_forms");
+});
+
+test("public storefront order creation remains separate from staff organization capabilities", () => {
+  const orders = readFileSync(new URL("../src/routes/api/storefront.orders.ts", import.meta.url), "utf8");
+  const starts = [...orders.matchAll(/(?:^|\n)\s*(GET|POST|PATCH): async/g)];
+  const postIndex = starts.findIndex((match) => match[1] === "POST");
+  assert.ok(postIndex >= 0, "public order creation handler exists");
+  const postStart = starts[postIndex].index ?? 0;
+  const postEnd = starts[postIndex + 1]?.index ?? orders.length;
+  const publicCreate = orders.slice(postStart, postEnd);
+  assert.ok(publicCreate.includes("sameOrigin(request)"));
+  assert.ok(publicCreate.includes("commerce-order-create"));
+  assert.equal(publicCreate.includes("getOrganizationMembership("), false);
+  assert.equal(publicCreate.includes('"orders.manage"'), false);
+});
