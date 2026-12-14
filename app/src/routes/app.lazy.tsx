@@ -4580,7 +4580,7 @@ function Workspace() {
             {!canReadDelivery && ["Projects", "Tasks", "Time & Profit", "Scope Control"].includes(section) && (
               <section className={panelClass}>
                 <h2 className="text-lg font-semibold">Delivery access is restricted</h2>
-                <p className="mt-2 text-sm text-[#62635F]">Project names, tasks, time records and delivery details are not included in your current workspace view. Your Finance access remains available separately.</p>
+                <p className="mt-2 text-sm text-[#62635F]">Project names, tasks, time records and delivery details are not included in your current workspace view. Only the areas permitted by your organization access are available here.</p>
                 {canReadFinance && <button type="button" onClick={() => setSection("Expenses")} className="mt-4 rounded-lg border border-[#D9DED8] px-3 py-2 text-xs font-semibold">Open Finance overview</button>}
               </section>
             )}
