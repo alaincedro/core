@@ -79,21 +79,24 @@ export function projectOrganizationWorkspace(
         approved: scopeChangesById.get(item.id)?.status === "Approved",
       }))
     : [];
-  const timeEntryCostSummaries = canReadFinance
-    ? timeEntryCosts.flatMap((cost) => {
-        const entry = timeEntriesById.get(cost.id);
-        if (!entry) return [];
-        const startedAt = Date.parse(String(entry.startedAt ?? ""));
-        const endedAt = entry.endedAt ? Date.parse(String(entry.endedAt)) : Date.now();
-        if (!Number.isFinite(startedAt) || !Number.isFinite(endedAt)) return [];
-        const seconds = Math.max(0, (endedAt - startedAt) / 1000);
-        return [{
-          id: cost.id,
-          projectId: cost.projectId,
-          costAmount: (seconds / 3600) * Number(cost.hourlyCostRate),
-        }];
-      })
-    : [];
+  const timeEntryCostTotals = new Map<number, number>();
+  if (canReadFinance) {
+    for (const cost of timeEntryCosts) {
+      const entry = timeEntriesById.get(cost.id);
+      if (!entry) continue;
+      const startedAt = Date.parse(String(entry.startedAt ?? ""));
+      const endedAt = entry.endedAt ? Date.parse(String(entry.endedAt)) : Date.now();
+      if (!Number.isFinite(startedAt) || !Number.isFinite(endedAt)) continue;
+      const seconds = Math.max(0, (endedAt - startedAt) / 1000);
+      const costAmount = (seconds / 3600) * Number(cost.hourlyCostRate);
+      if (!Number.isFinite(costAmount)) continue;
+      timeEntryCostTotals.set(cost.projectId, (timeEntryCostTotals.get(cost.projectId) ?? 0) + costAmount);
+    }
+  }
+  const timeEntryCostSummaries = [...timeEntryCostTotals.entries()].map(([projectId, costAmount]) => ({
+    projectId,
+    costAmount,
+  }));
   const projects = canReadDelivery
     ? cloneRecords(asArray(source.projects)).map((project) => {
         if (!canReadFinance) return project;
