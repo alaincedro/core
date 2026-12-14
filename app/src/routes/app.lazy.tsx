@@ -1536,7 +1536,7 @@ function Workspace() {
     setNotice("Timer started.");
   }
   function stopTimer() {
-    if (!canWriteDelivery || !activeTimer) return;
+    if (!activeTimer) return;
     setTimeEntries((entries) =>
       entries.map((entry) =>
         entry.id === activeTimer.id ? { ...entry, endedAt: new Date().toISOString() } : entry,
@@ -3909,7 +3909,7 @@ function Workspace() {
             )}
             {section === "Time & Profit" && canReadDelivery && (
               <div className="space-y-5">
-                {!canWriteDelivery && <p className="rounded-lg bg-[#F8F8F6] p-3 text-xs text-[#62635F]">Read-only Delivery access. Ask an owner or admin to change it.</p>}
+                {!canWriteDelivery && <p className="rounded-lg bg-[#F8F8F6] p-3 text-xs text-[#62635F]">Read-only Delivery access.</p>}
                 <div className="grid gap-3 sm:grid-cols-3">
                   {[
                     ["Tracked time", formatDuration(totalTrackedSeconds)],
@@ -3988,7 +3988,7 @@ function Workspace() {
                         </label>
                         <button
                           onClick={startTimer}
-                          disabled={!canWriteDelivery || !projects.length}
+                          disabled={!projects.length}
                           className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           Start timer
