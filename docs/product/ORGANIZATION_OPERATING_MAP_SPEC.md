@@ -320,3 +320,15 @@ The first read-only Organization Map foundation is now being implemented on top 
 ## Existing organization navigation — 14 December 2026
 
 The Structure lens lists the other organizations that the signed-in person already belongs to. Each listed organization now provides an explicit **Switch workspace** action that calls CORE's existing organization-switch routine. This changes the active workspace only; it does not merge records, create an organization-to-organization relationship, or grant access to another organization's data. The destination remains protected by the normal organization membership checks. Formal cross-organization relationships and dual-consent resource sharing remain a separate later phase.
+
+
+## Phase 3 implementation checkpoint — 14 December 2026
+
+The Organization Map Work lens is being extended from a grouped tool directory into deterministic Work Paths:
+
+- Each path has an outcome, ordered steps, explicit preconditions, a destination tool and a required server capability.
+- The path and each step are evaluated against the viewer's current owner/admin/member policy. A limited path remains visible, but unavailable steps cannot be opened from the map.
+- The initial paths cover client-to-project delivery, website enquiry-to-proposal, public page publishing, online shop/order handling, payment configuration and organization access management.
+- Paths are navigation guidance only. They do not execute writes or bypass the destination tool's server authorization.
+- Automated TEST/DEMO role scenarios cover owner, admin and member behavior. They use synthetic fixtures and do not create or modify production accounts or customer records.
+- Persistent progress tracking and record-specific deep links remain follow-up work; the current release does not invent completion state.
