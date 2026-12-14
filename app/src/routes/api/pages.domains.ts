@@ -16,6 +16,7 @@ import {
   getPagesCloudflareCredentials,
   normalizeCustomHostname,
   refreshCloudflareHostname,
+  verifyPageDomainDns,
   type PageDomainDto,
 } from "@/lib/pages-domains.server";
 
@@ -30,6 +31,7 @@ type DomainRow = {
   status: "pending" | "active" | "failed" | "removed";
   cloudflare_status: string;
   ssl_status: string;
+  dns_status: "pending" | "verified";
   cname_target: string;
   ownership_txt_name: string | null;
   ownership_txt_value: string | null;
@@ -57,6 +59,7 @@ function toDomainDto(row: DomainRow): PageDomainDto {
     status: row.status,
     cloudflareStatus: row.cloudflare_status,
     sslStatus: row.ssl_status,
+    dnsStatus: row.dns_status,
     cnameTarget: row.cname_target,
     ownershipTxtRecord: row.ownership_txt_name && row.ownership_txt_value
       ? { name: row.ownership_txt_name, value: row.ownership_txt_value }
@@ -69,7 +72,7 @@ function toDomainDto(row: DomainRow): PageDomainDto {
 
 async function getPageDomain(pageId: string, organizationId: string) {
   return db().prepare(
-    "SELECT id,hostname,status,cloudflare_status,ssl_status,cname_target,ownership_txt_name,ownership_txt_value,ssl_validation_records_json,created_at,last_checked_at,cloudflare_hostname_id FROM page_domains WHERE page_id=? AND organization_id=? AND status<>'removed' LIMIT 1",
+    "SELECT id,hostname,status,cloudflare_status,ssl_status,dns_status,cname_target,ownership_txt_name,ownership_txt_value,ssl_validation_records_json,created_at,last_checked_at,cloudflare_hostname_id FROM page_domains WHERE page_id=? AND organization_id=? AND status<>'removed' LIMIT 1",
   ).bind(pageId, organizationId).first<DomainRow>();
 }
 
@@ -160,16 +163,18 @@ export const Route = createFileRoute("/api/pages/domains")({
               return json({ error: "Cloudflare returned an unexpected domain identity." }, 502);
             }
             const state = getCloudflareHostnameState(cloudflareState);
+            const dnsVerified = await verifyPageDomainDns(hostname, config.cnameTarget);
+            const domainStatus = state.status === "failed" ? "failed" : state.status === "active" && dnsVerified ? "active" : "pending";
             const domainId = "pdom_" + crypto.randomUUID().replace(/-/g, "");
             const eventId = "pdevent_" + crypto.randomUUID().replace(/-/g, "");
             try {
               await db().batch([
                 db().prepare(
-                  "INSERT INTO page_domains (id,organization_id,page_id,hostname,cloudflare_hostname_id,status,cloudflare_status,ssl_status,cname_target,ownership_txt_name,ownership_txt_value,ssl_validation_records_json,created_by,last_checked_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,datetime('now'))",
-                ).bind(domainId, organizationId, pageId, hostname, cloudflareState.id, state.status, state.cloudflareStatus, state.sslStatus, config.cnameTarget, state.ownershipTxtName, state.ownershipTxtValue, JSON.stringify(state.certificateRecords), user.id),
+                  "INSERT INTO page_domains (id,organization_id,page_id,hostname,cloudflare_hostname_id,status,cloudflare_status,ssl_status,dns_status,cname_target,ownership_txt_name,ownership_txt_value,ssl_validation_records_json,created_by,last_checked_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,datetime('now'))",
+                ).bind(domainId, organizationId, pageId, hostname, cloudflareState.id, domainStatus, state.cloudflareStatus, state.sslStatus, dnsVerified ? "verified" : "pending", config.cnameTarget, state.ownershipTxtName, state.ownershipTxtValue, JSON.stringify(state.certificateRecords), user.id),
                 db().prepare(
                   "INSERT INTO page_domain_events (id,organization_id,page_id,actor_user_id,event_type,metadata_json,occurred_at) VALUES (?,?,?,?,'connected',?,unixepoch())",
-                ).bind(eventId, organizationId, pageId, user.id, JSON.stringify({ hostname, status: state.status })),
+                ).bind(eventId, organizationId, pageId, user.id, JSON.stringify({ hostname, status: domainStatus, dnsStatus: dnsVerified ? "verified" : "pending" })),
               ]);
             } catch {
               try { await deleteCloudflareHostname(config, cloudflareState.id); } catch { /* best-effort orphan cleanup */ }
@@ -212,14 +217,16 @@ export const Route = createFileRoute("/api/pages/domains")({
               return json({ error: "Cloudflare domain status could not be refreshed." }, 502);
             }
             const state = getCloudflareHostnameState(cloudflareState);
+            const dnsVerified = await verifyPageDomainDns(domain.hostname, domain.cname_target);
+            const domainStatus = state.status === "failed" ? "failed" : state.status === "active" && dnsVerified ? "active" : "pending";
             const eventId = "pdevent_" + crypto.randomUUID().replace(/-/g, "");
             await db().batch([
               db().prepare(
-                "UPDATE page_domains SET status=?,cloudflare_status=?,ssl_status=?,ownership_txt_name=?,ownership_txt_value=?,ssl_validation_records_json=?,updated_at=datetime('now'),last_checked_at=datetime('now') WHERE id=? AND page_id=? AND organization_id=?",
-              ).bind(state.status, state.cloudflareStatus, state.sslStatus, state.ownershipTxtName, state.ownershipTxtValue, JSON.stringify(state.certificateRecords), domain.id, pageId, organizationId),
+                "UPDATE page_domains SET status=?,cloudflare_status=?,ssl_status=?,dns_status=?,ownership_txt_name=?,ownership_txt_value=?,ssl_validation_records_json=?,updated_at=datetime('now'),last_checked_at=datetime('now') WHERE id=? AND page_id=? AND organization_id=?",
+              ).bind(domainStatus, state.cloudflareStatus, state.sslStatus, dnsVerified ? "verified" : "pending", state.ownershipTxtName, state.ownershipTxtValue, JSON.stringify(state.certificateRecords), domain.id, pageId, organizationId),
               db().prepare(
                 "INSERT INTO page_domain_events (id,organization_id,page_id,actor_user_id,event_type,metadata_json,occurred_at) VALUES (?,?,?,?,'refreshed',?,unixepoch())",
-              ).bind(eventId, organizationId, pageId, user.id, JSON.stringify({ hostname: domain.hostname, status: state.status, sslStatus: state.sslStatus })),
+              ).bind(eventId, organizationId, pageId, user.id, JSON.stringify({ hostname: domain.hostname, status: domainStatus, sslStatus: state.sslStatus, dnsStatus: dnsVerified ? "verified" : "pending" })),
             ]);
             const saved = await getPageDomain(pageId, organizationId);
             return json({ domain: saved ? toDomainDto(saved) : null }, 200);
