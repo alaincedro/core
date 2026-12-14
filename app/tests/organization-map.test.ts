@@ -28,6 +28,26 @@ test("Organization Map reflects the current owner, admin and member compatibilit
   assert.equal(find(member, "website").actions.find((action) => action.id === "website.connections.manage")?.allowed, false);
 });
 
+test("domain read capabilities control tool visibility independently", () => {
+  const financeOnly = new Set(["finance.read", "finance.write"]);
+  const can = (capability: string) => financeOnly.has(capability);
+  const tools = buildOrganizationMapTools("member", can);
+  const find = (id: string) => {
+    const tool = tools.find((item) => item.id === id);
+    assert.ok(tool, `Missing Organization Map tool: ${id}`);
+    return tool;
+  };
+  assert.equal(find("finance").canOpen, true);
+  assert.equal(find("finance").access, "available");
+  assert.equal(find("delivery").canOpen, false);
+  assert.equal(find("crm").canOpen, false);
+  assert.equal(find("commerce").canOpen, false);
+
+  const workflows = buildOrganizationWorkflows("member", can);
+  assert.equal(workflows.find((item) => item.id === "client-to-project")?.canStart, false);
+  assert.equal(workflows.find((item) => item.id === "configure-payments")?.canStart, false);
+});
+
 test("Unknown roles fail closed across every Organization Map tool", () => {
   const tools = buildOrganizationMapTools("unknown-role");
   assert.ok(tools.length > 0);
