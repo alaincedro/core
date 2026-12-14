@@ -1,25 +1,54 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { publicSitemapEntries } from '@/components/marketing-navigation'
 import { db } from '@/lib/accounts.server'
+import { resolveCustomDomainPage } from '@/lib/pages-domains.server'
 
 type PageSitemapRow = { slug:string; lastmod:string | null }
 const xmlEscape = (value:string) => value.replace(/[<>&'"]/g, character => {
   switch (character) {
-    case '<': return '&lt;';
-    case '>': return '&gt;';
-    case '&': return '&amp;';
-    case '"': return '&quot;';
-    case "'": return '&apos;';
-    default: return character;
+    case '<': return '&lt;'
+    case '>': return '&gt;'
+    case '&': return '&amp;'
+    case '"': return '&quot;'
+    case "'": return '&apos;'
+    default: return character
   }
+})
+const sitemapResponse = (urls:string[]) => new Response([
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...urls,
+  '</urlset>',
+].join('\n'), {
+  headers: {
+    'Content-Type': 'application/xml; charset=utf-8',
+    'Cache-Control': 'public, max-age=300',
+  },
 })
 
 export const Route = createFileRoute('/sitemap.xml')({
   server: {
     handlers: {
-      GET: async () => {
-        const origin = 'https://core.crt.rw'
+      GET: async ({ request }) => {
+        const requestUrl = new URL(request.url)
+        const hostname = requestUrl.hostname.toLowerCase()
+        const origin = hostname === 'core.crt.rw' ? 'https://core.crt.rw' : requestUrl.origin
         const today = new Date().toISOString().split('T')[0]
+
+        if (hostname !== 'core.crt.rw') {
+          const customPage = await resolveCustomDomainPage(hostname)
+          const canonicalUrl = customPage && 'canonicalUrl' in customPage ? customPage.canonicalUrl : null
+          if (!canonicalUrl) return sitemapResponse([])
+          return sitemapResponse([[
+            '  <url>',
+            `    <loc>${xmlEscape(canonicalUrl)}</loc>`,
+            `    <lastmod>${today}</lastmod>`,
+            '    <changefreq>weekly</changefreq>',
+            '    <priority>1.0</priority>',
+            '  </url>',
+          ].join('\n')])
+        }
+
         let pageEntries:PageSitemapRow[] = []
         try {
           const result = await db().prepare(
@@ -46,19 +75,7 @@ export const Route = createFileRoute('/sitemap.xml')({
             '  </url>',
           ].join('\n')
         })
-        const xml = [
-          '<?xml version="1.0" encoding="UTF-8"?>',
-          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-          ...staticUrls,
-          ...pageUrls,
-          '</urlset>',
-        ].join('\n')
-        return new Response(xml, {
-          headers: {
-            'Content-Type': 'application/xml; charset=utf-8',
-            'Cache-Control': 'public, max-age=300',
-          },
-        })
+        return sitemapResponse([...staticUrls,...pageUrls])
       },
     },
   },
