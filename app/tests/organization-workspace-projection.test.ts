@@ -111,17 +111,19 @@ test("Finance-only projection exposes financial collections without Delivery or 
   const projectFinance = (result.data.projectFinancials as Record<string, unknown>[])[0];
   const scopeFinance = (result.data.scopeChangeFinancials as Record<string, unknown>[])[0];
   const timeCost = (result.data.timeEntryCosts as Record<string, unknown>[])[0];
+  const payment = (result.data.paymentRecords as Record<string, unknown>[])[0];
   assert.equal(projectFinance.id, 2);
   assert.equal(projectFinance.value, 5000);
   assert.equal("name" in projectFinance, false);
   assert.equal("description" in scopeFinance, false);
   assert.equal("description" in timeCost, false);
+  assert.equal("note" in payment, false);
   assert.equal("rateInputs" in result.data, true);
   assert.equal(result.data.currency, "USD");
   assert.deepEqual(result.data.scopeChangeApprovalStates, [{ id: 6, approved: false }]);
   assert.deepEqual(result.data.timeEntryCostSummaries, [{ id: 5, projectId: 2, costAmount: 120 }]);
   const serialized = JSON.stringify(result.data);
-  for (const privateValue of ["Launch", "Confidential Client", "Private time note", "Private scope change", "Private Co"]) {
+  for (const privateValue of ["Launch", "Confidential Client", "Private time note", "Private scope change", "Private payment", "Private Co"]) {
     assert.equal(serialized.includes(privateValue), false, privateValue);
   }
 });
