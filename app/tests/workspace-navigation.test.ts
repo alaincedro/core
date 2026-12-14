@@ -101,6 +101,7 @@ test("mixed workspace sections remain available only when at least one represent
 test("workspace navigation menu filters inaccessible destinations", () => {
   const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
   assert.match(menu, /allowedSections/);
+  assert.match(menu, /Organization Map/);
   assert.match(menu, /item\.target/);
   assert.match(menu, /filter\(\(group\) => group\.items\.length > 0\)/);
   const route = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
