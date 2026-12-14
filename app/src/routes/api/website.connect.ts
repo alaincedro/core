@@ -128,7 +128,7 @@ export const Route = createFileRoute("/api/website/connect")({
               return json({ verified: true });
             }
             if (action === "createLead") {
-              if (!hasOrganizationCapability(role.role, "crm.write")) return json({ error: "You do not have permission to create CRM leads." }, 403);
+              if (!hasOrganizationCapability(role.role, "crm.read") || !hasOrganizationCapability(role.role, "crm.write")) return json({ error: "You need CRM read and write access to create a lead from this enquiry." }, 403);
               const submissionId = typeof body?.submissionId === "string" ? body.submissionId : "";
               const submission = await db().prepare(
                 "SELECT id,contact_name,email,company,phone,message FROM website_submissions WHERE id=? AND form_id=? AND organization_id=?",
@@ -192,6 +192,7 @@ export const Route = createFileRoute("/api/website/connect")({
               return json({ created: true, leadId, workspaceVersion: saved.version });
             }
             if (action === "linkClient") {
+              if (!hasOrganizationCapability(role.role, "crm.read") || !hasOrganizationCapability(role.role, "crm.write")) return json({ error: "You need CRM read and write access to link this enquiry to a client." }, 403);
               const submissionId = typeof body?.submissionId === "string" ? body.submissionId : "";
               const submission = await db().prepare(
                 "SELECT id,email,client_id FROM website_submissions WHERE id=? AND organization_id=?",
