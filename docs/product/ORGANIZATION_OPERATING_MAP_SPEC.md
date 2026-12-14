@@ -331,3 +331,15 @@ The current snapshot also contains cross-domain references (for example, proposa
 Therefore Phase 2 must first implement a server-owned module read projection, with carefully tested redacted reference stubs where a visible record depends on a hidden record. Search, dashboards, notifications, exports, import, restore and local recovery must follow the same policy. The canonical snapshot remains the source of truth, and redacted stubs must never be persisted.
 
 The detailed engineering sequence and acceptance criteria are in `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`. Do not enable custom profiles or claim module-level confidentiality until both read and write paths enforce the same effective capability model.
+
+
+## Work Paths — implementation checkpoint (14 December 2026)
+
+The Organization Map Work lens is being extended from a grouped tool directory into deterministic Work Paths:
+
+- Each path has an outcome, ordered steps, explicit preconditions, a destination tool and a required server capability.
+- The path and each step are evaluated against the viewer's current owner/admin/member compatibility policy. A limited path remains visible, but unavailable steps cannot be opened from the map.
+- Initial paths cover client-to-project delivery, website enquiry-to-proposal, public page publishing, online shop/order handling, payment configuration and organization access management.
+- Paths are navigation guidance only. They do not execute writes or bypass the destination tool's server authorization.
+- Automated TEST/DEMO role scenarios use synthetic fixtures and do not create or modify production accounts or customer records.
+- Persistent progress tracking and record-specific deep links remain follow-up work; the current release does not invent completion state.
