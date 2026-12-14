@@ -63,14 +63,14 @@ export function projectOrganizationWorkspace(
   const canReadCommerce = canRead("commerce.catalog.read");
   const canReadPreferences = canRead("workspace.preferences.read");
 
-  const projectFinancials = cloneRecords(asArray(source.projectFinancials));
-  const scopeChangeFinancials = cloneRecords(asArray(source.scopeChangeFinancials));
-  const timeEntryCosts = cloneRecords(asArray(source.timeEntryCosts));
+  const projectFinancials = cloneRecords(asArray(source.projectFinancials)) as Array<{ id: number; value: number; paid: number; paymentDue?: string }>;
+  const scopeChangeFinancials = cloneRecords(asArray(source.scopeChangeFinancials)) as Array<{ id: number; projectId: number; fee: number }>;
+  const timeEntryCosts = cloneRecords(asArray(source.timeEntryCosts)) as Array<{ id: number; projectId: number; hourlyCostRate: number }>;
   const projectFinanceById = new Map(projectFinancials.map((item) => [item.id, item]));
   const scopeChangeFinanceById = new Map(scopeChangeFinancials.map((item) => [item.id, item]));
   const timeEntryCostById = new Map(timeEntryCosts.map((item) => [item.id, item]));
-  const scopeChangesById = new Map(asArray(source.scopeChanges).map((item) => [item.id, item]));
-  const timeEntriesById = new Map(asArray(source.timeEntries).map((item) => [item.id, item]));
+  const scopeChangesById = new Map((asArray(source.scopeChanges) as Array<{ id: number; status: string }>).map((item) => [item.id, item]));
+  const timeEntriesById = new Map((asArray(source.timeEntries) as Array<{ id: number; projectId: number; startedAt: string; endedAt: string | null }>).map((item) => [item.id, item]));
   // These projection-only summaries let Finance calculate totals without
   // receiving hidden Delivery descriptions, status text or time records.
   const scopeChangeApprovalStates = canReadFinance
