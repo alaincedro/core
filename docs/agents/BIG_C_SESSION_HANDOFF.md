@@ -284,3 +284,17 @@ The checkpoint below records the former external-runner setup and is retained fo
 - Added regression coverage for the server-side readiness gate and public pricing claims.
 - Current PR #117 head verified: `972527216fb25744257c40320bc1f262024c0b9f`; latest Core CI run `49038823586` passed.
 - Next task: rendered browser/accessibility acceptance for PR #117. The Free/Pro capability and limit matrix remains a separate blocker before enabling paid checkout; do not set `CORE_PRO_ENTITLEMENTS_READY=true` until server-side enforcement is implemented and accepted.
+
+
+## Organization Map execution checkpoint — 14 December 2026
+
+- **Task:** Q-015 — CORE Organization Map and authorization foundation.
+- **Main before latest merge:** `0ebfa299e3909c49a8a3257d1a2a1ac15321893e` (PR #221 merged).
+- **PR #220:** architecture and first-pass 54-route authorization inventory merged at `8546eefcaf303e8e63b0b6db00bc2990ef7b925a`.
+- **PR #221:** typed capability compatibility catalog, first sensitive route migration and regression tests merged; latest main before PR #222 was `0ebfa299e3909c49a8a3257d1a2a1ac15321893e`.
+- **PR #222:** `https://github.com/alaincedro/core/pull/222` merged at `59bf660db5fcb3679188868b9bead5f9adfc4478`. It routes organization workspace GET/PUT through `workspace.read` and `workspace.write` in the canonical catalog, retaining existing owner/admin/member behavior. PR Core CI run `49302786359` and public-route validation run `49302786355` passed.
+- **Main CI:** run `49302963542` was in progress at the checkpoint.
+- **Production deployment:** run `49302963468` was in progress at the checkpoint. Do not claim production release until the workflow completes and endpoint/release verification succeeds.
+- **Current code limitation:** organization workspace is still one JSON snapshot. Every current member retains `workspace.write`; centralizing that compatibility check does not create module-level or record-level isolation. No granular My Access claims are permitted yet.
+- **Next engineering action:** design the first backward-compatible module-owned mutation contract, identify one bounded collection/workflow and all its write call sites, then migrate it end-to-end with authorization, validation, concurrency and regression tests. Preserve the legacy whole-snapshot path only as an explicitly temporary compatibility path; do not weaken or silently break existing customer workspaces.
+- **Manual acceptance:** remains deferred to the final platform-wide testing phase, as directed. Automated checks continue.
