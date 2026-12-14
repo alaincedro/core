@@ -3,7 +3,9 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import {
   buildWorkspaceSectionUrl,
+  getAvailableWorkspaceSections,
   getWorkspaceSection,
+  isWorkspaceSectionAvailable,
   resolveWorkspaceSection,
 } from "../src/lib/workspace-navigation.ts";
 
@@ -53,6 +55,7 @@ test("workspace navigation exposes a dedicated setup and guides destination", ()
   const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
   const guideCenter = readFileSync(new URL("../src/components/workspace-guide-center.tsx", import.meta.url), "utf8");
   assert.match(route, /<WorkspaceMegaMenu section=\{section\}/);
+  assert.match(route, /allowedSections=\{availableWorkspaceSections\}/);
   assert.match(route, /section === "Guides"/);
   assert.match(route, /section === "Pages"/);
   assert.match(route, /<LazyPagesWorkspace/);
@@ -68,4 +71,36 @@ test("workspace navigation exposes a dedicated setup and guides destination", ()
   assert.match(guideCenter, /Confirm order payment and fulfilment/);
   assert.match(guideCenter, /canSetup/);
   assert.match(route, /canSetup=\{Boolean\(account && account\.plan !== "demo"\)\}/);
+});
+
+
+test("workspace sections follow domain read capabilities and full-access restore policy", () => {
+  const financeOnly = ["finance.read"];
+  assert.equal(isWorkspaceSectionAvailable("Time & Profit", financeOnly), true);
+  assert.equal(isWorkspaceSectionAvailable("Pricing", financeOnly), true);
+  assert.equal(isWorkspaceSectionAvailable("Expenses", financeOnly), true);
+  assert.equal(isWorkspaceSectionAvailable("Projects", financeOnly), false);
+  assert.equal(isWorkspaceSectionAvailable("Tasks", financeOnly), false);
+  assert.equal(isWorkspaceSectionAvailable("Leads", financeOnly), false);
+  assert.equal(isWorkspaceSectionAvailable("Organization Map", financeOnly), false);
+  assert.equal(isWorkspaceSectionAvailable("Guides", financeOnly), true);
+  assert.equal(isWorkspaceSectionAvailable("Data Management", financeOnly, false), false);
+  assert.equal(isWorkspaceSectionAvailable("Data Management", financeOnly, true), true);
+  assert.deepEqual(getAvailableWorkspaceSections(financeOnly).filter((section) => ["Projects", "Tasks", "Expenses", "Pricing"].includes(section)), ["Pricing", "Expenses", "Time & Profit"]);
+});
+
+test("mixed workspace sections remain available only when at least one represented domain is readable", () => {
+  assert.equal(isWorkspaceSectionAvailable("Today", ["finance.read"]), true);
+  assert.equal(isWorkspaceSectionAvailable("Overview", ["delivery.read"]), true);
+  assert.equal(isWorkspaceSectionAvailable("History", ["proposals.read"]), true);
+  assert.equal(isWorkspaceSectionAvailable("History", ["commerce.catalog.read"]), false);
+  assert.equal(isWorkspaceSectionAvailable("Commerce", ["orders.read"]), true);
+  assert.equal(isWorkspaceSectionAvailable("Commerce", ["finance.read"]), false);
+});
+
+test("workspace navigation menu filters inaccessible destinations", () => {
+  const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
+  assert.match(menu, /allowedSections/);
+  assert.match(menu, /item\.target/);
+  assert.match(menu, /filter\(\(group\) => group\.items\.length > 0\)/);
 });
