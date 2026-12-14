@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import type { Currency } from "@/lib/currencies";
 import { buildFinanceOnlyProjectSummaries } from "@/lib/finance-only-workspace-summary";
 
@@ -21,8 +21,9 @@ type Props = {
   currency: Currency;
   showSummary?: boolean;
   onOpenExpenses?: () => void;
-  onRecordPayment?: (projectId: number, payment: { amount: number; date: string; method: string; note: string }) => boolean;
-  onUpdateProjectFinance?: (projectId: number, finance: { baseValue: number; paymentDue: string }) => boolean;
+  setProjectFinancials: Dispatch<SetStateAction<Array<{ id: number; value: number; paid: number; paymentDue?: string }>>>;
+  setPaymentRecords: Dispatch<SetStateAction<PaymentRecord[]>>;
+  onNotice?: (message: string) => void;
 };
 
 function localDateValue() {
@@ -48,12 +49,40 @@ export function FinanceOnlyProjectLedger({
   currency,
   showSummary = false,
   onOpenExpenses,
-  onRecordPayment,
-  onUpdateProjectFinance,
+  setProjectFinancials,
+  setPaymentRecords,
+  onNotice,
 }: Props) {
   const [paymentDrafts, setPaymentDrafts] = useState<Record<number, { amount: string; date: string; method: string; note: string }>>({});
   const [financeDrafts, setFinanceDrafts] = useState<Record<number, { baseValue: string; paymentDue: string }>>({});
   const projects = buildFinanceOnlyProjectSummaries(projectFinancials, approvedScopeChangeFeeTotals, timeEntryCostSummaries);
+  const financePaymentLockRef = useRef(false);
+  useEffect(() => { financePaymentLockRef.current = false; }, [projectFinancials, paymentRecords]);
+  const updateFinanceProject = (projectId: number, finance: { baseValue: number; paymentDue: string }) => {
+    const project = projects.find((item) => item.id === projectId);
+    if (!project) return false;
+    const minimumBaseValue = Math.max(0, project.paid - project.approvedScopeChangeFees);
+    if (!Number.isFinite(finance.baseValue) || finance.baseValue < minimumBaseValue ||
+      (finance.paymentDue !== "" && !Number.isFinite(Date.parse(finance.paymentDue)))) return false;
+    setProjectFinancials((items) => items.map((item) => item.id === projectId
+      ? { ...item, value: finance.baseValue, paymentDue: finance.paymentDue || undefined }
+      : item));
+    onNotice?.("Financial details updated for restricted project #" + projectId + ".");
+    return true;
+  };
+  const recordFinancePayment = (projectId: number, payment: { amount: number; date: string; method: string; note: string }) => {
+    if (financePaymentLockRef.current) return false;
+    const project = projects.find((item) => item.id === projectId);
+    if (!project || !Number.isFinite(payment.amount) || payment.amount <= 0 || payment.amount > project.outstanding ||
+      !payment.date || !Number.isFinite(Date.parse(payment.date)) || !payment.method.trim() || payment.note.length > 300) return false;
+    financePaymentLockRef.current = true;
+    setProjectFinancials((items) => items.map((item) => item.id === projectId
+      ? { ...item, paid: item.paid + payment.amount }
+      : item));
+    setPaymentRecords((items) => [...items, { id: Date.now(), projectId, ...payment, note: payment.note.trim() }]);
+    onNotice?.(formatMoney(payment.amount, currency) + " payment recorded for restricted project #" + projectId + ".");
+    return true;
+  };
   const totalValue = projects.reduce((total, project) => total + project.value, 0);
   const collected = projects.reduce((total, project) => total + project.paid, 0);
   const outstanding = Math.max(0, totalValue - collected);
@@ -87,7 +116,7 @@ export function FinanceOnlyProjectLedger({
             <div><span className="text-[#62635F]">Labour cost</span><p className="mt-1 font-semibold">{formatMoney(project.labourCost, currency)}</p></div>
             <div><span className="text-[#62635F]">Outstanding</span><p className="mt-1 font-semibold">{formatMoney(project.outstanding, currency)}</p></div>
           </div>
-          {onUpdateProjectFinance && (() => {
+          {(() => {
             const draft = financeDrafts[project.id] ?? { baseValue: String(project.baseValue), paymentDue: project.paymentDue };
             return <form className="mt-4 grid gap-2 border-t border-[#E7E8E3] pt-4 sm:grid-cols-2" onSubmit={(event) => {
               event.preventDefault();
@@ -95,7 +124,7 @@ export function FinanceOnlyProjectLedger({
               const minimumBaseValue = Math.max(0, project.paid - project.approvedScopeChangeFees);
               if (!Number.isFinite(baseValue) || baseValue < minimumBaseValue ||
                 (draft.paymentDue !== "" && !Number.isFinite(Date.parse(draft.paymentDue)))) return;
-              const saved = onUpdateProjectFinance(project.id, { baseValue, paymentDue: draft.paymentDue });
+              const saved = updateFinanceProject(project.id, { baseValue, paymentDue: draft.paymentDue });
               if (saved) setFinanceDrafts((current) => ({ ...current, [project.id]: { ...draft, baseValue: String(baseValue) } }));
             }}>
               <label className="text-xs text-[#62635F]">Base project value ({currency})
@@ -107,14 +136,14 @@ export function FinanceOnlyProjectLedger({
               <button type="submit" className="fos-primary-button rounded-lg px-3 py-2 text-xs font-semibold sm:col-span-2">Save financial details</button>
             </form>;
           })()}
-          {onRecordPayment && project.outstanding > 0 && (() => {
+          {project.outstanding > 0 && (() => {
             const draft = paymentDrafts[project.id] ?? { amount: "", date: localDateValue(), method: "Bank transfer", note: "" };
             return <form className="mt-4 grid gap-2 border-t border-[#E7E8E3] pt-4 sm:grid-cols-2" onSubmit={(event) => {
               event.preventDefault();
               const amount = Number(draft.amount);
               if (!Number.isFinite(amount) || amount <= 0 || amount > project.outstanding || !draft.date ||
                 !Number.isFinite(Date.parse(draft.date)) || !draft.method.trim() || draft.note.length > 300) return;
-              const saved = onRecordPayment(project.id, { amount, date: draft.date, method: draft.method, note: draft.note.trim() });
+              const saved = recordFinancePayment(project.id, { amount, date: draft.date, method: draft.method, note: draft.note.trim() });
               if (saved) setPaymentDrafts((current) => ({ ...current, [project.id]: { ...draft, amount: "", note: "" } }));
             }}>
               <label className="text-xs text-[#62635F]">Amount received
