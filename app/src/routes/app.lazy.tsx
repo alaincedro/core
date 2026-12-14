@@ -4171,11 +4171,9 @@ function Workspace() {
                         }
                       >
                         <option value="">Choose project</option>
-                        {projects.map((project) => (
-                          <option key={project.id} value={project.id}>
-                            {project.name}
-                          </option>
-                        ))}
+                        {canReadDelivery
+                          ? projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)
+                          : financeOnlyProjectSummaries.map((project) => <option key={project.id} value={project.id}>Restricted project #{project.id}</option>)}
                       </select>
                     </label>
                     <label className="block fos-type-label text-[#62635F]">Change title
@@ -4623,6 +4621,9 @@ function Workspace() {
             {section === "Pricing" && !canReadFinance && (
               <div className={panelClass}><h2 className="text-lg font-semibold">Finance access is restricted</h2><p className="mt-2 text-sm text-[#62635F]">Ask an organization owner or administrator to review your Finance access.</p></div>
             )}
+            {section === "Pricing" && !canReadFinance && (
+              <div className={panelClass}><h2 className="text-lg font-semibold">Finance access is restricted</h2><p className="mt-2 text-sm text-[#62635F]">Ask an organization owner or administrator to review your Finance access.</p></div>
+            )}
             {section === "Expenses" && (
               canReadFinance ? <>
                 <div className="grid gap-3 sm:grid-cols-3">
@@ -4637,6 +4638,15 @@ function Workspace() {
                     </div>
                   ))}
                 </div>
+                {!canReadDelivery && <div className="mt-5">
+                  <Suspense fallback={<div className={panelClass}>Loading Finance records…</div>}>
+                    <LazyFinanceOnlyProjectLedger
+                      projects={financeOnlyProjectSummaries}
+                      paymentRecords={paymentRecords}
+                      currency={currency}
+                    />
+                  </Suspense>
+                </div>}
                 {!canReadDelivery && <div className="mt-5">
                   <Suspense fallback={<div className={panelClass}>Loading Finance records…</div>}>
                     <LazyFinanceOnlyProjectLedger
@@ -4715,7 +4725,7 @@ function Workspace() {
                               <div className="text-sm">{e.label}</div>
                               <div className="mt-1 text-xs text-[#62635F]">
                                 {projects.find((project) => project.id === e.projectId)?.name ||
-                                  "Business overhead"}
+                                  (e.projectId ? "Restricted project #" + e.projectId : "Business overhead")}
                               </div>
                             </div>
                             <div className="flex items-center gap-4">
