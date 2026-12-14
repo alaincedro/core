@@ -251,3 +251,16 @@ The audit confirms that public proposal responses and provisioning paths must re
 - External side effects are treated separately from database authorization: uploaded objects are cleaned up when the metadata write is denied; already-completed file/domain deletion is reconciled so the database does not retain stale references.
 - Workspace restoration already uses the canonical `workspace.restore` capability and role-bound versioned workspace writes.
 - Remaining review still required for every signed-in organization writer, including capability parity, race behavior, and rollback-safe external operations.
+
+
+## 18. Current implementation state — 14 December 2026
+
+- PR #230 — order and Website API credential mutation-time role checks — merged; automated validation passed.
+- PR #231 — Page creation/edit/archive/publish/unpublish/restore mutation-time checks — merged; automated validation passed.
+- PR #232 — Website Connect mutation-time checks — merged; automated validation passed.
+- PR #235 — custom-domain mutation authorization — merged; automated validation passed.
+- PR #236 — Store Page, Commerce file, payment-connection and proposal-link mutation-time checks — merged; automated validation passed.
+- The organization-scoped `PUT /api/workspace` no longer accepts a full snapshot: it returns HTTP 410 with `WORKSPACE_RESTORE_REQUIRED`. Normal browser autosave uses changed-key `POST /api/workspace/mutations`; initial device migration and explicit conflict resolution use the separate `POST /api/workspace/restore` contract. Personal workspace PUT behavior remains separate.
+- Known direct server-side organization-workspace writers use atomic membership-role and version predicates. Public proposal responses, public website submissions, checkout and provider webhooks remain distinct token/public/service-principal flows.
+- PR #237 (pending): first Organization Map API and four-lens read-only UI. The access view is a server-derived explanation of the current compatibility role policy, not yet a custom grant system.
+- Production deployment status remains unconfirmed: the latest main-branch Worker deployment completed, but the post-deploy system-readiness contract failed. Do not infer release success from CI or Worker upload alone.
