@@ -39,8 +39,9 @@ export const Route = createFileRoute("/api/website/credentials")({
             const id = "wck_" + crypto.randomUUID().replace(/-/g, "");
             const token = "core_live_" + Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, "0")).join("");
             const hash = await sha256(token);
-            await db().prepare("INSERT INTO website_api_keys (id,organization_id,form_id,name,token_hash,token_prefix,token_last_four) VALUES (?,?,?,?,?,?,?)")
-              .bind(id, organizationId, formId, name, hash, token.slice(0, 14), token.slice(-4)).run();
+            const inserted = await db().prepare("INSERT INTO website_api_keys (id,organization_id,form_id,name,token_hash,token_prefix,token_last_four) SELECT ?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)")
+              .bind(id, organizationId, formId, name, hash, token.slice(0, 14), token.slice(-4), organizationId, user.id, role.role).run();
+            if (!inserted.meta.changes) return json({ error: "Your organization access changed. Refresh and try again." }, 403);
             return json({ key: { id, name, token, tokenPrefix: token.slice(0, 14), lastFour: token.slice(-4) } }, 201);
           });
         } catch { return json({ error: "The API credential could not be created." }, 503); }
@@ -60,9 +61,15 @@ export const Route = createFileRoute("/api/website/credentials")({
             if (!role || !hasOrganizationCapability(role.role, "website.credentials.manage")) return json({ error: "Only workspace owners and admins can revoke website API keys." }, 403);
             const placeholders = keyIds.map(() => "?").join(",");
             const result = await db().prepare(
-              "UPDATE website_api_keys SET revoked_at=COALESCE(revoked_at,datetime('now')) WHERE id IN (" + placeholders + ") AND organization_id=? AND revoked_at IS NULL",
-            ).bind(...keyIds, organizationId).run();
-            if (!result.meta.changes) return json({ error: "No active API keys were found." }, 404);
+              "UPDATE website_api_keys SET revoked_at=COALESCE(revoked_at,datetime('now')) WHERE id IN (" + placeholders + ") AND organization_id=? AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
+            ).bind(...keyIds, organizationId, organizationId, user.id, role.role).run();
+            if (!result.meta.changes) {
+              const currentRole = await getOrganizationMembership(organizationId, user.id);
+              if (!currentRole || currentRole.role !== role.role || !hasOrganizationCapability(currentRole.role, "website.credentials.manage")) {
+                return json({ error: "Your organization access changed. Refresh and try again." }, 403);
+              }
+              return json({ error: "No active API keys were found." }, 404);
+            }
             return json({ revoked: result.meta.changes });
           });
         } catch { return json({ error: "The API credential could not be revoked." }, 503); }

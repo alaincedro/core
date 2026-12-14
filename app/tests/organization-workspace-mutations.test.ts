@@ -109,3 +109,9 @@ test("legacy and direct snapshot writers recheck the actor's current membership 
   assert.match(website, /AND role=\?\) RETURNING version/);
   assert.match(proposalShare, /AND role=\?\)"/);
 });
+
+test("commerce order mutations recheck the actor's current organization role atomically", () => {
+  const route = readFileSync(new URL("../src/routes/api/storefront.orders.ts", import.meta.url), "utf8");
+  assert.ok(route.includes("UPDATE commerce_orders SET client_id=?,updated_at=datetime('now') WHERE id=? AND organization_id=? AND client_id IS NULL AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)"));
+  assert.ok(route.includes("UPDATE commerce_orders SET payment_status=COALESCE(?,payment_status),payment_reference=CASE WHEN ? IS NULL THEN payment_reference ELSE ? END,fulfillment_status=COALESCE(?,fulfillment_status),updated_at=datetime('now') WHERE id=? AND organization_id=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)"));
+});

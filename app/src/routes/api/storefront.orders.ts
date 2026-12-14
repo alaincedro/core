@@ -146,8 +146,8 @@ export const Route = createFileRoute("/api/storefront/orders")({
                 }
               } else {
                 const linked = await database.prepare(
-                  "UPDATE commerce_orders SET client_id=?,updated_at=datetime('now') WHERE id=? AND organization_id=? AND client_id IS NULL",
-                ).bind(client.id, orderId, organizationId).run();
+                  "UPDATE commerce_orders SET client_id=?,updated_at=datetime('now') WHERE id=? AND organization_id=? AND client_id IS NULL AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
+                ).bind(client.id, orderId, organizationId, organizationId, user.id, membership.role).run();
                 if (!linked.meta.changes) {
                   const latest = await database.prepare(
                     "SELECT client_id FROM commerce_orders WHERE id=? AND organization_id=?",
@@ -159,9 +159,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
               return json({ updated: true, clientId: client.id, clientCreated, ...(clientCreated ? { client, workspaceVersion: workspace.version + 1 } : {}) });
             }
             if (paymentReference.length > 160 || (paymentStatus === "confirmed" && paymentReference.length < 2)) return json({ error: "Add a short payment reference before confirming payment." }, 400);
-            const membership = await db().prepare(
-              "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
-            ).bind(organizationId, user.id).first<{ role: string }>();
+            const membership = await getOrganizationMembership(organizationId, user.id);
             if (!membership || !hasOrganizationCapability(membership.role, "orders.manage")) return json({ error: "Only workspace owners and admins can update orders." }, 403);
             const currentOrder = await db().prepare(
               "SELECT payment_status,fulfillment_status FROM commerce_orders WHERE id=? AND organization_id=?",
@@ -176,9 +174,15 @@ export const Route = createFileRoute("/api/storefront/orders")({
               return json({ error: "A fulfilled order cannot be marked unpaid." }, 409);
             }
             const result = await db().prepare(
-              "UPDATE commerce_orders SET payment_status=COALESCE(?,payment_status),payment_reference=CASE WHEN ? IS NULL THEN payment_reference ELSE ? END,fulfillment_status=COALESCE(?,fulfillment_status),updated_at=datetime('now') WHERE id=? AND organization_id=?",
-            ).bind(paymentStatus || null, paymentStatus === "confirmed" ? paymentReference : null, paymentReference, fulfillmentStatus || null, orderId, organizationId).run();
-            if (!result.meta.changes) return json({ error: "This order could not be found." }, 404);
+              "UPDATE commerce_orders SET payment_status=COALESCE(?,payment_status),payment_reference=CASE WHEN ? IS NULL THEN payment_reference ELSE ? END,fulfillment_status=COALESCE(?,fulfillment_status),updated_at=datetime('now') WHERE id=? AND organization_id=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
+            ).bind(paymentStatus || null, paymentStatus === "confirmed" ? paymentReference : null, paymentReference, fulfillmentStatus || null, orderId, organizationId, organizationId, user.id, membership.role).run();
+            if (!result.meta.changes) {
+              const currentRole = await getOrganizationMembership(organizationId, user.id);
+              if (!currentRole || currentRole.role !== membership.role || !hasOrganizationCapability(currentRole.role, "orders.manage")) {
+                return json({ error: "Your organization access changed. Refresh and try again." }, 403);
+              }
+              return json({ error: "This order could not be found." }, 404);
+            }
             return json({ updated: true });
           });
         } catch {
