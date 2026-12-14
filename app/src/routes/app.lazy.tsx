@@ -3909,7 +3909,7 @@ function Workspace() {
             )}
             {section === "Time & Profit" && canReadDelivery && (
               <div className="space-y-5">
-                {!canWriteDelivery && <p className="rounded-lg bg-[#F8F8F6] p-3 text-xs text-[#62635F]">You have read-only Delivery access. Ask an organization owner or admin to review your time-tracking permissions.</p>}
+                {!canWriteDelivery && <p className="rounded-lg bg-[#F8F8F6] p-3 text-xs text-[#62635F]">Read-only Delivery access. Ask an owner or admin to change it.</p>}
                 <div className="grid gap-3 sm:grid-cols-3">
                   {[
                     ["Tracked time", formatDuration(totalTrackedSeconds)],
@@ -3961,7 +3961,6 @@ function Workspace() {
                           Project
                           <select
                             className={`${inputClass} mt-2`}
-                            disabled={!canWriteDelivery}
                             value={timeInput.projectId}
                             onChange={(e) =>
                               setTimeInput((value) => ({ ...value, projectId: e.target.value }))
@@ -3979,7 +3978,6 @@ function Workspace() {
                           What are you working on?
                           <input
                             className={`${inputClass} mt-2`}
-                            disabled={!canWriteDelivery}
                             placeholder="e.g. Editing first video cut"
                             maxLength={300}
                             value={timeInput.description}
