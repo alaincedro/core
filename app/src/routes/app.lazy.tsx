@@ -3100,6 +3100,21 @@ function Workspace() {
                 <p className="text-xs leading-5 text-[#62635F]">Website Connect preserves the original enquiry and lets your team add it to Leads when it is ready for follow-up. Adding a lead does not automatically create a client or mark the enquiry as a sale.</p>
               </div>
             )}
+            {section === "Time & Profit" && !canReadDelivery && canReadFinance && (
+              <div className="space-y-5">
+                <Suspense fallback={<div className={panelClass}>Loading Finance overview…</div>}>
+                  <LazyFinanceOnlyProjectLedger
+                    title="Finance-only project overview"
+                    description="Your role can access financial records but not Delivery details. Project references are shown without names or client information."
+                    projects={financeOnlyProjectSummaries}
+                    paymentRecords={paymentRecords}
+                    currency={currency}
+                    showSummary
+                    onOpenExpenses={() => setSection("Expenses")}
+                  />
+                </Suspense>
+              </div>
+            )}
             {section === "Pricing" && canReadFinance && (
               <div className="grid gap-5 xl:grid-cols-[1fr_.85fr]">
                 <div className={panelClass}>
@@ -4596,6 +4611,9 @@ function Workspace() {
                 </div>
               </div>
             )}
+            {section === "Pricing" && !canReadFinance && (
+              <div className={panelClass}><h2 className="text-lg font-semibold">Finance access is restricted</h2><p className="mt-2 text-sm text-[#62635F]">Ask an organization owner or administrator to review your Finance access.</p></div>
+            )}
             {section === "Expenses" && (
               canReadFinance ? <>
                 <div className="grid gap-3 sm:grid-cols-3">
@@ -4610,6 +4628,15 @@ function Workspace() {
                     </div>
                   ))}
                 </div>
+                {!canReadDelivery && <div className="mt-5">
+                  <Suspense fallback={<div className={panelClass}>Loading Finance records…</div>}>
+                    <LazyFinanceOnlyProjectLedger
+                      projects={financeOnlyProjectSummaries}
+                      paymentRecords={paymentRecords}
+                      currency={currency}
+                    />
+                  </Suspense>
+                </div>}
                 <div className="mt-5 grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                   <div className={panelClass}>
                     <h2 className="text-xl font-semibold">Record a cost</h2>
