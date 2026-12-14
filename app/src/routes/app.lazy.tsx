@@ -9,7 +9,6 @@ import {
 import { validWorkspaceData, validWorkspaceReadProjection } from "@/lib/workspace-validation";
 import { diffWorkspaceMutation } from "@/lib/organization-workspace-mutations";
 import { BrandLogo } from "@/components/brand-logo";
-import { WorkspaceMegaMenu } from "@/components/workspace-mega-menu";
 
 import type { ManagedRecord } from "@/components/workspace-data-manager";
 import { DataTable } from "@/components/data-table";
@@ -21,6 +20,7 @@ import { buildQuotationInvoiceHtml } from "@/lib/quotation-invoice";
 
 export const Route = createLazyFileRoute("/app")({ component: Workspace });
 
+const LazyWorkspaceMegaMenu = lazy(() => import("@/components/workspace-mega-menu").then((module) => ({ default: module.WorkspaceMegaMenu })));
 const LazyWorkspaceDataManager = lazy(() => import("@/components/workspace-data-manager").then((module) => ({ default: module.WorkspaceDataManager })));
 const LazyWorkspaceGuideCenter = lazy(() => import("@/components/workspace-guide-center").then((module) => ({ default: module.WorkspaceGuideCenter })));
 const LazyGuidedSetupPanel = lazy(() => import("@/components/guided-setup-panel").then((module) => ({ default: module.GuidedSetupPanel })));
@@ -2292,7 +2292,7 @@ function Workspace() {
             <BrandLogo markSize={38} />
           </a>
           <div className="mb-3 px-3 text-xs font-bold uppercase tracking-[.16em] text-[#65758B]">WORKSPACE</div>
-          <WorkspaceMegaMenu section={section} onNavigate={setSection} allowedSections={allowedWorkspaceSections ?? undefined} />
+          <Suspense fallback={<div className="h-10" />}><LazyWorkspaceMegaMenu section={section} onNavigate={setSection} allowedSections={allowedWorkspaceSections ?? undefined} /></Suspense>
           <div className="mt-auto rounded-2xl border border-[#E2E1DC] bg-[#F8F8F6] p-4">
             <div className="text-xs font-semibold text-[#090A0C]">Your account</div>
             {account && <p className="mt-2 break-all text-xs leading-5 text-[#62635F]">{account.email}</p>}
