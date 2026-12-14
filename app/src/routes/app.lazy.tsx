@@ -664,9 +664,6 @@ function Workspace() {
         setTimeEntries(Array.isArray(data.timeEntries) ? data.timeEntries : []);
         setScopeChanges(Array.isArray(data.scopeChanges) ? data.scopeChanges : []);
         setPaymentRecords(Array.isArray(data.paymentRecords) ? data.paymentRecords : []);
-      setProjectFinancials(Array.isArray(data.projectFinancials) ? data.projectFinancials : []);
-      setScopeChangeFinancials(Array.isArray(data.scopeChangeFinancials) ? data.scopeChangeFinancials : []);
-      setTimeEntryCosts(Array.isArray(data.timeEntryCosts) ? data.timeEntryCosts : []);
         setProjectFinancials(Array.isArray(data.projectFinancials) ? data.projectFinancials : []);
         setScopeChangeFinancials(Array.isArray(data.scopeChangeFinancials) ? data.scopeChangeFinancials : []);
         setTimeEntryCosts(Array.isArray(data.timeEntryCosts) ? data.timeEntryCosts : []);
@@ -1666,9 +1663,6 @@ function Workspace() {
         timeEntries,
         scopeChanges,
         paymentRecords,
-        projectFinancials,
-        scopeChangeFinancials,
-        timeEntryCosts,
         digitalProducts,
         notificationReadIds,
         mutedNotificationCategories,
