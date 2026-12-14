@@ -326,3 +326,6 @@ The current application branch `feat/organization-workspace-read-projection` int
 - Full restore requires `workspace.restore` plus every workspace-domain read capability, preventing a partial projection from replacing hidden canonical domains.
 
 This is a first implementation slice, not profile activation. Imports, local recovery, export labeling, derived UI parity, all direct read surfaces and the Delivery/Finance model split remain release gates. See section 12 of `ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`.
+
+- The changed-key mutation merge preserves CRM client/lead references and hidden project links from the canonical snapshot when a caller cannot read those references. New records cannot smuggle hidden CRM/project IDs through the redacted view. This prevents an ordinary edit to a visible project or proposal from persisting a redaction placeholder or erasing an inaccessible relationship.
+- Both the base `workspace.read` capability and the relevant per-domain read plus write capabilities are required for organization workspace mutations. Full restore also requires the base workspace read capability.
