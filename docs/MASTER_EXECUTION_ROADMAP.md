@@ -261,3 +261,10 @@ The full field map and acceptance tests are in `docs/product/ORGANIZATION_ACCESS
 - The grouped Work tool directory now opens each tool using its own domain read capability rather than the broad `workspace.read` gate.
 - Multi-domain Commerce opens when at least one supported Commerce read surface is available; individual actions remain separately capability-filtered.
 - The tool and Work Path builders accept a server-supplied capability decision callback. The current API continues to use the existing owner/admin/member policy; no custom profile or client-supplied grant is accepted.
+
+
+## Q-017 mutation integrity follow-up — 14 December 2026
+
+- A regression was found in the scope-change cleanup path: normalized Finance rows are keyed by `id`, but Delivery scope-change mutations filtered them using the nonexistent `scopeChangeId` property.
+- Correct the key and add a regression test covering editing an existing scope change, removing a deleted scope-change Finance row, creating a zero-value Finance row for a new change, and leaving the original snapshot unchanged.
+- This is a data-preservation correction. It does not grant new Finance permissions or enable custom access profiles.

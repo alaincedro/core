@@ -363,3 +363,8 @@ Use an expand/normalize/contract sequence. Do not begin with a destructive SQL m
 - The next projection increment removes the temporary Delivery/Finance read dependency: Delivery-only views omit Finance values and collections; Finance-only views return only financial records and stable IDs, never project names, client data, descriptions, tasks or delivery notes.
 - Changed-key mutations already map the normalized Delivery and Finance collections to separate capabilities. Regression tests now verify that a Delivery mutation preserves Finance records and a Finance mutation preserves Delivery records.
 - This projection increment does not activate custom access profiles. Existing owner/admin/member defaults remain unchanged until all derived read surfaces, offline cache policy, restore/import, route parity and two-account acceptance are complete.
+
+
+## Scope-change mutation preservation regression
+
+Normalized `scopeChangeFinancials` records use the stable `id` of their corresponding Delivery scope-change record. Any Delivery scope-change update must filter this collection by `id`, preserve matching Finance rows, remove only rows for deleted scope changes, and create a zero-value Finance row for a new scope change. A regression test must cover all three cases before Q-017 advances.
