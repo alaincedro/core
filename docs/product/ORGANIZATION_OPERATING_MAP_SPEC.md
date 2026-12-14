@@ -320,3 +320,14 @@ The first read-only Organization Map foundation is now being implemented on top 
 ## Existing organization navigation — 14 December 2026
 
 The Structure lens lists the other organizations that the signed-in person already belongs to. Each listed organization now provides an explicit **Switch workspace** action that calls CORE's existing organization-switch routine. This changes the active workspace only; it does not merge records, create an organization-to-organization relationship, or grant access to another organization's data. The destination remains protected by the normal organization membership checks. Formal cross-organization relationships and dual-consent resource sharing remain a separate later phase.
+
+
+## Phase 2 engineering clarification — read-side isolation comes before custom permissions
+
+The code audit identified an important constraint: the organization workspace GET endpoint currently returns the complete canonical JSON snapshot to every member with `workspace.read`. Module-specific write checks do not prevent those members from reading other modules' data.
+
+The current snapshot also contains cross-domain references (for example, proposals to clients/projects, projects to clients, and expenses/tasks/time entries to projects). Simply omitting arrays from the response would break existing client validation and relationships.
+
+Therefore Phase 2 must first implement a server-owned module read projection, with carefully tested redacted reference stubs where a visible record depends on a hidden record. Search, dashboards, notifications, exports, import, restore and local recovery must follow the same policy. The canonical snapshot remains the source of truth, and redacted stubs must never be persisted.
+
+The detailed engineering sequence and acceptance criteria are in `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`. Do not enable custom profiles or claim module-level confidentiality until both read and write paths enforce the same effective capability model.
