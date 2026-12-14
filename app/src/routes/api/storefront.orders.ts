@@ -36,12 +36,18 @@ export const Route = createFileRoute("/api/storefront/orders")({
         try {
           if (!(await consumeRateLimit(request, "commerce-order-create", 8))) return json({ error: "Too many order requests. Try again later." }, 429);
           const body = await readJson(request, 4_000);
-          const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
+          const requestedOrganizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
+          const shop = typeof body?.shop === "string" ? body.shop.trim().toLowerCase() : "";
           const productId = Number(body?.productId);
           const customerName = typeof body?.customerName === "string" ? body.customerName.trim() : "";
           const customerEmail = normalizeEmail(body?.customerEmail);
           const customerNote = typeof body?.customerNote === "string" ? body.customerNote.trim() : "";
-          if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !Number.isSafeInteger(productId) || productId <= 0) return json({ error: "Choose a valid product." }, 400);
+          if ((!shop && !/^org_[a-zA-Z0-9]{8,80}$/.test(requestedOrganizationId)) || (shop && !/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/.test(shop)) || !Number.isSafeInteger(productId) || productId <= 0) return json({ error: "Choose a valid product." }, 400);
+          const shopRow = shop
+            ? await db().prepare("SELECT organization_id FROM commerce_storefronts WHERE slug=? COLLATE NOCASE").bind(shop).first<{organization_id:string}>()
+            : { organization_id: requestedOrganizationId };
+          const organizationId = shopRow?.organization_id || "";
+          if (!organizationId) return json({ error: "This shop is unavailable." }, 404);
           if (customerName.length < 2 || customerName.length > 120 || !isValidEmail(customerEmail) || customerNote.length > 500) {
             return json({ error: "Enter a name, valid email address and a note under 500 characters." }, 400);
           }
