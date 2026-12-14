@@ -16,11 +16,13 @@ import { buildWorkspaceSectionUrl, getWorkspaceSection, resolveWorkspaceSection 
 import { buildMyDayActions, countOverdueLeadFollowUps, getMyDayQueueTarget } from "@/lib/my-day";
 import { toCsv } from "@/lib/csv-export";
 import { calculateQuotationTotals } from "@/lib/quotations";
+import { buildFinanceOnlyProjectSummaries } from "@/lib/finance-only-workspace-summary";
 import { buildQuotationInvoiceHtml } from "@/lib/quotation-invoice";
 
 export const Route = createLazyFileRoute("/app")({ component: Workspace });
 
 const LazyWorkspaceMegaMenu = lazy(() => import("@/components/workspace-mega-menu").then((module) => ({ default: module.WorkspaceMegaMenu })));
+const LazyFinanceOnlyProjectLedger = lazy(() => import("@/components/finance-only-project-ledger").then((module) => ({ default: module.FinanceOnlyProjectLedger })));
 const LazyWorkspaceDataManager = lazy(() => import("@/components/workspace-data-manager").then((module) => ({ default: module.WorkspaceDataManager })));
 const LazyWorkspaceGuideCenter = lazy(() => import("@/components/workspace-guide-center").then((module) => ({ default: module.WorkspaceGuideCenter })));
 const LazyGuidedSetupPanel = lazy(() => import("@/components/guided-setup-panel").then((module) => ({ default: module.GuidedSetupPanel })));
@@ -1050,18 +1052,43 @@ function Workspace() {
   const hourlyFloor = pricing.loadedHourlyCost;
   const projectCostWithBuffer = pricing.projectCostWithBuffer;
   const quote = pricing.suggestedQuote;
+  const canReadDelivery = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Projects");
+  const canReadFinance = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Expenses");
+  const financeBaseline = workspaceBaselineRef.current || {};
+  const financeProjectRecords = Array.isArray(financeBaseline.projectFinancials)
+    ? financeBaseline.projectFinancials as Array<{ id: number; value: number; paid: number; paymentDue?: string }>
+    : [];
+  const financeScopeRecords = Array.isArray(financeBaseline.scopeChangeFinancials)
+    ? financeBaseline.scopeChangeFinancials as Array<{ id: number; projectId: number; fee: number }>
+    : [];
+  const financeApprovalStates = Array.isArray(financeBaseline.scopeChangeApprovalStates)
+    ? financeBaseline.scopeChangeApprovalStates as Array<{ id: number; approved: boolean }>
+    : [];
+  const financeTimeCostSummaries = Array.isArray(financeBaseline.timeEntryCostSummaries)
+    ? financeBaseline.timeEntryCostSummaries as Array<{ id: number; projectId: number; costAmount: number }>
+    : [];
+  const financeOnlyProjectSummaries = buildFinanceOnlyProjectSummaries(
+    financeProjectRecords,
+    financeScopeRecords,
+    financeApprovalStates,
+    financeTimeCostSummaries,
+  );
   const getProjectValue = (project: Project) =>
-    project.value +
+    (Number.isFinite(project.value) ? project.value : 0) +
     scopeChanges
       .filter((change) => change.projectId === project.id && change.status === "Approved")
-      .reduce((total, change) => total + change.fee, 0);
+      .reduce((total, change) => total + (Number.isFinite(change.fee) ? change.fee : 0), 0);
   const getProjectHourBudget = (project: Project) =>
     (project.estimatedHours || 0) +
     scopeChanges
       .filter((change) => change.projectId === project.id && change.status === "Approved")
       .reduce((total, change) => total + change.hours, 0);
-  const totalValue = projects.reduce((s, p) => s + getProjectValue(p), 0);
-  const collected = projects.reduce((s, p) => s + p.paid, 0);
+  const totalValue = canReadDelivery
+    ? projects.reduce((s, p) => s + getProjectValue(p), 0)
+    : financeOnlyProjectSummaries.reduce((total, project) => total + project.value, 0);
+  const collected = canReadDelivery
+    ? projects.reduce((s, p) => s + (Number.isFinite(p.paid) ? p.paid : 0), 0)
+    : financeOnlyProjectSummaries.reduce((total, project) => total + project.paid, 0);
   const outstanding = totalValue - collected;
   const costTotal = expenses.reduce((s, e) => s + e.amount, 0);
   const activeProjects = projects.filter((p) => p.status !== "Completed").length;
