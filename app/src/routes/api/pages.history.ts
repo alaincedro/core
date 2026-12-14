@@ -8,7 +8,7 @@ import {
   withSameOriginUser,
   withSignedInUser,
 } from "@/lib/accounts.server";
-import { parsePageContent, type PageContent, type PageSection } from "@/lib/pages-content";
+import { hasPublishablePageContent, parsePageContent } from "@/lib/pages-content";
 
 const validOrganizationId = (value: string) => /^org_[a-zA-Z0-9]{8,80}$/.test(value);
 const validPageId = (value: string) => /^page_[a-f0-9-]{32,36}$/i.test(value);
@@ -35,18 +35,6 @@ type PageRow = {
   version: number;
 };
 
-function hasPublishableContent(content: PageContent): boolean {
-  return content.sections.some((section: PageSection) => {
-    switch (section.type) {
-      case "hero": return Boolean(section.title || section.subtitle);
-      case "text": return Boolean(section.heading || section.body);
-      case "services": return Boolean(section.heading || section.items.some(item => item.title || item.description));
-      case "contact": return Boolean(section.heading || section.email || section.phone || section.location);
-      case "faq": return Boolean(section.heading || section.items.some(item => item.question || item.answer));
-      case "cta": return Boolean(section.heading || section.body);
-    }
-  });
-}
 
 export const Route = createFileRoute("/api/pages/history")({
   server: {
@@ -127,7 +115,7 @@ export const Route = createFileRoute("/api/pages/history")({
               return json({ error: "This version is already live." }, 409);
             }
             const content = parsePageContent(previous.content_json);
-            if (!content || !hasPublishableContent(content)) {
+            if (!content || !hasPublishablePageContent(content)) {
               return json({ error: "This saved version cannot be restored." }, 409);
             }
 
