@@ -90,7 +90,8 @@ export function projectOrganizationWorkspace(
       const seconds = Math.max(0, (endedAt - startedAt) / 1000);
       const costAmount = (seconds / 3600) * Number(cost.hourlyCostRate);
       if (!Number.isFinite(costAmount)) continue;
-      timeEntryCostTotals.set(cost.projectId, (timeEntryCostTotals.get(cost.projectId) ?? 0) + costAmount);
+      const projectTotal = (timeEntryCostTotals.get(cost.projectId) ?? 0) + costAmount;
+      if (Number.isFinite(projectTotal)) timeEntryCostTotals.set(cost.projectId, projectTotal);
     }
   }
   const timeEntryCostSummaries = [...timeEntryCostTotals.entries()].map(([projectId, costAmount]) => ({
