@@ -137,6 +137,8 @@ test("organization member, invitation, Pages and website credential routes use c
   assert.ok(history.includes('"pages.manage"'));
   assert.ok(publication.includes('"pages.publish"'));
   assert.ok(credentials.includes('"website.credentials.manage"'));
+  assert.match(credentials, /INSERT INTO website_api_keys[\\s\\S]*AND role=\\?/);
+  assert.match(credentials, /UPDATE website_api_keys[\\s\\S]*AND role=\\?/);
   assert.ok(orders.includes('"orders.read"'));
   assert.ok(orders.includes('"orders.manage"'));
 });
