@@ -104,11 +104,15 @@ export async function authorizePageDomainRequest(
 function normalizeCnameTarget(value: string | undefined): string | null {
   if (!value) return null;
   const candidate = value.trim().toLowerCase();
-  if (!candidate || candidate.length > 253 || /[\s/@?#:*\\]/.test(candidate)) return null;
+  if (!candidate || candidate.length > 253 || /\s/.test(candidate) ||
+    candidate.includes("/") || candidate.includes("@") || candidate.includes("?") ||
+    candidate.includes("#") || candidate.includes(":") || candidate.includes("*") ||
+    candidate.includes("\\")) return null;
   try {
     const hostname = new URL("https://" + candidate).hostname.toLowerCase();
-    if (hostname !== candidate || hostname === "crt.rw" || hostname === "core.crt.rw" || !hostname.endsWith(".crt.rw") ||
-      hostname.includes(":") || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname)) return null;
+    if (hostname !== candidate || hostname === "crt.rw" || hostname === "core.crt.rw" ||
+      !hostname.endsWith(".crt.rw") || hostname.includes(":") ||
+      /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname)) return null;
     return hostname;
   } catch {
     return null;
