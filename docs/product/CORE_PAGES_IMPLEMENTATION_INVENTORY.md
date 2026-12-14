@@ -3,11 +3,11 @@
 **Task ID:** CORE-PAGES-INV-001  
 **Baseline inspected:** `main`, 14 December 2026  
 **Scope:** Repository-grounded inventory of current public storefronts, website intake integrations, WordPress adapter, data ownership and duplicate surfaces.  
-**Status:** Baseline inventory complete; Storefront renderer deduplication merged in PR #199; canonical Page identity and Store Page backfill merged/deployed in PR #200. Pages workspace management is the current implementation stage. Production/manual browser acceptance remains deferred to the final platform-wide test phase.
+**Status:** Baseline inventory complete; initial Pages implementation merged/deployed through PRs #202–#208: structured editor, public renderer, immutable publication snapshots, publish/unpublish, SEO/sitemap and seven starter templates. Custom-domain hosting/routing and multi-route websites remain unimplemented. Production/manual browser acceptance remains deferred to the final platform-wide test phase.
 
 ## Executive findings
 
-The current repository does not contain a general-purpose website builder, website content/page records, a published multi-page website renderer, a Pages editor, or custom-domain hosting/routing. Those are new CORE Pages capabilities, not existing systems to migrate.
+The initial inventory found no Pages editor or Page content model. The repository now contains a production single-page Pages release: structured editor and preview, starter templates, public published-page renderer, immutable publication snapshots, publish/unpublish, SEO metadata and dynamic sitemap entries. It still does not contain multi-route website navigation or custom-domain hosting/routing. Those remain new capabilities, not existing systems to migrate.
 
 The word “website” currently refers mainly to **Website Connect**: an external-site enquiry intake integration. It verifies an external domain for form-origin acceptance; it does not host that website, serve its pages, map its domain to CORE or provision TLS for a CORE-hosted page.
 
@@ -99,16 +99,16 @@ The current domain TXT verification proves control of an external website for in
 
 ## 6. What does not exist yet
 
-No matching implementation was found in the inspected `main` tree for:
+The initial Pages release is live, but the following remain unimplemented or incomplete:
 
-- a general-purpose Pages/website editor;
-- a canonical Page, PageRoute, PageVersion, PagePublication or PageDomain schema;
-- a general published website renderer or multi-page website content model;
-- custom-domain-to-Page routing, CORE-hosted domain verification, TLS provisioning or canonical host redirects;
-- a reusable versioned page-section/block registry;
-- published-page analytics or a public directory visibility model for all Page types.
+- multi-route website navigation and nested PageRoute rendering;
+- PageDomain records, custom-domain ownership verification, Cloudflare for SaaS custom-hostname provisioning, TLS readiness polling and canonical custom-host redirects;
+- shared media/gallery management and durable media blocks;
+- richer block registry (gallery, testimonials, team, product collection and booking blocks);
+- page analytics and a general Page discovery directory;
+- final manual browser acceptance across workspace roles, responsive breakpoints, keyboard navigation and accessibility.
 
-These are **new build items**. Do not write migration acceptance criteria as if existing website content, editors, custom domains or published websites already exist.
+Do not describe custom domains or full multi-page websites as live.
 
 ## 7. Existing automated test coverage
 
@@ -146,17 +146,14 @@ Manual browser acceptance remains deferred until the final platform-wide testing
 
 ## 9. Next engineering sequence
 
-1. **Close the inventory gate:** merge this inventory and the corrected architecture document; no production data or code deletion in the inventory PR.
-2. **Deduplicate Storefront rendering:** extract one shared component based on `/$shop`; retain `/store?organizationId=...` as a compatibility adapter and canonicalize to username URLs when possible.
-3. **Pages foundation:** design the Page identity schema and additive backfill from `commerce_storefronts`; keep one slug source of truth and rollback capability.
-4. **Pages workspace:** create All Pages and page creation presets; move shop identity management from Commerce only after Pages offers equivalent controls.
-5. **Pages editor and renderer:** build a versioned block registry, drafts, preview and publication. Do not treat Website Connect as an editor.
-6. **Domains:** build custom-domain ownership verification, host routing, TLS readiness, canonical URL and redirects as a shared Pages capability.
-7. **Integrations:** move Website Connect presentation into Pages > Integrations, preserve APIs and WordPress adapter.
-8. **Shopping journey:** extend Commerce for cart, product detail, hosted checkout and delivery only when their actual services and payment gates are ready.
+1. **Custom-domain infrastructure gate:** enable Cloudflare for SaaS for the `crt.rw` zone; configure an active fallback origin and customer CNAME target; provision a protected token with `SSL and Certificates Write` for custom-hostname creation.
+2. **PageDomain lifecycle:** tenant-scoped domain ownership verification, separate certificate DCV, status polling, host routing, canonical redirects and removal/audit controls.
+3. **Multi-route Pages:** nested PageRoute/navigation editor and public route renderer.
+4. **Block expansion:** shared media, gallery, testimonials, team, product and booking blocks after verifying their underlying services.
+5. **Final platform-wide browser acceptance:** normal workspace and verified Black Admin roles, draft isolation, publication lifecycle, Store compatibility, custom domains, responsive/keyboard/accessibility checks.
 
 ## 10. Inventory exit
 
-The Phase 0 inventory is complete for the repository state inspected on 14 December 2026. PR #199 removed the duplicate Storefront renderer while preserving the legacy URL. PR #200 established `pages` and `page_routes` as the canonical Page identity for Storefronts and backfilled existing shop usernames. Website Connect remains an external-site intake integration, not a duplicate website builder.
+The Phase 0 inventory is complete for the repository state inspected on 14 December 2026. PR #199 removed the duplicate Storefront renderer while preserving the legacy URL. PR #200 established `pages` and `page_routes` as the canonical Page identity and backfilled shop usernames. PRs #202–#208 added structured single-page editing, public rendering, immutable publication snapshots, publish/unpublish, SEO, sitemap and templates. Website Connect remains an external-site intake integration, not a website builder. Custom-domain routing and multi-route websites are still open.
 
 This inventory does not claim manual production acceptance or WordPress runtime testing is complete.
