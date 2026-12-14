@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 type AccessState = "available" | "limited" | "request";
+type OrganizationWorkflow = { id: string; label: string; description: string; access: AccessState; accessLabel: string; canStart: boolean; steps: Array<{ id: string; label: string; capability: string; route: string; precondition: string; allowed: boolean }> };
 type OrganizationMapTool = {
   id: string;
   group: string;
@@ -18,6 +19,7 @@ type OrganizationMapPayload = {
   members: Array<{ userId: string; email: string; role: "owner" | "admin" | "member"; joinedAt: string }>;
   otherOrganizations: Array<{ id: string; name: string; type: string; role: string; isPersonal: boolean }>;
   tools: OrganizationMapTool[];
+  workflows: OrganizationWorkflow[];
   systems: Array<{ id: string; type: string; label: string; detail: string; status: string; route: string }>;
 };
 
@@ -69,7 +71,7 @@ export function OrganizationMap({ organizationId, onNavigate, onSwitchOrganizati
   if (loading) return <section className="rounded-2xl border border-[#E2E1DC] bg-white p-6 text-sm text-[#68736B]">Loading your organization map…</section>;
   if (error || !payload) return <section className="rounded-2xl border border-[#E2E1DC] bg-white p-6"><p className="text-sm text-[#A33A32]">{error || "The Organization Map is unavailable."}</p><button type="button" onClick={() => { setPayload(null); setLoading(true); setError(""); fetch("/api/organization-map?organizationId=" + encodeURIComponent(organizationId), { cache: "no-store" }).then(async response => { const result = await response.json(); if (!response.ok) throw new Error(result.error || "The Organization Map could not be loaded."); setPayload(result as OrganizationMapPayload); }).catch(reason => setError(reason instanceof Error ? reason.message : "The Organization Map could not be loaded.")).finally(() => setLoading(false)); }} className="mt-4 rounded-lg border border-[#D9DED8] px-3 py-2 text-xs font-semibold">Try again</button></section>;
 
-  const { organization, viewer, members, otherOrganizations, systems, tools } = payload;
+  const { organization, viewer, members, otherOrganizations, systems, tools, workflows } = payload;
   const allowedCount = tools.filter((tool) => tool.canOpen).length;
 
   return (
@@ -111,7 +113,20 @@ export function OrganizationMap({ organizationId, onNavigate, onSwitchOrganizati
         </div>
       )}
 
-      {lens === "Work" && <div className="space-y-5">{groupedTools.map(([group, groupTools]) => <section key={group} className="rounded-2xl border border-[#E2E1DC] bg-white p-5"><h3 className="text-base font-semibold text-[#18211B]">{group}</h3><div className="mt-4 grid gap-3 md:grid-cols-2">{groupTools.map((tool) => <div key={tool.id} className="rounded-xl border border-[#ECEDE8] p-4"><div className="flex items-start justify-between gap-3"><div><h4 className="text-sm font-semibold text-[#202720]">{tool.label}</h4><p className="mt-1 text-xs leading-5 text-[#68736B]">{tool.description}</p></div><Status state={tool.access} label={tool.accessLabel}/></div>{tool.canOpen ? <button type="button" onClick={() => onNavigate(tool.route)} className="mt-4 text-xs font-semibold text-[#287653]">Open tool <span aria-hidden="true">↗</span></button> : <p className="mt-3 text-[11px] leading-5 text-[#818981]">Ask an organization owner or admin to review access.</p>}</div>)}</div></section>)}</div>}
+      {lens === "Work" && <div className="space-y-6">
+        <section>
+          <div className="mb-3"><h3 className="text-base font-semibold text-[#18211B]">Work Paths</h3><p className="mt-1 text-xs text-[#68736B]">Choose an outcome. CORE shows the tools, order and access needed to move through it.</p></div>
+          <div className="grid gap-3 xl:grid-cols-2">{workflows.map((workflow) => <article key={workflow.id} className="rounded-2xl border border-[#E2E1DC] bg-white p-4">
+            <div className="flex items-start justify-between gap-3"><div><h4 className="text-sm font-semibold text-[#202720]">{workflow.label}</h4><p className="mt-1 text-xs leading-5 text-[#68736B]">{workflow.description}</p></div><Status state={workflow.access} label={workflow.accessLabel}/></div>
+            <ol className="mt-4 space-y-3">{workflow.steps.map((step, index) => <li key={step.id} className="flex gap-3">
+              <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[10px] font-semibold ${step.allowed ? "bg-[#EAF4ED] text-[#216B45]" : "bg-[#F1F1EE] text-[#8A9089]"}`}>{index + 1}</span>
+              <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className={`text-xs font-semibold ${step.allowed ? "text-[#37443A]" : "text-[#8A9089]"}`}>{step.label}</p><span className="text-[9px] font-semibold uppercase tracking-wide text-[#929890]">{step.allowed ? "Available" : "Access needed"}</span></div><p className="mt-1 text-[10px] leading-4 text-[#818981]">{step.precondition}</p>{step.allowed && <button type="button" onClick={() => onNavigate(step.route)} className="mt-1 text-[10px] font-semibold text-[#287653]">Open step ↗</button>}</div>
+            </li>)}</ol>
+            {!workflow.canStart && <p className="mt-4 rounded-lg bg-[#F7F7F5] p-3 text-[11px] leading-5 text-[#68736B]">Ask an organization owner or admin to review access before starting this path.</p>}
+          </article>)}</div>
+        </section>
+        <section className="space-y-4"><div><h3 className="text-base font-semibold text-[#18211B]">Browse all tools</h3><p className="mt-1 text-xs text-[#68736B]">Open a tool directly when you already know what you need.</p></div>{groupedTools.map(([group, groupTools]) => <section key={group} className="rounded-2xl border border-[#E2E1DC] bg-white p-5"><h4 className="text-sm font-semibold text-[#18211B]">{group}</h4><div className="mt-4 grid gap-3 md:grid-cols-2">{groupTools.map((tool) => <div key={tool.id} className="rounded-xl border border-[#ECEDE8] p-4"><div className="flex items-start justify-between gap-3"><div><h5 className="text-sm font-semibold text-[#202720]">{tool.label}</h5><p className="mt-1 text-xs leading-5 text-[#68736B]">{tool.description}</p></div><Status state={tool.access} label={tool.accessLabel}/></div>{tool.canOpen ? <button type="button" onClick={() => onNavigate(tool.route)} className="mt-4 text-xs font-semibold text-[#287653]">Open tool <span aria-hidden="true">↗</span></button> : <p className="mt-3 text-[11px] leading-5 text-[#818981]">Ask an organization owner or admin to review access.</p>}</div>)}</div></section>)}</section>
+      </div>}
 
       {lens === "Systems" && (
         <div className="grid gap-5 xl:grid-cols-[1fr_.8fr]">
