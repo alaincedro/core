@@ -289,6 +289,7 @@ test("workspace migration and autosave preserve normalized Finance records", () 
   assert.ok(app.includes("timeEntryCosts: baseline.timeEntryCosts ?? []"));
   assert.ok(app.includes("await refreshWorkspaceBaseline()"));
   assert.ok(restore.includes("normalizeWorkspaceFinancials(rawData)"));
+  assert.ok(restore.includes("validNormalizedWorkspaceFinancials(data)"));
   assert.ok(restore.includes("normalizeWorkspaceFinancials(parsed as Record<string, unknown>)"));
 });
 
@@ -301,11 +302,14 @@ test("all direct organization workspace writers normalize legacy financial field
   const personalWorkspace = read("../src/routes/api/workspace.ts");
   assert.ok(commerce.includes("normalizeWorkspaceFinancials(JSON.parse(workspace.data_json)"));
   assert.ok(commerce.includes("validWorkspaceData(data)"));
+  assert.ok(commerce.includes("validNormalizedWorkspaceFinancials(data)"));
   assert.ok(commerce.includes('hasOrganizationCapability(membership.role, "crm.write")'));
   assert.ok(proposals.includes("normalizeWorkspaceFinancials(JSON.parse(latest.data_json)"));
   assert.ok(proposals.includes("validWorkspaceData(latestData)"));
+  assert.ok(proposals.includes("validNormalizedWorkspaceFinancials(latestData)"));
   assert.ok(proposals.includes('hasOrganizationCapability(membership.role, "proposals.write")'));
   assert.ok(website.includes("normalizeWorkspaceFinancials(parsed as Record<string, unknown>)"));
+  assert.ok(website.includes("validNormalizedWorkspaceFinancials(nextData)"));
   assert.ok(website.includes('hasOrganizationCapability(role.role, "crm.write")'));
   assert.ok(personalWorkspace.includes("normalizeWorkspaceFinancials(body.data as Record<string, unknown>)"));
 });
