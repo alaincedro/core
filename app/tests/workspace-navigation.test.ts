@@ -3,7 +3,9 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import {
   buildWorkspaceSectionUrl,
+  getAvailableWorkspaceSections,
   getWorkspaceSection,
+  isWorkspaceSectionAvailable,
   resolveWorkspaceSection,
 } from "../src/lib/workspace-navigation.ts";
 
@@ -11,6 +13,7 @@ test("workspace section is restored from the current URL after a refresh", () =>
   assert.equal(getWorkspaceSection("?section=Leads"), "Leads");
   assert.equal(getWorkspaceSection("?section=Time+%26+Profit"), "Time & Profit");
   assert.equal(getWorkspaceSection("?section=Guides"), "Guides");
+  assert.equal(getWorkspaceSection("?section=Guided+Setup"), "Guided Setup");
   assert.equal(getWorkspaceSection("?section=Pages"), "Pages");
   assert.equal(getWorkspaceSection("?section=Data+Management"), "Data Management");
   assert.equal(getWorkspaceSection(""), "Today");
@@ -23,6 +26,7 @@ test("unknown or malformed workspace sections safely fall back to My Day", () =>
   assert.equal(resolveWorkspaceSection("Expenses"), "Expenses");
   assert.equal(resolveWorkspaceSection("Website Connect"), "Website Connect");
   assert.equal(resolveWorkspaceSection("Guides"), "Guides");
+  assert.equal(resolveWorkspaceSection("Guided Setup"), "Guided Setup");
   assert.equal(resolveWorkspaceSection("Pages"), "Pages");
   assert.equal(resolveWorkspaceSection("Data Management"), "Data Management");
   assert.equal(getWorkspaceSection("?section=__proto__"), "Today");
@@ -52,7 +56,8 @@ test("workspace navigation exposes a dedicated setup and guides destination", ()
   const route = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
   const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
   const guideCenter = readFileSync(new URL("../src/components/workspace-guide-center.tsx", import.meta.url), "utf8");
-  assert.match(route, /<WorkspaceMegaMenu section=\{section\}/);
+  assert.match(route, /<LazyWorkspaceMegaMenu section=\{section\}/);
+  assert.ok(route.includes("allowedSections={allowedWorkspaceSections ?? undefined}"));
   assert.match(route, /section === "Guides"/);
   assert.match(route, /section === "Pages"/);
   assert.match(route, /<LazyPagesWorkspace/);
@@ -68,4 +73,43 @@ test("workspace navigation exposes a dedicated setup and guides destination", ()
   assert.match(guideCenter, /Confirm order payment and fulfilment/);
   assert.match(guideCenter, /canSetup/);
   assert.match(route, /canSetup=\{Boolean\(account && account\.plan !== "demo"\)\}/);
+});
+
+
+test("workspace sections follow domain read capabilities and full-access restore policy", () => {
+  const financeOnly = ["finance.read"];
+  assert.equal(isWorkspaceSectionAvailable("Time & Profit", financeOnly), true);
+  assert.equal(isWorkspaceSectionAvailable("Pricing", financeOnly), true);
+  assert.equal(isWorkspaceSectionAvailable("Expenses", financeOnly), true);
+  assert.equal(isWorkspaceSectionAvailable("Projects", financeOnly), false);
+  assert.equal(isWorkspaceSectionAvailable("Tasks", financeOnly), false);
+  assert.equal(isWorkspaceSectionAvailable("Leads", financeOnly), false);
+  assert.equal(isWorkspaceSectionAvailable("Organization Map", financeOnly), false);
+  assert.equal(isWorkspaceSectionAvailable("Guides", financeOnly), true);
+  assert.equal(isWorkspaceSectionAvailable("Guided Setup", ["workspace.read"]), true);
+  assert.equal(isWorkspaceSectionAvailable("Guided Setup", financeOnly), false);
+  assert.equal(isWorkspaceSectionAvailable("Data Management", financeOnly, false), false);
+  assert.equal(isWorkspaceSectionAvailable("Data Management", financeOnly, true), true);
+  assert.deepEqual(getAvailableWorkspaceSections(financeOnly).filter((section) => ["Projects", "Tasks", "Expenses", "Pricing", "Time & Profit"].includes(section)), ["Time & Profit", "Pricing", "Expenses"]);
+});
+
+test("mixed workspace sections remain available only when at least one represented domain is readable", () => {
+  assert.equal(isWorkspaceSectionAvailable("Today", ["finance.read"]), true);
+  assert.equal(isWorkspaceSectionAvailable("Overview", ["delivery.read"]), true);
+  assert.equal(isWorkspaceSectionAvailable("History", ["proposals.read"]), true);
+  assert.equal(isWorkspaceSectionAvailable("History", ["commerce.catalog.read"]), false);
+  assert.equal(isWorkspaceSectionAvailable("Commerce", ["orders.read"]), true);
+  assert.equal(isWorkspaceSectionAvailable("Commerce", ["finance.read"]), false);
+});
+
+test("workspace navigation menu filters inaccessible destinations", () => {
+  const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
+  assert.match(menu, /allowedSections/);
+  assert.match(menu, /Organization Map/);
+  assert.match(menu, /item\.target/);
+  assert.match(menu, /filter\(\(group\) => group\.items\.length > 0\)/);
+  const route = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.ok(route.includes("setAllowedWorkspaceSections(Array.isArray(cloud.access?.availableSections)"));
+  assert.ok(route.includes("allowedWorkspaceSections.includes(candidate)"));
+  assert.ok(route.includes("allowedSections={allowedWorkspaceSections ?? undefined}"));
 });

@@ -274,3 +274,12 @@ The full field map and acceptance tests are in `docs/product/ORGANIZATION_ACCESS
 
 - Finance-only readers must receive the organization currency even when they do not have general workspace-preference access. Currency is required to interpret project values, expenses and payment records; exposing this one non-sensitive display context does not grant access to notification or other preference data.
 - The server projection now treats currency as readable when either Finance or workspace-preference access is present. Regression tests cover Finance-only, preference-only and denied cases.
+
+
+## Capability-aware workspace navigation — 14 December 2026
+
+- The workspace API now returns the current viewer's server-authorized capability catalog in addition to the workspace-read completeness signal.
+- Workspace sections and the desktop/mobile navigation are filtered by the corresponding domain capabilities. Data Management remains visible only when full workspace read access is available.
+- The Organization Map is now a direct destination in the workspace menu.
+- This is a presentation and navigation control only. Every read and write endpoint continues to enforce authorization independently; client state is never accepted as a grant.
+- Custom profiles remain disabled until Finance/Delivery field-level UI, derived read surfaces, offline cache behavior, restore/import and two-account acceptance are complete.
