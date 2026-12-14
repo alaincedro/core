@@ -54,6 +54,7 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
   const [domainPanelPageId,setDomainPanelPageId]=useState<string|null>(null);
   const [domainSettings,setDomainSettings]=useState<Record<string,{configured:boolean;cnameTarget:string|null;domain:PageDomainDto|null}>>({});
   const [domainDrafts,setDomainDrafts]=useState<Record<string,string>>({});
+  const [copiedDomainValue,setCopiedDomainValue]=useState("");
 
   const shopPage=pages.find(page=>page.page_type==="store")||null;
   const otherPages=useMemo(()=>pages.filter(page=>page.page_type!=="store"&&page.status!=="archived"),[pages]);
@@ -200,6 +201,26 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
     finally {setDomainBusy(false);}
   }
 
+  async function copyDomainValue(value:string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedDomainValue(value);
+      window.setTimeout(()=>setCopiedDomainValue(current=>current===value?"":current),1800);
+    } catch {
+      setError("Clipboard access is unavailable. Select and copy the DNS value manually.");
+    }
+  }
+
+  function renderCopyableRecord(label:string,value:string) {
+    return <div className="mt-2 flex min-w-0 items-center gap-2">
+      <p className="min-w-0 flex-1 break-all text-xs text-[#52735A]">{value}</p>
+      <button type="button" onClick={()=>void copyDomainValue(value)} aria-label={"Copy "+label} className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#DCE4DA] bg-white px-2 py-1.5 text-[10px] font-semibold text-[#526C57] hover:bg-[#F3F7F2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#52735A]">
+        {copiedDomainValue===value?<svg viewBox="0 0 20 20" aria-hidden="true" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2"><path d="m4 10 4 4 8-8"/></svg>:<svg viewBox="0 0 20 20" aria-hidden="true" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="7" y="6" width="9" height="11" rx="1.5"/><path d="M13 6V4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H7"/></svg>}
+        {copiedDomainValue===value?"Copied":"Copy"}
+      </button>
+    </div>;
+  }
+
   function renderDomainPanel(page:PageRecord) {
     if(domainPanelPageId!==page.id)return null;
     const settings=domainSettings[page.id];
@@ -210,9 +231,9 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
         {page.status!=="published"?<p className="text-xs leading-5 text-[#788478]">Publish this Page before connecting a custom domain.</p>:<><label className="block text-xs font-medium text-[#62635F]">Your domain name<input value={domainDrafts[page.id]||""} onChange={event=>setDomainDrafts(current=>({...current,[page.id]:event.target.value}))} placeholder="www.example.com" maxLength={253} className="mt-2 w-full rounded-lg border border-[#DCE4DA] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#52735A]"/></label><button type="button" disabled={domainBusy||!(domainDrafts[page.id]||"").trim()} onClick={()=>void createPageDomain(page)} className="rounded-lg bg-[#17231D] px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-50">{domainBusy?"Connecting…":"Connect domain"}</button><p className="text-[11px] leading-5 text-[#788478]">Use a hostname such as www.example.com. Set the CNAME to DNS-only (not proxied); CORE verifies the target and provisions HTTPS after ownership checks.</p></>}
       </div>:<div className="mt-3 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold text-[#17231D]">{domain.hostname}</p><span className={"rounded-full px-2.5 py-1 text-[10px] font-semibold "+(domain.status==="active"?"bg-[#E8F4EA] text-[#315C3A]":domain.status==="failed"?"bg-[#FBECEA] text-[#A0443E]":"bg-[#F4F1E8] text-[#826A32]")}>{domain.status==="active"?"Active":domain.status==="failed"?"Needs attention":"Pending"}</span></div>
-        <div className="rounded-lg bg-white p-3"><p className="text-[10px] font-semibold uppercase tracking-[.12em] text-[#788478]">DNS routing record</p><p className="mt-2 break-all text-xs text-[#17231D]">CNAME · {domain.hostname}</p><p className="mt-1 break-all text-xs text-[#52735A]">{domain.cnameTarget}</p><p className="mt-2 text-[10px] leading-4 text-[#788478]">CORE currently verifies DNS-only CNAME records on subdomains such as www.example.com. Redirect the apex/root domain to that hostname at your DNS provider.</p></div>
-        <div className="rounded-lg bg-white p-3"><p className="text-[10px] font-semibold uppercase tracking-[.12em] text-[#788478]">Domain ownership verification</p>{domain.ownershipTxtRecord?<><p className="mt-2 break-all text-xs text-[#17231D]">TXT · {domain.ownershipTxtRecord.name}</p><p className="mt-1 break-all text-xs text-[#52735A]">{domain.ownershipTxtRecord.value}</p></>:<p className="mt-2 text-xs text-[#788478]">Cloudflare is preparing the verification record. Refresh shortly.</p>}</div>
-        <div className="rounded-lg bg-white p-3"><p className="text-[10px] font-semibold uppercase tracking-[.12em] text-[#788478]">HTTPS certificate verification</p>{domain.certificateTxtRecords.length?domain.certificateTxtRecords.map((record,index)=><div key={record.txt_name+"-"+index} className="mt-2"><p className="break-all text-xs text-[#17231D]">TXT · {record.txt_name}</p><p className="mt-1 break-all text-xs text-[#52735A]">{record.txt_value}</p></div>):<p className="mt-2 text-xs text-[#788478]">Certificate validation records are not available yet. Refresh shortly.</p>}<p className="mt-2 text-[10px] text-[#788478]">Cloudflare: {domain.cloudflareStatus} · Certificate: {domain.sslStatus} · DNS target: {domain.dnsStatus}</p></div>
+        <div className="rounded-lg bg-white p-3"><p className="text-[10px] font-semibold uppercase tracking-[.12em] text-[#788478]">DNS routing record</p><p className="mt-2 break-all text-xs text-[#17231D]">CNAME · {domain.hostname}</p>{renderCopyableRecord("CNAME target",domain.cnameTarget)}<p className="mt-2 text-[10px] leading-4 text-[#788478]">CORE currently verifies DNS-only CNAME records on subdomains such as www.example.com. Redirect the apex/root domain to that hostname at your DNS provider.</p></div>
+        <div className="rounded-lg bg-white p-3"><p className="text-[10px] font-semibold uppercase tracking-[.12em] text-[#788478]">Domain ownership verification</p>{domain.ownershipTxtRecord?<><p className="mt-2 break-all text-xs text-[#17231D]">TXT · {domain.ownershipTxtRecord.name}</p>{renderCopyableRecord("domain ownership TXT value",domain.ownershipTxtRecord.value)}</>:<p className="mt-2 text-xs text-[#788478]">Cloudflare is preparing the verification record. Refresh shortly.</p>}</div>
+        <div className="rounded-lg bg-white p-3"><p className="text-[10px] font-semibold uppercase tracking-[.12em] text-[#788478]">HTTPS certificate verification</p>{domain.certificateTxtRecords.length?domain.certificateTxtRecords.map((record,index)=><div key={record.txt_name+"-"+index} className="mt-2"><p className="break-all text-xs text-[#17231D]">TXT · {record.txt_name}</p>{renderCopyableRecord("certificate TXT value",record.txt_value)}</div>):<p className="mt-2 text-xs text-[#788478]">Certificate validation records are not available yet. Refresh shortly.</p>}<p className="mt-2 text-[10px] text-[#788478]">Cloudflare: {domain.cloudflareStatus} · Certificate: {domain.sslStatus} · DNS target: {domain.dnsStatus}</p>{domain.status==="active"&&<a href={"https://"+domain.hostname+"/"} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-[#315C3A] underline">Open live domain <span aria-hidden="true">↗</span></a>}</div>
         <div className="flex flex-wrap gap-2"><button type="button" disabled={domainBusy} onClick={()=>void refreshPageDomain(page)} className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A] disabled:opacity-50">Refresh status</button><button type="button" disabled={domainBusy} onClick={()=>void removePageDomain(page)} className="rounded-lg border border-[#E6D5D2] px-3 py-2 text-xs font-semibold text-[#A0443E] disabled:opacity-50">Disconnect</button></div>
         <p className="text-[10px] leading-4 text-[#788478]">Last checked: {domain.lastCheckedAt?new Date(domain.lastCheckedAt).toLocaleString():"Not checked yet"}</p>
       </div>}
