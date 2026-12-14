@@ -47,7 +47,7 @@ function PublicShop() {
     <header className="sticky top-0 z-20 border-b border-[#E8E8E2] bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
         <a href="/" aria-label="CORE home"><BrandLogo markSize={30}/></a>
-        <span className="text-xs font-medium tracking-wide text-[#73766F]">Independent shop · Powered by CORE</span>
+        <a href="/shops" className="text-xs font-semibold text-[#526C57] hover:underline">Find a shop</a>
       </div>
     </header>
     <section className="mx-auto max-w-7xl px-5 pb-10 pt-12 sm:px-8 sm:pt-20">

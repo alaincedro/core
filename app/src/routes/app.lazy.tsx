@@ -284,11 +284,11 @@ function Workspace() {
     let active = true;
     setShopLoaded(false);
     fetch("/api/storefront/shop?organizationId=" + encodeURIComponent(activeOrganizationId), { cache: "no-store" })
-      .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Shop settings could not be loaded."); if (active) setShopSlug(data.storefront?.slug || ""); })
+      .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Shop settings could not be loaded."); if (active) setShopSlug(data.storefront?.slug || (activeOrganization?.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30)); })
       .catch(reason => { if (active) setShopError(reason instanceof Error ? reason.message : "Shop settings could not be loaded."); })
       .finally(() => { if (active) setShopLoaded(true); });
     return () => { active = false; };
-  }, [section, activeOrganizationId]);
+  }, [section, activeOrganizationId, activeOrganization?.name]);
   const dataManagerCollections = [
     { key: "clients", label: "Clients", description: "Customer records", items: clients as unknown as ManagedRecord[] },
     { key: "leads", label: "Leads", description: "Sales opportunities", items: leads as unknown as ManagedRecord[] },
