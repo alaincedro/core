@@ -9,7 +9,8 @@
 - **#215** Pages editor persistent responsive live preview — merged; Core CI and production deployment passed.
 - **#216** CRM five-stage lead pipeline, next actions, owner assignment, follow-up dates and contact history — merged; Core CI, production build, performance budgets, database migration safety, production endpoint checks, Lighthouse and signed Black release recording passed.
 - **#214** Store Page canonical URL only advertises a custom domain after DNS and SSL verification — merged and deployed.
-- The 14 December releases are verified on main SHA `960ca505278e7173ff6b6dbc18ed76d034edcad6`; production deployment run `49291672346` completed successfully.
+- PR #217 Management Overview now shows overdue lead follow-ups as a direct link to Leads; merged at main SHA `b90e1115009f08f0d7670c9c65769bf8cd8979bb`. Core CI and public-site validation passed. Production deployment run `49293896316` is in progress; do not mark deployed until endpoint, Lighthouse and Black release-recording steps pass.
+- PRs #214–#216 remain verified on main SHA `960ca505278e7173ff6b6dbc18ed76d034edcad6`; deployment run `49291672346` completed successfully.
 
 - **#168** Guided Setup for workspace users and Black Admin — merged and deployed; migration `0021_guided_setup.sql` applied.
 - **#171** Server-authoritative Pro entitlement resolution — merged and deployed; account plan derives from active/trialing Pro subscriptions.
