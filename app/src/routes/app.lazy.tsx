@@ -13,7 +13,7 @@ import { WorkspaceMegaMenu } from "@/components/workspace-mega-menu";
 
 import type { ManagedRecord } from "@/components/workspace-data-manager";
 import { DataTable } from "@/components/data-table";
-import { buildWorkspaceSectionUrl, getAvailableWorkspaceSections, getWorkspaceSection, isWorkspaceSectionAvailable, resolveWorkspaceSection, WORKSPACE_SECTIONS } from "@/lib/workspace-navigation";
+import { buildWorkspaceSectionUrl, getWorkspaceSection, resolveWorkspaceSection } from "@/lib/workspace-navigation";
 import { buildMyDayActions, countOverdueLeadFollowUps, getMyDayQueueTarget } from "@/lib/my-day";
 import { toCsv } from "@/lib/csv-export";
 import { calculateQuotationTotals } from "@/lib/quotations";
@@ -126,7 +126,7 @@ const localDateKey = (date = new Date()) => {
 
 function Workspace() {
   const [section, setSectionState] = useState("Today");
-  const [workspaceCapabilities, setWorkspaceCapabilities] = useState<string[] | null>(null);
+  const [allowedWorkspaceSections, setWorkspaceCapabilities] = useState<string[] | null>(null);
 
   useEffect(() => {
     setSectionState(getWorkspaceSection(window.location.search));
@@ -135,11 +135,8 @@ function Workspace() {
   function setSection(next: string | ((current: string) => string)) {
     const requested = typeof next === "function" ? next(section) : next;
     const candidate = resolveWorkspaceSection(requested);
-    const fullAccess = workspaceAccessRef.current === true;
-    const allowed = workspaceCapabilities === null || isWorkspaceSectionAvailable(candidate, workspaceCapabilities, fullAccess);
-    const resolved = allowed
-      ? candidate
-      : isWorkspaceSectionAvailable("Today", workspaceCapabilities ?? [], fullAccess) ? "Today" : "Guides";
+    const allowed = allowedWorkspaceSections === null || allowedWorkspaceSections.includes(candidate);
+    const resolved = allowed ? candidate : allowedWorkspaceSections?.includes("Today") ? "Today" : "Guides";
     if (typeof window !== "undefined") {
       window.history.replaceState(
         window.history.state,
@@ -151,11 +148,9 @@ function Workspace() {
   }
 
   useEffect(() => {
-    if (workspaceCapabilities === null) return;
-    if (!isWorkspaceSectionAvailable(section, workspaceCapabilities, workspaceAccessRef.current === true)) {
-      setSection("Today");
-    }
-  }, [section, workspaceCapabilities]);
+    if (allowedWorkspaceSections === null) return;
+    if (!allowedWorkspaceSections.includes(section)) setSection("Today");
+  }, [section, allowedWorkspaceSections]);
 
   const [clients, setClients] = useState<Client[]>([]);
   const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
@@ -373,7 +368,7 @@ function Workspace() {
       if (!response.ok || !validWorkspaceReadProjection(latest.data)) throw new Error("The updated workspace could not be refreshed.");
       if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
       workspaceAccessRef.current = latest.access?.complete === true;
-      setWorkspaceCapabilities(Array.isArray(latest.access?.capabilities) ? latest.access.capabilities : []);
+      setWorkspaceCapabilities(Array.isArray(latest.access?.availableSections) ? latest.access.availableSections : []);
       workspaceBaselineRef.current = latest.data as Record<string, unknown>;
       cloudVersionRef.current = Number.isSafeInteger(latest.version) ? latest.version : cloudVersionRef.current;
       setCloudReady(true);
@@ -780,7 +775,7 @@ function Workspace() {
         const cloud = await cloudResponse.json();
         if (active) {
           workspaceAccessRef.current = cloud.access?.complete === true;
-          setWorkspaceCapabilities(Array.isArray(cloud.access?.capabilities) ? cloud.access.capabilities : []);
+          setWorkspaceCapabilities(Array.isArray(cloud.access?.availableSections) ? cloud.access.availableSections : []);
         }
         if (cloud.updatedAt && cloud.data && typeof cloud.data === "object") {
           if (!validWorkspaceReadProjection(cloud.data)) {
@@ -1071,9 +1066,7 @@ function Workspace() {
   const costTotal = expenses.reduce((s, e) => s + e.amount, 0);
   const activeProjects = projects.filter((p) => p.status !== "Completed").length;
   const activeTimer = timeEntries.find((entry) => !entry.endedAt) ?? null;
-  const availableWorkspaceSections = workspaceCapabilities === null
-    ? [...WORKSPACE_SECTIONS]
-    : getAvailableWorkspaceSections(workspaceCapabilities, workspaceAccessRef.current === true);
+
   const nav = [
     { group: "OVERVIEW", label: "My Day", target: "Today", icon: "home" },
     { group: "CUSTOMERS", label: "Leads", target: "Leads", icon: "clients" },
@@ -1089,7 +1082,7 @@ function Workspace() {
     { group: "SETUP", label: "Setup & Guides", target: "Guides", icon: "more" },
     { group: "SETUP", label: "More tools", target: "More", icon: "more" },
   ] as const;
-  const visibleNav = nav.filter((item) => availableWorkspaceSections.includes(item.target as (typeof WORKSPACE_SECTIONS)[number]));
+  const visibleNav = allowedWorkspaceSections === null ? nav : nav.filter((item) => allowedWorkspaceSections.includes(item.target));
   const sectionDescriptions: Record<string, string> = {
     Today: "Your next actions, follow-ups and work that needs attention.",
     Leads: "Track potential customers and move the right opportunities forward.",
@@ -2299,7 +2292,7 @@ function Workspace() {
             <BrandLogo markSize={38} />
           </a>
           <div className="mb-3 px-3 text-xs font-bold uppercase tracking-[.16em] text-[#65758B]">WORKSPACE</div>
-          <WorkspaceMegaMenu section={section} onNavigate={setSection} allowedSections={availableWorkspaceSections} />
+          <WorkspaceMegaMenu section={section} onNavigate={setSection} allowedSections={allowedWorkspaceSections ?? undefined} />
           <div className="mt-auto rounded-2xl border border-[#E2E1DC] bg-[#F8F8F6] p-4">
             <div className="text-xs font-semibold text-[#090A0C]">Your account</div>
             {account && <p className="mt-2 break-all text-xs leading-5 text-[#62635F]">{account.email}</p>}
