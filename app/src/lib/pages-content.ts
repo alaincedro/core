@@ -132,12 +132,12 @@ export function isPageTemplateId(value:unknown):value is PageTemplateId {
 }
 
 export function createPageTemplate(templateId:PageTemplateId):PageContent {
-  const hero=createPageSection("hero");
-  const textSection=createPageSection("text");
-  const services=createPageSection("services");
-  const contact=createPageSection("contact");
-  const faq=createPageSection("faq");
-  const cta=createPageSection("cta");
+  const hero=createPageSection("hero") as Extract<PageSection,{type:"hero"}>;
+  const textSection=createPageSection("text") as Extract<PageSection,{type:"text"}>;
+  const services=createPageSection("services") as Extract<PageSection,{type:"services"}>;
+  const contact=createPageSection("contact") as Extract<PageSection,{type:"contact"}>;
+  const faq=createPageSection("faq") as Extract<PageSection,{type:"faq"}>;
+  const cta=createPageSection("cta") as Extract<PageSection,{type:"cta"}>;
   switch(templateId) {
     case "business":
       hero.title="A better way to work";
