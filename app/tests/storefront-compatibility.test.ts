@@ -13,8 +13,6 @@ test("username and legacy storefront routes use one shared renderer", () => {
   assert.match(usernameRoute, /PublicPage slug=\{shop\}/);
   assert.match(publicPage, /PublicStorefront shop=\{slug\}/);
   assert.match(publicPage, /PageContentRenderer/);
-  assert.match(publicPage, /PublicStorefront shop=\\{slug\\}/);
-  assert.match(publicPage, /PageContentRenderer/);
   assert.match(legacyRoute, /PublicStorefront organizationId=\{organizationId\}/);
   assert.doesNotMatch(legacyRoute, /products\.map|<article/);
   assert.match(shared, /Product categories/);
