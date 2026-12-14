@@ -109,7 +109,7 @@ test("workspace navigation menu filters inaccessible destinations", () => {
   assert.match(menu, /item\.target/);
   assert.match(menu, /filter\(\(group\) => group\.items\.length > 0\)/);
   const route = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
-  assert.match(route, /setAllowedWorkspaceSections\\(Array\\.isArray\\(cloud\\.access\\?\\.availableSections\\)/);
-  assert.match(route, /allowedWorkspaceSections\\.includes\\(candidate\\)/);
-  assert.match(route, /allowedSections=\\{allowedWorkspaceSections/);
+  assert.ok(route.includes("setAllowedWorkspaceSections(Array.isArray(cloud.access?.availableSections)"));
+  assert.ok(route.includes("allowedWorkspaceSections.includes(candidate)"));
+  assert.ok(route.includes("allowedSections={allowedWorkspaceSections ?? undefined}"));
 });
