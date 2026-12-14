@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { db, json, readJson } from "@/lib/accounts.server";
-import { requireOrganizationWorkspaceWriter } from "@/lib/organization-workspace-access.server";
+import { db, json } from "@/lib/accounts.server";
+import { readOrganizationWorkspaceWriteBody, requireOrganizationWorkspaceWriter } from "@/lib/organization-workspace-access.server";
 import { getWorkspaceCapacityCheck, workspaceCapacityError } from "@/lib/organization-workspace-capacity.server";
 import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 import { validWorkspaceData } from "@/lib/workspace-validation";
@@ -16,10 +16,13 @@ export const Route = createFileRoute("/api/workspace/restore")({
           if (access instanceof Response) return access;
           const { user } = access;
 
-          const body = await readJson(request, 500_000);
-          if (!body || Object.keys(body).some((key) => !["organizationId", "expectedVersion", "data", "restoreReason"].includes(key))) {
-            return json({ error: "Choose valid workspace restore details." }, 400);
-          }
+          const bodyOrResponse = await readOrganizationWorkspaceWriteBody(
+            request,
+            ["organizationId", "expectedVersion", "data", "restoreReason"],
+            "Choose valid workspace restore details.",
+          );
+          if (bodyOrResponse instanceof Response) return bodyOrResponse;
+          const body = bodyOrResponse;
           const organizationId = typeof body.organizationId === "string" ? body.organizationId : "";
           const restoreReason = body.restoreReason as RestoreReason;
           if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId)) return json({ error: "Choose a valid organization." }, 400);
