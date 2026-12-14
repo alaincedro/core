@@ -1393,7 +1393,7 @@ function Workspace() {
         includedRevisions: Math.max(0, Math.floor(Number(newProject.includedRevisions) || 0)),
         usedRevisions: 0,
         milestones: [],
-      },
+      } as Project,
     ]);
     setNewProject({
       name: "",
