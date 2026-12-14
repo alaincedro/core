@@ -25,6 +25,9 @@ type AppEnv = {
   HF_ENV?: string;
   APP_SLUG?: string;
   PAYMENT_CREDENTIALS_ENCRYPTION_KEY?: string;
+  CLOUDFLARE_API_TOKEN?: string;
+  CLOUDFLARE_ZONE_ID?: string;
+  PAGES_CNAME_TARGET?: string;
 };
 
 export function bindings(): AppEnv {
