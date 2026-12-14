@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { hasOrganizationCapability } from "@/lib/organization-capabilities";
+import { hasFullOrganizationWorkspaceReadAccess, hasOrganizationCapability, ORGANIZATION_CAPABILITIES } from "@/lib/organization-capabilities";
+import { getAvailableWorkspaceSections } from "@/lib/workspace-navigation";
 import { projectOrganizationWorkspace } from "@/lib/organization-workspace-projection";
 import { currentBlackUser, currentUser, db, json, readJson, sameOrigin } from "@/lib/accounts.server";
 
@@ -243,6 +244,12 @@ export const Route = createFileRoute("/api/guided-setup")({
           return json({
             scope,
             progress: row ? { ...row, state: JSON.parse(row.state) } : null,
+            access: {
+              availableSections: getAvailableWorkspaceSections(
+                ORGANIZATION_CAPABILITIES.filter((capability) => hasOrganizationCapability(membership.role, capability)),
+                hasFullOrganizationWorkspaceReadAccess(membership.role),
+              ),
+            },
             assessment: {
               clients: recordCount(visibleWorkspaceData, "clients"),
               leads: recordCount(visibleWorkspaceData, "leads"),
