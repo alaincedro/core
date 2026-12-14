@@ -98,7 +98,7 @@ export function getPagesCloudflareConfig() {
   const apiToken = env.CLOUDFLARE_API_TOKEN?.trim();
   const zoneId = env.CLOUDFLARE_ZONE_ID?.trim();
   const cnameTarget = normalizeCnameTarget(env.PAGES_CNAME_TARGET);
-  if (!apiToken || !zoneId || !/^[a-f0-9]{32}$/i.test(zoneId) || !cnameTarget) return null;
+  if (!apiToken || !zoneId || !/^[a-f0-9]{32}$/i.test(zoneId) || !cnameTarget || env.PAGES_SAAS_READY !== "true") return null;
   return { apiToken, zoneId, cnameTarget };
 }
 
