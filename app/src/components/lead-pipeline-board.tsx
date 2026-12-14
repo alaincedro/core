@@ -36,7 +36,7 @@ export function LeadPipelineBoard({leads,members,currency,today,formatMoney,onSt
   onNextActionChange:(id:number,value:string)=>void;
   onMarkContacted:(id:number)=>void;
 }) {
-  return <div className="overflow-x-auto pb-3" aria-label="Lead pipeline board">
+  return <div className="overflow-x-auto pb-3" role="region" aria-label="Lead pipeline board" tabIndex={0}>
     <div className="grid min-w-[1400px] grid-cols-5 items-start gap-3">
       {STAGES.map(stage=>{
         const records=leads.filter(lead=>lead.status===stage);
