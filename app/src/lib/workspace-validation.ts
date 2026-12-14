@@ -364,15 +364,8 @@ export function validWorkspaceData(data: Record<string, unknown>) {
  * snapshot; this client-side check must not reject safe redacted references.
  */
 export function validWorkspaceReadProjection(value: unknown): value is Record<string, unknown> {
-  if (!isRecord(value)) return false;
-  const recordCollections = [
-    "clients", "leads", "savedProposals", "projects", "expenses", "tasks",
-    "timeEntries", "scopeChanges", "paymentRecords", "digitalProducts",
-  ];
-  if (!recordCollections.every((key) => Array.isArray(value[key]))) return false;
-  if (!Array.isArray(value.notificationReadIds) || !Array.isArray(value.mutedNotificationCategories)) return false;
-  if (value.currency !== undefined && typeof value.currency !== "string") return false;
-  if (value.rateInputs !== undefined && !isRecord(value.rateInputs)) return false;
-  if (value.proposal !== undefined && !isRecord(value.proposal)) return false;
-  return true;
+  return isRecord(value) &&
+    ["clients", "leads", "savedProposals", "projects", "expenses", "tasks", "timeEntries", "scopeChanges", "paymentRecords", "digitalProducts"].every((key) => Array.isArray(value[key])) &&
+    Array.isArray(value.notificationReadIds) &&
+    Array.isArray(value.mutedNotificationCategories);
 }
