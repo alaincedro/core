@@ -30,7 +30,7 @@ export type WorkspaceProjectionResult =
   | {
       ok: false;
       code: "WORKSPACE_READ_DEPENDENCY" | "WORKSPACE_FINANCIAL_DATA_INVALID";
-      requiredCapabilities: ["delivery.read", "finance.read"];
+      requiredCapabilities: Array<"delivery.read" | "finance.read">;
     };
 
 const asArray = (value: unknown): Record<string, unknown>[] =>
