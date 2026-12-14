@@ -622,6 +622,7 @@ function Workspace() {
     if (!accessChecked || !activeOrganizationId) return;
     try {
       setLocalDataValid(true);
+      setWorkspaceAccess({ available: false, complete: false, readableCapabilities: [] });
       setClients([]);
       setSelectedClientId(null);
       setLeads([]);
@@ -758,7 +759,8 @@ function Workspace() {
     async function connectCloud() {
       try {
         if (!account || !active) return;
-        clearWorkspaceView();
+        workspaceBaselineRef.current = null;
+        setWorkspaceAccess({ available: false, complete: false, readableCapabilities: [] });
         setCloudReady(false);
         setCloudResolved(false);
         // Authentication was already verified by checkAccess(). Reuse that
