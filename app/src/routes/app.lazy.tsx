@@ -1513,7 +1513,6 @@ function Workspace() {
     setNotice("Expense recorded. Project-linked costs will appear in profitability reports.");
   }
   function startTimer() {
-    if (!canWriteDelivery) return;
     if (!timeInput.projectId) {
       setNotice("Choose a project before starting a timer.");
       return;
@@ -3909,7 +3908,6 @@ function Workspace() {
             )}
             {section === "Time & Profit" && canReadDelivery && (
               <div className="space-y-5">
-                {!canWriteDelivery && <p className="rounded-lg bg-[#F8F8F6] p-3 text-xs text-[#62635F]">Read-only Delivery access.</p>}
                 <div className="grid gap-3 sm:grid-cols-3">
                   {[
                     ["Tracked time", formatDuration(totalTrackedSeconds)],
@@ -3948,12 +3946,13 @@ function Workspace() {
                             "Project removed"}
                           {` · ${activeTimer.description}`}
                         </div>
-                        {canWriteDelivery && <button
+                        <button
+                          disabled={!canWriteDelivery}
                           onClick={stopTimer}
                           className="fos-primary-button mt-4 w-full rounded-xl px-4 py-3 text-sm"
                         >
                           Stop and save session
-                        </button>}
+                        </button>
                       </div>
                     ) : (
                       <fieldset disabled={!canWriteDelivery} className="mt-6 space-y-3">
@@ -4135,8 +4134,9 @@ function Workspace() {
                               <span className="text-xs font-semibold">
                                 {entry.endedAt ? formatDuration(entrySeconds(entry)) : "Running"}
                               </span>
-                              {entry.endedAt && canWriteDelivery && (
+                              {entry.endedAt && (
                                 <button
+                                  disabled={!canWriteDelivery}
                                   onClick={() =>
                                     setTimeEntries((entries) =>
                                       entries.filter((item) => item.id !== entry.id),
