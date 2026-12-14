@@ -3,12 +3,16 @@ import { consumeRateLimit, db, json } from "@/lib/accounts.server";
 import { isValidPageSlug } from "@/lib/pages";
 import { parsePageContent } from "@/lib/pages-content";
 
-type PublicPageRow = {
+type PublishedPageRow = {
   name: string;
   slug: string;
   page_type: string;
   content_json: string;
+  seo_title: string;
+  seo_description: string;
 };
+
+type PublishedStoreRow = { slug: string };
 
 export const Route = createFileRoute("/api/pages/public")({
   server: {
@@ -25,31 +29,37 @@ export const Route = createFileRoute("/api/pages/public")({
           const slug = (params.get("slug") || "").trim().toLowerCase();
           if (!isValidPageSlug(slug)) return json({ error: "This Page is not available." }, 404);
 
-          const row = await db().prepare(
-            "SELECT p.name,p.slug,p.page_type,r.content_json FROM pages p JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 WHERE p.slug=? COLLATE NOCASE AND p.status='published' AND r.is_published=1 LIMIT 1",
-          ).bind(slug).first<PublicPageRow>();
-          if (!row) return json({ error: "This Page is not available." }, 404);
-
-          if (row.page_type === "store") {
-            return json({ kind: "store" }, 200, {
+          const published = await db().prepare(
+            "SELECT s.name,s.slug,s.page_type,s.content_json,s.seo_title,s.seo_description FROM page_publications s JOIN pages p ON p.id=s.page_id AND p.organization_id=s.organization_id WHERE s.slug=? COLLATE NOCASE AND s.is_current=1 AND p.status='published' AND p.page_type!='store' LIMIT 1",
+          ).bind(slug).first<PublishedPageRow>();
+          if (published) {
+            const content = parsePageContent(published.content_json);
+            if (!content) return json({ error: "This Page is not available." }, 404);
+            return json({
+              kind: "page",
+              page: {
+                name: published.name.slice(0, 120),
+                slug: published.slug,
+                pageType: published.page_type,
+                seoTitle: published.seo_title.slice(0, 120),
+                seoDescription: published.seo_description.slice(0, 300),
+                content,
+              },
+            }, 200, {
               "Cache-Control": "public, max-age=60, s-maxage=60",
             });
           }
 
-          const content = parsePageContent(row.content_json);
-          if (!content) return json({ error: "This Page is not available." }, 404);
-
-          return json({
-            kind: "page",
-            page: {
-              name: row.name.slice(0, 120),
-              slug: row.slug,
-              pageType: row.page_type,
-              content,
-            },
-          }, 200, {
-            "Cache-Control": "public, max-age=60, s-maxage=60",
-          });
+          // Store Pages continue to use the existing Commerce-backed storefront renderer.
+          const store = await db().prepare(
+            "SELECT p.slug FROM pages p JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 WHERE p.slug=? COLLATE NOCASE AND p.page_type='store' AND p.status='published' AND r.is_published=1 LIMIT 1",
+          ).bind(slug).first<PublishedStoreRow>();
+          if (store) {
+            return json({ kind: "store" }, 200, {
+              "Cache-Control": "public, max-age=60, s-maxage=60",
+            });
+          }
+          return json({ error: "This Page is not available." }, 404);
         } catch {
           return json({ error: "This Page could not be loaded." }, 503);
         }
