@@ -1,14 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
-  consumeRateLimit,
   db,
-  getOrganizationMembership,
   json,
-  readJson,
   withSameOriginUser,
   withSignedInUser,
 } from "@/lib/accounts.server";
 import {
+  authorizePageDomainRequest,
   createCloudflareHostname,
   deleteCloudflareHostname,
   getCloudflareHostnameState,
@@ -19,11 +17,6 @@ import {
   verifyPageDomainDns,
   type PageDomainDto,
 } from "@/lib/pages-domains.server";
-
-const validOrganizationId = (value: string) => /^org_[a-zA-Z0-9]{8,80}$/.test(value);
-const validPageId = (value: string) => /^page_[a-f0-9-]{32,36}$/i.test(value);
-const hasOnlyKeys = (value: Record<string, unknown>, allowed: readonly string[]) =>
-  Object.keys(value).every(key => allowed.includes(key));
 
 type DomainRow = {
   id: string;
@@ -82,22 +75,11 @@ export const Route = createFileRoute("/api/pages/domains")({
       GET: async ({ request }) => {
         try {
           return await withSignedInUser(request, async user => {
-            if (!(await consumeRateLimit(request, "pages-domain-read", 100))) {
-              return json({ error: "Too many requests. Try again later." }, 429);
-            }
-            const params = new URL(request.url).searchParams;
-            if (params.size !== 2 || !params.has("organizationId") || !params.has("pageId")) {
-              return json({ error: "Choose a valid Page." }, 400);
-            }
-            const organizationId = params.get("organizationId") || "";
-            const pageId = params.get("pageId") || "";
-            if (!validOrganizationId(organizationId) || !validPageId(pageId)) {
-              return json({ error: "Choose a valid Page." }, 400);
-            }
-            const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || !["owner", "admin"].includes(membership.role)) {
-              return json({ error: "Only workspace owners and admins can manage Page domains." }, 403);
-            }
+            const context = await authorizePageDomainRequest(
+              request, user, "query", ["organizationId", "pageId"], "pages-domain-read", 100,
+            );
+            if ("response" in context) return context.response;
+            const { organizationId, pageId } = context;
             const page = await db().prepare(
               "SELECT id FROM pages WHERE id=? AND organization_id=?",
             ).bind(pageId, organizationId).first<{ id: string }>();
@@ -117,26 +99,17 @@ export const Route = createFileRoute("/api/pages/domains")({
       POST: async ({ request }) => {
         try {
           return await withSameOriginUser(request, async user => {
-            if (!(await consumeRateLimit(request, "pages-domain-create", 5))) {
-              return json({ error: "Too many requests. Try again later." }, 429);
-            }
-            const body = await readJson(request, 4_000);
-            if (!body || !hasOnlyKeys(body, ["organizationId", "pageId", "hostname"])) {
-              return json({ error: "Enter a valid custom domain." }, 400);
-            }
-            const organizationId = typeof body.organizationId === "string" ? body.organizationId : "";
-            const pageId = typeof body.pageId === "string" ? body.pageId : "";
-            const hostname = typeof body.hostname === "string" ? normalizeCustomHostname(body.hostname) : null;
-            if (!validOrganizationId(organizationId) || !validPageId(pageId) || !hostname) {
-              return json({ error: "Enter a valid domain name, such as www.example.com." }, 400);
-            }
-            const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || !["owner", "admin"].includes(membership.role)) {
-              return json({ error: "Only workspace owners and admins can connect Page domains." }, 403);
-            }
+            const context = await authorizePageDomainRequest(
+              request, user, "body", ["organizationId", "pageId", "hostname"], "pages-domain-create", 5, 4_000,
+            );
+            if ("response" in context) return context.response;
+            const { organizationId, pageId, values } = context;
+            const hostname = typeof values.hostname === "string" ? normalizeCustomHostname(values.hostname) : null;
+            if (!hostname) return json({ error: "Enter a valid domain name, such as www.example.com." }, 400);
+
             const page = await db().prepare(
-              "SELECT id,status,page_type FROM pages WHERE id=? AND organization_id=?",
-            ).bind(pageId, organizationId).first<{ id: string; status: string; page_type: string }>();
+              "SELECT id,status FROM pages WHERE id=? AND organization_id=?",
+            ).bind(pageId, organizationId).first<{ id: string; status: string }>();
             if (!page) return json({ error: "Page not found." }, 404);
             if (page.status !== "published") {
               return json({ error: "Publish this Page before connecting a custom domain." }, 409);
@@ -190,22 +163,11 @@ export const Route = createFileRoute("/api/pages/domains")({
       PATCH: async ({ request }) => {
         try {
           return await withSameOriginUser(request, async user => {
-            if (!(await consumeRateLimit(request, "pages-domain-refresh", 20))) {
-              return json({ error: "Too many requests. Try again later." }, 429);
-            }
-            const body = await readJson(request, 2_000);
-            if (!body || !hasOnlyKeys(body, ["organizationId", "pageId"])) {
-              return json({ error: "Choose a valid Page domain." }, 400);
-            }
-            const organizationId = typeof body.organizationId === "string" ? body.organizationId : "";
-            const pageId = typeof body.pageId === "string" ? body.pageId : "";
-            if (!validOrganizationId(organizationId) || !validPageId(pageId)) {
-              return json({ error: "Choose a valid Page domain." }, 400);
-            }
-            const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || !["owner", "admin"].includes(membership.role)) {
-              return json({ error: "Only workspace owners and admins can refresh Page domains." }, 403);
-            }
+            const context = await authorizePageDomainRequest(
+              request, user, "body", ["organizationId", "pageId"], "pages-domain-refresh", 20, 2_000,
+            );
+            if ("response" in context) return context.response;
+            const { organizationId, pageId } = context;
             const domain = await getPageDomain(pageId, organizationId);
             if (!domain) return json({ error: "Page domain not found." }, 404);
             const credentials = getPagesCloudflareCredentials();
@@ -215,6 +177,9 @@ export const Route = createFileRoute("/api/pages/domains")({
               cloudflareState = await refreshCloudflareHostname(credentials, domain.cloudflare_hostname_id);
             } catch {
               return json({ error: "Cloudflare domain status could not be refreshed." }, 502);
+            }
+            if (cloudflareState.hostname.toLowerCase() !== domain.hostname.toLowerCase()) {
+              return json({ error: "Cloudflare returned an unexpected domain identity." }, 502);
             }
             const state = getCloudflareHostnameState(cloudflareState);
             const dnsVerified = await verifyPageDomainDns(domain.hostname, domain.cname_target);
@@ -238,22 +203,11 @@ export const Route = createFileRoute("/api/pages/domains")({
       DELETE: async ({ request }) => {
         try {
           return await withSameOriginUser(request, async user => {
-            if (!(await consumeRateLimit(request, "pages-domain-remove", 5))) {
-              return json({ error: "Too many requests. Try again later." }, 429);
-            }
-            const body = await readJson(request, 2_000);
-            if (!body || !hasOnlyKeys(body, ["organizationId", "pageId"])) {
-              return json({ error: "Choose a valid Page domain." }, 400);
-            }
-            const organizationId = typeof body.organizationId === "string" ? body.organizationId : "";
-            const pageId = typeof body.pageId === "string" ? body.pageId : "";
-            if (!validOrganizationId(organizationId) || !validPageId(pageId)) {
-              return json({ error: "Choose a valid Page domain." }, 400);
-            }
-            const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || !["owner", "admin"].includes(membership.role)) {
-              return json({ error: "Only workspace owners and admins can remove Page domains." }, 403);
-            }
+            const context = await authorizePageDomainRequest(
+              request, user, "body", ["organizationId", "pageId"], "pages-domain-remove", 5, 2_000,
+            );
+            if ("response" in context) return context.response;
+            const { organizationId, pageId } = context;
             const domain = await getPageDomain(pageId, organizationId);
             if (!domain) return json({ error: "Page domain not found." }, 404);
             const credentials = getPagesCloudflareCredentials();
