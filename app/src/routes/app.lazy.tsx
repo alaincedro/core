@@ -228,7 +228,7 @@ function Workspace() {
   const [inviteLink, setInviteLink] = useState("");
   const [inviteEmailSent, setInviteEmailSent] = useState(false);
   const [cloudReady, setCloudReady] = useState(false);
-  const [workspaceAccess, setWorkspaceAccess] = useState<{ available: boolean; complete: boolean; readableCapabilities: string[] }>({ available: false, complete: false, readableCapabilities: [] });
+  const [workspaceAccess, setWorkspaceAccess] = useState<{ available: boolean; complete: boolean }>({ available: false, complete: false });
   const [cloudResolved, setCloudResolved] = useState(false);
   const [cloudConflict, setCloudConflict] = useState(false);
   const [backupExported, setBackupExported] = useState(false);
@@ -358,11 +358,9 @@ function Workspace() {
       validUntil: "",
       quoteNumber: "",
     });
-    setWorkspaceAccess({ available: false, complete: false, readableCapabilities: [] });
-    setLocalDataValid(true);
+    setWorkspaceAccess({ available: false, complete: false });
     setCloudReady(false);
     setCloudConflict(false);
-    setBackupExported(false);
     workspaceBaselineRef.current = null;
     cloudVersionRef.current = null;
   }
@@ -383,7 +381,7 @@ function Workspace() {
       }
       if (!response.ok || !validWorkspaceReadProjection(latest.data)) throw new Error("The updated workspace could not be refreshed.");
       if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
-      setWorkspaceAccess({ available: true, complete: latest.access?.complete === true, readableCapabilities: Array.isArray(latest.access?.readableCapabilities) ? latest.access.readableCapabilities.filter((item: unknown): item is string => typeof item === "string") : [] });
+      setWorkspaceAccess({ available: true, complete: latest.access?.complete === true });
       workspaceBaselineRef.current = latest.data as Record<string, unknown>;
       cloudVersionRef.current = Number.isSafeInteger(latest.version) ? latest.version : cloudVersionRef.current;
       setCloudReady(true);
@@ -788,13 +786,7 @@ function Workspace() {
         }
         const cloud = await cloudResponse.json();
         if (active) {
-          setWorkspaceAccess({
-            available: true,
-            complete: cloud.access?.complete === true,
-            readableCapabilities: Array.isArray(cloud.access?.readableCapabilities)
-              ? cloud.access.readableCapabilities.filter((item: unknown): item is string => typeof item === "string")
-              : [],
-          });
+          setWorkspaceAccess({ available: true, complete: cloud.access?.complete === true });
         }
         if (cloud.updatedAt && cloud.data && typeof cloud.data === "object") {
           if (!validWorkspaceReadProjection(cloud.data)) {
@@ -1615,7 +1607,6 @@ function Workspace() {
       exportedAt: new Date().toISOString(),
       scope: workspaceAccess.complete ? "full-workspace" : "accessible-view",
       complete: workspaceAccess.complete,
-      readableCapabilities: workspaceAccess.readableCapabilities,
       data: {
         clients,
         leads,
