@@ -87,6 +87,9 @@ The 10 December audit found that feature completeness was prioritized over coher
 
 ## Active queue
 
+| P1 | Product Architecture + Product Design + CTO + QA/Security | Design and build the CORE Organization Map: a permission-aware organizational model, personal access view, task-first workflow routes and explicit organization-to-organization connections | Spec at `docs/product/ORGANIZATION_OPERATING_MAP_SPEC.md`; inventory existing entities and authorization; map is derived from canonical data; server-enforced capabilities; dual-consent links never share data implicitly; accessible list/tree alternative; test-account scenarios and tenant-isolation tests | Architecture proposed — Q-015; implementation not started |
+
+
 | Priority | Accountable role | Next action | Acceptance evidence | Status |
 |---|---|---|---|---|
 | P0 | Product + Engineering | Complete Guided Setup for Platform Setup and Personal Onboarding (`docs/product/GUIDED_SETUP_SPEC.md`) | Adaptive role-aware questions; assess existing configuration; explain recommendations and impacts; explicit decisions; enforce permissions; persist progress per user/organisation; atomic audit history; migration safety; accessibility | Implemented — PR #168 merged and migration 0021 deployed; final manual platform-wide browser/accessibility acceptance remains deferred as directed |
