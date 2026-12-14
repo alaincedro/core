@@ -132,9 +132,13 @@ export const Route = createFileRoute("/api/commerce/files")({
           });
           try {
             const fileId = `cpf_${crypto.randomUUID().replace(/-/g, "")}`;
-            await db().prepare(
+            const saved = await db().prepare(
               "INSERT INTO commerce_product_files (id,organization_id,product_id,object_key,file_name,content_type,size_bytes,created_by) SELECT ?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?) ON CONFLICT(organization_id,product_id) DO UPDATE SET id=excluded.id,object_key=excluded.object_key,file_name=excluded.file_name,content_type=excluded.content_type,size_bytes=excluded.size_bytes,created_by=excluded.created_by,created_at=datetime('now')",
             ).bind(fileId, organizationId, productId, objectKey, fileName, contentType, contentLength, user.id, organizationId, user.id, membership.role).run();
+            if (!saved.meta.changes) {
+              await bucket.delete(objectKey);
+              return json({ error: "Your organization access changed. Refresh and try again." }, 403);
+            }
           } catch (error) {
             await bucket.delete(objectKey);
             throw error;
