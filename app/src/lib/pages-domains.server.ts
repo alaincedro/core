@@ -93,13 +93,20 @@ function normalizeCnameTarget(value: string | undefined): string | null {
   }
 }
 
-export function getPagesCloudflareConfig() {
+export function getPagesCloudflareCredentials() {
   const env = bindings();
   const apiToken = env.CLOUDFLARE_API_TOKEN?.trim();
   const zoneId = env.CLOUDFLARE_ZONE_ID?.trim();
+  if (!apiToken || !zoneId || !/^[a-f0-9]{32}$/i.test(zoneId)) return null;
+  return { apiToken, zoneId };
+}
+
+export function getPagesCloudflareConfig() {
+  const env = bindings();
+  const credentials = getPagesCloudflareCredentials();
   const cnameTarget = normalizeCnameTarget(env.PAGES_CNAME_TARGET);
-  if (!apiToken || !zoneId || !/^[a-f0-9]{32}$/i.test(zoneId) || !cnameTarget || env.PAGES_SAAS_READY !== "true") return null;
-  return { apiToken, zoneId, cnameTarget };
+  if (!credentials || !cnameTarget || env.PAGES_SAAS_READY !== "true") return null;
+  return { ...credentials, cnameTarget };
 }
 
 async function cloudflareRequest<T>(
@@ -166,6 +173,7 @@ export async function deleteCloudflareHostname(
     method: "DELETE",
     headers: { Authorization: "Bearer " + config.apiToken },
   });
+  if (response.status === 404) return;
   const payload = await response.json() as { success?: boolean };
   if (!response.ok || payload.success !== true) throw new Error("Cloudflare hostname removal failed.");
 }
@@ -211,6 +219,7 @@ export async function resolveCustomDomainPage(hostname: string): Promise<CustomD
     seo_description: string | null;
   }>();
   if (!row) return null;
+  if (!getPagesCloudflareConfig()) return { kind: "unavailable" };
   if (row.domain_status === "failed") return { kind: "unavailable" };
   if (row.domain_status !== "active" || row.ssl_status !== "active") return { kind: "pending" };
   if (row.page_status !== "published") return { kind: "unavailable" };
