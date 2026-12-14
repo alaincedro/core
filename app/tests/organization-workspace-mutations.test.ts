@@ -238,6 +238,44 @@ test("new Delivery records receive zero-value Finance records without requiring 
 });
 
 
+
+test("editing scope changes preserves matching Finance records and creates defaults only for new records", () => {
+  const current = {
+    projects: [{ id: 2, name: "Project", status: "In progress", due: "" }],
+    projectFinancials: [{ id: 2, value: 1000, paid: 200 }],
+    scopeChanges: [
+      { id: 6, projectId: 2, title: "First change", status: "Proposed" },
+      { id: 7, projectId: 2, title: "Second change", status: "Proposed" },
+    ],
+    scopeChangeFinancials: [
+      { id: 6, projectId: 2, fee: 100 },
+      { id: 7, projectId: 2, fee: 200 },
+    ],
+    timeEntries: [],
+    timeEntryCosts: [],
+  };
+
+  const edited = mergeWorkspaceMutation(current, {
+    scopeChanges: [{ id: 6, projectId: 2, title: "Updated first change", status: "Proposed" }],
+  });
+  assert.deepEqual(edited.scopeChangeFinancials, [{ id: 6, projectId: 2, fee: 100 }]);
+
+  const withNewChange = mergeWorkspaceMutation(edited, {
+    scopeChanges: [
+      { id: 6, projectId: 2, title: "Updated first change", status: "Proposed" },
+      { id: 8, projectId: 2, title: "New change", status: "Proposed" },
+    ],
+  });
+  assert.deepEqual(withNewChange.scopeChangeFinancials, [
+    { id: 6, projectId: 2, fee: 100 },
+    { id: 8, projectId: 2, fee: 0 },
+  ]);
+  assert.deepEqual(current.scopeChangeFinancials, [
+    { id: 6, projectId: 2, fee: 100 },
+    { id: 7, projectId: 2, fee: 200 },
+  ]);
+});
+
 test("Delivery and Finance mutations preserve the other domain's normalized records", () => {
   const current = {
     projects: [{ id: 2, name: "Project", status: "In progress", due: "" }],
