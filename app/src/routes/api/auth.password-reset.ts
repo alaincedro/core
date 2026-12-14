@@ -28,8 +28,15 @@ export const Route = createFileRoute("/api/auth/password-reset")({ server: { han
       .run();
     if (!updated.meta.changes) return json({ error: "This password reset link is invalid or expired." }, 400);
 
-    await db().prepare("DELETE FROM email_tokens WHERE user_id=? AND purpose='reset'").bind(consumed.user_id).run();
-    await db().prepare("DELETE FROM sessions WHERE user_id=?").bind(consumed.user_id).run();
+    // Revoke every outstanding sign-in path after a credential reset. Black and
+    // customer sessions share the sessions table but use separate cookies; both
+    // customer and Black one-time links must also be invalidated.
+    await db().batch([
+      db().prepare("DELETE FROM email_tokens WHERE user_id=? AND purpose='reset'").bind(consumed.user_id),
+      db().prepare("DELETE FROM magic_links WHERE user_id=?").bind(consumed.user_id),
+      db().prepare("DELETE FROM black_magic_links WHERE user_id=?").bind(consumed.user_id),
+      db().prepare("DELETE FROM sessions WHERE user_id=?").bind(consumed.user_id),
+    ]);
     const session = await createSession(consumed.user_id);
     return json({ ok: true }, 200, { "Set-Cookie": sessionCookie(session) });
   } catch { return json({ error: "Password reset is temporarily unavailable." }, 503); }
