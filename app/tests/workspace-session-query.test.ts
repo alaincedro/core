@@ -61,3 +61,12 @@ test("full organization workspace replacement uses explicit restore for migratio
   assert.match(app, /restoreReason: "conflict-resolution"/);
   assert.doesNotMatch(app, /fetch\("\/api\/workspace", \{\s*method: "PUT"/);
 });
+
+
+test("signed-in workspaces never hydrate a private local snapshot before server authorization", () => {
+  const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.match(app, /const raw = account \? null : localStorage\.getItem\(workspaceKey\)/);
+  assert.match(app, /connectCloud\(\) may restore a local copy only after a fresh response/);
+  assert.match(app, /if \(cloud\.access\?\.complete !== true\) \{/);
+  assert.match(app, /Full restore requires all workspace areas/);
+});
