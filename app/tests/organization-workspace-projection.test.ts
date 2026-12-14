@@ -138,7 +138,7 @@ test("Finance projection exposes only derived scope approval and time-cost summa
   assert.equal(result.ok, true);
   if (!result.ok) return;
   assert.deepEqual(result.data.scopeChangeApprovalStates, [{ id: 6, approved: true }]);
-  assert.deepEqual(result.data.timeEntryCostSummaries, [{ id: 5, projectId: 2, costAmount: 120 }]);
+  assert.deepEqual(result.data.timeEntryCostSummaries, [{ projectId: 2, costAmount: 120 }]);
   const serialized = JSON.stringify({
     scopeChangeApprovalStates: result.data.scopeChangeApprovalStates,
     timeEntryCostSummaries: result.data.timeEntryCostSummaries,
