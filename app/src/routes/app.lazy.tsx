@@ -4753,7 +4753,9 @@ function Workspace() {
                 {!canReadDelivery && <div className="mt-5">
                   <Suspense fallback={<div className={panelClass}>Loading Finance records…</div>}>
                     <LazyFinanceOnlyProjectLedger
-                      projects={financeOnlyProjectSummaries}
+                      projectFinancials={financeProjectRecords}
+                      approvedScopeChangeFeeTotals={financeApprovedScopeFeeTotals}
+                      timeEntryCostSummaries={financeTimeCostSummaries}
                       paymentRecords={paymentRecords}
                       currency={currency}
                       onRecordPayment={recordFinancePayment}
