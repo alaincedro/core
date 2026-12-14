@@ -79,13 +79,25 @@ export function normalizeCustomHostname(value: string): string | null {
   return hostname;
 }
 
+function normalizeCnameTarget(value: string | undefined): string | null {
+  if (!value) return null;
+  const candidate = value.trim().toLowerCase();
+  if (!candidate || candidate.length > 253 || /[\\s/@?#:*\\\\]/.test(candidate)) return null;
+  try {
+    const hostname = new URL("https://" + candidate).hostname.toLowerCase();
+    if (hostname !== candidate || hostname === "crt.rw" || !hostname.endsWith(".crt.rw") ||
+      hostname.includes(":") || /^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(hostname)) return null;
+    return hostname;
+  } catch {
+    return null;
+  }
+}
+
 export function getPagesCloudflareConfig() {
   const env = bindings();
   const apiToken = env.CLOUDFLARE_API_TOKEN?.trim();
   const zoneId = env.CLOUDFLARE_ZONE_ID?.trim();
-  const cnameTarget = env.PAGES_CNAME_TARGET
-    ? normalizeCustomHostname(env.PAGES_CNAME_TARGET)
-    : null;
+  const cnameTarget = normalizeCnameTarget(env.PAGES_CNAME_TARGET);
   if (!apiToken || !zoneId || !/^[a-f0-9]{32}$/i.test(zoneId) || !cnameTarget) return null;
   return { apiToken, zoneId, cnameTarget };
 }
