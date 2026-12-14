@@ -840,29 +840,37 @@ function Workspace() {
       const saveSession = workspaceSessionRef.current;
       const saveOrganizationId = activeOrganizationId;
       try {
-        const response = await fetch("/api/workspace", {
-          method: "PUT",
+        const baseline = workspaceBaselineRef.current;
+        if (!baseline) throw new Error("Cloud sync is reconnecting. Your browser copy remains saved.");
+        const snapshot: Record<string, unknown> = {
+          clients,
+          leads,
+          savedProposals,
+          projects,
+          expenses,
+          tasks,
+          timeEntries,
+          scopeChanges,
+          paymentRecords,
+          digitalProducts,
+          notificationReadIds,
+          mutedNotificationCategories,
+          currency,
+          rateInputs,
+          proposal,
+        };
+        const changes = diffWorkspaceMutation(baseline, snapshot);
+        if (Object.keys(changes).length === 0) {
+          setSyncFailed(false);
+          return;
+        }
+        const response = await fetch("/api/workspace/mutations", {
+          method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             organizationId: saveOrganizationId,
             expectedVersion: cloudVersionRef.current,
-            data: {
-              clients,
-              leads,
-              savedProposals,
-              projects,
-              expenses,
-              tasks,
-              timeEntries,
-              scopeChanges,
-              paymentRecords,
-              digitalProducts,
-              notificationReadIds,
-              mutedNotificationCategories,
-              currency,
-              rateInputs,
-              proposal,
-            },
+            changes,
           }),
         });
         const saved = await response.json();
@@ -880,6 +888,7 @@ function Workspace() {
               ? "Cloud workspace limit reached. Export a backup before removing older records."
               : saved.error || "Cloud sync failed. Your browser copy is still saved.",
           );
+        workspaceBaselineRef.current = { ...baseline, ...changes };
         cloudVersionRef.current = Number.isSafeInteger(saved.version) ? saved.version : cloudVersionRef.current;
         setSyncFailed(false);
         setCloudStatus("Cloud workspace connected · All changes saved.");
