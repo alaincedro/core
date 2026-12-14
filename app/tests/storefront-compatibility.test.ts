@@ -20,7 +20,8 @@ test("legacy organization-ID storefront resolves and redirects to its username w
   assert.match(legacyRoute, /redirectLegacyToUsername/);
   assert.match(shared, /redirectLegacyToUsername && !shop && data\.store\?\.slug/);
   assert.match(shared, /window\.location\.replace\("\/" \+ data\.store\.slug\)/);
-  assert.match(publicApi, /LEFT JOIN commerce_storefronts s ON s\.organization_id=o\.id/);
+  assert.match(publicApi, /FROM commerce_storefronts s/);
+  assert.match(publicApi, /NOT EXISTS \(SELECT 1 FROM pages/);
 });
 
 test("shared storefront preserves public order-request payloads for both URL forms", () => {

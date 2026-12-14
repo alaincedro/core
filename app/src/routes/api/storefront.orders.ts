@@ -44,7 +44,8 @@ export const Route = createFileRoute("/api/storefront/orders")({
           const customerNote = typeof body?.customerNote === "string" ? body.customerNote.trim() : "";
           if ((!shop && !/^org_[a-zA-Z0-9]{8,80}$/.test(requestedOrganizationId)) || (shop && !/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/.test(shop)) || !Number.isSafeInteger(productId) || productId <= 0) return json({ error: "Choose a valid product." }, 400);
           const shopRow = shop
-            ? await db().prepare("SELECT organization_id FROM commerce_storefronts WHERE slug=? COLLATE NOCASE").bind(shop).first<{organization_id:string}>()
+            ? await db().prepare("SELECT organization_id FROM pages WHERE slug=? COLLATE NOCASE AND page_type='store' AND status='published'").bind(shop).first<{organization_id:string}>()
+              || await db().prepare("SELECT s.organization_id FROM commerce_storefronts s WHERE s.slug=? COLLATE NOCASE AND NOT EXISTS (SELECT 1 FROM pages p WHERE p.organization_id=s.organization_id AND p.page_type='store')").bind(shop).first<{organization_id:string}>()
             : { organization_id: requestedOrganizationId };
           const organizationId = shopRow?.organization_id || "";
           if (!organizationId) return json({ error: "This shop is unavailable." }, 404);
