@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, json, readJson, sameOrigin } from "@/lib/accounts.server";
-import { EFFECTIVE_PLAN_SQL, findWorkspaceCapacityViolation } from "@/lib/plan-entitlements";
+import { db, json, readJson } from "@/lib/accounts.server";
+import { requireOrganizationWorkspaceWriter } from "@/lib/organization-workspace-access.server";
+import { getWorkspaceCapacityCheck } from "@/lib/organization-workspace-capacity.server";
 import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 
@@ -10,11 +11,10 @@ export const Route = createFileRoute("/api/workspace/restore")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
-          if (user.plan === "demo") return json({ error: "The demo account does not have a private cloud workspace." }, 403);
+          const access = await requireOrganizationWorkspaceWriter(request);
+          if (access instanceof Response) return access;
+          const { user } = access;
 
           const body = await readJson(request, 500_000);
           if (!body || Object.keys(body).some((key) => !["organizationId", "expectedVersion", "data", "restoreReason"].includes(key))) {
@@ -83,17 +83,7 @@ export const Route = createFileRoute("/api/workspace/restore")({
             }
           }
 
-          let workspacePlan = user.plan;
-          const owner = await database.prepare(
-            "SELECT o.created_by AS owner_user_id FROM organizations o JOIN organization_memberships m ON m.organization_id=o.id AND m.user_id=? WHERE o.id=?",
-          ).bind(user.id, organizationId).first<{ owner_user_id: string }>();
-          if (owner?.owner_user_id) {
-            const ownerPlan = await database.prepare(
-              `SELECT ${EFFECTIVE_PLAN_SQL} AS plan FROM users u WHERE u.id=?`,
-            ).bind(owner.owner_user_id).first<{ plan: string }>();
-            workspacePlan = ownerPlan?.plan || "free";
-          }
-          const capacityViolation = findWorkspaceCapacityViolation(previousData, data, workspacePlan);
+          const { workspacePlan, capacityViolation } = await getWorkspaceCapacityCheck(database, user, organizationId, previousData, data);
           if (capacityViolation) {
             const featureLabel = capacityViolation.feature.replace(/([A-Z])/g, " $1").toLowerCase();
             return json({
