@@ -34,7 +34,7 @@ const LazyLeadPipelineBoard = lazy(() => import("@/components/lead-pipeline-boar
 type WorkspaceIconName = "home" | "clients" | "projects" | "tasks" | "money" | "documents" | "more" | "commerce" | "pages";
 
 function workspaceAccessSignature(access: { complete?: boolean; availableSections?: string[]; capabilities?: string[] }) {
-  return `${access.complete}|${access.availableSections}|${access.capabilities}`;
+  return [access.complete, access.availableSections, access.capabilities].join();
 }
 
 function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
