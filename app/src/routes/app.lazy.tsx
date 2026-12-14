@@ -1652,6 +1652,8 @@ function Workspace() {
         scopeChanges,
         paymentRecords,
         projectFinancials,
+        scopeChangeFinancials: canReadFinance ? scopeChanges.map((change) => ({ id: change.id, projectId: change.projectId, fee: change.fee ?? 0 })) : [],
+        timeEntryCosts: canReadFinance ? timeEntries.map((entry) => ({ id: entry.id, projectId: entry.projectId, hourlyCostRate: entry.hourlyCostRate ?? 0 })) : [],
         digitalProducts,
         notificationReadIds,
         mutedNotificationCategories,
