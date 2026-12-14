@@ -58,4 +58,9 @@ test("My Access is presented as a read-only explanation of the enforced role pol
   assert.ok(component.includes("Work"));
   assert.ok(component.includes("Systems"));
   assert.ok(component.includes("My Access"));
+  const navigation = readFileSync(new URL("../src/lib/workspace-navigation.ts", import.meta.url), "utf8");
+  assert.ok(navigation.includes('"Organization Map"'));
+  const legacy = readFileSync(new URL("../src/routes/api/workspace.ts", import.meta.url), "utf8");
+  assert.ok(legacy.includes("WORKSPACE_RESTORE_REQUIRED"));
+  assert.ok(legacy.includes("}, 410)"));
 });
