@@ -45,6 +45,7 @@ export function FinanceOnlyProjectLedger({
   showSummary = false,
   onOpenExpenses,
   onRecordPayment,
+  onUpdateProjectFinance,
 }: Props) {
   const [paymentDrafts, setPaymentDrafts] = useState<Record<number, { amount: string; date: string; method: string; note: string }>>({});
   const [financeDrafts, setFinanceDrafts] = useState<Record<number, { baseValue: string; paymentDue: string }>>({});
