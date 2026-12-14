@@ -182,3 +182,10 @@ Q-016 is now the next P0 security workstream. A code audit found that the organi
 The snapshot contains cross-domain references. Read isolation must therefore use a server-owned projection with safe redacted references, not naïve array omission. The same policy must cover search, dashboards, notifications, exports, import, restore and local recovery.
 
 The design and rollout sequence are documented in `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`. Preserve existing role defaults during migration. Custom access profiles, team scopes and module confidentiality claims remain disabled until all read and write surfaces enforce the same server-side effective capability policy.
+
+
+## Q-016 read-surface parity checkpoint — 14 December 2026
+
+PR #244 and PR #246 have extended explicit capability enforcement to Guided Setup, Pages, Website Connect and proposal-sharing read endpoints. Both PR validation suites passed, and the changes are merged.
+
+The verified read-surface inventory is recorded in `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`, section 11. The primary remaining issue is the complete snapshot returned by `GET /api/workspace`, plus local global search, notifications/My Day, export and recovery that derive from it. The next implementation slice is the server-side read projection and its redacted-reference contract. Do not enable custom access profiles before that projection and all related read surfaces are safe.
