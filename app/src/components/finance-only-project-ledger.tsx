@@ -120,9 +120,6 @@ export function FinanceOnlyProjectLedger({
                   {["Bank transfer", "Mobile Money", "Cash", "Card", "Other"].map((method) => <option key={method}>{method}</option>)}
                 </select>
               </label>
-              <label className="text-xs text-[#62635F]">Reference note · optional
-                <input className="mt-1 w-full rounded-lg border border-[#D9DED8] px-3 py-2 text-sm" maxLength={300} value={draft.note} onChange={(event) => setPaymentDrafts((current) => ({ ...current, [project.id]: { ...draft, note: event.target.value } }))} />
-              </label>
               <button type="submit" className="fos-primary-button rounded-lg px-3 py-2 text-xs font-semibold sm:col-span-2">Record payment</button>
             </form>;
           })()}
