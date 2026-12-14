@@ -1,7 +1,9 @@
 export function normalizeCustomHostname(value: string): string | null {
   const candidate = value.trim().toLowerCase();
-  if (!candidate || candidate.length > 253 ||
-    /[\\s/@?#:*\\\\]/.test(candidate) || candidate.includes("..")) return null;
+  if (!candidate || candidate.length > 253 || /\s/.test(candidate) ||
+    candidate.includes("/") || candidate.includes("@") || candidate.includes("?") ||
+    candidate.includes("#") || candidate.includes(":") || candidate.includes("*") ||
+    candidate.includes("\\") || candidate.includes("..")) return null;
   let hostname: string;
   try {
     const parsed = new URL("https://" + candidate);
@@ -12,7 +14,7 @@ export function normalizeCustomHostname(value: string): string | null {
     return null;
   }
   if (hostname.length > 253 || !hostname.includes(".") ||
-    hostname.includes(":") || /^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(hostname) ||
+    hostname.includes(":") || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname) ||
     hostname === "crt.rw" || hostname.endsWith(".crt.rw") ||
     hostname === "localhost" || hostname.endsWith(".localhost") ||
     hostname.endsWith(".local") || hostname.endsWith(".internal") ||
