@@ -2807,7 +2807,8 @@ function Workspace() {
                 <div className="rounded-2xl border border-[#E2E1DC] bg-white p-5 sm:p-6">
                   <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#059669]">What comes next</p>
                   <h3 className="mt-2 text-lg font-semibold">From catalog to digital storefront</h3>
-                  <p className="mt-2 max-w-3xl text-sm leading-6 text-[#62635F]">Your public catalog is available at <a className="font-semibold text-[#059669] underline" href={"/store?organizationId=" + encodeURIComponent(activeOrganizationId)} target="_blank" rel="noreferrer">Open storefront ↗</a>. Only published products appear there. Checkout, verified payment notifications and automatic customer delivery are not enabled yet.</p>
+                  <p className="mt-2 max-w-3xl text-sm leading-6 text-[#62635F]">Your public catalog is available at <a className="font-semibold text-[#059669] underline" href={"/store?organizationId=" + encodeURIComponent(activeOrganizationId)} target="_blank" rel="noreferrer">Open storefront ↗</a>. Only published products appear there. Create hosted sandbox checkout links from customer orders; verified provider notifications update payment status. Automatic customer delivery remains separate.</p>
+                </div>
                 </div>
               </>
             )}
