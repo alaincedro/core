@@ -125,6 +125,9 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         (item.sourceSubmissionId === undefined || (isShortText(item.sourceSubmissionId, 100) && item.sourceSubmissionId.startsWith("wcs_"))) &&
         (item.phone === undefined || isShortText(item.phone, 40)) &&
         (item.sourceMessage === undefined || isShortText(item.sourceMessage, 4_000)) &&
+        (item.nextAction === undefined || isShortText(item.nextAction, 500)) &&
+        (item.createdAt === undefined || (typeof item.createdAt === "string" && Number.isFinite(Date.parse(item.createdAt)))) &&
+        (item.lastContactedAt === undefined || (typeof item.lastContactedAt === "string" && Number.isFinite(Date.parse(item.lastContactedAt)))) &&
         ["New", "Qualified", "Proposal", "Won", "Lost"].includes(String(item.status)),
     )
   )
