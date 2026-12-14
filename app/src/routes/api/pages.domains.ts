@@ -13,6 +13,7 @@ import {
   deleteCloudflareHostname,
   getCloudflareHostnameState,
   getPagesCloudflareConfig,
+  getPagesCloudflareCredentials,
   normalizeCustomHostname,
   refreshCloudflareHostname,
   type PageDomainDto,
@@ -202,11 +203,11 @@ export const Route = createFileRoute("/api/pages/domains")({
             }
             const domain = await getPageDomain(pageId, organizationId);
             if (!domain) return json({ error: "Page domain not found." }, 404);
-            const config = getPagesCloudflareConfig();
-            if (!config) return json({ error: "Custom-domain hosting is not configured for this CORE environment yet." }, 503);
+            const credentials = getPagesCloudflareCredentials();
+            if (!credentials) return json({ error: "Cloudflare domain management is not configured for this CORE environment." }, 503);
             let cloudflareState;
             try {
-              cloudflareState = await refreshCloudflareHostname(config, domain.cloudflare_hostname_id);
+              cloudflareState = await refreshCloudflareHostname(credentials, domain.cloudflare_hostname_id);
             } catch {
               return json({ error: "Cloudflare domain status could not be refreshed." }, 502);
             }
@@ -248,10 +249,10 @@ export const Route = createFileRoute("/api/pages/domains")({
             }
             const domain = await getPageDomain(pageId, organizationId);
             if (!domain) return json({ error: "Page domain not found." }, 404);
-            const config = getPagesCloudflareConfig();
-            if (!config) return json({ error: "Custom-domain hosting is not configured for this CORE environment yet." }, 503);
+            const credentials = getPagesCloudflareCredentials();
+            if (!credentials) return json({ error: "Cloudflare domain management is not configured for this CORE environment." }, 503);
             try {
-              await deleteCloudflareHostname(config, domain.cloudflare_hostname_id);
+              await deleteCloudflareHostname(credentials, domain.cloudflare_hostname_id);
             } catch {
               return json({ error: "Cloudflare could not remove the custom domain. It remains connected until removal succeeds." }, 502);
             }
