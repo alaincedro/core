@@ -75,18 +75,50 @@ test("proposal access does not expose CRM record identifiers when CRM is hidden"
   assert.equal((result.data.proposal as Record<string, unknown>).leadId, "");
 });
 
-test("Delivery and Finance cannot be independently exposed while canonical project data overlaps", () => {
-  const deliveryOnly = new Set(allCapabilities);
-  deliveryOnly.delete("finance.read");
-  const financeOnly = new Set(allCapabilities);
-  financeOnly.delete("delivery.read");
-  for (const capabilities of [deliveryOnly, financeOnly]) {
-    const result = projectOrganizationWorkspace(canonical(), decide(capabilities));
-    assert.deepEqual(result, {
-      ok: false,
-      code: "WORKSPACE_READ_DEPENDENCY",
-      requiredCapabilities: ["delivery.read", "finance.read"],
-    });
+test("Delivery-only projection omits every Finance field and collection", () => {
+  const capabilities = new Set(allCapabilities);
+  capabilities.delete("finance.read");
+  const result = projectOrganizationWorkspace(canonical(), decide(capabilities));
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  const project = (result.data.projects as Record<string, unknown>[])[0];
+  const scopeChange = (result.data.scopeChanges as Record<string, unknown>[])[0];
+  const timeEntry = (result.data.timeEntries as Record<string, unknown>[])[0];
+  for (const key of ["value", "paid", "paymentDue"]) assert.equal(key in project, false);
+  assert.equal("fee" in scopeChange, false);
+  assert.equal("hourlyCostRate" in timeEntry, false);
+  for (const key of ["projectFinancials", "scopeChangeFinancials", "timeEntryCosts", "expenses", "paymentRecords"]) {
+    assert.deepEqual(result.data[key], [], key);
+  }
+  assert.equal("rateInputs" in result.data, false);
+});
+
+test("Finance-only projection exposes financial collections without Delivery or CRM details", () => {
+  const capabilities = new Set(allCapabilities);
+  capabilities.delete("delivery.read");
+  capabilities.delete("crm.read");
+  capabilities.delete("proposals.read");
+  const result = projectOrganizationWorkspace(canonical(), decide(capabilities));
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  for (const key of ["projects", "tasks", "scopeChanges", "timeEntries"]) {
+    assert.deepEqual(result.data[key], [], key);
+  }
+  assert.equal((result.data.projectFinancials as unknown[]).length, 1);
+  assert.equal((result.data.scopeChangeFinancials as unknown[]).length, 1);
+  assert.equal((result.data.timeEntryCosts as unknown[]).length, 1);
+  const projectFinance = (result.data.projectFinancials as Record<string, unknown>[])[0];
+  const scopeFinance = (result.data.scopeChangeFinancials as Record<string, unknown>[])[0];
+  const timeCost = (result.data.timeEntryCosts as Record<string, unknown>[])[0];
+  assert.equal(projectFinance.id, 2);
+  assert.equal(projectFinance.value, 5000);
+  assert.equal("name" in projectFinance, false);
+  assert.equal("description" in scopeFinance, false);
+  assert.equal("description" in timeCost, false);
+  assert.equal("rateInputs" in result.data, true);
+  const serialized = JSON.stringify(result.data);
+  for (const privateValue of ["Launch", "Confidential Client", "Private time note", "Private scope change", "Private Co"]) {
+    assert.equal(serialized.includes(privateValue), false, privateValue);
   }
 });
 

@@ -240,6 +240,8 @@ test("organization Guided Setup counts only domains from the server-owned worksp
   const guided = readFileSync(new URL("../src/routes/api/guided-setup.ts", import.meta.url), "utf8");
   assert.ok(guided.includes("projectOrganizationWorkspace("));
   assert.ok(guided.includes("const visibleWorkspaceData = projection.data"));
+  assert.ok(guided.includes("Workspace financial records are invalid and could not be safely projected."));
+  assert.equal(guided.includes("WORKSPACE_READ_DEPENDENCY"), false);
   for (const key of ["clients", "leads", "projects", "tasks", "savedProposals", "expenses", "digitalProducts", "timeEntries", "scopeChanges", "paymentRecords"]) {
     assert.ok(guided.includes(`recordCount(visibleWorkspaceData, "${key}")`), key);
   }

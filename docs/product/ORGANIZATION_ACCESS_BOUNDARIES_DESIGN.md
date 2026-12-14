@@ -354,3 +354,12 @@ Use an expand/normalize/contract sequence. Do not begin with a destructive SQL m
 - Two-account browser tests prove that hidden values do not appear in DOM, network responses, search indexes, notifications, export files or local recovery.
 
 **Release gate:** keep Delivery and Finance coupled and keep custom profiles disabled until the normalized model, read projections, mutation checks, restore/import and every derived read surface pass this test set.
+
+
+## Q-017 implementation checkpoint — normalized Finance boundaries (14 December 2026)
+
+- PR #256 merged the normalized projectFinancials, scopeChangeFinancials and timeEntryCosts collections, the idempotent legacy normalizer, strict Finance field allowlists, and normalization across the audited workspace writers.
+- The compatibility workspace view still rehydrates financial fields only when both Delivery and Finance are readable. The canonical stored shape no longer embeds those fields in Delivery records.
+- The next projection increment removes the temporary Delivery/Finance read dependency: Delivery-only views omit Finance values and collections; Finance-only views return only financial records and stable IDs, never project names, client data, descriptions, tasks or delivery notes.
+- Changed-key mutations already map the normalized Delivery and Finance collections to separate capabilities. Regression tests now verify that a Delivery mutation preserves Finance records and a Finance mutation preserves Delivery records.
+- This projection increment does not activate custom access profiles. Existing owner/admin/member defaults remain unchanged until all derived read surfaces, offline cache policy, restore/import, route parity and two-account acceptance are complete.

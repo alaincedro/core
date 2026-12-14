@@ -236,3 +236,27 @@ test("new Delivery records receive zero-value Finance records without requiring 
   assert.deepEqual(merged.projectFinancials, [{ id: 20, value: 0, paid: 0, paymentDue: "" }]);
   assert.deepEqual(merged.scopeChangeFinancials, [{ id: 21, projectId: 20, fee: 0 }]);
 });
+
+
+test("Delivery and Finance mutations preserve the other domain's normalized records", () => {
+  const current = {
+    projects: [{ id: 2, name: "Project", status: "In progress", due: "" }],
+    projectFinancials: [{ id: 2, value: 1000, paid: 200 }],
+    scopeChanges: [],
+    scopeChangeFinancials: [],
+    timeEntries: [],
+    timeEntryCosts: [],
+  };
+  const deliveryChanges = { projects: [{ id: 2, name: "Updated project", status: "In progress", due: "" }] };
+  assert.deepEqual(resolveWorkspaceMutationCapabilities(deliveryChanges, current), ["delivery.write"]);
+  assert.deepEqual(resolveWorkspaceMutationReadCapabilities(deliveryChanges, current), ["delivery.read"]);
+  const deliveryMerged = mergeWorkspaceMutation(current, deliveryChanges, { canReadCrm: true, canReadDelivery: true });
+  assert.deepEqual(deliveryMerged.projectFinancials, current.projectFinancials);
+
+  const financeChanges = { projectFinancials: [{ id: 2, value: 1500, paid: 200 }] };
+  assert.deepEqual(resolveWorkspaceMutationCapabilities(financeChanges, current), ["finance.write"]);
+  assert.deepEqual(resolveWorkspaceMutationReadCapabilities(financeChanges, current), ["finance.read"]);
+  const financeMerged = mergeWorkspaceMutation(current, financeChanges, { canReadCrm: true, canReadDelivery: false });
+  assert.deepEqual(financeMerged.projects, current.projects);
+  assert.deepEqual(financeMerged.projectFinancials, financeChanges.projectFinancials);
+});

@@ -245,3 +245,12 @@ The full field map and acceptance tests are in `docs/product/ORGANIZATION_ACCESS
 - Work Paths are navigation guidance only. They do not execute writes, claim persisted progress or bypass destination endpoint authorization.
 - Automated owner/admin/member scenarios use synthetic TEST/DEMO fixtures only. Real multi-account browser acceptance remains a later release gate.
 - The production release remains blocked by the missing GitHub Actions repository secret `RESEND_API_KEY`; no production migration or Worker deployment was completed by the PR #256 merge.
+
+
+## Q-017 — independent Delivery and Finance access (14 December 2026)
+
+- PR #256 merged the normalized canonical Finance collections and legacy compatibility normalizer. No destructive production migration was included.
+- PR #257 merged the Organization Map Work Paths. The Work lens now presents role-aware navigation guidance while destination endpoints continue to enforce authorization.
+- Next: remove the temporary Delivery/Finance read dependency in the server projection, prove independent read confidentiality and cross-domain mutation preservation, then complete UI field gating and derived-surface parity.
+- Custom access profiles remain disabled. Do not enable module-level confidentiality until profile-aware authorization, local/offline cache policy, restore/import safeguards and two-account browser acceptance pass.
+- Production deployment is still blocked by the missing GitHub Actions secret RESEND_API_KEY; do not bypass the deployment preflight.
