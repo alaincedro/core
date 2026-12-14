@@ -83,3 +83,21 @@ test("customer session creation paths require verification or a verified invitat
   assert.match(verifyEmail, /UPDATE users SET email_verified=1 WHERE id=\?/);
   assert.match(invitation, /INSERT INTO users \(id,email,password_hash,email_verified,plan\).*1,'free'/s);
 });
+
+
+test("Black directory mutations require the verified owner and same-origin requests", () => {
+  const route = source("../src/routes/api/black.directory.ts");
+  assert.match(route, /if \(!sameOrigin\(request\)\)/);
+  assert.match(route, /requireBlackUser\(request\)/);
+  assert.match(route, /DELETE FROM sessions WHERE user_id=\?/);
+  assert.match(route, /black\.account\.sessions_revoked/);
+  assert.match(route, /black\.organization\.updated/);
+  assert.match(route, /personal-workspace boundary/);
+  assert.doesNotMatch(route, /DELETE FROM users/);
+  assert.doesNotMatch(route, /UPDATE users SET plan/);
+});
+
+test("Black organization directory includes editable industry metadata", () => {
+  const overview = source("../src/routes/api/black.overview.ts");
+  assert.match(overview, /o\.industry/);
+});
