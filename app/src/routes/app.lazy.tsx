@@ -363,6 +363,7 @@ function Workspace() {
   }
 
   async function refreshWorkspaceBaseline() {
+    const organizationId = activeOrganizationId;
     const session = workspaceSessionRef.current;
     if (!organizationId) return;
     setCloudReady(false);
@@ -753,13 +754,12 @@ function Workspace() {
     if (!ready || !accessChecked || !account || !activeOrganizationId || !cloudReady) return;
     let active = true;
     let checking = false;
-    const organizationId = activeOrganizationId;
     const session = workspaceSessionRef.current;
     const revalidate = async () => {
       if (checking || document.visibilityState === "hidden") return;
       checking = true;
       try {
-        const response = await fetch("/api/workspace?organizationId=" + encodeURIComponent(organizationId), { cache: "no-store" });
+        const response = await fetch("/api/workspace?organizationId=" + encodeURIComponent(activeOrganizationId), { cache: "no-store" });
         if (!active || session !== workspaceSessionRef.current) return;
         if (response.status === 401 || response.status === 403) {
           clearWorkspaceView();
