@@ -1,0 +1,87 @@
+import { useMemo, useState } from "react";
+import {
+  createPageSection,
+  parsePageContent,
+  type PageContent,
+  type PageSection,
+  type PageSectionType,
+} from "@/lib/pages-content";
+import { PageContentRenderer } from "@/components/page-content-renderer";
+
+type PageEditorProps = {
+  pageName:string;
+  initialContent:string;
+  saving:boolean;
+  onSave:(content:PageContent)=>void;
+  onClose:()=>void;
+};
+const SECTION_TYPES:PageSectionType[]=["hero","text","services","contact","faq","cta"];
+const SECTION_LABELS:Record<PageSectionType,string>={hero:"Hero",text:"Text",services:"Services",contact:"Contact details",faq:"FAQ",cta:"Call to action"};
+const emptyContent:PageContent={schemaVersion:1,sections:[]};
+
+export function PageEditor({pageName,initialContent,saving,onSave,onClose}:PageEditorProps) {
+  const parsed=parsePageContent(initialContent);
+  const [sections,setSections]=useState<PageSection[]>(parsed?.sections||[]);
+  const [addingType,setAddingType]=useState<PageSectionType>("hero");
+  const [preview,setPreview]=useState(false);
+  const [localError,setLocalError]=useState("");
+  const content=useMemo(()=>parsePageContent({schemaVersion:1,sections})||emptyContent,[sections]);
+  const field="mt-1 w-full rounded-xl border border-[#DCE4DA] bg-white px-3 py-2.5 text-sm text-[#17231D] outline-none focus:border-[#52735A]";
+  const label="block text-xs font-medium text-[#62635F]";
+
+  function updateSection(id:string,update:(section:PageSection)=>PageSection) {
+    setSections(current=>current.map(section=>section.id===id?update(section):section));
+  }
+  function moveSection(index:number,direction:-1|1) {
+    const next=index+direction;
+    if(next<0||next>=sections.length)return;
+    setSections(current=>{const copy=[...current];[copy[index],copy[next]]=[copy[next],copy[index]];return copy;});
+  }
+  function addSection() {
+    if(sections.length>=20){setLocalError("A Page can contain up to 20 sections.");return;}
+    setSections(current=>[...current,createPageSection(addingType)]);
+    setLocalError("");
+    setPreview(false);
+  }
+  function save() {
+    const safe=parsePageContent({schemaVersion:1,sections});
+    if(!safe){setLocalError("One of the sections contains invalid content. Review the fields and try again.");return;}
+    setLocalError("");
+    onSave(safe);
+  }
+
+  return <div className="fixed inset-0 z-[70] flex items-stretch justify-center bg-[#101712]/60 p-0 backdrop-blur-sm sm:items-center sm:p-5" role="dialog" aria-modal="true" aria-label={"Edit "+pageName}>
+    <div className="flex max-h-dvh w-full max-w-6xl flex-col overflow-hidden bg-[#F7F8F5] shadow-2xl sm:max-h-[92dvh] sm:rounded-3xl">
+      <header className="flex items-center justify-between gap-4 border-b border-[#E4E8E0] bg-white px-5 py-4 sm:px-7">
+        <div><p className="text-[10px] font-semibold uppercase tracking-[.18em] text-[#66806B]">PAGE EDITOR</p><h2 className="mt-1 text-lg font-semibold text-[#17231D]">{pageName}</h2></div>
+        <div className="flex items-center gap-2"><button type="button" onClick={()=>setPreview(value=>!value)} className="rounded-xl border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A]">{preview?"Edit sections":"Preview"}</button><button type="button" onClick={onClose} className="rounded-xl px-3 py-2 text-xs font-semibold text-[#69736A]">Close</button></div>
+      </header>
+      {preview?<div className="flex-1 overflow-y-auto px-5 py-8 sm:px-10"><div className="mx-auto max-w-5xl space-y-5"><div className="rounded-2xl border border-dashed border-[#C9D4C6] bg-white p-4 text-center text-xs text-[#788478]">Private preview · only workspace members can see this draft</div><PageContentRenderer content={content}/></div></div>:
+      <div className="flex-1 overflow-y-auto p-5 sm:p-7">
+        <div className="mx-auto max-w-4xl">
+          <div className="flex flex-col gap-3 rounded-2xl border border-[#E2E8DF] bg-white p-4 sm:flex-row sm:items-end">
+            <label className={label+" flex-1"}>Add a section<select className={field} value={addingType} onChange={event=>setAddingType(event.target.value as PageSectionType)}>{SECTION_TYPES.map(type=><option key={type} value={type}>{SECTION_LABELS[type]}</option>)}</select></label>
+            <button type="button" onClick={addSection} disabled={sections.length>=20} className="rounded-xl bg-[#17231D] px-5 py-3 text-sm font-semibold text-white disabled:opacity-40">Add section</button>
+          </div>
+          {!sections.length&&<div className="mt-5 rounded-2xl border border-dashed border-[#D6DED3] bg-white p-10 text-center"><h3 className="text-lg font-semibold text-[#17231D]">Start with a clear introduction</h3><p className="mt-2 text-sm leading-6 text-[#69736A]">Add a hero section, explain what you offer, and give visitors a clear next step.</p></div>}
+          <div className="mt-5 space-y-4">
+            {sections.map((section,index)=><article key={section.id} className="rounded-2xl border border-[#E2E8DF] bg-white p-5 sm:p-6">
+              <div className="mb-5 flex items-center justify-between gap-3 border-b border-[#EEF0EB] pb-3"><div className="flex items-center gap-3"><span className="grid h-7 w-7 place-items-center rounded-lg bg-[#EEF2EA] text-xs font-semibold text-[#526C57]">{index+1}</span><div><p className="text-xs font-semibold text-[#17231D]">{SECTION_LABELS[section.type]}</p><p className="text-[10px] text-[#8A9188]">Page section</p></div></div><div className="flex items-center gap-1"><button type="button" disabled={index===0} onClick={()=>moveSection(index,-1)} aria-label="Move section up" className="rounded-lg px-2 py-1 text-sm text-[#68736B] disabled:opacity-25">↑</button><button type="button" disabled={index===sections.length-1} onClick={()=>moveSection(index,1)} aria-label="Move section down" className="rounded-lg px-2 py-1 text-sm text-[#68736B] disabled:opacity-25">↓</button><button type="button" onClick={()=>setSections(current=>current.filter(item=>item.id!==section.id))} className="rounded-lg px-2 py-1 text-xs font-semibold text-[#A0443E]">Remove</button></div></div>
+              {section.type==="hero"&&<div className="grid gap-3"><label className={label}>Headline<input className={field} maxLength={120} value={section.title} onChange={event=>updateSection(section.id,current=>current.type==="hero"?{...current,title:event.target.value}:current)}/></label><label className={label}>Supporting text<textarea className={field} rows={3} maxLength={600} value={section.subtitle} onChange={event=>updateSection(section.id,current=>current.type==="hero"?{...current,subtitle:event.target.value}:current)}/></label><div className="grid gap-3 sm:grid-cols-2"><label className={label}>Button label<input className={field} maxLength={60} value={section.buttonLabel} onChange={event=>updateSection(section.id,current=>current.type==="hero"?{...current,buttonLabel:event.target.value}:current)}/></label><label className={label}>Button link<input className={field} maxLength={500} placeholder="/contact or https://…" value={section.buttonUrl} onChange={event=>updateSection(section.id,current=>current.type==="hero"?{...current,buttonUrl:event.target.value}:current)}/></label></div></div>}
+              {section.type==="text"&&<div className="grid gap-3"><label className={label}>Heading<input className={field} maxLength={120} value={section.heading} onChange={event=>updateSection(section.id,current=>current.type==="text"?{...current,heading:event.target.value}:current)}/></label><label className={label}>Body<textarea className={field} rows={6} maxLength={4000} value={section.body} onChange={event=>updateSection(section.id,current=>current.type==="text"?{...current,body:event.target.value}:current)}/></label></div>}
+              {section.type==="services"&&<div className="grid gap-3"><label className={label}>Section heading<input className={field} maxLength={120} value={section.heading} onChange={event=>updateSection(section.id,current=>current.type==="services"?{...current,heading:event.target.value}:current)}/></label>{section.items.map((item,itemIndex)=><div key={itemIndex} className="grid gap-2 rounded-xl bg-[#F7F8F5] p-3 sm:grid-cols-2"><label className={label}>Service name<input className={field} maxLength={120} value={item.title} onChange={event=>updateSection(section.id,current=>current.type==="services"?{...current,items:current.items.map((entry,i)=>i===itemIndex?{...entry,title:event.target.value}:entry)}:current)}/></label><label className={label}>Description<input className={field} maxLength={600} value={item.description} onChange={event=>updateSection(section.id,current=>current.type==="services"?{...current,items:current.items.map((entry,i)=>i===itemIndex?{...entry,description:event.target.value}:entry)}:current)}/></label><button type="button" onClick={()=>updateSection(section.id,current=>current.type==="services"?{...current,items:current.items.filter((_,i)=>i!==itemIndex)}:current)} className="text-left text-xs font-semibold text-[#A0443E]">Remove service</button></div>)}<button type="button" disabled={section.items.length>=12} onClick={()=>updateSection(section.id,current=>current.type==="services"?{...current,items:[...current.items,{title:"New service",description:"Describe this service."}]}:current)} className="justify-self-start rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A] disabled:opacity-40">Add service</button></div>}
+              {section.type==="contact"&&<div className="grid gap-3 sm:grid-cols-2"><label className={label}>Heading<input className={field} maxLength={120} value={section.heading} onChange={event=>updateSection(section.id,current=>current.type==="contact"?{...current,heading:event.target.value}:current)}/></label><label className={label}>Email<input className={field} type="email" maxLength={254} value={section.email} onChange={event=>updateSection(section.id,current=>current.type==="contact"?{...current,email:event.target.value}:current)}/></label><label className={label}>Phone<input className={field} maxLength={40} value={section.phone} onChange={event=>updateSection(section.id,current=>current.type==="contact"?{...current,phone:event.target.value}:current)}/></label><label className={label}>Location<input className={field} maxLength={200} value={section.location} onChange={event=>updateSection(section.id,current=>current.type==="contact"?{...current,location:event.target.value}:current)}/></label></div>}
+              {section.type==="faq"&&<div className="grid gap-3"><label className={label}>Heading<input className={field} maxLength={120} value={section.heading} onChange={event=>updateSection(section.id,current=>current.type==="faq"?{...current,heading:event.target.value}:current)}/></label>{section.items.map((item,itemIndex)=><div key={itemIndex} className="grid gap-2 rounded-xl bg-[#F7F8F5] p-3"><label className={label}>Question<input className={field} maxLength={240} value={item.question} onChange={event=>updateSection(section.id,current=>current.type==="faq"?{...current,items:current.items.map((entry,i)=>i===itemIndex?{...entry,question:event.target.value}:entry)}:current)}/></label><label className={label}>Answer<textarea className={field} rows={3} maxLength={1200} value={item.answer} onChange={event=>updateSection(section.id,current=>current.type==="faq"?{...current,items:current.items.map((entry,i)=>i===itemIndex?{...entry,answer:event.target.value}:entry)}:current)}/></label><button type="button" onClick={()=>updateSection(section.id,current=>current.type==="faq"?{...current,items:current.items.filter((_,i)=>i!==itemIndex)}:current)} className="justify-self-start text-xs font-semibold text-[#A0443E]">Remove question</button></div>)}<button type="button" disabled={section.items.length>=12} onClick={()=>updateSection(section.id,current=>current.type==="faq"?{...current,items:[...current.items,{question:"New question",answer:"Add an answer."}]}:current)} className="justify-self-start rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A] disabled:opacity-40">Add question</button></div>}
+              {section.type==="cta"&&<div className="grid gap-3"><label className={label}>Heading<input className={field} maxLength={120} value={section.heading} onChange={event=>updateSection(section.id,current=>current.type==="cta"?{...current,heading:event.target.value}:current)}/></label><label className={label}>Supporting text<textarea className={field} rows={3} maxLength={600} value={section.body} onChange={event=>updateSection(section.id,current=>current.type==="cta"?{...current,body:event.target.value}:current)}/></label><div className="grid gap-3 sm:grid-cols-2"><label className={label}>Button label<input className={field} maxLength={60} value={section.buttonLabel} onChange={event=>updateSection(section.id,current=>current.type==="cta"?{...current,buttonLabel:event.target.value}:current)}/></label><label className={label}>Button link<input className={field} maxLength={500} placeholder="/contact or https://…" value={section.buttonUrl} onChange={event=>updateSection(section.id,current=>current.type==="cta"?{...current,buttonUrl:event.target.value}:current)}/></label></div></div>}
+            </article>)}
+          </div>
+          {localError&&<p role="alert" className="mt-4 text-sm text-[#A0443E]">{localError}</p>}
+        </div>
+      </div>}
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E8E0] bg-white px-5 py-4 sm:px-7">
+        <p className="text-xs text-[#788478]">Draft changes stay private until you publish the Page.</p>
+        <div className="flex gap-2"><button type="button" onClick={onClose} className="rounded-xl border border-[#DCE4DA] px-4 py-3 text-xs font-semibold text-[#626D64]">Cancel</button><button type="button" disabled={saving||preview} onClick={save} className="rounded-xl bg-[#17231D] px-5 py-3 text-xs font-semibold text-white disabled:opacity-50">{saving?"Saving…":"Save draft"}</button></div>
+      </footer>
+    </div>
+  </div>;
+}
