@@ -61,15 +61,16 @@ export const Route = createFileRoute("/api/website/connect")({
               return json({ error: "Enter a connection name and a valid website domain." }, 400);
             }
             const role = await getOrganizationMembership(organizationId, user.id);
-            if (!hasOrganizationCapability(role?.role, "website.connections.manage")) return json({ error: "Only workspace owners and admins can connect websites." }, 403);
+            if (!role || !hasOrganizationCapability(role.role, "website.connections.manage")) return json({ error: "Only workspace owners and admins can connect websites." }, 403);
             const existing = await db().prepare("SELECT id FROM website_forms WHERE organization_id=? AND website_domain=?")
               .bind(organizationId, domain).first<{ id: string }>();
             if (existing) return json({ error: "This website is already connected to this workspace." }, 409);
             const id = "wcf_" + crypto.randomUUID().replace(/-/g, "");
             const publicId = "wcp_" + crypto.randomUUID().replace(/-/g, "");
             const token = Array.from(crypto.getRandomValues(new Uint8Array(24)), (byte) => byte.toString(16).padStart(2, "0")).join("");
-            await db().prepare("INSERT INTO website_forms (id,public_id,organization_id,name,website_domain,verification_token) SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)")
+            const inserted = await db().prepare("INSERT INTO website_forms (id,public_id,organization_id,name,website_domain,verification_token) SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)")
               .bind(id, publicId, organizationId, name, domain, token, organizationId, user.id, role.role).run();
+            if (!inserted.meta.changes) return json({ error: "Your organization access changed. Refresh and try again." }, 403);
             return json({ form: { id, publicId, name, domain, verificationToken: token, verified: false } }, 201);
           });
         } catch { return json({ error: "The website connection could not be created." }, 503); }
@@ -82,7 +83,7 @@ export const Route = createFileRoute("/api/website/connect")({
             const formId = typeof body?.formId === "string" ? body.formId : "";
             const action = body?.action;
             const role = await getOrganizationMembership(organizationId, user.id);
-            if (!hasOrganizationCapability(role?.role, "website.connections.manage")) return json({ error: "Only workspace owners and admins can manage website connections." }, 403);
+            if (!role || !hasOrganizationCapability(role.role, "website.connections.manage")) return json({ error: "Only workspace owners and admins can manage website connections." }, 403);
             const form = await db().prepare("SELECT id,website_domain,verification_token,verified_at FROM website_forms WHERE id=? AND organization_id=?")
               .bind(formId, organizationId).first<{ id: string; website_domain: string; verification_token: string; verified_at: string | null }>();
             if (!form) return json({ error: "Website connection not found." }, 404);
@@ -240,7 +241,7 @@ export const Route = createFileRoute("/api/website/connect")({
               return json({ error: "Choose between 1 and 100 valid website connections." }, 400);
             }
             const role = await getOrganizationMembership(organizationId, user.id);
-            if (!hasOrganizationCapability(role?.role, "website.connections.manage")) return json({ error: "Only workspace owners and admins can delete website connections." }, 403);
+            if (!role || !hasOrganizationCapability(role.role, "website.connections.manage")) return json({ error: "Only workspace owners and admins can delete website connections." }, 403);
             const formIds = [...new Set(rawIds as string[])];
             const placeholders = formIds.map(() => "?").join(",");
             const existing = await db().prepare(
