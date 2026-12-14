@@ -741,6 +741,7 @@ function Workspace() {
     cloudResolved,
     account?.id,
     activeOrganizationId,
+    allowedWorkspaceSections,
   ]);
 
   useEffect(() => {
