@@ -259,3 +259,23 @@ test("organization workspace response describes completeness and the app refuses
   assert.ok(app.includes("parsed?.complete === false || parsed?.scope === \"accessible-view\""));
   assert.ok(app.includes("!workspaceAccess.available || !workspaceAccess.complete"));
 });
+
+
+test("organization workspace API exposes projection completeness for safe export and restore decisions", () => {
+  const workspace = readFileSync(new URL("../src/routes/api/workspace.ts", import.meta.url), "utf8");
+  assert.ok(workspace.includes("hasFullOrganizationWorkspaceReadAccess(role)"));
+  assert.ok(workspace.includes("readableCapabilities: ORGANIZATION_WORKSPACE_READ_CAPABILITIES.filter"));
+  assert.ok(workspace.includes("version: row.version ?? null, access"));
+});
+
+test("workspace UI clears stale organization data and distinguishes partial exports from complete backups", () => {
+  const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.ok(app.includes("function clearWorkspaceView()"));
+  assert.ok(app.includes("clearWorkspaceView();"));
+  assert.ok(app.includes("Cached data on this device is not displayed."));
+  assert.ok(app.includes("validWorkspaceReadProjection(cloud.data)"));
+  assert.ok(app.includes('scope: workspaceAccess.complete ? "full-workspace" : "accessible-view"'));
+  assert.ok(app.includes("parsed?.complete === false || parsed?.scope === \"accessible-view\""));
+  assert.ok(app.includes("A partial accessible view cannot replace a complete organization workspace."));
+  assert.ok(app.includes("!workspaceAccess.available || !workspaceAccess.complete"));
+});
