@@ -63,28 +63,72 @@ export function projectOrganizationWorkspace(
   const canReadCommerce = canRead("commerce.catalog.read");
   const canReadPreferences = canRead("workspace.preferences.read");
 
-  const projectFinancials = cloneRecords(asArray(source.projectFinancials));
-  const scopeChangeFinancials = cloneRecords(asArray(source.scopeChangeFinancials));
-  const timeEntryCosts = cloneRecords(asArray(source.timeEntryCosts));
+  const projectFinancials = cloneRecords(asArray(source.projectFinancials)) as Array<{ id: number; value: number; paid: number; paymentDue?: string }>;
+  const scopeChangeFinancials = cloneRecords(asArray(source.scopeChangeFinancials)) as Array<{ id: number; projectId: number; fee: number }>;
+  const timeEntryCosts = cloneRecords(asArray(source.timeEntryCosts)) as Array<{ id: number; projectId: number; hourlyCostRate: number }>;
   const projectFinanceById = new Map(projectFinancials.map((item) => [item.id, item]));
   const scopeChangeFinanceById = new Map(scopeChangeFinancials.map((item) => [item.id, item]));
   const timeEntryCostById = new Map(timeEntryCosts.map((item) => [item.id, item]));
+  const projectRecords = cloneRecords(asArray(source.projects)) as Array<{ id: number }>;
+  const scopeChangeRecords = cloneRecords(asArray(source.scopeChanges)) as Array<{ id: number; status: string }>;
+  const timeEntryRecords = cloneRecords(asArray(source.timeEntries)) as Array<{ id: number; projectId: number; startedAt: string; endedAt: string | null }>;
+  const scopeChangesById = new Map(scopeChangeRecords.map((item) => [item.id, item]));
+  const timeEntriesById = new Map(timeEntryRecords.map((item) => [item.id, item]));
+  // These projection-only summaries let Finance calculate totals without
+  // receiving hidden Delivery descriptions, status text or time records.
+  const scopeChangeApprovalStates = canReadFinance
+    ? scopeChangeFinancials.map((item) => ({
+        id: item.id,
+        approved: scopeChangesById.get(item.id)?.status === "Approved",
+      }))
+    : [];
+  const approvedScopeChangeFeeTotalsByProject = new Map<number, number>();
+  if (canReadFinance) {
+    for (const item of scopeChangeFinancials) {
+      if (scopeChangesById.get(item.id)?.status !== "Approved") continue;
+      const projectTotal = (approvedScopeChangeFeeTotalsByProject.get(item.projectId) ?? 0) + item.fee;
+      if (Number.isFinite(projectTotal)) approvedScopeChangeFeeTotalsByProject.set(item.projectId, projectTotal);
+    }
+  }
+  const approvedScopeChangeFeeTotals = [...approvedScopeChangeFeeTotalsByProject.entries()].map(([projectId, feeTotal]) => ({
+    projectId,
+    feeTotal,
+  }));
+  const timeEntryCostTotals = new Map<number, number>();
+  if (canReadFinance) {
+    for (const cost of timeEntryCosts) {
+      const entry = timeEntriesById.get(cost.id);
+      if (!entry) continue;
+      const startedAt = Date.parse(String(entry.startedAt ?? ""));
+      const endedAt = entry.endedAt ? Date.parse(String(entry.endedAt)) : Date.now();
+      if (!Number.isFinite(startedAt) || !Number.isFinite(endedAt)) continue;
+      const seconds = Math.max(0, (endedAt - startedAt) / 1000);
+      const costAmount = (seconds / 3600) * Number(cost.hourlyCostRate);
+      if (!Number.isFinite(costAmount)) continue;
+      const projectTotal = (timeEntryCostTotals.get(cost.projectId) ?? 0) + costAmount;
+      if (Number.isFinite(projectTotal)) timeEntryCostTotals.set(cost.projectId, projectTotal);
+    }
+  }
+  const timeEntryCostSummaries = [...timeEntryCostTotals.entries()].map(([projectId, costAmount]) => ({
+    projectId,
+    costAmount,
+  }));
   const projects = canReadDelivery
-    ? cloneRecords(asArray(source.projects)).map((project) => {
+    ? projectRecords.map((project) => {
         if (!canReadFinance) return project;
         const finance = projectFinanceById.get(project.id);
         return { ...project, value: finance?.value ?? 0, paid: finance?.paid ?? 0, paymentDue: finance?.paymentDue ?? "" };
       })
     : [];
   const scopeChanges = canReadDelivery
-    ? cloneRecords(asArray(source.scopeChanges)).map((change) => {
+    ? scopeChangeRecords.map((change) => {
         if (!canReadFinance) return change;
         const finance = scopeChangeFinanceById.get(change.id);
         return finance ? { ...change, fee: finance.fee } : change;
       })
     : [];
   const timeEntries = canReadDelivery
-    ? cloneRecords(asArray(source.timeEntries)).map((entry) => {
+    ? timeEntryRecords.map((entry) => {
         if (!canReadFinance) return entry;
         const cost = timeEntryCostById.get(entry.id);
         return cost ? { ...entry, hourlyCostRate: cost.hourlyCostRate } : entry;
@@ -98,10 +142,19 @@ export function projectOrganizationWorkspace(
     expenses: canReadFinance ? cloneRecords(asArray(source.expenses)) : [],
     tasks: canReadDelivery ? cloneRecords(asArray(source.tasks)) : [],
     timeEntries,
-    timeEntryCosts: canReadFinance ? timeEntryCosts : [],
+    timeEntryCosts: canReadFinance && canReadDelivery ? timeEntryCosts : [],
     scopeChanges,
-    scopeChangeFinancials: canReadFinance ? scopeChangeFinancials : [],
-    paymentRecords: canReadFinance ? cloneRecords(asArray(source.paymentRecords)) : [],
+    scopeChangeFinancials: canReadFinance && canReadDelivery ? scopeChangeFinancials : [],
+    scopeChangeApprovalStates: canReadFinance && canReadDelivery ? scopeChangeApprovalStates : [],
+    approvedScopeChangeFeeTotals,
+    timeEntryCostSummaries,
+    paymentRecords: canReadFinance
+      ? cloneRecords(asArray(source.paymentRecords)).map((record) => {
+          if (canReadDelivery) return record;
+          const { id, projectId, amount, date, method } = record;
+          return { id, projectId, amount, date, method };
+        })
+      : [],
     digitalProducts: canReadCommerce ? cloneRecords(asArray(source.digitalProducts)) : [],
     notificationReadIds: canReadPreferences ? [...(Array.isArray(source.notificationReadIds) ? source.notificationReadIds : [])] : [],
     mutedNotificationCategories: canReadPreferences ? [...(Array.isArray(source.mutedNotificationCategories) ? source.mutedNotificationCategories : [])] : [],
@@ -173,8 +226,11 @@ export const WORKSPACE_READ_CAPABILITIES = {
   expenses: "finance.read",
   timeEntries: "delivery.read",
   projectFinancials: "finance.read",
-  scopeChangeFinancials: "finance.read",
-  timeEntryCosts: "finance.read",
+  scopeChangeFinancials: ["finance.read", "delivery.read"],
+  scopeChangeApprovalStates: ["finance.read", "delivery.read"],
+  approvedScopeChangeFeeTotals: "finance.read",
+  timeEntryCosts: ["finance.read", "delivery.read"],
+  timeEntryCostSummaries: "finance.read",
   paymentRecords: "finance.read",
   rateInputs: "finance.read",
   digitalProducts: "commerce.catalog.read",

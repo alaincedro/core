@@ -190,6 +190,49 @@ test("redacted CRM relationships are restored from canonical records during visi
   assert.deepEqual(current.projects, [{ id: 3, name: "Project", client: "Private client", clientId: 1 }]);
 });
 
+test("partial workspace projections are not cached and Delivery screens are capability-gated", () => {
+  const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.ok(app.includes('section === "Projects" && canReadDelivery'));
+  assert.ok(app.includes('section === "Tasks" && canReadDelivery'));
+  assert.ok(app.includes('section === "Time & Profit" && canReadDelivery'));
+  assert.ok(app.includes('canReadFinance && ` · ${money(entry.hourlyCostRate ?? hourlyFloor, currency)}/hr cost rate`'));
+  assert.ok(app.includes('...(canReadFinance ? { hourlyCostRate: hourlyFloor } : {})'));
+  assert.ok(app.includes("LazyFinanceOnlyProjectLedger"));
+  assert.ok(app.includes("setProjectFinancials={setProjectFinancials}"));
+  assert.ok(app.includes("setPaymentRecords={setPaymentRecords}"));
+  const financeLedger = readFileSync(new URL("../src/components/finance-only-project-ledger.tsx", import.meta.url), "utf8");
+  assert.ok(financeLedger.includes("const recordFinancePayment"));
+  assert.ok(financeLedger.includes("const updateFinanceProject"));
+  assert.ok(financeLedger.includes("setPaymentRecords"));
+  assert.ok(financeLedger.includes("Restricted project #"));
+  assert.ok(app.includes("...(canReadFinance ? { value: Number(newProject.value)"));
+  assert.ok(app.includes("...(canReadFinance ? { fee: Number(scopeChangeInput.fee) || 0 } : {})"));
+  assert.ok(app.includes("canReadFinance && p.paymentDue"));
+  assert.ok(app.includes("canReadFinance && <div className=\"text-xs text-[#62635F]\">Received"));
+  assert.ok(app.includes("entry.endedAt && canReadFinance"));
+  assert.ok(app.includes('section === "Scope Control" && canReadDelivery'));
+  assert.ok(app.includes('section === "History" && canReadHistory'));
+  assert.ok(app.includes('section === "Leads" && canReadCrm'));
+  assert.ok(app.includes('section === "Clients" && canReadCrm'));
+  assert.ok(app.includes('section === "Proposals" && canReadProposals'));
+  assert.ok(app.includes('section === "Pricing" && canReadFinance'));
+  assert.ok(app.includes('section === "Pricing" && !canReadFinance'));
+  assert.ok(app.includes('section === "Expenses"'));
+  assert.ok(app.includes("allowedWorkspaceSections === null"));
+  assert.ok(app.includes("allowedWorkspaceSections.includes(candidate)"));
+  assert.ok(app.includes("Partial projections are never written to the offline recovery cache"));
+  assert.ok(app.includes("if (account && workspaceAccessRef.current !== true)"));
+  assert.ok(app.includes("account && activeOrganizationId && allowedWorkspaceSections === null"));
+  assert.ok(app.includes("scopeChangeFinancials: canReadFinance ? (canReadDelivery ? scopeChanges.map"));
+  assert.ok(app.includes("timeEntryCosts: canReadFinance ? (canReadDelivery ? timeEntries.map"));
+  assert.ok(app.includes("Verifying workspace access"));
+  assert.ok(app.includes("No organization access"));
+  const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
+  assert.ok(menu.includes("allowedSections"));
+  assert.ok(menu.includes("group.items.filter"));
+  assert.ok(app.includes("allowedSections={allowedWorkspaceSections ?? undefined}"));
+});
+
 test("workspace mutation endpoint preserves redacted CRM references using current canonical records", () => {
   const route = readFileSync(new URL("../src/routes/api/workspace.mutations.ts", import.meta.url), "utf8");
   assert.match(route, /canReadCrm: hasOrganizationCapability\(membership\.role, "crm\.read"\)/);
