@@ -17,6 +17,7 @@ import { buildWorkspaceSectionUrl, getWorkspaceSection, resolveWorkspaceSection 
 import { buildMyDayActions, countOverdueLeadFollowUps, getMyDayQueueTarget } from "@/lib/my-day";
 import { toCsv } from "@/lib/csv-export";
 import { calculateQuotationTotals } from "@/lib/quotations";
+import { buildFinanceOnlyProjectSummaries } from "@/lib/finance-only-workspace-summary";
 import { buildQuotationInvoiceHtml } from "@/lib/quotation-invoice";
 
 export const Route = createLazyFileRoute("/app")({ component: Workspace });
@@ -1060,23 +1061,12 @@ function Workspace() {
   const financeTimeCostSummaries = Array.isArray(financeBaseline.timeEntryCostSummaries)
     ? financeBaseline.timeEntryCostSummaries as Array<{ id: number; projectId: number; costAmount: number }>
     : [];
-  const approvedScopeChangeIds = new Set(financeApprovalStates.filter((item) => item.approved).map((item) => item.id));
-  const financeOnlyProjectSummaries = financeProjectRecords.map((record) => {
-    const approvedFees = financeScopeRecords
-      .filter((item) => item.projectId === record.id && approvedScopeChangeIds.has(item.id))
-      .reduce((total, item) => total + item.fee, 0);
-    const value = record.value + approvedFees;
-    return {
-      id: record.id,
-      value,
-      paid: record.paid,
-      outstanding: Math.max(0, value - record.paid),
-      paymentDue: record.paymentDue || "",
-      labourCost: financeTimeCostSummaries
-        .filter((item) => item.projectId === record.id)
-        .reduce((total, item) => total + item.costAmount, 0),
-    };
-  });
+  const financeOnlyProjectSummaries = buildFinanceOnlyProjectSummaries(
+    financeProjectRecords,
+    financeScopeRecords,
+    financeApprovalStates,
+    financeTimeCostSummaries,
+  );
   const getProjectValue = (project: Project) =>
     (Number.isFinite(project.value) ? project.value : 0) +
     scopeChanges
