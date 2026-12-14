@@ -255,7 +255,7 @@ test("organization workspace response describes completeness and the app refuses
   assert.ok(workspace.includes("readableCapabilities: ORGANIZATION_WORKSPACE_READ_CAPABILITIES.filter"));
   assert.ok(app.includes("validWorkspaceReadProjection(cloud.data)"));
   assert.ok(app.includes("clearWorkspaceView()"));
-  assert.ok(app.includes("scope: workspaceAccess.complete ? \"full-workspace\" : \"accessible-view\""));
+  assert.ok(app.includes("scope: workspaceAccess === true ? \"full-workspace\" : \"accessible-view\""));
   assert.ok(app.includes("parsed?.complete === false || parsed?.scope === \"accessible-view\""));
   assert.ok(app.includes("workspaceAccess !== true"));
 });
