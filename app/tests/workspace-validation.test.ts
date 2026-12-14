@@ -488,3 +488,13 @@ test("normalized Finance values remain authoritative when a projected Delivery w
   assert.equal((next.scopeChangeFinancials as Record<string, unknown>[])[0].fee, 100);
   assert.equal((next.timeEntryCosts as Record<string, unknown>[])[0].hourlyCostRate, 35);
 });
+
+
+test("normalized workspaces reject missing project financial records and incomplete legacy values", () => {
+  const normalized = normalizeWorkspaceFinancials(validWorkspace());
+  assert.equal(validWorkspaceData({ ...normalized, projectFinancials: [] }), false);
+  const legacy = validWorkspace();
+  legacy.projects[0].value = undefined as never;
+  legacy.projects[0].paid = undefined as never;
+  assert.equal(validWorkspaceData(normalizeWorkspaceFinancials(legacy)), false);
+});
