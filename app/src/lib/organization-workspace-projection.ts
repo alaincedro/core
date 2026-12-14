@@ -128,7 +128,13 @@ export function projectOrganizationWorkspace(
     scopeChangeFinancials: canReadFinance ? scopeChangeFinancials : [],
     scopeChangeApprovalStates,
     timeEntryCostSummaries,
-    paymentRecords: canReadFinance ? cloneRecords(asArray(source.paymentRecords)) : [],
+    paymentRecords: canReadFinance
+      ? cloneRecords(asArray(source.paymentRecords)).map((record) => {
+          if (canReadDelivery) return record;
+          const { id, projectId, amount, date, method } = record;
+          return { id, projectId, amount, date, method };
+        })
+      : [],
     digitalProducts: canReadCommerce ? cloneRecords(asArray(source.digitalProducts)) : [],
     notificationReadIds: canReadPreferences ? [...(Array.isArray(source.notificationReadIds) ? source.notificationReadIds : [])] : [],
     mutedNotificationCategories: canReadPreferences ? [...(Array.isArray(source.mutedNotificationCategories) ? source.mutedNotificationCategories : [])] : [],
