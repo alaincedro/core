@@ -30,7 +30,7 @@ export const Route = createFileRoute("/api/pages/public")({
           if (!isValidPageSlug(slug)) return json({ error: "This Page is not available." }, 404);
 
           const published = await db().prepare(
-            "SELECT s.name,s.slug,s.page_type,s.content_json,s.seo_title,s.seo_description FROM page_publications s JOIN pages p ON p.id=s.page_id AND p.organization_id=s.organization_id WHERE s.slug=? COLLATE NOCASE AND s.slug=p.slug AND s.page_type=p.page_type AND s.is_current=1 AND p.status='published' AND p.page_type!='store' LIMIT 1",
+            "SELECT s.name,s.slug,s.page_type,s.content_json,s.seo_title,s.seo_description FROM page_publications s JOIN pages p ON p.id=s.page_id AND p.organization_id=s.organization_id WHERE s.slug=? COLLATE NOCASE AND s.slug=p.slug AND s.page_type=p.page_type AND s.is_current=1 AND p.status='published' AND p.version=s.page_version AND p.page_type!='store' LIMIT 1",
           ).bind(slug).first<PublishedPageRow>();
           if (published) {
             const content = parsePageContent(published.content_json);
