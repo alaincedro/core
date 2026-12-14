@@ -350,3 +350,10 @@ The Organization Map Work lens is being extended from a grouped tool directory i
 The Organization Map's grouped Work directory now evaluates tool visibility against the relevant domain read capability (CRM, Proposals, Delivery, Finance, Commerce, Pages, Website Connect, Payments or Members) instead of treating broad workspace membership as universal read access. Multi-domain tools declare their supported read capabilities and remain open only when at least one relevant read surface is available. Step actions continue to be checked independently.
 
 The capability-decision callback is server-supplied and supports future profile-aware authorization. The current API still uses the existing role policy; this change does not enable custom profiles or change any existing user's grants.
+
+
+## Capability-aware workspace navigation — 14 December 2026
+
+Workspace navigation now consumes the server-returned capability catalog for the signed-in viewer. Sections such as CRM, Delivery, Finance, Pages, Website Connect, Commerce and Organization Map are shown only when at least one corresponding read capability is present. Data Management remains restricted to complete workspace read access. The Organization Map is directly available from the workspace menu.
+
+This improves discoverability and avoids presenting inaccessible tools as available, but it is not an authorization boundary. Backend routes remain authoritative. The UI does not send or grant capabilities, and custom profiles remain disabled until field-level UI, derived-surface parity, offline cache and restore/import safeguards pass acceptance.
