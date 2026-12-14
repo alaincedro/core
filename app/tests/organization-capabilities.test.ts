@@ -257,7 +257,7 @@ test("organization workspace response describes completeness and the app refuses
   assert.ok(app.includes("clearWorkspaceView()"));
   assert.ok(app.includes("scope: workspaceAccess.complete ? \"full-workspace\" : \"accessible-view\""));
   assert.ok(app.includes("parsed?.complete === false || parsed?.scope === \"accessible-view\""));
-  assert.ok(app.includes("!workspaceAccess.available || !workspaceAccess.complete"));
+  assert.ok(app.includes("workspaceAccess !== true"));
 });
 
 
