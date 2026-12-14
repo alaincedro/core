@@ -79,12 +79,14 @@ export const Route = createFileRoute("/api/workspace")({
           }
           const database = db();
           const organizationId = typeof body.organizationId === "string" ? body.organizationId : null;
+          let organizationRole: string | null = null;
           if (organizationId) {
             const membership = await database
               .prepare("SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?")
               .bind(organizationId, user.id)
               .first<{ role: string }>();
-            if (!hasOrganizationCapability(membership?.role, "workspace.write")) {
+            organizationRole = membership?.role ?? null;
+            if (!hasOrganizationCapability(organizationRole, "workspace.write")) {
               return json({ error: "You do not have permission to update this organization workspace." }, 403);
             }
           }
@@ -133,12 +135,12 @@ export const Route = createFileRoute("/api/workspace")({
           const saved = organizationId
             ? expectedVersion === null
               ? await database
-                  .prepare("INSERT INTO organization_workspaces (organization_id,data_json,updated_at,version) SELECT ?,?,datetime('now'),1 WHERE EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=?) ON CONFLICT(organization_id) DO NOTHING RETURNING version,updated_at")
-                  .bind(organizationId, serialized, organizationId, user.id)
+                  .prepare("INSERT INTO organization_workspaces (organization_id,data_json,updated_at,version) SELECT ?,?,datetime('now'),1 WHERE EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?) ON CONFLICT(organization_id) DO NOTHING RETURNING version,updated_at")
+                  .bind(organizationId, serialized, organizationId, user.id, organizationRole)
                   .first<{ version: number; updated_at: string }>()
               : await database
-                  .prepare("UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=?) RETURNING version,updated_at")
-                  .bind(serialized, organizationId, expectedVersion, organizationId, user.id)
+                  .prepare("UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?) RETURNING version,updated_at")
+                  .bind(serialized, organizationId, expectedVersion, organizationId, user.id, organizationRole)
                   .first<{ version: number; updated_at: string }>()
             : expectedVersion === null
               ? await database
@@ -152,10 +154,10 @@ export const Route = createFileRoute("/api/workspace")({
           if (!saved) {
             if (organizationId) {
               const stillMember = await database
-                .prepare("SELECT 1 AS allowed FROM organization_memberships WHERE organization_id=? AND user_id=?")
+                .prepare("SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?")
                 .bind(organizationId, user.id)
-                .first<{ allowed: number }>();
-              if (!stillMember) return json({ error: "You do not have access to this organization." }, 403);
+                .first<{ role: string }>();
+              if (!stillMember || stillMember.role !== organizationRole) return json({ error: "Your organization access changed. Refresh and try again." }, 403);
             }
             const current = organizationId
               ? await database

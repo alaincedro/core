@@ -194,8 +194,8 @@ export const Route = createFileRoute("/api/proposals/share")({
                     latestProposal.status = "Sent";
                     latestProposal.sentAt = sentAt;
                     const saved = await database.prepare(
-                      "UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=?",
-                    ).bind(JSON.stringify(latestData), organizationId, latest.version).run();
+                      "UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
+                    ).bind(JSON.stringify(latestData), organizationId, latest.version, organizationId, user.id, membership?.role ?? "").run();
                     statusUpdated = (saved.meta?.changes || 0) === 1;
                     if (statusUpdated) workspaceVersion = latest.version + 1;
                   } else {

@@ -99,3 +99,13 @@ test("order-to-client workspace mutation is role-bound and returns the advanced 
   assert.match(route, /AND EXISTS \(SELECT 1 FROM organization_memberships WHERE organization_id=\? AND user_id=\? AND role=\?\)/);
   assert.match(route, /workspaceVersion: workspace\.version \+ 1/);
 });
+
+test("legacy and direct snapshot writers recheck the actor's current membership role atomically", () => {
+  const legacyWorkspace = readFileSync(new URL("../src/routes/api/workspace.ts", import.meta.url), "utf8");
+  const website = readFileSync(new URL("../src/routes/api/website.connect.ts", import.meta.url), "utf8");
+  const proposalShare = readFileSync(new URL("../src/routes/api/proposals.share.ts", import.meta.url), "utf8");
+  assert.match(legacyWorkspace, /AND role=\?\) RETURNING version,updated_at/);
+  assert.match(legacyWorkspace, /stillMember\.role !== organizationRole/);
+  assert.match(website, /AND role=\?\) RETURNING version/);
+  assert.match(proposalShare, /AND role=\?\)"/);
+});
