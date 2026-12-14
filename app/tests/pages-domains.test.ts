@@ -100,6 +100,17 @@ test("CORE-hosted Page URLs expose active custom-domain canonical URLs", () => {
   assert.match(sitemap, /canonicalUrl/);
 });
 
+
+test("domain setup provides accessible copy actions for DNS records and a live-domain link", () => {
+  assert.match(workspace, /navigator\.clipboard\.writeText\(value\)/);
+  assert.match(workspace, /renderCopyableRecord\("CNAME target"/);
+  assert.match(workspace, /domain ownership TXT value/);
+  assert.match(workspace, /certificate TXT value/);
+  assert.match(workspace, /aria-label=\{"Copy "\+label\}/);
+  assert.match(workspace, /Open live domain/);
+  assert.match(workspace, /rel="noreferrer"/);
+});
+
 test("Pages workspace supports domain setup for Store and non-Store Pages", () => {
   assert.match(workspace, /Custom domain settings/);
   assert.match(workspace, /renderDomainPanel\(page\)/);
