@@ -382,6 +382,7 @@ test("Time tracking mutations require delivery.write in the workspace UI", () =>
   assert.ok(app.includes("if (!canWriteDelivery) return;"));
   assert.ok(app.includes("if (!canWriteDelivery || !activeTimer) return;"));
   assert.ok(app.includes("disabled={!canWriteDelivery || !projects.length}"));
+  assert.ok(app.includes("<fieldset disabled={!canWriteDelivery}"));
   assert.ok(app.includes("entry.endedAt && canWriteDelivery"));
   assert.ok(app.includes("You have read-only Delivery access."));
 });
