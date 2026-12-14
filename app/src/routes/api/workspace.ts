@@ -89,6 +89,10 @@ export const Route = createFileRoute("/api/workspace")({
             if (!hasOrganizationCapability(organizationRole, "workspace.write")) {
               return json({ error: "You do not have permission to update this organization workspace." }, 403);
             }
+            return json({
+              error: "Full organization workspace replacement now uses the explicit restore workflow. Refresh the workspace and try again.",
+              code: "WORKSPACE_RESTORE_REQUIRED",
+            }, 410);
           }
           const previousRow = organizationId
             ? await database.prepare("SELECT data_json FROM organization_workspaces WHERE organization_id=?").bind(organizationId).first<{ data_json: string }>()
