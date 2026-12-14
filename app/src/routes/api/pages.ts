@@ -179,7 +179,7 @@ export const Route = createFileRoute("/api/pages")({
               ).bind(pageId, pageId, organizationId, nextVersion, user.id, membership.role),
               db().prepare(
                 "UPDATE page_publications SET is_current=0 WHERE page_id=? AND is_current=1 AND EXISTS (SELECT 1 FROM pages p JOIN organization_memberships m ON m.organization_id=p.organization_id WHERE p.id=? AND p.organization_id=? AND p.status='archived' AND p.version=? AND m.user_id=? AND m.role=?)",
-              ).bind(pageId, pageId, organizationId, nextVersion),
+              ).bind(pageId, pageId, organizationId, nextVersion, user.id, membership.role),
               db().prepare(
                 "INSERT INTO page_audit_events (id,organization_id,page_id,actor_user_id,event_type,metadata_json,occurred_at) SELECT ?,?,?,?,'archived','{}',unixepoch() WHERE EXISTS (SELECT 1 FROM pages p JOIN organization_memberships m ON m.organization_id=p.organization_id WHERE p.id=? AND p.organization_id=? AND p.status='archived' AND p.version=? AND m.user_id=? AND m.role=?)",
               ).bind(auditId, organizationId, pageId, user.id, pageId, organizationId, nextVersion, user.id, membership.role),
