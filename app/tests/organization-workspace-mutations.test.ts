@@ -67,6 +67,7 @@ test("workspace mutation merge changes only explicitly named keys", () => {
 test("workspace mutation endpoint enforces membership, capabilities, merged validation and atomic version/role checks", () => {
   const route = readFileSync(new URL("../src/routes/api/workspace.mutations.ts", import.meta.url), "utf8");
   assert.match(route, /getOrganizationMembership\(organizationId, user\.id\)/);
+  assert.match(route, /hasOrganizationCapability\(membership\.role, "workspace\.read"\)/);
   assert.match(route, /requiredCapabilities\.every\(\(capability\) => hasOrganizationCapability/);
   assert.match(route, /mergeWorkspaceMutation\(currentData, changes/);
   assert.match(route, /validWorkspaceData\(merged\)/);
