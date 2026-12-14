@@ -73,9 +73,9 @@ export function projectOrganizationWorkspace(
   const projectFinancials = cloneRecords(asArray(source.projectFinancials));
   const scopeChangeFinancials = cloneRecords(asArray(source.scopeChangeFinancials));
   const timeEntryCosts = cloneRecords(asArray(source.timeEntryCosts));
-  const projectFinanceById = new Map(projectFinancials.map((item) => [item.projectId, item]));
-  const scopeChangeFinanceById = new Map(scopeChangeFinancials.map((item) => [item.scopeChangeId, item]));
-  const timeEntryCostById = new Map(timeEntryCosts.map((item) => [item.timeEntryId, item]));
+  const projectFinanceById = new Map(projectFinancials.map((item) => [item.id, item]));
+  const scopeChangeFinanceById = new Map(scopeChangeFinancials.map((item) => [item.id, item]));
+  const timeEntryCostById = new Map(timeEntryCosts.map((item) => [item.id, item]));
   const projects = canReadDelivery
     ? cloneRecords(asArray(source.projects)).map((project) => {
         if (!canReadFinance) return project;
