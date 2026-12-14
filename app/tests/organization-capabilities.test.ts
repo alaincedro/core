@@ -142,3 +142,24 @@ test("organization member, invitation, Pages and website credential routes use c
   assert.ok(orders.includes('"orders.read"'));
   assert.ok(orders.includes('"orders.manage"'));
 });
+
+
+test("Store, Commerce files, payment settings and proposal links recheck current membership at write time", () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const shop = read("../src/routes/api/storefront.shop.ts");
+  const files = read("../src/routes/api/commerce.files.ts");
+  const payments = read("../src/routes/api/customer-payment-connections.ts");
+  const proposals = read("../src/routes/api/proposals.share.ts");
+
+  assert.ok(shop.includes("UPDATE pages SET slug=") && shop.includes("AND role=?"));
+  assert.ok(shop.includes("INSERT INTO pages") && shop.includes("m.role=?"));
+  assert.ok(shop.includes("UPDATE page_routes SET is_published=1") && shop.includes("m.role=?"));
+  assert.ok(shop.includes("DELETE FROM commerce_storefronts") && shop.includes("AND role=?"));
+  assert.ok(files.includes("INSERT INTO commerce_product_files") && files.includes("AND role=?"));
+  assert.ok(files.includes("DELETE FROM commerce_product_files") && files.includes("AND role=?"));
+  assert.ok(payments.includes("UPDATE commerce_payment_connections SET status='active'") && payments.includes("AND role=?"));
+  assert.ok(payments.includes("INSERT INTO commerce_payment_connections") && payments.includes("AND role=?"));
+  assert.ok(payments.includes("DELETE FROM commerce_payment_connections") && payments.includes("AND role=?"));
+  assert.ok(proposals.includes("INSERT INTO shared_proposals") && proposals.includes("AND role=?"));
+  assert.ok(proposals.includes("UPDATE shared_proposals SET revoked_at") && proposals.includes("AND role=?"));
+});
