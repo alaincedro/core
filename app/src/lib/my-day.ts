@@ -14,6 +14,7 @@ export type MyDayLead = {
   status: string;
   source: string;
   nextFollowUp: string;
+  nextAction?: string;
 };
 
 export type MyDayProject = {
@@ -132,7 +133,7 @@ export function buildMyDayActions({
       key: `lead-overdue-${lead.id}`,
       eyebrow: "LEAD FOLLOW-UP OVERDUE",
       title: lead.name + (lead.company ? ` · ${lead.company}` : ""),
-      detail: `Follow up by ${lead.nextFollowUp}. ${lead.status} opportunity from ${lead.source}.`,
+      detail: `Follow up by ${lead.nextFollowUp}. ${lead.nextAction ? "Next action: " + lead.nextAction + ". " : ""}${lead.status} opportunity from ${lead.source}.`,
       target: "Leads",
       label: "Open lead",
       tone: "attention" as const,

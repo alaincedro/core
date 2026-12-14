@@ -132,6 +132,15 @@ test("puts urgent undated work before lower-priority future tasks", () => {
   assert.deepEqual(actions.map((action) => action.taskId), [2, 1]);
 });
 
+test("includes the recorded next action in lead follow-up priorities", () => {
+  const actions = buildMyDayActions({
+    today: "2026-12-11", weekEnd: "2026-12-18", tasks: [],
+    leads: [{ id: 4, name: "Priority lead", status: "Qualified", source: "Referral", nextFollowUp: "2026-12-10", nextAction: "Send the project brief" }],
+    projects: [], scopeChanges: [], getProjectValue, formatMoney,
+  });
+  assert.match(actions[0]?.detail || "", /Next action: Send the project brief/);
+});
+
 test("My Day queue shortcut opens the first visible priority instead of always opening Tasks", () => {
   assert.equal(getMyDayQueueTarget([{ key: "lead", eyebrow: "LEAD FOLLOW-UP", title: "Follow up", detail: "", target: "Leads", label: "Open", tone: "attention" }]), "Leads");
   assert.equal(getMyDayQueueTarget([{ key: "scope", eyebrow: "CLIENT APPROVAL", title: "Approve", detail: "", target: "Scope Control", label: "Review", tone: "attention" }]), "Scope Control");

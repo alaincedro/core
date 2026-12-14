@@ -24,6 +24,7 @@ const LazyWorkspaceDataManager = lazy(() => import("@/components/workspace-data-
 const LazyWorkspaceGuideCenter = lazy(() => import("@/components/workspace-guide-center").then((module) => ({ default: module.WorkspaceGuideCenter })));
 const LazyGuidedSetupPanel = lazy(() => import("@/components/guided-setup-panel").then((module) => ({ default: module.GuidedSetupPanel })));
 const LazyPagesWorkspace = lazy(() => import("@/components/pages-workspace").then((module) => ({ default: module.PagesWorkspace })));
+const LazyLeadPipelineBoard = lazy(() => import("@/components/lead-pipeline-board").then((module) => ({ default: module.LeadPipelineBoard })));
 
 
 type WorkspaceIconName = "home" | "clients" | "projects" | "tasks" | "money" | "documents" | "more" | "commerce" | "pages";
@@ -44,7 +45,7 @@ function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
 }
 
 type Client = { id: number; name: string; email: string; company: string; phone?: string; notes?: string };
-type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; clientId?: number; assigneeEmail?: string; sourceSubmissionId?: string; phone?: string; sourceMessage?: string; status: "New" | "Qualified" | "Proposal" | "Won" | "Lost" };
+type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; nextAction?: string; createdAt?: string; lastContactedAt?: string; clientId?: number; assigneeEmail?: string; sourceSubmissionId?: string; phone?: string; sourceMessage?: string; status: "New" | "Qualified" | "Proposal" | "Won" | "Lost" };
 type QuoteLineItem = { id: number; description: string; quantity: string; unitPrice: string };
 type SavedProposal = { id: number; leadId: number | null; clientId?: number; client: string; clientEmail: string; clientCompany: string; contactName: string; project: string; deliverables: string; timeline: string; amount: number; terms: string; currency: Currency; status: "Draft" | "Sent" | "Accepted" | "Declined"; createdAt: string; sentAt?: string; acceptedAt?: string; projectId?: number; documentType?: "proposal" | "quotation"; quoteNumber?: string; lineItems?: { description: string; quantity: number; unitPrice: number; total: number }[]; subtotal?: number; discountAmount?: number; taxAmount?: number; validUntil?: string; invoiceNumber?: string; invoiceCreatedAt?: string };
 type ProjectMilestone = { id: number; title: string; due: string; done: boolean };
@@ -142,11 +143,11 @@ function Workspace() {
   const [clients, setClients] = useState<Client[]>([]);
   const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
   const [clientSearch, setClientSearch] = useState("");
-  const [leadView, setLeadView] = useState<"table" | "cards">("table");
+  const [leadView, setLeadView] = useState<"table" | "cards" | "board">("table");
   const [leads, setLeads] = useState<Lead[]>([]);
   const [savedProposals, setSavedProposals] = useState<SavedProposal[]>([]);
   const [historySearch, setHistorySearch] = useState("");
-  const [newLead, setNewLead] = useState({ name: "", email: "", company: "", source: "Website", value: "", nextFollowUp: "" });
+  const [newLead, setNewLead] = useState({ name: "", email: "", company: "", source: "Website", value: "", nextFollowUp: "", nextAction: "" });
   const [projects, setProjects] = useState<Project[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -2413,7 +2414,7 @@ function Workspace() {
                     <summary className="cursor-pointer text-sm font-semibold text-[#40516A]">Export workspace reports · CSV</summary>
                     <p className="mt-2 text-xs leading-5 text-[#62635F]">Download individual reports for use in spreadsheets. Exports include only records in the selected workspace and the current currency context.</p>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <button type="button" onClick={() => downloadCsv("core-leads.csv", ["ID", "Name", "Email", "Company", "Source", "Value", "Currency", "Stage", "Next follow-up", "Owner"], leads.map((item) => [item.id, item.name, item.email, item.company, item.source, item.value, currency, item.status, item.nextFollowUp, item.assigneeEmail || ""]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Leads · {leads.length}</button>
+                      <button type="button" onClick={() => downloadCsv("core-leads.csv", ["ID", "Name", "Email", "Company", "Source", "Value", "Currency", "Stage", "Next follow-up", "Next action", "Last contacted", "Owner"], leads.map((item) => [item.id, item.name, item.email, item.company, item.source, item.value, currency, item.status, item.nextFollowUp, item.nextAction || "", item.lastContactedAt || "", item.assigneeEmail || ""]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Leads · {leads.length}</button>
                       <button type="button" onClick={() => downloadCsv("core-clients.csv", ["ID", "Name", "Company", "Email", "Phone", "Notes"], clients.map((item) => [item.id, item.name, item.company, item.email, item.phone || "", item.notes || ""]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Clients · {clients.length}</button>
                       <button type="button" onClick={() => downloadCsv("core-projects.csv", ["ID", "Project", "Client", "Status", "Value", "Currency", "Paid", "Outstanding", "Delivery date", "Payment due", "Estimated hours"], projects.map((item) => [item.id, item.name, item.client, item.status, getProjectValue(item), currency, item.paid, Math.max(0, getProjectValue(item) - item.paid), item.due, item.paymentDue || "", item.estimatedHours ?? ""]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Projects · {projects.length}</button>
                       <button type="button" onClick={() => downloadCsv("core-tasks.csv", ["ID", "Task", "Project", "Status", "Due date", "Assignee", "Priority", "Blocked by", "Recurrence"], tasks.map((item) => [item.id, item.title, projects.find((project) => project.id === item.projectId)?.name || "", item.done ? "Completed" : "Open", item.due, item.assigneeEmail || "", item.priority || "Normal", tasks.find((task) => task.id === item.dependsOnTaskId)?.title || "", item.recurrence || ""]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Tasks · {tasks.length}</button>
@@ -2926,7 +2927,7 @@ function Workspace() {
                 <div className={panelClass}>
                   <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-semibold">Website Inbox</h3><p className="mt-1 text-sm text-[#62635F]">Original enquiries are preserved separately from leads and client profiles.</p></div><span className="text-xs text-[#62635F]">{websiteSubmissions.length} submissions · latest 200</span></div>
                   <div className="mt-4 divide-y divide-[#E7ECF3]">
-                    {websiteSubmissions.map((item) => <article key={item.id} className="py-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h4 className="font-semibold">{item.contact_name}</h4><p className="mt-1 text-xs text-[#62635F]">{[item.email, item.phone, item.company, item.form_name].filter(Boolean).join(" · ")}</p></div><span className="text-xs text-[#62635F]">{new Date(item.created_at.replace(" ", "T") + (item.created_at.includes("Z") ? "" : "Z")).toLocaleString()}</span></div><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#334155]">{item.message}</p>{item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer" className="mt-2 inline-block break-all text-xs text-[#059669] underline">Source page ↗</a>}<p className="mt-2 text-xs text-[#62635F]">Status: {item.status === "new" ? "New" : item.status}{item.client_id ? " · Linked to client #" + item.client_id : ""}{leads.some((lead) => lead.sourceSubmissionId === item.id) ? " · Added to Leads" : ""}</p>{!leads.some((lead) => lead.sourceSubmissionId === item.id) && <button disabled={websiteConnectBusy} onClick={async () => { setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: item.form_id, action: "createLead", submissionId: item.id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Enquiry could not be added to Leads."); setLeads((current) => current.some((lead) => lead.sourceSubmissionId === item.id) ? current : [{ id: payload.leadId, name: item.contact_name, email: item.email, company: item.company, phone: item.phone || undefined, sourceMessage: item.message || undefined, source: "Website", value: 0, nextFollowUp: "", status: "New", sourceSubmissionId: item.id }, ...current]); if (Number.isSafeInteger(payload.workspaceVersion)) cloudVersionRef.current = payload.workspaceVersion; setNotice(payload.alreadyExists ? "This enquiry was already in Leads." : "Website enquiry added to your lead pipeline."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Enquiry could not be added to Leads."); } finally { setWebsiteConnectBusy(false); } }} className="mt-3 rounded-lg bg-[#059669] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Add to Leads</button>}{item.email && !item.client_id && <button disabled={websiteConnectBusy} onClick={async () => { setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: item.form_id, action: "linkClient", submissionId: item.id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Enquiry could not be linked."); setWebsiteSubmissions((current) => current.map((entry) => entry.id === item.id ? { ...entry, client_id: payload.clientId, status: "linked" } : entry)); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Enquiry could not be linked."); } finally { setWebsiteConnectBusy(false); } }} className="ml-2 mt-3 rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold disabled:opacity-50">Link to existing client</button>}</article>)}
+                    {websiteSubmissions.map((item) => <article key={item.id} className="py-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h4 className="font-semibold">{item.contact_name}</h4><p className="mt-1 text-xs text-[#62635F]">{[item.email, item.phone, item.company, item.form_name].filter(Boolean).join(" · ")}</p></div><span className="text-xs text-[#62635F]">{new Date(item.created_at.replace(" ", "T") + (item.created_at.includes("Z") ? "" : "Z")).toLocaleString()}</span></div><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#334155]">{item.message}</p>{item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer" className="mt-2 inline-block break-all text-xs text-[#059669] underline">Source page ↗</a>}<p className="mt-2 text-xs text-[#62635F]">Status: {item.status === "new" ? "New" : item.status}{item.client_id ? " · Linked to client #" + item.client_id : ""}{leads.some((lead) => lead.sourceSubmissionId === item.id) ? " · Added to Leads" : ""}</p>{!leads.some((lead) => lead.sourceSubmissionId === item.id) && <button disabled={websiteConnectBusy} onClick={async () => { setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: item.form_id, action: "createLead", submissionId: item.id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Enquiry could not be added to Leads."); setLeads((current) => current.some((lead) => lead.sourceSubmissionId === item.id) ? current : [{ id: payload.leadId, name: item.contact_name, email: item.email, company: item.company, phone: item.phone || undefined, sourceMessage: item.message || undefined, source: "Website", value: 0, nextFollowUp: "", nextAction: "Review enquiry and make first contact", createdAt: new Date().toISOString(), status: "New", sourceSubmissionId: item.id }, ...current]); if (Number.isSafeInteger(payload.workspaceVersion)) cloudVersionRef.current = payload.workspaceVersion; setNotice(payload.alreadyExists ? "This enquiry was already in Leads." : "Website enquiry added to your lead pipeline."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Enquiry could not be added to Leads."); } finally { setWebsiteConnectBusy(false); } }} className="mt-3 rounded-lg bg-[#059669] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Add to Leads</button>}{item.email && !item.client_id && <button disabled={websiteConnectBusy} onClick={async () => { setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: item.form_id, action: "linkClient", submissionId: item.id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Enquiry could not be linked."); setWebsiteSubmissions((current) => current.map((entry) => entry.id === item.id ? { ...entry, client_id: payload.clientId, status: "linked" } : entry)); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Enquiry could not be linked."); } finally { setWebsiteConnectBusy(false); } }} className="ml-2 mt-3 rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold disabled:opacity-50">Link to existing client</button>}</article>)}
                     {!websiteSubmissions.length && <p className="py-8 text-center text-sm text-[#62635F]">Website enquiries will appear here after a verified connection receives its first submission.</p>}
                   </div>
                 </div>
@@ -3099,12 +3100,15 @@ function Workspace() {
                       <label className="block fos-type-label text-[#62635F]">Next follow-up · optional
                         <input className={`${inputClass} mt-2`} type="date" value={newLead.nextFollowUp} onChange={(e) => setNewLead((current) => ({ ...current, nextFollowUp: e.target.value }))} />
                       </label>
+                      <label className="block fos-type-label text-[#62635F]">Next action · optional
+                        <input className={`${inputClass} mt-2`} maxLength={500} placeholder="e.g. Arrange a discovery call" value={newLead.nextAction} onChange={(e) => setNewLead((current) => ({ ...current, nextAction: e.target.value }))} />
+                      </label>
                       <button onClick={() => {
                         if (!newLead.name.trim()) { setNotice("Add a contact name before saving this enquiry."); return; }
                         const value = Number(newLead.value || 0);
                         if (!Number.isFinite(value) || value < 0) { setNotice("Enter a valid potential value."); return; }
-                        setLeads((items) => [{ id: Date.now(), name: newLead.name.trim(), email: newLead.email.trim(), company: newLead.company.trim(), source: newLead.source, value, nextFollowUp: newLead.nextFollowUp, status: "New" }, ...items]);
-                        setNewLead({ name: "", email: "", company: "", source: "Website", value: "", nextFollowUp: "" });
+                        setLeads((items) => [{ id: Date.now(), name: newLead.name.trim(), email: newLead.email.trim(), company: newLead.company.trim(), source: newLead.source, value, nextFollowUp: newLead.nextFollowUp, nextAction: newLead.nextAction.trim(), createdAt: new Date().toISOString(), status: "New" }, ...items]);
+                        setNewLead({ name: "", email: "", company: "", source: "Website", value: "", nextFollowUp: "", nextAction: "" });
                         setNotice("Enquiry added to your lead pipeline.");
                       }} className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold">Save enquiry</button>
                     </div>
@@ -3118,8 +3122,9 @@ function Workspace() {
                       <div className="inline-flex rounded-lg border border-[#E2E1DC] bg-[#F8F8F6] p-1" role="group" aria-label="Lead view">
                         <button type="button" aria-pressed={leadView === "table"} onClick={() => setLeadView("table")} className={`rounded-md px-3 py-2 text-xs font-semibold ${leadView === "table" ? "bg-white text-[#047857] shadow-sm" : "text-[#62635F]"}`}>Table</button>
                         <button type="button" aria-pressed={leadView === "cards"} onClick={() => setLeadView("cards")} className={`rounded-md px-3 py-2 text-xs font-semibold ${leadView === "cards" ? "bg-white text-[#047857] shadow-sm" : "text-[#62635F]"}`}>Cards</button>
+                        <button type="button" aria-pressed={leadView === "board"} onClick={() => setLeadView("board")} className={`rounded-md px-3 py-2 text-xs font-semibold ${leadView === "board" ? "bg-white text-[#047857] shadow-sm" : "text-[#62635F]"}`}>Board</button>
                       </div>
-                      <span className="text-[11px] text-[#62635F]">Use Table to scan, search, sort and customise columns. Switch to Cards for lead actions.</span>
+                      <span className="text-[11px] text-[#62635F]">Table for detailed records, Cards for individual actions, or Board to manage stages and follow-ups.</span>
                     </div>
                     {leadView === "table" ? (
                       <DataTable
@@ -3137,6 +3142,8 @@ function Workspace() {
                           source: lead.source,
                           value: lead.value,
                           followUp: lead.nextFollowUp || "—",
+                          nextAction: lead.nextAction || "—",
+                          lastContacted: lead.lastContactedAt ? new Date(lead.lastContactedAt).toLocaleDateString() : "Not recorded",
                           owner: lead.assigneeEmail || "Unassigned",
                           stage: lead.status,
                         }))}
@@ -3147,11 +3154,24 @@ function Workspace() {
                           { key: "source", label: "Source", getValue: (row) => row.source },
                           { key: "value", label: `Potential value (${currency})`, getValue: (row) => row.value, render: (row) => row.value > 0 ? money(row.value, currency) : "Not estimated" },
                           { key: "followUp", label: "Next follow-up", getValue: (row) => row.followUp },
+                          { key: "nextAction", label: "Next action", getValue: (row) => row.nextAction },
+                          { key: "lastContacted", label: "Last contacted", getValue: (row) => row.lastContacted },
                           { key: "owner", label: "Owner", getValue: (row) => row.owner },
                           { key: "stage", label: "Stage", getValue: (row) => row.stage, render: (row) => <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${row.stage === "Won" ? "border-[#B7DCC6] bg-[#F0F8F3] text-[#176B4A]" : row.stage === "Lost" ? "border-[#E2E1DC] bg-[#F5F5F3] text-[#62635F]" : row.stage === "Proposal" ? "border-[#D8D3F0] bg-[#F5F3FC] text-[#5B4A91]" : row.stage === "Qualified" ? "border-[#E9D8B5] bg-[#FBF7EF] text-[#8A641D]" : "border-[#D8E3F2] bg-[#F3F7FC] text-[#3F5F88]"}`}>{row.stage}</span> },
                         ]}
                       />
-                    ) : <div className="mt-5 space-y-3">
+                    ) : leadView === "board" ? <Suspense fallback={<p className="rounded-lg bg-[#F8F8F6] p-4 text-xs text-[#62635F]">Loading lead pipeline…</p>}><LazyLeadPipelineBoard
+                      leads={leads}
+                      members={(members.some((member) => member.email === account?.email) ? members : [...members, ...(account ? [{ userId: account.id, email: account.email, role: activeOrganization?.role || "member", joinedAt: "" } as OrganizationMember] : [])]).map(({userId,email})=>({userId,email}))}
+                      currency={currency}
+                      today={localDateKey()}
+                      formatMoney={(amount,code)=>money(amount,code as Currency)}
+                      onStageChange={(id,status)=>setLeads(items=>items.map(item=>item.id===id?{...item,status}:item))}
+                      onOwnerChange={(id,email)=>setLeads(items=>items.map(item=>item.id===id?{...item,assigneeEmail:email||undefined}:item))}
+                      onFollowUpChange={(id,date)=>setLeads(items=>items.map(item=>item.id===id?{...item,nextFollowUp:date}:item))}
+                      onNextActionChange={(id,nextAction)=>setLeads(items=>items.map(item=>item.id===id?{...item,nextAction}:item))}
+                      onMarkContacted={(id)=>{setLeads(items=>items.map(item=>item.id===id?{...item,lastContactedAt:new Date().toISOString()}:item));setNotice("Last contact updated. Set the next follow-up date and action when needed.");}}
+                    /></Suspense> : <div className="mt-5 space-y-3">
                       {leads.length ? leads.map((lead) => (
                         <article key={lead.id} className="rounded-xl border border-[#E2E1DC] p-4">
                           <div className="flex flex-wrap items-start justify-between gap-3">
