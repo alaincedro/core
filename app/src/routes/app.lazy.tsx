@@ -2418,7 +2418,16 @@ function Workspace() {
           </div>
         </aside>
         <section className="min-w-0 flex-1">
-          {account && allowedWorkspaceSections === null && (
+          {account && activeOrganizationId && Array.isArray(allowedWorkspaceSections) && allowedWorkspaceSections.length === 0 && (
+        <div className="fixed inset-0 z-[100] grid place-items-center bg-[#F7F8F5] p-6">
+          <div className="w-full max-w-md rounded-2xl border border-[#E2E1DC] bg-white p-6 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#A15C2B]">WORKSPACE ACCESS</p>
+            <h1 className="mt-3 text-xl font-semibold text-[#18211B]">No organization access</h1>
+            <p className="mt-2 text-sm leading-6 text-[#62635F]">Your account does not currently have access to any areas in this organization. Ask an organization owner or administrator to review your membership.</p>
+          </div>
+        </div>
+      )}
+      {account && activeOrganizationId && allowedWorkspaceSections === null && (
         <div className="fixed inset-0 z-[100] grid place-items-center bg-[#F7F8F5] p-6">
           <div className="w-full max-w-md rounded-2xl border border-[#E2E1DC] bg-white p-6 shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#059669]">CORE ACCESS CHECK</p>
