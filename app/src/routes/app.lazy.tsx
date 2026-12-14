@@ -1019,7 +1019,6 @@ function Workspace() {
     { group: "BUSINESS", label: "Money", target: "Time & Profit", icon: "money" },
     { group: "BUSINESS", label: "Commerce", target: "Commerce", icon: "commerce" },
     { group: "BUSINESS", label: "Pages", target: "Pages", icon: "pages" },
-    { group: "SETUP", label: "Organization Map", target: "Organization Map", icon: "more" },
     { group: "SETUP", label: "Guided Setup", target: "Guided Setup", icon: "more" },
     { group: "SETUP", label: "Setup & Guides", target: "Guides", icon: "more" },
     { group: "SETUP", label: "More tools", target: "More", icon: "more" },
@@ -1037,7 +1036,7 @@ function Workspace() {
     Commerce: "Manage products, orders, payment records and fulfilment.",
     Pages: "Create and manage your public business pages, shop and website integrations.",
     More: "Manage the tools and settings that support your workspace.",
-    "Organization Map": "Understand your organization, people, tools, connected systems and current access.",
+    "Organization Map": "Understand your organization, tools and access.",
     "Guided Setup": "Answer a few questions, review CORE recommendations and track your onboarding progress.",
     Guides: "Set up your workspace and learn how to use every part of CORE.",
   };
@@ -1051,7 +1050,6 @@ function Workspace() {
     : section === "Proposals" ? "Proposals"
     : section === "Commerce" ? "Commerce"
     : section === "Pages" ? "Pages"
-    : section === "Organization Map" ? "Organization Map"
     : section === "Guided Setup" ? "Guided Setup"
     : section === "Guides" ? "Guides"
     : "More";
