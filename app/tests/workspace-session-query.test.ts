@@ -39,3 +39,16 @@ test("workspace GET uses the same subscription-backed plan as authenticated acco
   assert.doesNotMatch(getHandler, /u\.id AS user_id, u\.email, u\.plan,/);
   assert.match(getHandler, /u\.plan!='demo'/);
 });
+
+test("organization autosave sends only changed workspace keys through the mutation endpoint", () => {
+  const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  const start = app.indexOf("if (!ready || !cloudReady || !account || !networkOnline || cloudConflict) return;");
+  const end = app.indexOf("  }, [", start);
+  assert.ok(start >= 0 && end > start);
+  const autosave = app.slice(start, end);
+  assert.match(autosave, /diffWorkspaceMutation\(baseline, snapshot\)/);
+  assert.match(autosave, /fetch\("\/api\/workspace\/mutations"/);
+  assert.doesNotMatch(autosave, /fetch\("\/api\/workspace"/);
+  assert.match(app, /workspaceBaselineRef\.current = cloud\.data/);
+  assert.match(app, /workspaceBaselineRef\.current = \{ \.\.\.baseline, \.\.\.changes \}/);
+});
