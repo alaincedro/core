@@ -4,10 +4,10 @@ import { isValidPageSlug } from "@/lib/pages";
 import { parsePageContent } from "@/lib/pages-content";
 
 type PublicPageRow = {
-  name: string;
-  slug: string;
   page_type: string;
-  content_json: string;
+  name: string | null;
+  slug: string | null;
+  content_json: string | null;
 };
 
 export const Route = createFileRoute("/api/pages/public")({
@@ -26,8 +26,8 @@ export const Route = createFileRoute("/api/pages/public")({
           if (!isValidPageSlug(slug)) return json({ error: "This Page is not available." }, 404);
 
           const row = await db().prepare(
-            "SELECT p.name,p.slug,p.page_type,r.content_json FROM pages p JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 WHERE p.slug=? COLLATE NOCASE AND p.status='published' AND r.is_published=1 LIMIT 1",
-          ).bind(slug).first<PublicPageRow>();
+            "SELECT p.page_type,pub.name,pub.slug,pub.content_json FROM pages p JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 AND r.is_published=1 LEFT JOIN page_publications pub ON pub.id=p.current_publication_id AND pub.page_id=p.id WHERE p.status='published' AND ((p.page_type='store' AND p.slug=? COLLATE NOCASE) OR (p.page_type<>'store' AND pub.slug=? COLLATE NOCASE)) LIMIT 1",
+          ).bind(slug, slug).first<PublicPageRow>();
           if (!row) return json({ error: "This Page is not available." }, 404);
 
           if (row.page_type === "store") {
@@ -35,7 +35,9 @@ export const Route = createFileRoute("/api/pages/public")({
               "Cache-Control": "public, max-age=60, s-maxage=60",
             });
           }
-
+          if (!row.name || !row.slug || !row.content_json) {
+            return json({ error: "This Page is not available." }, 404);
+          }
           const content = parsePageContent(row.content_json);
           if (!content) return json({ error: "This Page is not available." }, 404);
 
