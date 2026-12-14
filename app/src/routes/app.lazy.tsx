@@ -864,14 +864,7 @@ function Workspace() {
             }
             throw new Error(uploaded.error || "Could not move this browser's workspace to your cloud account.");
           }
-          const normalizedResponse = await fetch(`/api/workspace?organizationId=${encodeURIComponent(activeOrganizationId)}`, { cache: "no-store" });
-          const normalized = await normalizedResponse.json();
-          if (!normalizedResponse.ok || !validWorkspaceReadProjection(normalized.data)) {
-            throw new Error("The restored workspace could not be verified.");
-          }
-          cloudVersionRef.current = Number.isSafeInteger(normalized.version) ? normalized.version : uploaded.version;
-          workspaceBaselineRef.current = normalized.data;
-          workspaceAccessRef.current = normalized.access?.complete === true;
+          await refreshWorkspaceBaseline();
         }
         canSync = true;
         if (active) {
@@ -1646,8 +1639,7 @@ function Workspace() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not save this device's copy.");
-      cloudVersionRef.current = result.version;
-      workspaceBaselineRef.current = { clients, leads, savedProposals, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, digitalProducts, notificationReadIds, mutedNotificationCategories, currency, rateInputs, proposal };
+      await refreshWorkspaceBaseline();
       setCloudConflict(false);
       setCloudReady(true);
       setCloudStatus("Cloud workspace connected · This device's copy is now saved.");
