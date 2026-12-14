@@ -108,7 +108,10 @@ export const Route = createFileRoute("/api/pages")({
             if (nextName !== page.name && page.status !== "draft") return json({ error: "Unpublish this Page before changing its name." }, 409);
             if (!isValidPageSlug(nextSlug)) return json({ error: "Use 3–30 lowercase letters, numbers and single hyphens for the Page username." }, 400);
             if (nextSlug !== page.slug && page.status !== "draft") return json({ error: "Unpublish this Page before changing its username. Published URL redirects will be managed by Pages." }, 409);
-            if (hasContent && page.status !== "draft") return json({ error: "Unpublish this Page before editing its content. Published snapshots are being added in the next Pages stage." }, 409);
+            if (hasContent && page.status !== "draft") return json({ error: "Unpublish this Page before editing its content." }, 409);
+            if (nextName === page.name && nextSlug === page.slug && !content) {
+              return json({ updated: true, page: { ...page, name: nextName, slug: nextSlug } });
+            }
             try {
               const statements = [
                 db().prepare(
