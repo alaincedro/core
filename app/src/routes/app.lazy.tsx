@@ -1071,6 +1071,7 @@ function Workspace() {
   const projectCostWithBuffer = pricing.projectCostWithBuffer;
   const quote = pricing.suggestedQuote;
   const canReadDelivery = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Projects");
+  const canWriteDelivery = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("delivery.write");
   const canReadCrm = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Leads");
   const canWriteCrm = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("crm.write");
   const canManageOrders = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("orders.manage");
@@ -1512,6 +1513,7 @@ function Workspace() {
     setNotice("Expense recorded. Project-linked costs will appear in profitability reports.");
   }
   function startTimer() {
+    if (!canWriteDelivery) return;
     if (!timeInput.projectId) {
       setNotice("Choose a project before starting a timer.");
       return;
@@ -1534,7 +1536,7 @@ function Workspace() {
     setNotice("Timer started.");
   }
   function stopTimer() {
-    if (!activeTimer) return;
+    if (!canWriteDelivery || !activeTimer) return;
     setTimeEntries((entries) =>
       entries.map((entry) =>
         entry.id === activeTimer.id ? { ...entry, endedAt: new Date().toISOString() } : entry,
@@ -3907,6 +3909,7 @@ function Workspace() {
             )}
             {section === "Time & Profit" && canReadDelivery && (
               <div className="space-y-5">
+                {!canWriteDelivery && <p className="rounded-lg bg-[#F8F8F6] p-3 text-xs text-[#62635F]">You have read-only Delivery access. Ask an organization owner or admin to review your time-tracking permissions.</p>}
                 <div className="grid gap-3 sm:grid-cols-3">
                   {[
                     ["Tracked time", formatDuration(totalTrackedSeconds)],
@@ -3945,12 +3948,12 @@ function Workspace() {
                             "Project removed"}
                           {` · ${activeTimer.description}`}
                         </div>
-                        <button
+                        {canWriteDelivery && <button
                           onClick={stopTimer}
                           className="fos-primary-button mt-4 w-full rounded-xl px-4 py-3 text-sm"
                         >
                           Stop and save session
-                        </button>
+                        </button>}
                       </div>
                     ) : (
                       <div className="mt-6 space-y-3">
@@ -3958,6 +3961,7 @@ function Workspace() {
                           Project
                           <select
                             className={`${inputClass} mt-2`}
+                            disabled={!canWriteDelivery}
                             value={timeInput.projectId}
                             onChange={(e) =>
                               setTimeInput((value) => ({ ...value, projectId: e.target.value }))
@@ -3975,6 +3979,7 @@ function Workspace() {
                           What are you working on?
                           <input
                             className={`${inputClass} mt-2`}
+                            disabled={!canWriteDelivery}
                             placeholder="e.g. Editing first video cut"
                             maxLength={300}
                             value={timeInput.description}
@@ -3985,7 +3990,7 @@ function Workspace() {
                         </label>
                         <button
                           onClick={startTimer}
-                          disabled={!projects.length}
+                          disabled={!canWriteDelivery || !projects.length}
                           className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           Start timer
@@ -4132,7 +4137,7 @@ function Workspace() {
                               <span className="text-xs font-semibold">
                                 {entry.endedAt ? formatDuration(entrySeconds(entry)) : "Running"}
                               </span>
-                              {entry.endedAt && (
+                              {entry.endedAt && canWriteDelivery && (
                                 <button
                                   onClick={() =>
                                     setTimeEntries((entries) =>
