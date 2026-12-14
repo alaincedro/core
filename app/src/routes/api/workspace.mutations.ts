@@ -47,6 +47,7 @@ export const Route = createFileRoute("/api/workspace/mutations")({
           const membership = await getOrganizationMembership(organizationId, user.id);
           if (!membership) return json({ error: "You do not have access to this organization." }, 403);
           if (
+            !hasOrganizationCapability(membership.role, "workspace.read") ||
             !requiredCapabilities.every((capability) => hasOrganizationCapability(membership.role, capability)) ||
             !requiredReadCapabilities.every((capability) => hasOrganizationCapability(membership.role, capability))
           ) {
