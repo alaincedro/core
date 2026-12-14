@@ -198,6 +198,12 @@ test("accessible-view export retains normalized Finance collections and Delivery
   assert.ok(app.includes('section === "Projects" && canReadDelivery'));
   assert.ok(app.includes('section === "Tasks" && canReadDelivery'));
   assert.ok(app.includes('section === "Time & Profit" && canReadDelivery'));
+  assert.ok(app.includes('section === "Scope Control" && canReadDelivery'));
+  assert.ok(app.includes('section === "Expenses"'));
+  assert.ok(app.includes("workspaceAccessRef.current === true"));
+  const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
+  assert.ok(menu.includes("return canReadDelivery"));
+  assert.ok(menu.includes("return canReadFinance"));
 });
 
 test("workspace mutation endpoint preserves redacted CRM references using current canonical records", () => {
