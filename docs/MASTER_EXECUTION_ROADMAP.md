@@ -45,6 +45,10 @@ This roadmap carries forward the existing product, code and decisions. It is not
 
 | ID | Priority | Owner | Deliverable | Timebox | Acceptance criterion | Status |
 |---|---|---|---|---|---|---|
+| Q-013 | P1 | Product Marketing + Product Design + Frontend + Product | Dedicated pre-login CORE Product Overview page, using Claude's Product Overview as a structural benchmark (`https://claude.com/product/overview`) | After the next operational workflow reliability pass; coordinate with positioning validation | Dedicated `/product/overview` route in the fixed public menu; clear end-to-end client-to-cash story; capability groups organized by user outcome; authentic CORE UI and practical scenarios; accurate live-vs-roadmap labels; links to features, pricing and signup; responsive, accessible, SEO-ready; approved brand; original copy/assets and no unsupported product claims | Planned — added 14 Dec 2026 |
+
+| ID | Priority | Owner | Deliverable | Timebox | Acceptance criterion | Status |
+|---|---|---|---|---|---|---|
 | Q-009 | P0 | Product + Engineering | Replace the generic daily mission with a record-derived My Day action queue | Initial iteration | Priorities are grounded in saved records, explain why they appear, link to source workflows, support safe task completion and show honest empty states | Implemented; regression tests, CI, production build and deployment passed; five-user workflow validation remains open |
 | Q-010 | P0 | Customer Discovery + Product Strategy | Validate whether My Day solves a recurring daily job for direct-client creative professionals | Before expanding scope | Five observed workflows and five unassisted task tests; track repeated use and pilot intent | Human-led research required |
 | Q-011 | P0 | CTO + QA/Security | Verify Black/customer sessions remain independent across two tabs, refreshes, sign-in links, logout and protected APIs | Before treating admin isolation as accepted | Browser test matrix passes for both identities; no cross-session or cross-API access; evidence recorded | Founder-confirmed browser acceptance passed 12 Dec 2026; server/API negative tests remain open |
@@ -99,6 +103,14 @@ The mandatory operating standard is `CUSTOMER_EXPERIENCE_AND_GROWTH_STANDARD.md`
 
 The named Apple, Google and Meta roles are internal AI-assisted perspectives based on public materials, not official representatives or endorsements.
 
+
+## Live engineering state — 14 December 2026
+
+- PR #214 Store Page verified-custom-domain canonical URL guard is merged and deployed.
+- PR #215 Pages editor persistent responsive live preview is merged and deployed.
+- PR #216 five-stage CRM lead pipeline, follow-up tracking, owner assignment, next actions and My Day/export integration is merged and deployed.
+- Main SHA `960ca505278e7173ff6b6dbc18ed76d034edcad6`; Core CI run `49291672315` and production deployment run `49291672346` completed successfully. Deployment included production database migration safety/restore point, endpoint verification, Lighthouse measurement and signed release recording in Black.
+- Manual browser, keyboard, screen-reader and responsive acceptance remains deferred to the final platform-wide test phase, as directed.
 
 ## Live engineering state — 13 December 2026
 
