@@ -296,7 +296,7 @@ The app clears in-memory workspace records when the server returns 401/403, does
 
 ## 13. Delivery/Finance separation — required canonical data-model change
 
-The first projection slice correctly fails closed when Delivery and Finance grants differ. This is temporary. The source audit confirms that financial data is embedded in otherwise operational records, so the current canonical model cannot support independent access safely.
+The initial Q-016 projection deliberately failed closed while financial fields were embedded in Delivery records. Q-017 has since normalized those fields into separate Finance collections and updated the server projection to support independent Delivery and Finance reads. The canonical stored shape no longer embeds financial values in operational records; the remaining work is to complete the employee-facing Finance-only experience and prove every derived read surface follows the same policy.
 
 ### Verified field classification
 
@@ -359,11 +359,12 @@ Use an expand/normalize/contract sequence. Do not begin with a destructive SQL m
 ## Q-017 implementation checkpoint — normalized Finance boundaries (14 December 2026)
 
 - PR #256 merged the normalized projectFinancials, scopeChangeFinancials and timeEntryCosts collections, the idempotent legacy normalizer, strict Finance field allowlists, and normalization across the audited workspace writers.
-- The compatibility workspace view still rehydrates financial fields only when both Delivery and Finance are readable. The canonical stored shape no longer embeds those fields in Delivery records.
-- The next projection increment removes the temporary Delivery/Finance read dependency: Delivery-only views omit Finance values and collections; Finance-only views return only financial records and stable IDs, never project names, client data, descriptions, tasks or delivery notes.
-- Changed-key mutations already map the normalized Delivery and Finance collections to separate capabilities. Regression tests now verify that a Delivery mutation preserves Finance records and a Finance mutation preserves Delivery records.
-- This projection increment does not activate custom access profiles. Existing owner/admin/member defaults remain unchanged until all derived read surfaces, offline cache policy, restore/import, route parity and two-account acceptance are complete.
-
+- The server projection now supports independent reads: Delivery-only views omit Finance values and collections; Finance-only views return normalized financial records and stable IDs without project names, client data, descriptions, tasks or delivery notes.
+- For compatibility, the legacy client view rehydrates financial fields into Delivery records only when both Delivery and Finance are readable. The canonical stored shape remains normalized.
+- PR #261 corrected scope-change Finance row preservation during Delivery edits and added regression coverage for edits, deletions and new records.
+- PR #264 made organization currency available to Finance readers without granting unrelated workspace-preference access.
+- The current follow-up adds projection-only approved-scope and time-cost summaries, a Finance-only project ledger with generic references, and normalized Finance collections in accessible-view exports.
+- Custom access profiles remain disabled until write-control parity, all derived read surfaces, offline cache policy, restore/import, route parity and two-account browser acceptance are complete.
 
 ## Scope-change mutation preservation regression
 
