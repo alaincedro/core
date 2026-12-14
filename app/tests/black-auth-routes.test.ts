@@ -71,7 +71,7 @@ test("customer sessions require verified, non-demo accounts at every entry point
   assert.ok(verifyEmail.indexOf("UPDATE users SET email_verified=1") < verifyEmail.indexOf("createSession(consumed.user_id)"));
   assert.match(register, /email_verified,plan\) VALUES \(\?,\?,\?,0,'free'\)/);
   assert.doesNotMatch(register, /createSession\(/);
-  assert.match(invitation, /SELECT \\?,email,\\?,1,'free'/);
+  assert.match(invitation, /SELECT \?,email,\?,1,'free'/);
   assert.match(magicLink, /if \(!user\.email_verified\)/);
 });
 
