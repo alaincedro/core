@@ -2695,7 +2695,7 @@ function Workspace() {
               });
               const active = projects.filter((project) => project.status !== "Completed");
               const totalOutstanding = unpaidProjects.reduce((sum, project) => sum + getProjectValue(project) - project.paid, 0);
-              const hasRecords = clients.length > 0 || leads.length > 0 || savedProposals.length > 0 || projects.length > 0 || tasks.length > 0 || scopeChanges.length > 0 || expenses.length > 0 || timeEntries.length > 0 || paymentRecords.length > 0;
+              const hasRecords = clients.length > 0 || leads.length > 0 || savedProposals.length > 0 || projects.length > 0 || tasks.length > 0 || scopeChanges.length > 0 || expenses.length > 0 || timeEntries.length > 0 || paymentRecords.length > 0 || financeProjectRecords.length > 0;
               return (
                 <div className="space-y-6">
                   <div className="flex flex-wrap items-end justify-between gap-4">
