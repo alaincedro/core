@@ -421,3 +421,19 @@ test("Commerce order-to-client linking requires CRM read as well as CRM write", 
   assert.ok(guard.includes('hasOrganizationCapability(membership.role, "crm.read")'));
   assert.ok(guard.includes('hasOrganizationCapability(membership.role, "crm.write")'));
 });
+
+
+test("Website Connect and Commerce redact CRM links without crm.read", () => {
+  const website = readFileSync(new URL("../src/routes/api/website.connect.ts", import.meta.url), "utf8");
+  const orders = readFileSync(new URL("../src/routes/api/storefront.orders.ts", import.meta.url), "utf8");
+  const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.ok(website.includes('const canReadCrm = hasOrganizationCapability(role.role, "crm.read")'));
+  assert.ok(website.includes("CASE WHEN ?=1 THEN s.client_id ELSE NULL END AS client_id"));
+  assert.ok(website.includes(".bind(canReadCrm ? 1 : 0, organizationId)"));
+  assert.ok(orders.includes('const canReadCrm = hasOrganizationCapability(membership.role, "crm.read")'));
+  assert.ok(orders.includes("client_id: null"));
+  assert.ok(app.includes("canManageOrders && canReadCrm && canWriteCrm"));
+  assert.ok(app.includes("canReadCrm && canWriteCrm && !leads.some"));
+  assert.ok(app.includes("item.email && !item.client_id && canReadCrm && canWriteCrm"));
+  assert.ok(app.includes("if (update.linkCustomer && (!canManageOrders || !canReadCrm || !canWriteCrm))"));
+});
