@@ -168,8 +168,6 @@ function Workspace() {
   const [scopeChanges, setScopeChanges] = useState<ScopeChange[]>([]);
   const [paymentRecords, setPaymentRecords] = useState<PaymentRecord[]>([]);
   const [projectFinancials, setProjectFinancials] = useState<Array<{ id: number; value: number; paid: number; paymentDue?: string }>>([]);
-  const [scopeChangeFinancials, setScopeChangeFinancials] = useState<Array<{ id: number; projectId: number; fee: number }>>([]);
-  const [timeEntryCosts, setTimeEntryCosts] = useState<Array<{ id: number; projectId: number; hourlyCostRate: number }>>([]);
   const financePaymentLockRef = useRef(false);
   useEffect(() => { financePaymentLockRef.current = false; }, [projectFinancials, paymentRecords]);
   const [digitalProducts, setDigitalProducts] = useState<DigitalProduct[]>([]);
@@ -345,8 +343,6 @@ function Workspace() {
     setScopeChanges([]);
     setPaymentRecords([]);
     setProjectFinancials([]);
-    setScopeChangeFinancials([]);
-    setTimeEntryCosts([]);
     setDigitalProducts([]);
     setNotificationReadIds([]);
     setMutedNotificationCategories([]);
@@ -380,8 +376,6 @@ function Workspace() {
       setAllowedWorkspaceSections(Array.isArray(latest.access?.availableSections) ? latest.access.availableSections : []);
       workspaceBaselineRef.current = latest.data as Record<string, unknown>;
       setProjectFinancials(Array.isArray(latest.data.projectFinancials) ? latest.data.projectFinancials as Array<{ id: number; value: number; paid: number; paymentDue?: string }> : []);
-      setScopeChangeFinancials(Array.isArray(latest.data.scopeChangeFinancials) ? latest.data.scopeChangeFinancials as Array<{ id: number; projectId: number; fee: number }> : []);
-      setTimeEntryCosts(Array.isArray(latest.data.timeEntryCosts) ? latest.data.timeEntryCosts as Array<{ id: number; projectId: number; hourlyCostRate: number }> : []);
       cloudVersionRef.current = Number.isSafeInteger(latest.version) ? latest.version : cloudVersionRef.current;
       setCloudReady(true);
     } catch {
@@ -633,8 +627,6 @@ function Workspace() {
       setScopeChanges([]);
       setPaymentRecords([]);
     setProjectFinancials([]);
-    setScopeChangeFinancials([]);
-    setTimeEntryCosts([]);
       setDigitalProducts([]);
       setProductInput({ name: "", description: "", category: "", kind: "Download", price: "" });
       setEditingProductId(null);
@@ -666,8 +658,6 @@ function Workspace() {
         setScopeChanges(Array.isArray(data.scopeChanges) ? data.scopeChanges : []);
         setPaymentRecords(Array.isArray(data.paymentRecords) ? data.paymentRecords : []);
         setProjectFinancials(Array.isArray(data.projectFinancials) ? data.projectFinancials : []);
-        setScopeChangeFinancials(Array.isArray(data.scopeChangeFinancials) ? data.scopeChangeFinancials : []);
-        setTimeEntryCosts(Array.isArray(data.timeEntryCosts) ? data.timeEntryCosts : []);
         setDigitalProducts(Array.isArray(data.digitalProducts) ? data.digitalProducts : []);
         setNotificationReadIds(Array.isArray(data.notificationReadIds) ? data.notificationReadIds : []);
         setMutedNotificationCategories(Array.isArray(data.mutedNotificationCategories) ? data.mutedNotificationCategories : []);
@@ -829,8 +819,6 @@ function Workspace() {
           setScopeChanges(Array.isArray(data.scopeChanges) ? data.scopeChanges : []);
         setPaymentRecords(Array.isArray(data.paymentRecords) ? data.paymentRecords : []);
         setProjectFinancials(Array.isArray(data.projectFinancials) ? data.projectFinancials : []);
-        setScopeChangeFinancials(Array.isArray(data.scopeChangeFinancials) ? data.scopeChangeFinancials : []);
-        setTimeEntryCosts(Array.isArray(data.timeEntryCosts) ? data.timeEntryCosts : []);
         setDigitalProducts(Array.isArray(data.digitalProducts) ? data.digitalProducts : []);
         setNotificationReadIds(Array.isArray(data.notificationReadIds) ? data.notificationReadIds : []);
         setMutedNotificationCategories(Array.isArray(data.mutedNotificationCategories) ? data.mutedNotificationCategories : []);
@@ -957,8 +945,6 @@ function Workspace() {
           scopeChanges,
           paymentRecords,
           projectFinancials,
-          scopeChangeFinancials,
-          timeEntryCosts,
           digitalProducts,
           notificationReadIds,
           mutedNotificationCategories,
@@ -1666,8 +1652,6 @@ function Workspace() {
         scopeChanges,
         paymentRecords,
         projectFinancials,
-        scopeChangeFinancials,
-        timeEntryCosts,
         digitalProducts,
         notificationReadIds,
         mutedNotificationCategories,
@@ -1772,8 +1756,6 @@ function Workspace() {
       setScopeChanges(Array.isArray(data.scopeChanges) ? data.scopeChanges : []);
       setPaymentRecords(Array.isArray(data.paymentRecords) ? data.paymentRecords : []);
       setProjectFinancials(Array.isArray(data.projectFinancials) ? data.projectFinancials : []);
-      setScopeChangeFinancials(Array.isArray(data.scopeChangeFinancials) ? data.scopeChangeFinancials : []);
-      setTimeEntryCosts(Array.isArray(data.timeEntryCosts) ? data.timeEntryCosts : []);
       setDigitalProducts(Array.isArray(data.digitalProducts) ? data.digitalProducts : []);
       setNotificationReadIds(Array.isArray(data.notificationReadIds) ? data.notificationReadIds : []);
       setMutedNotificationCategories(Array.isArray(data.mutedNotificationCategories) ? data.mutedNotificationCategories : []);
@@ -4865,8 +4847,6 @@ function Workspace() {
                         setScopeChanges([]);
                         setPaymentRecords([]);
                         setProjectFinancials([]);
-                        setScopeChangeFinancials([]);
-                        setTimeEntryCosts([]);
                         setDigitalProducts([]);
                         setProductInput({ name: "", description: "", category: "", kind: "Download", price: "" });
                         setEditingProductId(null);
