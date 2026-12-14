@@ -298,3 +298,13 @@ The checkpoint below records the former external-runner setup and is retained fo
 - **Current code limitation:** organization workspace is still one JSON snapshot. Every current member retains `workspace.write`; centralizing that compatibility check does not create module-level or record-level isolation. No granular My Access claims are permitted yet.
 - **Next engineering action:** design the first backward-compatible module-owned mutation contract, identify one bounded collection/workflow and all its write call sites, then migrate it end-to-end with authorization, validation, concurrency and regression tests. Preserve the legacy whole-snapshot path only as an explicitly temporary compatibility path; do not weaken or silently break existing customer workspaces.
 - **Manual acceptance:** remains deferred to the final platform-wide testing phase, as directed. Automated checks continue.
+
+
+## Organization Map deployment and mutation-contract update — 14 December 2026
+
+- **PR #222 production release:** main CI run `49302963542` completed successfully. Cloudflare deployment run `49302963468` completed successfully, including database restore-point capture, migration safety, Worker deployment, signed-secret synchronization, production endpoint verification, Lighthouse and signed release recording in Black. PR #222 is deployed; this is not the completion of Q-015.
+- **PR #223:** `https://github.com/alaincedro/core/pull/223` merged the Q-015 progress record and the remaining workspace limitation into the queue, roadmap and authorization inventory. Merge commit: `8261bf50ec14f396c1a8c27362c828d4d228489c`.
+- **Mutation contract:** drafted `docs/product/ORGANIZATION_WORKSPACE_MUTATION_CONTRACT.md` on branch `docs/workspace-mutation-contract`. It specifies `POST /api/workspace/mutations`, the code-owned mutation-domain registry, merged-document validation, role/capability compatibility, compare-and-swap writes, client-side baseline/diff autosave, direct-writer migration and staged retirement of whole-snapshot PUT.
+- **Next implementation action:** add the pure mutation registry and merge/validation helpers, then the additive API endpoint and unit/negative tests. Afterward migrate browser autosave to send changed keys only and migrate every direct writer of `organization_workspaces.data_json`. Do not enable granular permissions while legacy whole-snapshot member writes remain possible.
+- **Current main at this update:** `8261bf50ec14f396c1a8c27362c828d4d228489c` before the current documentation branch is merged.
+- **Manual acceptance:** still deferred to the final platform-wide test phase. Continue automated checks and use only the designated Founder-created test accounts for seeded fixtures.

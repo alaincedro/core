@@ -202,3 +202,8 @@ This is a source-code review of all 54 API route modules and selected shared hel
 ### Next implementation milestone
 
 Design and implement a backward-compatible, module-owned mutation contract for the shared organization workspace. Each mutation must identify one canonical collection/domain and operation; the server must load the current organization membership and capability, validate the targeted records and relationships, and apply the change without replacing unrelated collections. Add idempotency/concurrency protection and negative tests for cross-organization IDs, unauthorized collections, stale versions and destructive relationship side effects. Migrate one bounded workflow first, keep the legacy snapshot path explicitly marked as compatibility-only, and do not present My Access as granular until all supported write paths have equivalent enforcement.
+
+
+## 13. Module-owned mutation design
+
+The follow-on design is recorded in `docs/product/ORGANIZATION_WORKSPACE_MUTATION_CONTRACT.md`. It specifies an additive mutation endpoint that merges only explicitly named workspace keys into the current canonical snapshot, maps each key to a code-owned capability domain, validates the merged document, and uses an atomic version check tied to the caller's current membership role. The browser must send only keys changed from its last server-confirmed baseline. All direct server-side writers must use the same version discipline. The legacy whole-snapshot PUT path must be retired or restricted before differentiated module permissions or granular My Access claims are enabled.
