@@ -1,3 +1,14 @@
+## Verified continuation update — 14 December 2026, 13:40 UTC
+
+- **PR #217:** merged; production deployment and endpoint verification passed. The Management Overview overdue lead follow-up improvement is released.
+- **PR #218:** merged at `c1f42c43edf2481a5be352fee4c4f03a7d9eefe4`. Q-014 is now on main: realistic linked test records are permitted only in explicitly designated Founder-created test accounts/workspaces, with TEST/DEMO labels, deterministic idempotent seed/reset, tenant isolation and no external side effects. Implementation is not started.
+- **PR #219:** its CI passed, but it became non-mergeable after #218 changed the same queue/roadmap insertion points. Its specification is being integrated on a fresh branch based on the updated main; do not report #219 as merged.
+- **Q-015:** the Organization Map architecture is documented in `docs/product/ORGANIZATION_OPERATING_MAP_SPEC.md`. The first-pass source inventory is `docs/product/ORGANIZATION_AUTHORIZATION_INVENTORY.md`.
+- **Verified security constraint:** organization membership currently has only owner/admin/member roles and no granular capability catalog. The shared organization workspace API lets any member submit the complete workspace JSON snapshot; validation and optimistic concurrency do not isolate individual modules or records. Commerce file upload/delete are also membership-gated rather than role/capability-gated. Proposal-share creation checks membership but not an elevated role before creating a share. These are architecture blockers for an honest granular My Access view.
+- **Next action:** complete the full API/mutation inventory, define the centralized capability contract and compatibility matrix, then add server-side enforcement and automated negative tests before building permission UI or organization relationships.
+- **Safety boundary:** organization relationships never imply data sharing. External organization links require dual acceptance and separate narrow, revocable resource grants. Never claim that UI visibility enforces authorization.
+- **Manual acceptance:** continue automated typecheck, tests, migration safety and build checks; defer full browser/accessibility acceptance until CORE is fully built.
+
 ## Verified repository state — 13 December 2026
 
 This block supersedes older historical snapshots below. Verify live GitHub and production state before relying on any workflow status.
