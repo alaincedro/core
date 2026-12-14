@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 import { currentBlackUser, currentUser, db, json, readJson, sameOrigin } from "@/lib/accounts.server";
 
 const EVENT_TYPES = new Set([
@@ -205,10 +206,12 @@ export const Route = createFileRoute("/api/guided-setup")({
           const organizationId = params.get("organizationId") || "";
           if (!organizationId || organizationId.length > 128) return json({ error: "Choose a workspace." }, 400);
           const membership = await database
-            .prepare("SELECT 1 AS allowed FROM organization_memberships WHERE organization_id=? AND user_id=?")
+            .prepare("SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?")
             .bind(organizationId, user.id)
-            .first<{ allowed: number }>();
-          if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
+            .first<{ role: string }>();
+          if (!membership || !hasOrganizationCapability(membership.role, "workspace.read")) {
+            return json({ error: "You do not have permission to read this workspace." }, 403);
+          }
           const row = await database
             .prepare("SELECT state_json AS state,status,version,updated_at AS updatedAt FROM personal_guided_setup WHERE user_id=? AND organization_id=?")
             .bind(user.id, organizationId)

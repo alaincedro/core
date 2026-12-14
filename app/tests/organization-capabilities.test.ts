@@ -163,3 +163,13 @@ test("Store, Commerce files, payment settings and proposal links recheck current
   assert.ok(proposals.includes("INSERT INTO shared_proposals") && proposals.includes("AND role=?"));
   assert.ok(proposals.includes("UPDATE shared_proposals SET revoked_at") && proposals.includes("AND role=?"));
 });
+
+
+test("organization Guided Setup workspace assessment requires the canonical workspace.read capability", () => {
+  const guided = readFileSync(new URL("../src/routes/api/guided-setup.ts", import.meta.url), "utf8");
+  const getStart = guided.indexOf("GET: async");
+  const capabilityCheck = guided.indexOf('hasOrganizationCapability(membership.role, "workspace.read")', getStart);
+  const workspaceRead = guided.indexOf('SELECT data_json FROM organization_workspaces WHERE organization_id=?', getStart);
+  assert.ok(getStart >= 0 && capabilityCheck > getStart && workspaceRead > capabilityCheck);
+  assert.ok(guided.includes('SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?'));
+});
