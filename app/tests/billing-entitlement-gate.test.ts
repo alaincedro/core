@@ -102,9 +102,11 @@ test("capacity enforcement preserves existing over-limit data on downgrade witho
 
 test("workspace writes enforce server-side capacity before saving", () => {
   const workspace = readFileSync(new URL("../src/routes/api/workspace.ts", import.meta.url), "utf8");
-  assert.match(workspace, /findWorkspaceCapacityViolation\(previousData, data, workspacePlan\)/);
-  assert.match(workspace, /o\.created_by AS owner_user_id/);
-  assert.match(workspace, /workspacePlan = ownerPlan\?\.plan \|\| "free"/);
+  const capacity = readFileSync(new URL("../src/lib/organization-workspace-capacity.server.ts", import.meta.url), "utf8");
+  assert.match(workspace, /getWorkspaceCapacityCheck\(database, user, organizationId, previousData, data\)/);
+  assert.match(capacity, /findWorkspaceCapacityViolation\(previousData, nextData, workspacePlan\)/);
+  assert.match(capacity, /o\.created_by AS owner_user_id/);
+  assert.match(capacity, /workspacePlan = ownerPlan\?\.plan \|\| "free"/);
   assert.match(workspace, /PLAN_CAPACITY_LIMIT/);
   assert.match(workspace, /Existing records remain available/);
 });
