@@ -765,7 +765,7 @@ function Workspace() {
         if (response.status === 401 || response.status === 403) {
           clearWorkspaceView();
           setCloudReady(false);
-          setCloudStatus("Access revoked. Workspace hidden.");
+          setCloudStatus("Access revoked.");
           return;
         }
         if (!response.ok) return;
@@ -777,7 +777,7 @@ function Workspace() {
         if (currentSignature !== null && nextSignature !== currentSignature) {
           clearWorkspaceView();
           setCloudReady(false);
-          setCloudStatus("Access changed. Refreshing permissions…");
+          setCloudStatus("Access changed. Reloading…");
           setConnectionRetryNonce((value) => value + 1);
         }
       } catch {
