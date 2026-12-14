@@ -74,6 +74,11 @@ test("Guided Setup requires explicit recommendation decisions and does not apply
   assert.match(component, /function buildQuestions/);
   assert.match(component, /optional: true/);
   assert.match(component, /Skip for now/);
+  assert.match(component, /requiredSectionByRecommendation/);
+  assert.match(component, /Access restricted/);
+  assert.match(component, /targetLabel: "Review access"/);
+  assert.match(component, /Your current organization access does not include/);
+  assert.match(component, /setAvailableSections\(Array\.isArray\(result\.access\?\.availableSections\)/);
   assert.match(component, /decisions: \{\}, step: 0/);
 });
 
