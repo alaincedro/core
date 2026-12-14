@@ -475,10 +475,11 @@ test("public and integration read/write principals do not inherit employee organ
   const apiSubmissions = readFileSync(new URL("../src/routes/api/website.v1.submissions.ts", import.meta.url), "utf8");
 
   assert.ok(storefront.includes("page_type='store' AND p.status='published'"));
-  assert.ok(storefront.includes("s.status='published'"));
+  assert.ok(storefront.includes("p.status='published'"));
+  assert.ok(storefront.includes("item.status === \"Published\""));
   assert.equal(storefront.includes("getOrganizationMembership("), false);
 
-  assert.ok(publicProposals.includes("token_hash"));
+  assert.ok(publicProposals.includes("lookupPublicProposal(token)"));
   assert.ok(publicProposals.includes("revoked_at"));
   assert.equal(publicProposals.includes("getOrganizationMembership("), false);
 
