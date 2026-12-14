@@ -107,7 +107,6 @@ export const Route = createFileRoute("/api/pages")({
             const nextSlug = requestedSlug ? normalizePageSlug(requestedSlug) : page.slug;
             if (!isValidPageSlug(nextSlug)) return json({ error: "Use 3–30 lowercase letters, numbers and single hyphens for the Page username." }, 400);
             if (nextSlug !== page.slug && page.status !== "draft") return json({ error: "Unpublish this Page before changing its username. Published URL redirects will be managed by Pages." }, 409);
-            if (hasContent && page.status !== "draft") return json({ error: "Unpublish this Page before editing its content. Published snapshots are being added in the next Pages stage." }, 409);
             try {
               const statements = [
                 db().prepare(
@@ -148,7 +147,7 @@ export const Route = createFileRoute("/api/pages")({
             if (!page) return json({ error: "Page not found." }, 404);
             const statements = [
               db().prepare(
-                "UPDATE pages SET status='archived',is_discoverable=0,published_at=NULL,updated_at=datetime('now'),version=version+1 WHERE id=? AND organization_id=?",
+                "UPDATE pages SET status='archived',is_discoverable=0,published_at=NULL,current_publication_id=NULL,updated_at=datetime('now'),version=version+1 WHERE id=? AND organization_id=?",
               ).bind(pageId, organizationId),
               db().prepare(
                 "UPDATE page_routes SET is_published=0,updated_at=datetime('now') WHERE page_id=?",
