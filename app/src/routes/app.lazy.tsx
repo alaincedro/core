@@ -2542,7 +2542,7 @@ function Workspace() {
               const overdueTasks = openTasks.filter((task) => task.due && task.due < today);
               const overdueProjects = activeProjects.filter((project) => project.due && project.due < today);
               const overdueLeadFollowUps = countOverdueLeadFollowUps(leads, today);
-              const outstanding = projects.reduce((sum, project) => sum + Math.max(0, getProjectValue(project) - project.paid), 0);
+              const outstanding = canReadDelivery ? projects.reduce((sum, project) => sum + Math.max(0, getProjectValue(project) - (Number.isFinite(project.paid) ? project.paid : 0)), 0) : financeOnlyProjectSummaries.reduce((sum, project) => sum + project.outstanding, 0);
               const recordedPayments = paymentRecords.reduce((sum, payment) => sum + Math.max(0, payment.amount || 0), 0);
               const recordedExpenses = expenses.reduce((sum, expense) => sum + Math.max(0, expense.amount || 0), 0);
               const contribution = activeProjects.reduce((sum, project) => sum + projectMetrics(project).contribution, 0);
@@ -2563,7 +2563,8 @@ function Workspace() {
                 count: leads.filter((lead) => lead.status === stage).length,
                 value: leads.filter((lead) => lead.status === stage).reduce((sum, lead) => sum + Math.max(0, lead.value || 0), 0),
               }));
-              const needsAttention = overdueTasks.length + overdueProjects.length + overdueLeadFollowUps;
+              const financeOverdueCount = financeOnlyProjectSummaries.filter((project) => project.paymentDue && project.paymentDue < today && project.outstanding > 0).length;
+              const needsAttention = overdueTasks.length + overdueProjects.length + overdueLeadFollowUps + (!canReadDelivery && canReadFinance ? financeOverdueCount : 0);
               return (
                 <div className="space-y-6">
                   <div className="flex flex-wrap items-end justify-between gap-4">
@@ -2591,8 +2592,13 @@ function Workspace() {
                     {[
                       { label: "Active opportunities", value: String(activeLeads.length), detail: money(pipelineValue, currency), target: "Leads" },
                       { label: "Proposals in progress", value: String(proposalPipeline.length), detail: money(proposalValue, currency), target: "Proposals" },
-                      { label: "Active projects", value: String(activeProjects.length), detail: openTasks.length + " open tasks", target: "Projects" },
-                      { label: "Outstanding balance", value: money(outstanding, currency), detail: projects.filter((project) => getProjectValue(project) > project.paid).length + " projects with a balance", target: "Projects" },
+                      ...(canReadDelivery ? [{ label: "Active projects", value: String(activeProjects.length), detail: openTasks.length + " open tasks", target: "Projects" }] : []),
+                      ...(canReadFinance ? [{
+                        label: canReadDelivery ? "Outstanding balance" : "Project financial records",
+                        value: canReadDelivery ? money(outstanding, currency) : String(financeOnlyProjectSummaries.length),
+                        detail: canReadDelivery ? financeOnlyProjectSummaries.filter((project) => project.outstanding > 0).length + " projects with a balance" : money(outstanding, currency) + " outstanding",
+                        target: canReadDelivery ? "Projects" : "Expenses",
+                      }] : []),
                     ].map((item) => (
                       <button key={item.label} onClick={() => setSection(item.target)} className="fos-card p-5 text-left transition hover:border-[#059669]/40">
                         <span className="block text-xs text-[#62635F]">{item.label}</span>
@@ -2624,8 +2630,9 @@ function Workspace() {
                         <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Overdue tasks</p><p className="mt-2 text-2xl font-semibold">{overdueTasks.length}</p></div>
                         <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Past-due projects</p><p className="mt-2 text-2xl font-semibold">{overdueProjects.length}</p></div>
                         <button type="button" onClick={() => setSection("Leads")} className="rounded-xl bg-[#F8F8F6] p-4 text-left transition hover:bg-[#F0F0EC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A52]"><span className="block text-xs text-[#62635F]">Overdue lead follow-ups</span><span className="mt-2 block text-2xl font-semibold">{overdueLeadFollowUps}</span><span className="mt-1 block text-[11px] font-semibold text-[#087A52]">Review leads ↗</span></button>
-                        <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Recorded payments</p><p className="mt-2 text-lg font-semibold">{money(recordedPayments, currency)}</p></div>
-                        <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Recorded expenses</p><p className="mt-2 text-lg font-semibold">{money(recordedExpenses, currency)}</p></div>
+                        {canReadFinance && <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Recorded payments</p><p className="mt-2 text-lg font-semibold">{money(recordedPayments, currency)}</p></div>}
+                        {canReadFinance && <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Recorded expenses</p><p className="mt-2 text-lg font-semibold">{money(recordedExpenses, currency)}</p></div>}
+                        {!canReadDelivery && canReadFinance && <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Overdue payments</p><p className="mt-2 text-lg font-semibold">{financeOverdueCount}</p></div>}
                       </div>
                       <p className="mt-4 text-xs leading-5 text-[#62635F]">{needsAttention ? needsAttention + " overdue item(s) need review across tasks, projects and lead follow-ups." : "No overdue tasks, projects or lead follow-ups are recorded."} Financial totals reflect saved records, not bank reconciliation.</p>
                     </section>
@@ -2638,15 +2645,15 @@ function Workspace() {
                         {!teamWorkload.length && <p className="py-5 text-sm text-[#62635F]">Assign tasks to team members to see workload distribution.</p>}
                       </div>
                     </section>
-                    <section className={panelClass}>
+                    {canReadFinance && <section className={panelClass}>
                       <div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[#059669]">PROJECT ECONOMICS</p><h3 className="mt-2 text-lg font-semibold">Financial snapshot</h3></div>
                       <div className="mt-5 space-y-3">
                         <div className="flex items-center justify-between gap-3"><span className="text-sm text-[#62635F]">Outstanding balance</span><strong className="text-sm">{money(outstanding, currency)}</strong></div>
                         <div className="flex items-center justify-between gap-3"><span className="text-sm text-[#62635F]">Payments recorded</span><strong className="text-sm">{money(recordedPayments, currency)}</strong></div>
                         <div className="flex items-center justify-between gap-3"><span className="text-sm text-[#62635F]">Project expenses</span><strong className="text-sm">{money(recordedExpenses, currency)}</strong></div>
-                        <div className="border-t border-[#E7ECF3] pt-3"><div className="flex items-center justify-between gap-3"><span className="text-sm font-semibold">Estimated contribution · active projects</span><strong className="text-sm">{money(contribution, currency)}</strong></div><p className="mt-2 text-[11px] leading-5 text-[#62635F]">Estimate based on recorded project value, direct expenses and tracked time. This is not audited profit or accounting output.</p></div>
+                        {canReadDelivery && <div className="border-t border-[#E7ECF3] pt-3"><div className="flex items-center justify-between gap-3"><span className="text-sm font-semibold">Estimated contribution · active projects</span><strong className="text-sm">{money(contribution, currency)}</strong></div><p className="mt-2 text-[11px] leading-5 text-[#62635F]">Estimate based on recorded project value, direct expenses and tracked time. This is not audited profit or accounting output.</p></div>}
                       </div>
-                    </section>
+                    </section>}
                   </div>
                   <p className="text-[11px] leading-5 text-[#62635F]">All figures are derived from the active workspace. Lead values are potential opportunity values; proposal values are draft/sent proposals; payment totals use manually recorded payments. No external bank, accounting or email data is included.</p>
                 </div>
