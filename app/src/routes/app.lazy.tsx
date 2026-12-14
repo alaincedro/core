@@ -34,7 +34,7 @@ const LazyLeadPipelineBoard = lazy(() => import("@/components/lead-pipeline-boar
 type WorkspaceIconName = "home" | "clients" | "projects" | "tasks" | "money" | "documents" | "more" | "commerce" | "pages";
 
 function workspaceAccessSignature(access: { complete?: boolean; availableSections?: string[]; capabilities?: string[] }) {
-  return JSON.stringify([access.complete, access.availableSections, access.capabilities]);
+  return [access.complete, access.availableSections, access.capabilities].join("|");
 }
 
 function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
@@ -787,15 +787,14 @@ function Workspace() {
         checking = false;
       }
     };
-    const onResume = () => { void revalidate(); };
     const interval = window.setInterval(() => { void revalidate(); }, 30_000);
-    window.addEventListener("focus", onResume);
-    document.addEventListener("visibilitychange", onResume);
+    window.addEventListener("focus", revalidate);
+    document.addEventListener("visibilitychange", revalidate);
     return () => {
       active = false;
       window.clearInterval(interval);
-      window.removeEventListener("focus", onResume);
-      document.removeEventListener("visibilitychange", onResume);
+      window.removeEventListener("focus", revalidate);
+      document.removeEventListener("visibilitychange", revalidate);
     };
   }, [ready, accessChecked, account?.id, activeOrganizationId, cloudReady]);
 
