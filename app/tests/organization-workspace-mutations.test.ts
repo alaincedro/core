@@ -93,3 +93,9 @@ test("workspace autosave diff includes only changed canonical keys", () => {
     currency: "RWF",
   });
 });
+
+test("order-to-client workspace mutation is role-bound and returns the advanced workspace version", () => {
+  const route = readFileSync(new URL("../src/routes/api/storefront.orders.ts", import.meta.url), "utf8");
+  assert.match(route, /AND EXISTS \(SELECT 1 FROM organization_memberships WHERE organization_id=\? AND user_id=\? AND role=\?\)/);
+  assert.match(route, /workspaceVersion: workspace\.version \+ 1/);
+});
