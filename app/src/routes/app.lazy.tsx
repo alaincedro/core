@@ -765,7 +765,7 @@ function Workspace() {
         if (response.status === 401 || response.status === 403) {
           clearWorkspaceView();
           setCloudReady(false);
-          setCloudStatus("Organization access changed. Previously loaded workspace data has been hidden.");
+          setCloudStatus("Organization access changed. Workspace data hidden.");
           return;
         }
         if (!response.ok) return;
@@ -777,7 +777,7 @@ function Workspace() {
         if (currentSignature !== null && nextSignature !== currentSignature) {
           clearWorkspaceView();
           setCloudReady(false);
-          setCloudStatus("Your organization access changed. Refreshing the workspace with your current permissions…");
+          setCloudStatus("Access changed. Refreshing workspace permissions…");
           setConnectionRetryNonce((value) => value + 1);
         }
       } catch {
@@ -787,7 +787,7 @@ function Workspace() {
         checking = false;
       }
     };
-    const interval = window.setInterval(() => { void revalidate(); }, 30_000);
+    const interval = window.setInterval(revalidate, 30_000);
     window.addEventListener("focus", revalidate);
     document.addEventListener("visibilitychange", revalidate);
     return () => {
