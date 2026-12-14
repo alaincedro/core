@@ -127,6 +127,7 @@ test("organization member, invitation, Pages and website credential routes use c
   const history = read("../src/routes/api/pages.history.ts");
   const publication = read("../src/routes/api/pages.publish.ts");
   const credentials = read("../src/routes/api/website.credentials.ts");
+  const orders = read("../src/routes/api/storefront.orders.ts");
 
   assert.ok(invitations.includes('"invitations.manage"'));
   assert.ok(invitations.includes('"invitations.invite_admin"'));
@@ -136,4 +137,6 @@ test("organization member, invitation, Pages and website credential routes use c
   assert.ok(history.includes('"pages.manage"'));
   assert.ok(publication.includes('"pages.publish"'));
   assert.ok(credentials.includes('"website.credentials.manage"'));
+  assert.ok(orders.includes('"orders.read"'));
+  assert.ok(orders.includes('"orders.manage"'));
 });
