@@ -1,0 +1,128 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  projectOrganizationWorkspace,
+  type WorkspaceReadCapability,
+} from "../src/lib/organization-workspace-projection.ts";
+
+const canonical = () => ({
+  clients: [{ id: 1, name: "Confidential Client", email: "private@example.test", company: "Private Co", notes: "private notes" }],
+  leads: [{ id: 9, name: "Confidential Lead", email: "lead@example.test", company: "Private Co", source: "Referral", value: 5000, nextFollowUp: "", status: "New", clientId: 1 }],
+  savedProposals: [{ id: 10, client: "Confidential Client", clientEmail: "private@example.test", clientCompany: "Private Co", contactName: "Private Contact", project: "Launch", deliverables: "Work", timeline: "4 weeks", amount: 5000, terms: "", currency: "USD", status: "Draft", createdAt: "2026-12-01T00:00:00.000Z", leadId: 9, clientId: 1 }],
+  projects: [{ id: 2, name: "Launch", client: "Confidential Client", clientId: 1, status: "In progress", value: 5000, paid: 1000, due: "2026-12-30" }],
+  expenses: [{ id: 3, label: "Confidential expense", amount: 250, projectId: 2 }],
+  tasks: [{ id: 4, title: "Private delivery task", done: false, due: "", projectId: 2 }],
+  timeEntries: [{ id: 5, projectId: 2, description: "Private time note", startedAt: "2026-12-01T10:00:00.000Z", endedAt: null }],
+  scopeChanges: [{ id: 6, projectId: 2, title: "Private scope change", description: "Private detail", fee: 100, hours: 2, status: "Proposed", clientApprovalReference: "", createdAt: "2026-12-01T00:00:00.000Z" }],
+  paymentRecords: [{ id: 7, projectId: 2, amount: 500, date: "2026-12-01", method: "Bank", note: "Private payment" }],
+  digitalProducts: [{ id: 8, name: "Private product", description: "Secret catalogue item" }],
+  notificationReadIds: ["private-notification-id"],
+  mutedNotificationCategories: ["Finance"],
+  currency: "USD",
+  rateInputs: { monthlyPay: 1000, expenses: 200, hours: 160, projectHours: 20, contingency: 10 },
+  proposal: { client: "Confidential Client", project: "Launch", deliverables: "Work", timeline: "4 weeks", amount: "5000", terms: "", leadId: "9" },
+  futureUnclassifiedSecret: "must never leave the canonical snapshot",
+});
+
+const allCapabilities = new Set<WorkspaceReadCapability>([
+  "crm.read", "proposals.read", "delivery.read", "finance.read",
+  "commerce.catalog.read", "workspace.preferences.read",
+]);
+const decide = (capabilities: Set<WorkspaceReadCapability>) =>
+  (capability: WorkspaceReadCapability) => capabilities.has(capability);
+
+test("full compatibility read policy preserves all classified workspace collections", () => {
+  const source = canonical();
+  const result = projectOrganizationWorkspace(source, decide(allCapabilities));
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.data.clients && (result.data.clients as unknown[]).length, 1);
+  assert.equal(result.data.projects && (result.data.projects as unknown[]).length, 1);
+  assert.equal(result.data.paymentRecords && (result.data.paymentRecords as unknown[]).length, 1);
+  assert.equal(result.data.digitalProducts && (result.data.digitalProducts as unknown[]).length, 1);
+  assert.equal("futureUnclassifiedSecret" in result.data, false);
+  assert.notEqual(result.data.projects, source.projects);
+});
+
+test("CRM denial removes CRM collections and redacts denormalized project client details", () => {
+  const capabilities = new Set(allCapabilities);
+  capabilities.delete("crm.read");
+  capabilities.delete("proposals.read");
+  const result = projectOrganizationWorkspace(canonical(), decide(capabilities));
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.deepEqual(result.data.clients, []);
+  assert.deepEqual(result.data.leads, []);
+  assert.deepEqual(result.data.savedProposals, []);
+  const project = (result.data.projects as Record<string, unknown>[])[0];
+  assert.equal(project.client, "Restricted client");
+  assert.equal("clientId" in project, false);
+  const serialized = JSON.stringify(result.data);
+  assert.equal(serialized.includes("private@example.test"), false);
+  assert.equal(serialized.includes("Confidential Client"), false);
+  assert.equal(serialized.includes("Confidential Lead"), false);
+});
+
+test("proposal access does not expose CRM record identifiers when CRM is hidden", () => {
+  const capabilities = new Set(allCapabilities);
+  capabilities.delete("crm.read");
+  const result = projectOrganizationWorkspace(canonical(), decide(capabilities));
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  const proposal = (result.data.savedProposals as Record<string, unknown>[])[0];
+  assert.equal("clientId" in proposal, false);
+  assert.equal(proposal.leadId, null);
+  assert.equal((result.data.proposal as Record<string, unknown>).leadId, "");
+});
+
+test("Delivery and Finance cannot be independently exposed while canonical project data overlaps", () => {
+  const deliveryOnly = new Set(allCapabilities);
+  deliveryOnly.delete("finance.read");
+  const financeOnly = new Set(allCapabilities);
+  financeOnly.delete("delivery.read");
+  for (const capabilities of [deliveryOnly, financeOnly]) {
+    const result = projectOrganizationWorkspace(canonical(), decide(capabilities));
+    assert.deepEqual(result, {
+      ok: false,
+      code: "WORKSPACE_READ_DEPENDENCY",
+      requiredCapabilities: ["delivery.read", "finance.read"],
+    });
+  }
+});
+
+test("when both Delivery and Finance are denied, their records and references are omitted", () => {
+  const capabilities = new Set(allCapabilities);
+  capabilities.delete("delivery.read");
+  capabilities.delete("finance.read");
+  const result = projectOrganizationWorkspace(canonical(), decide(capabilities));
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  for (const key of ["projects", "tasks", "scopeChanges", "expenses", "timeEntries", "paymentRecords"]) {
+    assert.deepEqual(result.data[key], [], key);
+  }
+  assert.equal("rateInputs" in result.data, false);
+  const proposal = (result.data.savedProposals as Record<string, unknown>[])[0];
+  assert.equal("projectId" in proposal, false);
+});
+
+test("Commerce and workspace preferences are independently projected", () => {
+  const capabilities = new Set(allCapabilities);
+  capabilities.delete("commerce.catalog.read");
+  capabilities.delete("workspace.preferences.read");
+  const result = projectOrganizationWorkspace(canonical(), decide(capabilities));
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.deepEqual(result.data.digitalProducts, []);
+  assert.deepEqual(result.data.notificationReadIds, []);
+  assert.deepEqual(result.data.mutedNotificationCategories, []);
+  assert.equal("currency" in result.data, false);
+});
+
+test("projection never mutates the canonical snapshot", () => {
+  const source = canonical();
+  const before = JSON.stringify(source);
+  const capabilities = new Set(allCapabilities);
+  capabilities.delete("crm.read");
+  projectOrganizationWorkspace(source, decide(capabilities));
+  assert.equal(JSON.stringify(source), before);
+});
