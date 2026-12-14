@@ -40,7 +40,7 @@ test("bulk website management requires workspace admin authority and removes onl
   assert.match(route, /action === "update"/);
   assert.match(route, /website_domain=\?/);
   assert.match(route, /formIds/);
-  assert.match(route, /hasOrganizationCapability\(role\?\.role, "website\.connections\.manage"\)/);
+  assert.ok(route.includes('!role || !hasOrganizationCapability(role.role, "website.connections.manage")'));
   assert.match(route, /DELETE FROM website_api_keys/);
   assert.match(route, /DELETE FROM website_submissions/);
   assert.match(route, /DELETE FROM website_forms/);
