@@ -17,7 +17,6 @@ export type ScopeChangeApprovalState = {
 };
 
 export type TimeEntryCostSummary = {
-  id: number;
   projectId: number;
   costAmount: number;
 };
