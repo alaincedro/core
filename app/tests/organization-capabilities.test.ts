@@ -23,6 +23,11 @@ test("member compatibility preserves existing shared workspace and ordinary coll
     "organization.read",
     "members.read",
     "workspace.read",
+    "crm.read",
+    "delivery.read",
+    "finance.read",
+    "commerce.catalog.read",
+    "workspace.preferences.read",
     "workspace.write",
     "proposals.read",
     "proposals.write",
@@ -184,4 +189,27 @@ test("organization read endpoints enforce their canonical domain capabilities", 
   assert.ok(website.includes('hasOrganizationCapability(role.role, "website.connections.read")'));
   assert.ok(shares.includes('hasOrganizationCapability(membership.role, "proposals.read")'));
   assert.ok(shares.includes("const { organizationId, membership } = access;"));
+});
+
+
+test("organization workspace GET applies the server-owned projection only to organization reads", () => {
+  const workspace = readFileSync(new URL("../src/routes/api/workspace.ts", import.meta.url), "utf8");
+  assert.ok(workspace.includes('import { projectOrganizationWorkspace } from "@/lib/organization-workspace-projection"'));
+  assert.ok(workspace.includes("projectOrganizationWorkspace("));
+  assert.ok(workspace.includes('(capability) => hasOrganizationCapability(role, capability)'));
+  assert.ok(workspace.includes('if (organizationId) {'));
+  assert.ok(workspace.includes('code: projection.code'));
+  assert.ok(workspace.includes('data = projection.data'));
+});
+
+test("current owner, admin and member compatibility grants include all first-slice read capabilities", () => {
+  const readCapabilities = [
+    "crm.read", "proposals.read", "delivery.read", "finance.read",
+    "commerce.catalog.read", "workspace.preferences.read",
+  ] as const;
+  for (const role of ["owner", "admin", "member"] as const) {
+    for (const capability of readCapabilities) {
+      assert.equal(hasOrganizationCapability(role, capability), true, `${role}:${capability}`);
+    }
+  }
 });
