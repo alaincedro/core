@@ -302,3 +302,14 @@ The full field map and acceptance tests are in `docs/product/ORGANIZATION_ACCESS
 - Custom access profiles remain disabled. Existing owner/admin/member compatibility is preserved; do not infer granular employee privacy from navigation alone.
 - The merge-triggered production workflow stopped at the required `RESEND_API_KEY` preflight. D1 restore, migrations, Worker deployment and production verification were skipped. Production is not verified for PR #267. The authorized repository owner must configure the existing secret before rerunning the protected release workflow.
 - Next: audit organization-scoped read and mutation endpoints against the typed capability catalog, add allow/deny tests, and keep public/customer/service/Black principal boundaries distinct.
+
+
+## Organization Map Phase 2 — Guided Setup access awareness (14 December 2026)
+
+- PR #269 merged the access-aware Personal Onboarding increment. Guided Setup receives the server-authorized available workspace sections from the authenticated membership role.
+- Recommendations for modules outside the viewer's current access are marked as restricted and link to Organization Map for access review rather than directing the user into an unavailable module.
+- Finance/project-economics recommendations route to Expenses, which supports the Finance-only ledger.
+- Core CI and public website validation passed. This is guidance and navigation only; API authorization remains authoritative.
+- Next: complete organization-scoped direct read-route and write-control parity. Keep custom profiles disabled until offline-cache policy, restore/import safeguards and two-account acceptance are complete.
+- Production release remains blocked by the required GitHub Actions secret `RESEND_API_KEY`; no production deployment is verified for the Finance-only release.
+

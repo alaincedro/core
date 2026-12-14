@@ -1,3 +1,12 @@
+## Verified continuation update — 14 December 2026, 21:58 UTC
+
+- **PR #269** merged at `b44dd90efa068962c7e3468287eb235459bc3a43`: Personal Onboarding now receives server-authorized workspace sections and marks recommendations for inaccessible modules as restricted, directing users to Organization Map.
+- The Finance/project-economics recommendation now opens Expenses, where Finance-only project summaries are available.
+- Core CI passed, including domain tests, workspace tests, production build and performance budgets. Public website validation passed.
+- The change does not grant permissions or bypass destination endpoint authorization.
+- Production deployment remains blocked at the required `RESEND_API_KEY` preflight. No D1 restore, migration, Worker deployment or production endpoint verification occurred for PR #267. The authorized repository owner must configure the existing repository secret; never share it in chat or source control.
+- **Next action:** complete the direct organization read-route and write-control parity audit, adding allow/deny tests where gaps exist. Preserve current owner/admin/member behavior and keep public/customer/service/Black principals separate. Custom access profiles remain disabled.
+
 ## Verified continuation update — 14 December 2026, 21:48 UTC
 
 - **PR #267** merged at `8e723a66ea0a56bcbd637658551d4d840421330d`: Finance-only workspace experience, independent Delivery/Finance read views, Finance-only project ledger, financial field gating, CRM/History/Proposal section gating and normalized Finance accessible-view export.

@@ -1,11 +1,11 @@
 # Guided Setup — Product and Engineering Specification
 
-**Status:** Founder-approved specification; first implementation increment in PR #116, not released  
+**Status:** First implementation released; access-aware Personal Onboarding recommendations merged in PR #269. Full browser/accessibility acceptance remains deferred.  
 **Priority:** P0  
 **Audience:** Black Admin and all authorised CORE users  
 **Purpose:** Understand needs and recommend the most appropriate CORE features and settings.
 
-## Implementation checkpoint — 12 December 2026
+## Historical implementation checkpoint — 12 December 2026
 
 The first implementation increment is open in [PR #116](https://github.com/alaincedro/core/pull/116), branch `feat/guided-setup-persistence`, head `ac9a75cde1befd1cdd4302bd582f7a338ccded8a`. Full CI passed in run [#49028886962](https://github.com/alaincedro/core/actions/runs/49028886962).
 
@@ -135,3 +135,16 @@ Code changes must pass repository CI and review. Database changes, security-sens
 - Replacing existing access-control or account-management systems.
 - Forcing every user through a universal fixed questionnaire.
 - Treating setup completion as proof of customer value or product-market fit.
+
+
+## Latest access-awareness checkpoint — 14 December 2026
+
+PR #269 is merged at `b44dd90efa068962c7e3468287eb235459bc3a43`.
+
+- Personal Onboarding's organization assessment response now includes the server-authorized available workspace sections.
+- Recommendations for CRM, Delivery, Finance, Commerce and full-workspace migration are marked as access-restricted when the viewer cannot open the corresponding section.
+- Restricted recommendations direct the user to Organization Map for access review. They do not create a permission request or change access automatically.
+- Finance/project-economics recommendations open Expenses, including for Finance-only users.
+- Core CI and public website validation passed. The destination APIs remain the authority for reads and writes.
+- Custom access profiles remain disabled. Full browser, screen-reader and two-account acceptance remains deferred until the platform build is complete.
+
