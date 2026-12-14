@@ -24,44 +24,51 @@ const safeUrl = (value:unknown):string => {
 };
 const validId = (value:unknown):value is string =>
   typeof value==="string" && /^[a-zA-Z0-9_-]{1,80}$/.test(value);
+const isRecord = (value:unknown):value is Record<string,unknown> =>
+  Boolean(value) && typeof value==="object" && !Array.isArray(value);
+const hasOnlyKeys = (value:Record<string,unknown>,allowed:readonly string[]) =>
+  Object.keys(value).every(key=>allowed.includes(key));
 
 export function parsePageContent(input:unknown):PageContent|null {
   let source=input;
   if(typeof source==="string") {
     try { source=JSON.parse(source); } catch { return null; }
   }
-  if(!source||typeof source!=="object"||Array.isArray(source))return null;
-  const record=source as Record<string,unknown>;
-  if(record.schemaVersion!==1||!Array.isArray(record.sections)||record.sections.length>20)return null;
+  if(!isRecord(source)||!hasOnlyKeys(source,["schemaVersion","sections"])||
+    source.schemaVersion!==1||!Array.isArray(source.sections)||source.sections.length>20)return null;
   const sections:PageSection[]=[];
   const ids=new Set<string>();
-  for(const raw of record.sections) {
-    if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
-    const item=raw as Record<string,unknown>;
-    if(!validId(item.id)||ids.has(item.id)||typeof item.type!=="string")return null;
-    ids.add(item.id);
-    if(item.type==="hero") {
-      sections.push({id:item.id,type:"hero",title:text(item.title,120),subtitle:text(item.subtitle,600),buttonLabel:text(item.buttonLabel,60),buttonUrl:safeUrl(item.buttonUrl)});
-    } else if(item.type==="text") {
-      sections.push({id:item.id,type:"text",heading:text(item.heading,120),body:text(item.body,4000)});
-    } else if(item.type==="services") {
-      if(!Array.isArray(item.items)||item.items.length>12)return null;
-      const entries=item.items.map(value=>{
-        const entry=value&&typeof value==="object"&&!Array.isArray(value)?value as Record<string,unknown>:{};
-        return {title:text(entry.title,120),description:text(entry.description,600)};
-      });
-      sections.push({id:item.id,type:"services",heading:text(item.heading,120),items:entries});
-    } else if(item.type==="contact") {
-      sections.push({id:item.id,type:"contact",heading:text(item.heading,120),email:text(item.email,254),phone:text(item.phone,40),location:text(item.location,200)});
-    } else if(item.type==="faq") {
-      if(!Array.isArray(item.items)||item.items.length>12)return null;
-      const entries=item.items.map(value=>{
-        const entry=value&&typeof value==="object"&&!Array.isArray(value)?value as Record<string,unknown>:{};
-        return {question:text(entry.question,240),answer:text(entry.answer,1200)};
-      });
-      sections.push({id:item.id,type:"faq",heading:text(item.heading,120),items:entries});
-    } else if(item.type==="cta") {
-      sections.push({id:item.id,type:"cta",heading:text(item.heading,120),body:text(item.body,600),buttonLabel:text(item.buttonLabel,60),buttonUrl:safeUrl(item.buttonUrl)});
+  for(const raw of source.sections) {
+    if(!isRecord(raw)||!validId(raw.id)||ids.has(raw.id)||typeof raw.type!=="string")return null;
+    ids.add(raw.id);
+    if(raw.type==="hero") {
+      if(!hasOnlyKeys(raw,["id","type","title","subtitle","buttonLabel","buttonUrl"]))return null;
+      sections.push({id:raw.id,type:"hero",title:text(raw.title,120),subtitle:text(raw.subtitle,600),buttonLabel:text(raw.buttonLabel,60),buttonUrl:safeUrl(raw.buttonUrl)});
+    } else if(raw.type==="text") {
+      if(!hasOnlyKeys(raw,["id","type","heading","body"]))return null;
+      sections.push({id:raw.id,type:"text",heading:text(raw.heading,120),body:text(raw.body,4000)});
+    } else if(raw.type==="services") {
+      if(!hasOnlyKeys(raw,["id","type","heading","items"])||!Array.isArray(raw.items)||raw.items.length>12)return null;
+      const entries:{title:string;description:string}[]=[];
+      for(const value of raw.items) {
+        if(!isRecord(value)||!hasOnlyKeys(value,["title","description"]))return null;
+        entries.push({title:text(value.title,120),description:text(value.description,600)});
+      }
+      sections.push({id:raw.id,type:"services",heading:text(raw.heading,120),items:entries});
+    } else if(raw.type==="contact") {
+      if(!hasOnlyKeys(raw,["id","type","heading","email","phone","location"]))return null;
+      sections.push({id:raw.id,type:"contact",heading:text(raw.heading,120),email:text(raw.email,254),phone:text(raw.phone,40),location:text(raw.location,200)});
+    } else if(raw.type==="faq") {
+      if(!hasOnlyKeys(raw,["id","type","heading","items"])||!Array.isArray(raw.items)||raw.items.length>12)return null;
+      const entries:{question:string;answer:string}[]=[];
+      for(const value of raw.items) {
+        if(!isRecord(value)||!hasOnlyKeys(value,["question","answer"]))return null;
+        entries.push({question:text(value.question,240),answer:text(value.answer,1200)});
+      }
+      sections.push({id:raw.id,type:"faq",heading:text(raw.heading,120),items:entries});
+    } else if(raw.type==="cta") {
+      if(!hasOnlyKeys(raw,["id","type","heading","body","buttonLabel","buttonUrl"]))return null;
+      sections.push({id:raw.id,type:"cta",heading:text(raw.heading,120),body:text(raw.body,600),buttonLabel:text(raw.buttonLabel,60),buttonUrl:safeUrl(raw.buttonUrl)});
     } else return null;
   }
   return {schemaVersion:1,sections};
