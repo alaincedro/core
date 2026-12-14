@@ -1244,6 +1244,15 @@ function Workspace() {
       date: project.paymentDue || "",
       priority: 0,
     })),
+    ...(!canReadDelivery ? financeOnlyProjectSummaries.filter((project) => project.paymentDue && project.paymentDue < notificationToday && project.outstanding > 0).map((project) => ({
+      id: "payment-overdue-restricted-" + project.id + "-" + project.paymentDue,
+      category: "Finance",
+      title: "Payment follow-up overdue",
+      detail: "Restricted project #" + project.id + " · " + money(project.outstanding, currency) + " outstanding",
+      target: "Expenses",
+      date: project.paymentDue,
+      priority: 0,
+    })) : []),
     ...savedProposals.filter((proposal) => proposal.status === "Accepted" && proposal.acceptedAt).map((proposal) => ({
       id: "proposal-accepted-" + proposal.id + "-" + proposal.acceptedAt,
       category: "Proposals",
@@ -1272,8 +1281,8 @@ function Workspace() {
     ...projects.map((item) => ({ id: "project-" + item.id, title: item.name, detail: [item.client, item.status, item.due ? "Due " + item.due : ""].filter(Boolean).join(" · "), target: "Projects" as const })),
     ...savedProposals.map((item) => ({ id: "proposal-" + item.id, title: item.project, detail: [item.client, item.clientEmail, item.status].filter(Boolean).join(" · "), target: "Proposals" as const })),
     ...tasks.map((item) => ({ id: "task-" + item.id, title: item.title, detail: [projects.find((project) => project.id === item.projectId)?.name, item.done ? "Completed" : "Open", item.due ? "Due " + item.due : ""].filter(Boolean).join(" · "), target: "Tasks" as const })),
-    ...paymentRecords.map((item) => ({ id: "payment-" + item.id, title: "Payment · " + (projects.find((project) => project.id === item.projectId)?.name || "Project"), detail: [money(item.amount, currency), item.date, item.method, item.note].filter(Boolean).join(" · "), target: "Projects" as const })),
-    ...expenses.map((item) => ({ id: "expense-" + item.id, title: item.label, detail: [projects.find((project) => project.id === item.projectId)?.name || "Business overhead", money(item.amount, currency)].join(" · "), target: "Expenses" as const })),
+    ...paymentRecords.map((item) => ({ id: "payment-" + item.id, title: "Payment · " + (projects.find((project) => project.id === item.projectId)?.name || (canReadDelivery ? "Project" : "Restricted project #" + item.projectId)), detail: [money(item.amount, currency), item.date, item.method, item.note].filter(Boolean).join(" · "), target: canReadDelivery ? "Projects" as const : "Expenses" as const })),
+    ...expenses.map((item) => ({ id: "expense-" + item.id, title: item.label, detail: [projects.find((project) => project.id === item.projectId)?.name || (item.projectId ? "Restricted project #" + item.projectId : "Business overhead"), money(item.amount, currency)].join(" · "), target: "Expenses" as const })),
     ...scopeChanges.map((item) => ({ id: "scope-" + item.id, title: item.title, detail: [projects.find((project) => project.id === item.projectId)?.name, item.status, money(item.fee, currency)].filter(Boolean).join(" · "), target: "Scope Control" as const })),
   ].filter((item) => (item.title + " " + item.detail).toLowerCase().includes(searchTerm)).slice(0, 20) : [];
 
@@ -1635,6 +1644,9 @@ function Workspace() {
         timeEntries,
         scopeChanges,
         paymentRecords,
+        projectFinancials: Array.isArray(workspaceBaselineRef.current?.projectFinancials) ? workspaceBaselineRef.current.projectFinancials : [],
+        scopeChangeFinancials: Array.isArray(workspaceBaselineRef.current?.scopeChangeFinancials) ? workspaceBaselineRef.current.scopeChangeFinancials : [],
+        timeEntryCosts: Array.isArray(workspaceBaselineRef.current?.timeEntryCosts) ? workspaceBaselineRef.current.timeEntryCosts : [],
         digitalProducts,
         notificationReadIds,
         mutedNotificationCategories,
@@ -2573,8 +2585,8 @@ function Workspace() {
                       <button type="button" onClick={() => downloadCsv("core-projects.csv", ["ID", "Project", "Client", "Status", "Value", "Currency", "Paid", "Outstanding", "Delivery date", "Payment due", "Estimated hours"], projects.map((item) => [item.id, item.name, item.client, item.status, getProjectValue(item), currency, item.paid, Math.max(0, getProjectValue(item) - item.paid), item.due, item.paymentDue || "", item.estimatedHours ?? ""]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Projects · {projects.length}</button>
                       <button type="button" onClick={() => downloadCsv("core-tasks.csv", ["ID", "Task", "Project", "Status", "Due date", "Assignee", "Priority", "Blocked by", "Recurrence"], tasks.map((item) => [item.id, item.title, projects.find((project) => project.id === item.projectId)?.name || "", item.done ? "Completed" : "Open", item.due, item.assigneeEmail || "", item.priority || "Normal", tasks.find((task) => task.id === item.dependsOnTaskId)?.title || "", item.recurrence || ""]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Tasks · {tasks.length}</button>
                       <button type="button" onClick={() => downloadCsv("core-proposals.csv", ["ID", "Project", "Client", "Contact email", "Amount", "Currency", "Status", "Created", "Sent", "Accepted"], savedProposals.map((item) => [item.id, item.project, item.client, item.clientEmail, item.amount, item.currency, item.status, item.createdAt, item.sentAt || "", item.acceptedAt || ""]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Proposals · {savedProposals.length}</button>
-                      <button type="button" onClick={() => downloadCsv("core-payments.csv", ["ID", "Project", "Amount", "Currency", "Date", "Method", "Reference"], paymentRecords.map((item) => [item.id, projects.find((project) => project.id === item.projectId)?.name || "", item.amount, currency, item.date, item.method, item.note]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Payments · {paymentRecords.length}</button>
-                      <button type="button" onClick={() => downloadCsv("core-expenses.csv", ["ID", "Expense", "Project", "Amount", "Currency"], expenses.map((item) => [item.id, item.label, projects.find((project) => project.id === item.projectId)?.name || "Business overhead", item.amount, currency]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Expenses · {expenses.length}</button>
+                      <button type="button" onClick={() => downloadCsv("core-payments.csv", ["ID", "Project", "Amount", "Currency", "Date", "Method", "Reference"], paymentRecords.map((item) => [item.id, projects.find((project) => project.id === item.projectId)?.name || (canReadDelivery ? "" : "Restricted project #" + item.projectId), item.amount, currency, item.date, item.method, item.note]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Payments · {paymentRecords.length}</button>
+                      <button type="button" onClick={() => downloadCsv("core-expenses.csv", ["ID", "Expense", "Project", "Amount", "Currency"], expenses.map((item) => [item.id, item.label, projects.find((project) => project.id === item.projectId)?.name || (item.projectId ? "Restricted project #" + item.projectId : "Business overhead"), item.amount, currency]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Expenses · {expenses.length}</button>
                     </div>
                   </details>
                   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
