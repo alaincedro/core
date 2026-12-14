@@ -9,20 +9,16 @@ import {
   withSignedInUser,
 } from "@/lib/accounts.server";
 import { isValidPageSlug, normalizePageSlug, PAGE_TYPES, type PageType } from "@/lib/pages";
+import { parsePageContent } from "@/lib/pages-content";
 
 const validOrganizationId = (value: string) => /^org_[a-zA-Z0-9]{8,80}$/.test(value);
 const validPageId = (value: string) => /^page_[a-f0-9-]{32,36}$/i.test(value);
 
 type PageRow = {
-  id: string;
-  name: string;
-  slug: string;
-  page_type: PageType;
-  status: "draft" | "published" | "archived" | "suspended";
-  is_discoverable: number;
-  version: number;
-  created_at: string;
-  updated_at: string;
+  id:string; name:string; slug:string; page_type:PageType;
+  status:"draft"|"published"|"archived"|"suspended";
+  is_discoverable:number; version:number; created_at:string; updated_at:string;
+  content_json:string;
 };
 
 export const Route = createFileRoute("/api/pages")({
@@ -36,7 +32,7 @@ export const Route = createFileRoute("/api/pages")({
             const membership = await getOrganizationMembership(organizationId, user.id);
             if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
             const result = await db().prepare(
-              "SELECT id,name,slug,page_type,status,is_discoverable,version,created_at,updated_at FROM pages WHERE organization_id=? ORDER BY updated_at DESC",
+              "SELECT p.id,p.name,p.slug,p.page_type,p.status,p.is_discoverable,p.version,p.created_at,p.updated_at,COALESCE(r.content_json,'{}') AS content_json FROM pages p LEFT JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 WHERE p.organization_id=? ORDER BY p.updated_at DESC",
             ).bind(organizationId).all<PageRow>();
             return json({ pages: result.results || [], canManage: ["owner", "admin"].includes(membership.role) });
           });
@@ -57,32 +53,36 @@ export const Route = createFileRoute("/api/pages")({
             if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can create Pages." }, 403);
             const pageId = "page_" + crypto.randomUUID().replace(/-/g, "");
             const routeId = "proute_" + crypto.randomUUID().replace(/-/g, "");
+            const initialContent = JSON.stringify({schemaVersion:1,sections:[]});
             try {
               await db().batch([
                 db().prepare(
                   "INSERT INTO pages (id,organization_id,created_by,name,slug,page_type,status,is_discoverable,content_json,theme_json,settings_json,schema_version,version) VALUES (?,?,?,?,?,?,'draft',0,'{}','{}','{}',1,1)",
                 ).bind(pageId, organizationId, user.id, name, slug, pageType),
                 db().prepare(
-                  "INSERT INTO page_routes (id,page_id,path,title,content_json,is_home,is_published) VALUES (?,?,'/',?,'{}',1,0)",
-                ).bind(routeId, pageId, name),
+                  "INSERT INTO page_routes (id,page_id,path,title,content_json,is_home,is_published) VALUES (?,?,'/',?,?,1,0)",
+                ).bind(routeId, pageId, name, initialContent),
               ]);
             } catch {
               return json({ error: pageType === "store" ? "This workspace already has a Store Page or the username is taken." : "That username is already in use. Choose another." }, 409);
             }
-            return json({ page: { id: pageId, name, slug, page_type: pageType, status: "draft", is_discoverable: 0, version: 1 } }, 201);
+            return json({ page: { id: pageId, name, slug, page_type: pageType, status: "draft", is_discoverable: 0, version: 1, content_json: initialContent } }, 201);
           });
         } catch { return json({ error: "The Page could not be created." }, 503); }
       },
       PATCH: async ({ request }) => {
         try {
           return await withSameOriginUser(request, async (user) => {
-            const body = await readJson(request, 4_000);
+            const body = await readJson(request, 50_000);
             const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
             const pageId = typeof body?.pageId === "string" ? body.pageId : "";
             const name = typeof body?.name === "string" ? body.name.trim() : "";
             const requestedSlug = typeof body?.slug === "string" ? body.slug.trim() : "";
+            const hasContent = body?.content !== undefined;
+            const content = hasContent ? parsePageContent(body.content) : null;
             if (!validOrganizationId(organizationId) || !validPageId(pageId) ||
               (name && (name.length < 2 || name.length > 120))) return json({ error: "Choose a valid Page update." }, 400);
+            if (hasContent && !content) return json({ error: "Page content is invalid. Review the section fields and try again." }, 400);
             const membership = await getOrganizationMembership(organizationId, user.id);
             if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can edit Pages." }, 403);
             const page = await db().prepare(
@@ -93,6 +93,7 @@ export const Route = createFileRoute("/api/pages")({
             const nextSlug = requestedSlug ? normalizePageSlug(requestedSlug) : page.slug;
             if (!isValidPageSlug(nextSlug)) return json({ error: "Use 3–30 lowercase letters, numbers and single hyphens for the Page username." }, 400);
             if (nextSlug !== page.slug && page.status !== "draft") return json({ error: "Unpublish this Page before changing its username. Published URL redirects will be managed by Pages." }, 409);
+            if (hasContent && page.status !== "draft") return json({ error: "Unpublish this Page before editing its content. Published snapshots are being added in the next Pages stage." }, 409);
             try {
               const statements = [
                 db().prepare(
@@ -102,6 +103,9 @@ export const Route = createFileRoute("/api/pages")({
                   "UPDATE page_routes SET title=?,updated_at=datetime('now') WHERE page_id=? AND is_home=1",
                 ).bind(nextName, pageId),
               ];
+              if (content) statements.push(db().prepare(
+                "UPDATE page_routes SET content_json=?,updated_at=datetime('now') WHERE page_id=? AND is_home=1",
+              ).bind(JSON.stringify(content), pageId));
               if (page.page_type === "store" && nextSlug !== page.slug) {
                 statements.push(db().prepare(
                   "INSERT INTO commerce_storefronts (organization_id,slug) VALUES (?,?) ON CONFLICT(organization_id) DO UPDATE SET slug=excluded.slug,updated_at=datetime('now')",
@@ -109,7 +113,7 @@ export const Route = createFileRoute("/api/pages")({
               }
               await db().batch(statements);
             } catch { return json({ error: "That username is already in use. Choose another." }, 409); }
-            return json({ updated: true, page: { ...page, name: nextName, slug: nextSlug } });
+            return json({ updated: true, page: { ...page, name: nextName, slug: nextSlug, content_json: content ? JSON.stringify(content) : undefined } });
           });
         } catch { return json({ error: "The Page could not be updated." }, 503); }
       },
