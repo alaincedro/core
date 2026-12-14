@@ -303,3 +303,15 @@ These are engineering questions, not reasons to stop the work:
 - How to represent reporting lines without implying HR authority or exposing sensitive people data.
 
 The first release should choose the smallest safe model and preserve a migration path.
+
+
+## Phase 1 implementation checkpoint — 14 December 2026
+
+The first read-only Organization Map foundation is now being implemented on top of the existing organization and capability records:
+
+- A membership-scoped `GET /api/organization-map` projection returns the active organization, the viewer's current role/capabilities, visible member identities, other organizations the same user belongs to, permission-filtered tool access, and safe integration metadata.
+- The first UI contains four lenses: Structure, Work, Systems and My Access.
+- My Access describes the existing owner/admin/member compatibility policy. It is explicitly not a custom permission editor and does not claim per-team or per-record isolation.
+- Other organizations a person belongs to are shown as separate identities. Shared membership does not create an organization relationship or data grant.
+- Connection metadata is filtered by the viewer's current capabilities. API tokens, verification tokens, encrypted payment credentials and webhook secrets are never returned.
+- Work Paths, team structures, dual-consent organization relationships and scoped resource sharing remain later phases.
