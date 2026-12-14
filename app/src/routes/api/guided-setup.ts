@@ -235,7 +235,7 @@ export const Route = createFileRoute("/api/guided-setup")({
               error: "This combination of Delivery and Finance access cannot yet be provided safely.",
               code: projection.code,
               requiredCapabilities: projection.requiredCapabilities,
-            }, 403);
+            }, projection.code === "WORKSPACE_READ_DEPENDENCY" ? 403 : 500);
           }
           const visibleWorkspaceData = projection.data;
           const events = await database.prepare(
