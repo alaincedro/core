@@ -2717,6 +2717,7 @@ function Workspace() {
                 tasks,
                 leads,
                 projects,
+                financeOnlyProjects: canReadDelivery ? [] : projectFinancials,
                 scopeChanges,
                 getProjectValue,
                 formatMoney: (amount) => money(amount, currency),

@@ -204,3 +204,26 @@ test("My Day keeps the combined lead and task queue capped at eight priorities",
   assert.equal(actions.length, 8);
   assert.ok(actions.every((action) => action.target === "Leads"));
 });
+
+
+test("Finance-only My Day shows overdue and open balances without Delivery names", () => {
+  const actions = buildMyDayActions({
+    today: "2026-12-11",
+    weekEnd: "2026-12-18",
+    tasks: [],
+    projects: [],
+    financeOnlyProjects: [
+      { id: 7, value: 900, paid: 400, paymentDue: "2026-12-09" },
+      { id: 8, value: 500, paid: 200, paymentDue: "2026-12-15" },
+      { id: 9, value: 100, paid: 100, paymentDue: "2026-12-08" },
+    ],
+    scopeChanges: [],
+    getProjectValue,
+    formatMoney,
+  });
+  assert.deepEqual(actions.map((action) => action.key), ["finance-payment-7", "finance-balance-8"]);
+  assert.equal(actions[0]?.target, "Expenses");
+  assert.match(actions[0]?.detail || "", /Restricted project #7/);
+  assert.doesNotMatch(JSON.stringify(actions), /Confidential Client|Project name|Launch/);
+  assert.equal(actions[1]?.target, "Expenses");
+});
