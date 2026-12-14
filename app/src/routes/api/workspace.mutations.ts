@@ -38,20 +38,16 @@ export const Route = createFileRoute("/api/workspace/mutations")({
           }
 
           const changes = body.changes;
-          const requiredCapabilities = resolveWorkspaceMutationCapabilities(changes);
-          const requiredReadCapabilities = resolveWorkspaceMutationReadCapabilities(changes);
-          if (!requiredCapabilities || !requiredReadCapabilities || !changes || typeof changes !== "object" || Array.isArray(changes)) {
+          const initialCapabilities = resolveWorkspaceMutationCapabilities(changes);
+          const initialReadCapabilities = resolveWorkspaceMutationReadCapabilities(changes);
+          if (!initialCapabilities || !initialReadCapabilities || !changes || typeof changes !== "object" || Array.isArray(changes)) {
             return json({ error: "Choose one or more supported workspace changes." }, 400);
           }
 
           const membership = await getOrganizationMembership(organizationId, user.id);
           if (!membership) return json({ error: "You do not have access to this organization." }, 403);
-          if (
-            !hasOrganizationCapability(membership.role, "workspace.read") ||
-            !requiredCapabilities.every((capability) => hasOrganizationCapability(membership.role, capability)) ||
-            !requiredReadCapabilities.every((capability) => hasOrganizationCapability(membership.role, capability))
-          ) {
-            return json({ error: "You do not have permission to view and update one or more selected workspace areas." }, 403);
+          if (!hasOrganizationCapability(membership.role, "workspace.read")) {
+            return json({ error: "You do not have permission to read this workspace." }, 403);
           }
 
           const database = db();
@@ -75,6 +71,18 @@ export const Route = createFileRoute("/api/workspace/mutations")({
             currentData = parsed as Record<string, unknown>;
           } catch {
             return json({ error: "Existing workspace data could not be read. Contact support before saving." }, 500);
+          }
+
+          const requiredCapabilities = resolveWorkspaceMutationCapabilities(changes, currentData);
+          const requiredReadCapabilities = resolveWorkspaceMutationReadCapabilities(changes, currentData);
+          if (!requiredCapabilities || !requiredReadCapabilities) {
+            return json({ error: "Choose one or more supported workspace changes." }, 400);
+          }
+          if (
+            !requiredCapabilities.every((capability) => hasOrganizationCapability(membership.role, capability)) ||
+            !requiredReadCapabilities.every((capability) => hasOrganizationCapability(membership.role, capability))
+          ) {
+            return json({ error: "You do not have permission to view and update one or more selected workspace areas." }, 403);
           }
 
           const merged = mergeWorkspaceMutation(currentData, changes as WorkspaceMutationChanges, {
