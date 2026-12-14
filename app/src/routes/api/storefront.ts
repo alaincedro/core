@@ -19,7 +19,7 @@ export const Route = createFileRoute("/api/storefront")({
           if (!shop && !/^org_[a-zA-Z0-9]{8,80}$/.test(requestedOrganizationId)) return json({ error: "A valid shop address is required." }, 400);
           const row = shop
             ? await db().prepare("SELECT o.id,o.name,w.data_json,s.slug FROM commerce_storefronts s JOIN organizations o ON o.id=s.organization_id JOIN organization_workspaces w ON w.organization_id=o.id WHERE s.slug=? COLLATE NOCASE").bind(shop).first<OrganizationRow & {id:string;slug:string}>()
-            : await db().prepare("SELECT o.id,o.name,w.data_json,NULL AS slug FROM organizations o JOIN organization_workspaces w ON w.organization_id=o.id WHERE o.id=?").bind(requestedOrganizationId).first<OrganizationRow & {id:string;slug:string|null}>();
+            : await db().prepare("SELECT o.id,o.name,w.data_json,s.slug FROM organizations o JOIN organization_workspaces w ON w.organization_id=o.id LEFT JOIN commerce_storefronts s ON s.organization_id=o.id WHERE o.id=?").bind(requestedOrganizationId).first<OrganizationRow & {id:string;slug:string|null}>();
           const organizationId = row?.id || "";
           if (!row) return json({ error: "This storefront is not available." }, 404);
           const data = JSON.parse(row.data_json) as { digitalProducts?: unknown };
