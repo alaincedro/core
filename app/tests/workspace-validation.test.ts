@@ -83,6 +83,19 @@ test("accepts a valid lead pipeline alongside existing workspace records", () =>
   assert.equal(validWorkspaceData(data), true);
 });
 
+test("accepts optional lead next-action and contact-history metadata", () => {
+  const data = {
+    ...validWorkspace(),
+    leads: [{ id: 12, name: "Tracked prospect", email: "", company: "", source: "Event", value: 500, nextFollowUp: "2026-12-18", nextAction: "Arrange a discovery call", createdAt: "2026-12-10T08:00:00.000Z", lastContactedAt: "2026-12-12T09:00:00.000Z", status: "Qualified" }],
+  };
+  assert.equal(validWorkspaceData(data), true);
+  data.leads[0].nextAction = "x".repeat(501);
+  assert.equal(validWorkspaceData(data), false);
+  data.leads[0].nextAction = "Valid action";
+  data.leads[0].lastContactedAt = "not-a-date";
+  assert.equal(validWorkspaceData(data), false);
+});
+
 test("accepts legacy workspaces without a lead collection", () => {
   assert.equal(validWorkspaceData(validWorkspace()), true);
 });
