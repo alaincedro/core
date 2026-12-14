@@ -375,7 +375,7 @@ function Workspace() {
       if (response.status === 401 || response.status === 403) {
         if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
         clearWorkspaceView();
-        setCloudStatus("Your access to this organization workspace has changed. Cached workspace data is not displayed.");
+        setCloudStatus("Workspace access changed; cached data is hidden.");
         return;
       }
       if (!response.ok || !validWorkspaceReadProjection(latest.data)) throw new Error("The updated workspace could not be refreshed.");
@@ -777,7 +777,7 @@ function Workspace() {
           if (cloudResponse.status === 401 || cloudResponse.status === 403) {
             if (active) {
               clearWorkspaceView();
-              setCloudStatus("You do not currently have access to this organization's workspace. Cached data on this device is not displayed.");
+              setCloudStatus("No workspace access; cached data is hidden.");
             }
             return;
           }
@@ -823,7 +823,7 @@ function Workspace() {
         } else {
           if (cloud.access?.complete !== true) {
             clearWorkspaceView();
-            setCloudStatus("A full workspace restore requires access to every workspace area. Your device copy remains untouched.");
+            setCloudStatus("Full restore requires all workspace areas. Device copy preserved.");
             return;
           }
           let rawLocal = localStorage.getItem(workspaceStorageKey(activeOrganizationId))
@@ -1579,11 +1579,11 @@ function Workspace() {
   }
   function exportWorkspace() {
     if (!workspaceAccess.available) {
-      setNotice("You do not currently have access to this organization's workspace. No data was exported.");
+      setNotice("Workspace access unavailable; export cancelled.");
       return;
     }
     if (!localDataValid && !workspaceAccess.complete) {
-      setNotice("Raw device recovery export is disabled for a restricted workspace. Ask an owner to restore full access first.");
+      setNotice("Raw recovery export requires full workspace access.");
       return;
     }
     if (!localDataValid && account) {
@@ -1635,13 +1635,13 @@ function Workspace() {
     setBackupExported(true);
     setNotice(workspaceAccess.complete
       ? "Complete workspace backup downloaded. Keep it somewhere private and secure."
-      : "Accessible-view export downloaded. Restricted modules are omitted; this file cannot replace or restore a complete workspace.");
+      : "Accessible-view export downloaded. Restricted data is omitted; this file cannot restore a workspace.");
   }
 
   async function keepDeviceWorkspace() {
     if (!cloudConflict || !backupExported || !localDataValid || !account) return;
     if (!workspaceAccess.complete) {
-      setCloudStatus("A partial accessible view cannot replace a complete organization workspace.");
+      setCloudStatus("A partial view cannot replace a full workspace.");
       return;
     }
     if (!confirm("Replace the cloud workspace with the copy saved on this device? Other device changes may be overwritten. Download a backup first.")) return;
@@ -1684,14 +1684,14 @@ function Workspace() {
     if (!file) return;
     try {
       if (!workspaceAccess.available || !workspaceAccess.complete) {
-        throw new Error("Importing a full workspace backup requires current access to every organization workspace area.");
+        throw new Error("Full backup import requires access to every workspace area.");
       }
       if (file.size > 5 * 1024 * 1024) {
         throw new Error("Backup files must be 5 MB or smaller.");
       }
       const parsed = JSON.parse(await file.text());
       if (parsed?.complete === false || parsed?.scope === "accessible-view") {
-        throw new Error("This is a partial accessible-view export. It cannot be imported as a complete workspace backup.");
+        throw new Error("Partial accessible-view exports cannot be imported as full backups.");
       }
       const data = parsed?.data ?? parsed;
       if (
