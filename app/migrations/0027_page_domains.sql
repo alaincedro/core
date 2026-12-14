@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS page_domains (
   status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','active','failed','removed')),
   cloudflare_status TEXT NOT NULL DEFAULT 'pending',
   ssl_status TEXT NOT NULL DEFAULT 'pending_validation',
+  dns_status TEXT NOT NULL DEFAULT 'pending' CHECK (dns_status IN ('pending','verified')),
   cname_target TEXT NOT NULL,
   ownership_txt_name TEXT,
   ownership_txt_value TEXT,
