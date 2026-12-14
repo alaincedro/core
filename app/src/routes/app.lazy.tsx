@@ -128,6 +128,7 @@ const localDateKey = (date = new Date()) => {
 function Workspace() {
   const [section, setSectionState] = useState("Today");
   const [allowedWorkspaceSections, setAllowedWorkspaceSections] = useState<string[] | null>(null);
+  const [allowedWorkspaceCapabilities, setAllowedWorkspaceCapabilities] = useState<string[] | null>(null);
 
   useEffect(() => {
     setSectionState(getWorkspaceSection(window.location.search));
@@ -349,6 +350,7 @@ function Workspace() {
     setProposal((current) => ({ ...current, client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", clientId: "", lineItems: [] }));
     workspaceAccessRef.current = null;
     setAllowedWorkspaceSections([]);
+    setAllowedWorkspaceCapabilities([]);
     setCloudConflict(false);
     workspaceBaselineRef.current = null;
     cloudVersionRef.current = null;
@@ -372,6 +374,7 @@ function Workspace() {
       if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
       workspaceAccessRef.current = latest.access?.complete === true;
       setAllowedWorkspaceSections(Array.isArray(latest.access?.availableSections) ? latest.access.availableSections : []);
+      setAllowedWorkspaceCapabilities(Array.isArray(latest.access?.capabilities) ? latest.access.capabilities : []);
       workspaceBaselineRef.current = latest.data as Record<string, unknown>;
       setProjectFinancials(Array.isArray(latest.data.projectFinancials) ? latest.data.projectFinancials as Array<{ id: number; value: number; paid: number; paymentDue?: string }> : []);
       cloudVersionRef.current = Number.isSafeInteger(latest.version) ? latest.version : cloudVersionRef.current;
@@ -597,6 +600,7 @@ function Workspace() {
     setCloudReady(false);
     setCloudResolved(false);
     setAllowedWorkspaceSections(null);
+    setAllowedWorkspaceCapabilities(null);
     setCloudConflict(false);
     setSyncFailed(false);
     setLocalRecoveryFailed(false);
@@ -614,6 +618,7 @@ function Workspace() {
       setLocalDataValid(true);
       workspaceAccessRef.current = null;
       setAllowedWorkspaceSections(null);
+      setAllowedWorkspaceCapabilities(null);
       setClients([]);
       setSelectedClientId(null);
       setLeads([]);
@@ -788,6 +793,7 @@ function Workspace() {
         if (active) {
           workspaceAccessRef.current = cloud.access?.complete === true;
           setAllowedWorkspaceSections(Array.isArray(cloud.access?.availableSections) ? cloud.access.availableSections : []);
+          setAllowedWorkspaceCapabilities(Array.isArray(cloud.access?.capabilities) ? cloud.access.capabilities : []);
         }
         if (cloud.updatedAt && cloud.data && typeof cloud.data === "object") {
           if (!validWorkspaceReadProjection(cloud.data)) {
@@ -1069,6 +1075,7 @@ function Workspace() {
   const canReadProposals = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Proposals");
   const canReadHistory = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("History");
   const canReadFinance = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Expenses");
+  const canWriteFinance = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("finance.write");
   const financeBaseline = workspaceBaselineRef.current || {};
   const financeProjectRecords = projectFinancials;
   const financeApprovedScopeFeeTotals = Array.isArray(financeBaseline.approvedScopeChangeFeeTotals)
@@ -4639,6 +4646,7 @@ function Workspace() {
                       paymentRecords={paymentRecords}
                       currency={currency}
                       showSummary
+                      canWriteFinance={canWriteFinance}
                       setProjectFinancials={setProjectFinancials}
                       setPaymentRecords={setPaymentRecords}
                       onNotice={setNotice}

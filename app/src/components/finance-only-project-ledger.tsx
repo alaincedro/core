@@ -20,6 +20,7 @@ type Props = {
   paymentRecords: readonly PaymentRecord[];
   currency: Currency;
   showSummary?: boolean;
+  canWriteFinance: boolean;
   onOpenExpenses?: () => void;
   setProjectFinancials: Dispatch<SetStateAction<Array<{ id: number; value: number; paid: number; paymentDue?: string }>>>;
   setPaymentRecords: Dispatch<SetStateAction<PaymentRecord[]>>;
@@ -48,6 +49,7 @@ export function FinanceOnlyProjectLedger({
   paymentRecords,
   currency,
   showSummary = false,
+  canWriteFinance,
   onOpenExpenses,
   setProjectFinancials,
   setPaymentRecords,
@@ -59,6 +61,7 @@ export function FinanceOnlyProjectLedger({
   const financePaymentLockRef = useRef(false);
   useEffect(() => { financePaymentLockRef.current = false; }, [projectFinancials, paymentRecords]);
   const updateFinanceProject = (projectId: number, finance: { baseValue: number; paymentDue: string }) => {
+    if (!canWriteFinance) return false;
     const project = projects.find((item) => item.id === projectId);
     if (!project) return false;
     const minimumBaseValue = Math.max(0, project.paid - project.approvedScopeChangeFees);
@@ -71,7 +74,7 @@ export function FinanceOnlyProjectLedger({
     return true;
   };
   const recordFinancePayment = (projectId: number, payment: { amount: number; date: string; method: string; note: string }) => {
-    if (financePaymentLockRef.current) return false;
+    if (!canWriteFinance || financePaymentLockRef.current) return false;
     const project = projects.find((item) => item.id === projectId);
     if (!project || !Number.isFinite(payment.amount) || payment.amount <= 0 || payment.amount > project.outstanding ||
       !payment.date || !Number.isFinite(Date.parse(payment.date)) || !payment.method.trim() || payment.note.length > 300) return false;
@@ -93,6 +96,7 @@ export function FinanceOnlyProjectLedger({
         <div><h2 className="text-lg font-semibold">{title}</h2><p className="mt-1 text-xs text-[#62635F]">{description}</p></div>
         <span className="text-xs text-[#62635F]">{projects.length} financial records</span>
       </div>
+      {!canWriteFinance && <p className="mt-3 rounded-lg bg-[#F8F8F6] p-3 text-xs text-[#62635F]">You have read-only Finance access. Ask an organization owner or admin to review your Finance editing permissions.</p>}
       {showSummary && <div className="mt-4 grid gap-3 sm:grid-cols-3">
         {[
           ["Project value", totalValue],
@@ -116,7 +120,7 @@ export function FinanceOnlyProjectLedger({
             <div><span className="text-[#62635F]">Labour cost</span><p className="mt-1 font-semibold">{formatMoney(project.labourCost, currency)}</p></div>
             <div><span className="text-[#62635F]">Outstanding</span><p className="mt-1 font-semibold">{formatMoney(project.outstanding, currency)}</p></div>
           </div>
-          {(() => {
+          {canWriteFinance && (() => {
             const draft = financeDrafts[project.id] ?? { baseValue: String(project.baseValue), paymentDue: project.paymentDue };
             return <form className="mt-4 grid gap-2 border-t border-[#E7E8E3] pt-4 sm:grid-cols-2" onSubmit={(event) => {
               event.preventDefault();
@@ -136,7 +140,7 @@ export function FinanceOnlyProjectLedger({
               <button type="submit" className="fos-primary-button rounded-lg px-3 py-2 text-xs font-semibold sm:col-span-2">Save financial details</button>
             </form>;
           })()}
-          {project.outstanding > 0 && (() => {
+          {canWriteFinance && project.outstanding > 0 && (() => {
             const draft = paymentDrafts[project.id] ?? { amount: "", date: localDateValue(), method: "Bank transfer", note: "" };
             return <form className="mt-4 grid gap-2 border-t border-[#E7E8E3] pt-4 sm:grid-cols-2" onSubmit={(event) => {
               event.preventDefault();
