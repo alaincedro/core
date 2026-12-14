@@ -18,7 +18,7 @@ type ToolDefinition = {
   label: string;
   description: string;
   route: string;
-  readCapability: OrganizationCapability;
+  readCapabilities: OrganizationCapability[];
   actions: ToolActionDefinition[];
 };
 
@@ -41,7 +41,7 @@ export const ORGANIZATION_MAP_TOOL_CATALOG: readonly ToolDefinition[] = [
     label: "CRM",
     description: "Leads, clients and customer relationships.",
     route: "Leads",
-    readCapability: "workspace.read",
+    readCapabilities: ["crm.read"],
     actions: [{ id: "crm.write", label: "Create and edit customer records", capability: "crm.write" }],
   },
   {
@@ -50,7 +50,7 @@ export const ORGANIZATION_MAP_TOOL_CATALOG: readonly ToolDefinition[] = [
     label: "Proposals & quotations",
     description: "Prepare documents and manage client decisions.",
     route: "Proposals",
-    readCapability: "proposals.read",
+    readCapabilities: ["proposals.read"],
     actions: [
       { id: "proposals.write", label: "Create and edit proposals", capability: "proposals.write" },
       { id: "proposals.share.create", label: "Create client sharing links", capability: "proposals.share.create" },
@@ -63,7 +63,7 @@ export const ORGANIZATION_MAP_TOOL_CATALOG: readonly ToolDefinition[] = [
     label: "Projects & delivery",
     description: "Projects, tasks, milestones and scope changes.",
     route: "Projects",
-    readCapability: "workspace.read",
+    readCapabilities: ["delivery.read"],
     actions: [{ id: "delivery.write", label: "Create and update delivery records", capability: "delivery.write" }],
   },
   {
@@ -72,7 +72,7 @@ export const ORGANIZATION_MAP_TOOL_CATALOG: readonly ToolDefinition[] = [
     label: "Finance",
     description: "Expenses, time, payments recorded and pricing assumptions.",
     route: "Time & Profit",
-    readCapability: "workspace.read",
+    readCapabilities: ["finance.read"],
     actions: [{ id: "finance.write", label: "Create and update finance records", capability: "finance.write" }],
   },
   {
@@ -81,7 +81,7 @@ export const ORGANIZATION_MAP_TOOL_CATALOG: readonly ToolDefinition[] = [
     label: "Commerce",
     description: "Products, private files, orders and storefront settings.",
     route: "Commerce",
-    readCapability: "workspace.read",
+    readCapabilities: ["commerce.catalog.read", "commerce.files.read", "orders.read", "shop.manage"],
     actions: [
       { id: "commerce.catalog.write", label: "Manage the product catalogue", capability: "commerce.catalog.write" },
       { id: "commerce.files.write", label: "Attach private product files", capability: "commerce.files.write" },
@@ -97,7 +97,7 @@ export const ORGANIZATION_MAP_TOOL_CATALOG: readonly ToolDefinition[] = [
     label: "Pages",
     description: "Public pages, publishing history and custom domains.",
     route: "Pages",
-    readCapability: "pages.read",
+    readCapabilities: ["pages.read"],
     actions: [
       { id: "pages.manage", label: "Create and edit pages", capability: "pages.manage" },
       { id: "pages.publish", label: "Publish and unpublish pages", capability: "pages.publish" },
@@ -110,7 +110,7 @@ export const ORGANIZATION_MAP_TOOL_CATALOG: readonly ToolDefinition[] = [
     label: "Website Connect",
     description: "Website enquiries, form connections and integration credentials.",
     route: "Website Connect",
-    readCapability: "website.connections.read",
+    readCapabilities: ["website.connections.read"],
     actions: [
       { id: "website.connections.manage", label: "Manage website connections", capability: "website.connections.manage" },
       { id: "website.credentials.manage", label: "Create and revoke API credentials", capability: "website.credentials.manage" },
@@ -122,7 +122,7 @@ export const ORGANIZATION_MAP_TOOL_CATALOG: readonly ToolDefinition[] = [
     label: "Payment settings",
     description: "View the payment provider connection and its current state.",
     route: "Commerce",
-    readCapability: "payments.connections.read",
+    readCapabilities: ["payments.connections.read"],
     actions: [
       { id: "payments.connections.manage", label: "Save or remove payment credentials", capability: "payments.connections.manage" },
       { id: "payments.activate", label: "Activate sandbox payments", capability: "payments.activate" },
@@ -134,7 +134,7 @@ export const ORGANIZATION_MAP_TOOL_CATALOG: readonly ToolDefinition[] = [
     label: "People & invitations",
     description: "See who belongs to this organization and manage invitations.",
     route: "More",
-    readCapability: "members.read",
+    readCapabilities: ["members.read"],
     actions: [
       { id: "members.manage", label: "Manage regular members", capability: "members.manage" },
       { id: "members.grant_admin", label: "Grant admin access", capability: "members.grant_admin" },
@@ -144,12 +144,20 @@ export const ORGANIZATION_MAP_TOOL_CATALOG: readonly ToolDefinition[] = [
   },
 ];
 
-export function buildOrganizationMapTools(role: OrganizationRole | string): OrganizationMapTool[] {
+export type OrganizationCapabilityDecision = (capability: OrganizationCapability) => boolean;
+
+const roleCapabilityDecision = (role: OrganizationRole | string): OrganizationCapabilityDecision =>
+  (capability) => hasOrganizationCapability(role, capability);
+
+export function buildOrganizationMapTools(
+  role: OrganizationRole | string,
+  can: OrganizationCapabilityDecision = roleCapabilityDecision(role),
+): OrganizationMapTool[] {
   return ORGANIZATION_MAP_TOOL_CATALOG.map((tool) => {
-    const canOpen = hasOrganizationCapability(role, tool.readCapability);
+    const canOpen = tool.readCapabilities.some(can);
     const actions = tool.actions.map((action) => ({
       ...action,
-      allowed: hasOrganizationCapability(role, action.capability),
+      allowed: can(action.capability),
     }));
     const allowedCount = actions.filter((action) => action.allowed).length;
     const access: OrganizationMapAccessState = !canOpen
@@ -262,11 +270,14 @@ export const ORGANIZATION_WORKFLOW_CATALOG: readonly WorkflowDefinition[] = [
   },
 ];
 
-export function buildOrganizationWorkflows(role: OrganizationRole | string): OrganizationWorkflow[] {
+export function buildOrganizationWorkflows(
+  role: OrganizationRole | string,
+  can: OrganizationCapabilityDecision = roleCapabilityDecision(role),
+): OrganizationWorkflow[] {
   return ORGANIZATION_WORKFLOW_CATALOG.map((workflow) => {
     const steps = workflow.steps.map((step) => ({
       ...step,
-      allowed: hasOrganizationCapability(role, step.capability),
+      allowed: can(step.capability),
     }));
     const allowedCount = steps.filter((step) => step.allowed).length;
     const canStart = steps[0]?.allowed ?? false;

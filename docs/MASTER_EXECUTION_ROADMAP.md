@@ -254,3 +254,10 @@ The full field map and acceptance tests are in `docs/product/ORGANIZATION_ACCESS
 - Next: remove the temporary Delivery/Finance read dependency in the server projection, prove independent read confidentiality and cross-domain mutation preservation, then complete UI field gating and derived-surface parity.
 - Custom access profiles remain disabled. Do not enable module-level confidentiality until profile-aware authorization, local/offline cache policy, restore/import safeguards and two-account browser acceptance pass.
 - Production deployment is still blocked by the missing GitHub Actions secret RESEND_API_KEY; do not bypass the deployment preflight.
+
+
+## Organization Map capability accuracy — 14 December 2026
+
+- The grouped Work tool directory now opens each tool using its own domain read capability rather than the broad `workspace.read` gate.
+- Multi-domain Commerce opens when at least one supported Commerce read surface is available; individual actions remain separately capability-filtered.
+- The tool and Work Path builders accept a server-supplied capability decision callback. The current API continues to use the existing owner/admin/member policy; no custom profile or client-supplied grant is accepted.
