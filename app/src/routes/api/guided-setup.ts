@@ -232,10 +232,9 @@ export const Route = createFileRoute("/api/guided-setup")({
           );
           if (!projection.ok) {
             return json({
-              error: "This combination of Delivery and Finance access cannot yet be provided safely.",
+              error: "Workspace financial records are invalid and could not be safely projected.",
               code: projection.code,
-              requiredCapabilities: projection.requiredCapabilities,
-            }, projection.code === "WORKSPACE_READ_DEPENDENCY" ? 403 : 500);
+            }, 500);
           }
           const visibleWorkspaceData = projection.data;
           const events = await database.prepare(
