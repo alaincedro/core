@@ -47,6 +47,9 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
   const [notice,setNotice]=useState("");
   const [editingPageId,setEditingPageId]=useState<string|null>(null);
   const [editorSaving,setEditorSaving]=useState(false);
+  const [publicationBusy,setPublicationBusy]=useState(false);
+  const [historyPageId,setHistoryPageId]=useState<string|null>(null);
+  const [publicationHistory,setPublicationHistory]=useState<Record<string,{id:string;version:number;name:string;slug:string;created_at:string}[]>>({});
 
   const shopPage=pages.find(page=>page.page_type==="store")||null;
   const otherPages=useMemo(()=>pages.filter(page=>page.page_type!=="store"&&page.status!=="archived"),[pages]);
@@ -127,6 +130,35 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
     finally {setEditorSaving(false);}
   }
 
+  async function refreshPublicationHistory(page:PageRecord) {
+    const response=await fetch("/api/pages/publication?organizationId="+encodeURIComponent(organizationId)+"&pageId="+encodeURIComponent(page.id),{cache:"no-store"});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Publication history could not be loaded.");
+    setPublicationHistory(current=>({...current,[page.id]:Array.isArray(data.publications)?data.publications:[]}));
+  }
+
+  async function loadPublicationHistory(page:PageRecord) {
+    if(historyPageId===page.id){setHistoryPageId(null);return;}
+    setHistoryPageId(page.id);
+    try { await refreshPublicationHistory(page); }
+    catch(reason) {setError(reason instanceof Error?reason.message:"Publication history could not be loaded.");}
+  }
+
+  async function publicationAction(page:PageRecord,action:"publish"|"unpublish"|"restore",publicationId?:string) {
+    if(action==="unpublish"&&!confirm("Unpublish “"+page.name+"”? Visitors will no longer be able to open its public Page."))return;
+    if(action==="restore"&&!confirm("Restore this previous version as the new live version?"))return;
+    setPublicationBusy(true);setError("");setNotice("");
+    try {
+      const response=await fetch("/api/pages/publication",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({organizationId,pageId:page.id,action,...(publicationId?{publicationId}:{})})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Publication action could not be completed.");
+      setNotice(action==="unpublish"?"Page unpublished. Previous versions remain available in history.":action==="restore"?"Previous content restored and published as a new version.":"Page published. Visitors can now open its CORE address.");
+      await loadPages();
+      if(historyPageId===page.id)await refreshPublicationHistory(page);
+    } catch(reason) {setError(reason instanceof Error?reason.message:"Publication action could not be completed.");}
+    finally {setPublicationBusy(false);}
+  }
+
   async function archivePage(page:PageRecord) {
     if(!confirm("Archive “"+page.name+"”? Its public page will become unavailable. Products, orders, clients and other CORE records will remain untouched."))return;
     setBusy(true);setError("");setNotice("");
@@ -204,8 +236,8 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
         return <article key={page.id} className="rounded-2xl border border-[#E2E1DC] bg-white p-5">
           <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[.16em] text-[#788478]">{PAGE_TYPE_LABELS[page.page_type]}</p><h4 className="mt-1 text-lg font-semibold">{page.name}</h4></div><span className="rounded-full bg-[#F4F1E8] px-3 py-1 text-[10px] font-semibold capitalize text-[#826A32]">{page.status}</span></div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2"><label className="text-[11px] font-medium text-[#62635F]">Page name<input disabled={!canManage||busy} value={draft.name} onChange={event=>setPageDrafts(current=>({...current,[page.id]:{...draft,name:event.target.value}}))} className="mt-1 w-full rounded-lg border border-[#DCE4DA] px-3 py-2.5 text-sm disabled:bg-[#F8FAF7]"/></label><label className="text-[11px] font-medium text-[#62635F]">CORE username<input disabled={!canManage||busy||page.status!=="draft"} value={draft.slug} onChange={event=>setPageDrafts(current=>({...current,[page.id]:{...draft,slug:normalizePageSlug(event.target.value)}}))} className="mt-1 w-full rounded-lg border border-[#DCE4DA] px-3 py-2.5 text-sm disabled:bg-[#F8FAF7]"/></label></div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-[#788478]">core.crt.rw/{page.slug}</span>{canManage&&<div className="flex gap-2"><button type="button" disabled={busy} onClick={()=>void savePage(page)} className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A] disabled:opacity-50">Save details</button>{page.status==="draft"&&<button type="button" disabled={busy} onClick={()=>setEditingPageId(page.id)} className="rounded-lg bg-[#17231D] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Edit content</button>}<button type="button" disabled={busy} onClick={()=>void archivePage(page)} className="rounded-lg px-3 py-2 text-xs font-semibold text-[#A0443E] disabled:opacity-50">Archive</button></div>}</div>
-          <p className="mt-3 border-t border-[#ECEEE8] pt-3 text-xs leading-5 text-[#788478]">Content can be edited and previewed privately. Public publishing is the next Pages implementation stage.</p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-[#788478]">core.crt.rw/{page.slug}</span>{canManage&&<div className="flex flex-wrap gap-2"><button type="button" disabled={busy||publicationBusy} onClick={()=>void savePage(page)} className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A] disabled:opacity-50">Save details</button><button type="button" disabled={busy||publicationBusy} onClick={()=>setEditingPageId(page.id)} className="rounded-lg bg-[#17231D] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Edit content</button><button type="button" disabled={busy||publicationBusy} onClick={()=>void publicationAction(page,"publish")} className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A] disabled:opacity-50">{page.status==="published"?"Publish updates":"Publish"}</button>{page.status==="published"&&<button type="button" disabled={busy||publicationBusy} onClick={()=>void publicationAction(page,"unpublish")} className="rounded-lg border border-[#E6D5D2] px-3 py-2 text-xs font-semibold text-[#A0443E] disabled:opacity-50">Unpublish</button>}<button type="button" disabled={busy||publicationBusy} onClick={()=>void loadPublicationHistory(page)} className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#526C57] disabled:opacity-50">History</button><button type="button" disabled={busy||publicationBusy} onClick={()=>void archivePage(page)} className="rounded-lg px-3 py-2 text-xs font-semibold text-[#A0443E] disabled:opacity-50">Archive</button></div>}</div>
+          <p className="mt-3 border-t border-[#ECEEE8] pt-3 text-xs leading-5 text-[#788478]">{page.status==="published"?"Your live Page uses an immutable published version. New edits remain private until you publish updates.":"Draft content stays private until you publish the Page."}</p>{historyPageId===page.id&&<div className="mt-4 rounded-xl border border-[#E2E8DF] bg-[#F8FAF7] p-3"><div className="flex items-center justify-between"><p className="text-xs font-semibold text-[#17231D]">Publication history</p><button type="button" onClick={()=>setHistoryPageId(null)} className="text-xs text-[#788478]">Close</button></div>{(publicationHistory[page.id]||[]).length?<ul className="mt-3 space-y-2">{publicationHistory[page.id].map(item=><li key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2"><span className="text-xs text-[#62635F]">Version {item.version} · {new Date(item.created_at).toLocaleString()}</span><button type="button" disabled={publicationBusy||page.status==="archived"||page.status==="suspended"} onClick={()=>void publicationAction(page,"restore",item.id)} className="rounded-lg border border-[#DCE4DA] px-3 py-1.5 text-xs font-semibold text-[#315C3A] disabled:opacity-50">Restore</button></li>)}</ul>:<p className="mt-3 text-xs text-[#788478]">No published versions yet.</p>}</div>}
         </article>;
       })}</div>:<div className="rounded-2xl border border-dashed border-[#DADDD5] bg-white p-10 text-center"><h4 className="text-base font-semibold">No additional Pages yet</h4><p className="mt-2 text-sm text-[#73766F]">Create a Business, Personal, Portfolio, Booking, Landing or Organization Page above.</p></div>}
     </section>
