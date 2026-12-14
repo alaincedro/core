@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { hasOrganizationCapability } from "@/lib/organization-capabilities";
+import { normalizeWorkspaceFinancials } from "@/lib/workspace-financial-normalization";
 import { consumeRateLimit, withSameOriginUser, db, getOrganizationMembership, isValidEmail, requireOrganizationAccess, json, normalizeEmail, readJson, readOrganizationRequest, sameOrigin } from "@/lib/accounts.server";
 
 type Product = { id: number; name: string; kind: string; price: number; currency: string; status: string };
@@ -108,7 +109,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
               ).bind(organizationId).first<{ data_json: string; version: number }>();
               if (!workspace) return json({ error: "Workspace data could not be found." }, 404);
               let data: Record<string, unknown>;
-              try { data = JSON.parse(workspace.data_json) as Record<string, unknown>; }
+              try { data = normalizeWorkspaceFinancials(JSON.parse(workspace.data_json) as Record<string, unknown>); }
               catch { return json({ error: "Workspace data could not be read." }, 500); }
               const clients = Array.isArray(data.clients) ? data.clients as WorkspaceClient[] : [];
               let client = clients.find((item) =>
