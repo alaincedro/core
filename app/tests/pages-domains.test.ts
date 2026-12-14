@@ -5,6 +5,7 @@ import { test } from "node:test";
 const migration = readFileSync(new URL("../migrations/0027_page_domains.sql", import.meta.url), "utf8");
 const api = readFileSync(new URL("../src/routes/api/pages.domains.ts", import.meta.url), "utf8");
 const domainService = readFileSync(new URL("../src/lib/pages-domains.server.ts", import.meta.url), "utf8");
+const hostnameValidation = readFileSync(new URL("../src/lib/pages-domains.ts", import.meta.url), "utf8");
 const domainFunction = readFileSync(new URL("../src/lib/pages-domains.functions.ts", import.meta.url), "utf8");
 const rootRoute = readFileSync(new URL("../src/routes/__root.tsx", import.meta.url), "utf8");
 const indexRoute = readFileSync(new URL("../src/routes/index.tsx", import.meta.url), "utf8");
@@ -34,11 +35,28 @@ test("domain management requires auth, owner/admin role, strict payloads and rat
 });
 
 test("hostname validation rejects URL syntax, IPs, local names and CORE-owned domains", () => {
-  assert.match(domainService, /normalizeCustomHostname/);
-  assert.match(domainService, /hostname\.endsWith\("\.crt\.rw"\)/);
-  assert.match(domainService, /hostname\.includes\(":"\)/);
-  assert.match(domainService, /hostname\.endsWith\("\.localhost"\)/);
-  assert.match(domainService, /hostname\.endsWith\("\.internal"\)/);
+  assert.match(hostnameValidation, /normalizeCustomHostname/);
+  assert.match(hostnameValidation, /hostname\.endsWith\("\.crt\.rw"\)/);
+  assert.match(hostnameValidation, /hostname\.includes\(":"\)/);
+  assert.match(hostnameValidation, /hostname\.endsWith\("\.localhost"\)/);
+  assert.match(hostnameValidation, /hostname\.endsWith\("\.internal"\)/);
+});
+
+test("hostname normalization accepts public hostnames and rejects unsafe inputs", async () => {
+  const { normalizeCustomHostname } = await import("../src/lib/pages-domains.ts");
+  assert.equal(normalizeCustomHostname("WWW.Example.com"), "www.example.com");
+  assert.equal(normalizeCustomHostname("example.com"), "example.com");
+  assert.equal(normalizeCustomHostname("https://example.com"), null);
+  assert.equal(normalizeCustomHostname("example.com/path"), null);
+  assert.equal(normalizeCustomHostname("example.com:443"), null);
+  assert.equal(normalizeCustomHostname("user@example.com"), null);
+  assert.equal(normalizeCustomHostname("127.0.0.1"), null);
+  assert.equal(normalizeCustomHostname("[::1]"), null);
+  assert.equal(normalizeCustomHostname("localhost"), null);
+  assert.equal(normalizeCustomHostname("service.internal"), null);
+  assert.equal(normalizeCustomHostname("service.crt.rw"), null);
+  assert.equal(normalizeCustomHostname("*.example.com"), null);
+  assert.equal(normalizeCustomHostname("bad..example.com"), null);
 });
 
 test("Cloudflare calls use a fixed API origin and TXT ownership/certificate validation", () => {
