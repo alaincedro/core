@@ -315,3 +315,8 @@ The first read-only Organization Map foundation is now being implemented on top 
 - Other organizations a person belongs to are shown as separate identities. Shared membership does not create an organization relationship or data grant.
 - Connection metadata is filtered by the viewer's current capabilities. API tokens, verification tokens, encrypted payment credentials and webhook secrets are never returned.
 - Work Paths, team structures, dual-consent organization relationships and scoped resource sharing remain later phases.
+
+
+## Existing organization navigation — 14 December 2026
+
+The Structure lens lists the other organizations that the signed-in person already belongs to. Each listed organization now provides an explicit **Switch workspace** action that calls CORE's existing organization-switch routine. This changes the active workspace only; it does not merge records, create an organization-to-organization relationship, or grant access to another organization's data. The destination remains protected by the normal organization membership checks. Formal cross-organization relationships and dual-consent resource sharing remain a separate later phase.
