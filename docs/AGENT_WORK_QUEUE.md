@@ -269,3 +269,14 @@ The design deliberately preserves existing role defaults. A member without a new
 - A route-by-route read-surface table is now in `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`.
 - Main CI after PR #246: run `49325009709` was in progress at this checkpoint. Main deployment run `49325009760` was also in progress; prior deployment attempts stopped at the missing `RESEND_API_KEY` preflight.
 - **Next implementation target:** build the server-side projection for `GET /api/workspace`, then adapt client-side search, notifications and export/recovery to the projected view. Preserve canonical server validation and changed-key writes.
+
+
+## Latest verification — 14 December 2026
+
+- PR #246 is merged. Its Core CI and public-route validation both passed.
+- Main Core CI run `49325009709` completed successfully, including tests, production build and client performance budgets.
+- Main deployment run `49325009760` failed at the explicit `RESEND_API_KEY` preflight. The D1 restore point, migrations, Worker deployment, endpoint verification, Lighthouse and release recording were all skipped. Production is not verified.
+- PR #247 merged the Q-016 read-surface inventory and access-boundaries design updates at docs commit `7e4907ea383ea63ae83b1ef3afb23e1dd13b371c`.
+- Latest application code commit remains `847b0cd619f1dc1c826335c3458d3d24f9385655`; the newer main head is documentation-only.
+- The next engineering task remains the server-side projection for `GET /api/workspace`, followed by search, notifications, exports and restore/recovery parity.
+- The only external release blocker is still the authorized repository owner configuring the `RESEND_API_KEY` GitHub Actions repository secret. Never request the value in chat or commit it.

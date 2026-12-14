@@ -346,3 +346,14 @@ The checkpoint below records the former external-runner setup and is retained fo
 - Read-surface inventory: `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`, section 11.
 - **Remaining critical gap:** `GET /api/workspace` still returns the complete organization snapshot to any member with `workspace.read`. Global search, notifications/My Day and local export are derived from that loaded snapshot. A future restricted projection must also protect restore and local recovery.
 - **Next action:** implement and test the first server-side workspace read projection. Preserve cross-domain references with safe redacted stubs only where required; never persist stubs. Server mutation validation must continue to validate the full canonical snapshot. Do not enable custom profiles until search, notifications, exports, restore and all direct read routes follow the same policy.
+
+
+## Latest verification — 14 December 2026
+
+- PR #246 is merged. Its Core CI and public-route validation both passed.
+- Main Core CI run `49325009709` completed successfully, including tests, production build and client performance budgets.
+- Main deployment run `49325009760` failed at the explicit `RESEND_API_KEY` preflight. The D1 restore point, migrations, Worker deployment, endpoint verification, Lighthouse and release recording were all skipped. Production is not verified.
+- PR #247 merged the Q-016 read-surface inventory and access-boundaries design updates at docs commit `7e4907ea383ea63ae83b1ef3afb23e1dd13b371c`.
+- Latest application code commit remains `847b0cd619f1dc1c826335c3458d3d24f9385655`; the newer main head is documentation-only.
+- The next engineering task remains the server-side projection for `GET /api/workspace`, followed by search, notifications, exports and restore/recovery parity.
+- The only external release blocker is still the authorized repository owner configuring the `RESEND_API_KEY` GitHub Actions repository secret. Never request the value in chat or commit it.
