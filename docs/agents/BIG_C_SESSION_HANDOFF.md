@@ -1,3 +1,13 @@
+## Verified continuation update — 14 December 2026, 21:48 UTC
+
+- **PR #267** merged at `8e723a66ea0a56bcbd637658551d4d840421330d`: Finance-only workspace experience, independent Delivery/Finance read views, Finance-only project ledger, financial field gating, CRM/History/Proposal section gating and normalized Finance accessible-view export.
+- **Core CI and public website validation passed** on PR head `14e3506def402aa21fc2f9410e59dfc6fab6a2d8`; production application build passed.
+- **Production deployment is blocked** at the required `RESEND_API_KEY` preflight. D1 restore point, migrations, Worker deployment and endpoint checks were skipped. The authorized repository owner must configure the existing key as a GitHub Actions repository secret; never request or place it in chat/source control.
+- No production data or permissions were changed by PR #267.
+- **Q-017 is implemented and merged** for normalized Finance collections, independent Delivery/Finance projections and Finance-only employee experience. Q-016 remains IN_PROGRESS.
+- **Do not enable custom access profiles.** Remaining gates: direct organization read-route parity, write-control parity, offline-cache/revocation policy, restore/import safeguards, derived-surface parity and two-account acceptance.
+- **Next action:** audit remaining organization-scoped read and mutation endpoints against the typed capability catalog. Add allow/deny tests per sensitive route family while preserving current owner/admin/member behavior and separating public/customer/service/Black principals.
+
 ## Verified continuation update — 14 December 2026, 13:44 UTC
 
 - **PR #220:** merged at `8546eefcaf303e8e63b0b6db00bc2990ef7b925a`; Organization Map architecture and Q-015 discovery are now on main.

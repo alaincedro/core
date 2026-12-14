@@ -292,3 +292,13 @@ The full field map and acceptance tests are in `docs/product/ORGANIZATION_ACCESS
 - Workspace navigation and section availability continue to come from the server-authorized capability catalog. Delivery and Finance sections are filtered independently; direct navigation is resolved against the same server-supplied list.
 - Accessible-view exports include normalized Finance collections so a Finance-only user does not lose authorized financial records from their export. The file remains marked partial and cannot be imported as a full workspace.
 - Partial workspace projections are not written to the offline recovery cache; local-only workspaces retain their existing local recovery behavior. Remaining gates: write-capability-aware controls, all direct read-route parity, full-access cache invalidation audit, restore/import safeguards and two-account browser acceptance. Custom access profiles remain disabled.
+
+
+## Organization Map Phase 2 — latest verified security checkpoint (14 December 2026)
+
+- PR #267 merged the Finance-only workspace experience at `8e723a66ea0a56bcbd637658551d4d840421330d`. Core CI and public-site validation passed; the production build passed.
+- Q-017's normalized Finance data boundaries and independent Delivery/Finance read experience are implemented. Finance-only summaries appear in Expenses with generic project references; Delivery-only users do not receive Finance amounts, rates or profitability.
+- Q-016 remains an active P0 security workstream. Direct read-route parity, write-control parity, restricted-view offline-cache policy, restore/import review, derived read-surface parity and two-account acceptance remain open.
+- Custom access profiles remain disabled. Existing owner/admin/member compatibility is preserved; do not infer granular employee privacy from navigation alone.
+- The merge-triggered production workflow stopped at the required `RESEND_API_KEY` preflight. D1 restore, migrations, Worker deployment and production verification were skipped. Production is not verified for PR #267. The authorized repository owner must configure the existing secret before rerunning the protected release workflow.
+- Next: audit organization-scoped read and mutation endpoints against the typed capability catalog, add allow/deny tests, and keep public/customer/service/Black principal boundaries distinct.
