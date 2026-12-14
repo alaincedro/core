@@ -242,3 +242,12 @@ The audit confirms that public proposal responses and provisioning paths must re
 - PR #232 (pending): Website Connect creation, update, TXT verification, activation, API-key revocation, enquiry-to-client linking and bulk deletion are being migrated to mutation-time role checks. Enquiry-to-lead conversion already has the atomic membership predicate and workspace version compare-and-swap.
 - Public website submission intake remains a public/token-based customer workflow, not an employee mutation.
 - Continue preserving the owner/admin/member compatibility matrix. No granular grants or My Access claims are enabled until the remaining write paths and legacy snapshot route are resolved.
+
+
+## 17. Remaining business mutation families — 14 December 2026
+
+- PR #235 merged: custom-domain creation and refresh writes now check current membership in SQL; Cloudflare removal revalidates access before the external action and reliably records the completion of an already-authorized removal.
+- PR #236 (pending): Store Page creation/address changes/unpublishing, private Commerce file upload/deletion, sandbox payment activation/credential save/removal, and proposal-link creation/revocation are being migrated to mutation-time role predicates.
+- External side effects are treated separately from database authorization: uploaded objects are cleaned up when the metadata write is denied; already-completed file/domain deletion is reconciled so the database does not retain stale references.
+- Workspace restoration already uses the canonical `workspace.restore` capability and role-bound versioned workspace writes.
+- Remaining review still required for every signed-in organization writer, including capability parity, race behavior, and rollback-safe external operations.

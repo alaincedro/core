@@ -5,6 +5,7 @@ import {
   withSameOriginUser,
   requireOrganizationAccess,
   db,
+  getOrganizationMembership,
   json,
   randomToken,
   readJson,
@@ -86,7 +87,7 @@ export const Route = createFileRoute("/api/proposals/share")({
           const membership = await database.prepare(
             "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
           ).bind(organizationId, user.id).first<{ role: string }>();
-          if (!hasOrganizationCapability(membership?.role, "proposals.share.create")) return json({ error: "You do not have access to this workspace." }, 403);
+          if (!membership || !hasOrganizationCapability(membership.role, "proposals.share.create")) return json({ error: "You do not have access to this workspace." }, 403);
           const organization = await database.prepare(
             "SELECT name FROM organizations WHERE id=?",
           ).bind(organizationId).first<{ name: string }>();
@@ -157,14 +158,15 @@ export const Route = createFileRoute("/api/proposals/share")({
           };
           const token = randomToken();
           const tokenHash = await sha256(token);
-          await database.batch([
+          const results = await database.batch([
             database.prepare(
-              "UPDATE shared_proposals SET revoked_at=datetime('now') WHERE organization_id=? AND proposal_id=? AND response_status IS NULL AND revoked_at IS NULL",
-            ).bind(organizationId, proposalId),
+              "UPDATE shared_proposals SET revoked_at=datetime('now') WHERE organization_id=? AND proposal_id=? AND response_status IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
+            ).bind(organizationId, proposalId, organizationId, user.id, membership.role),
             database.prepare(
-              "INSERT INTO shared_proposals (token_hash,organization_id,proposal_id,snapshot_json,created_by,expires_at) VALUES (?,?,?,?,?,?)",
-            ).bind(tokenHash, organizationId, proposalId, JSON.stringify(snapshot), user.id, expiresAt),
+              "INSERT INTO shared_proposals (token_hash,organization_id,proposal_id,snapshot_json,created_by,expires_at) SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
+            ).bind(tokenHash, organizationId, proposalId, JSON.stringify(snapshot), user.id, expiresAt, organizationId, user.id, membership.role),
           ]);
+          if (!results[1]?.meta?.changes) return json({ error: "Your organization access changed. Refresh and try again." }, 403);
           const shareUrl = new URL("/proposal/" + token, request.url).toString();
           let emailSent = false;
           let statusUpdated = false;
@@ -238,11 +240,17 @@ export const Route = createFileRoute("/api/proposals/share")({
             const membership = await database.prepare(
               "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
             ).bind(organizationId, user.id).first<{ role: string }>();
-            if (!hasOrganizationCapability(membership?.role, "proposals.share.revoke")) return json({ error: "You do not have access to this workspace." }, 403);
+            if (!membership || !hasOrganizationCapability(membership.role, "proposals.share.revoke")) return json({ error: "You do not have access to this workspace." }, 403);
             const placeholders = proposalIds.map(() => "?").join(",");
             const result = await database.prepare(
-              "UPDATE shared_proposals SET revoked_at=datetime('now') WHERE organization_id=? AND proposal_id IN (" + placeholders + ") AND response_status IS NULL AND revoked_at IS NULL",
-            ).bind(organizationId, ...proposalIds).run();
+              "UPDATE shared_proposals SET revoked_at=datetime('now') WHERE organization_id=? AND proposal_id IN (" + placeholders + ") AND response_status IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
+            ).bind(organizationId, ...proposalIds, organizationId, user.id, membership.role).run();
+            if (!result.meta.changes) {
+              const currentRole = await getOrganizationMembership(organizationId, user.id);
+              if (!currentRole || currentRole.role !== membership.role || !hasOrganizationCapability(currentRole.role, "proposals.share.revoke")) {
+                return json({ error: "Your organization access changed. Refresh and try again." }, 403);
+              }
+            }
             return json({ ok: true, revoked: result.meta.changes || 0 });
           });
         } catch {

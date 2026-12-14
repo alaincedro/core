@@ -66,7 +66,7 @@ export const Route = createFileRoute("/api/customer-payment-connections")({
               return json({ error: "Choose a valid sandbox activation request." }, 400);
             }
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!hasOrganizationCapability(membership?.role, "payments.activate")) {
+            if (!membership || !hasOrganizationCapability(membership.role, "payments.activate")) {
               return json({ error: "Only the workspace owner can activate sandbox payments." }, 403);
             }
             const encryptionKey = bindings().PAYMENT_CREDENTIALS_ENCRYPTION_KEY;
@@ -88,9 +88,16 @@ export const Route = createFileRoute("/api/customer-payment-connections")({
             if (!secretKey.startsWith("FLWSECK_TEST-")) {
               return json({ error: "Only sandbox credentials can be activated." }, 409);
             }
-            await db().prepare(
-              "UPDATE commerce_payment_connections SET status='active',updated_at=datetime('now') WHERE organization_id=? AND provider='flutterwave' AND environment='sandbox'",
-            ).bind(organizationId).run();
+            const activated = await db().prepare(
+              "UPDATE commerce_payment_connections SET status='active',updated_at=datetime('now') WHERE organization_id=? AND provider='flutterwave' AND environment='sandbox' AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
+            ).bind(organizationId, organizationId, user.id, membership.role).run();
+            if (!activated.meta.changes) {
+              const currentRole = await getOrganizationMembership(organizationId, user.id);
+              if (!currentRole || currentRole.role !== membership.role || !hasOrganizationCapability(currentRole.role, "payments.activate")) {
+                return json({ error: "Your organization access changed. Refresh and try again." }, 403);
+              }
+              return json({ error: "The sandbox payment connection changed. Refresh and try again." }, 409);
+            }
             return json({ activated: true, environment: "sandbox", status: "active" });
           });
         } catch {
@@ -122,7 +129,7 @@ export const Route = createFileRoute("/api/customer-payment-connections")({
             }
 
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!hasOrganizationCapability(membership?.role, "payments.connections.manage")) {
+            if (!membership || !hasOrganizationCapability(membership.role, "payments.connections.manage")) {
               return json({ error: "Only the workspace owner can change payment credentials." }, 403);
             }
 
@@ -146,8 +153,8 @@ export const Route = createFileRoute("/api/customer-payment-connections")({
             ]);
 
             const id = "payconn_" + crypto.randomUUID().replace(/-/g, "");
-            await db().prepare(
-              "INSERT INTO commerce_payment_connections (id,organization_id,provider,encrypted_secret_key,secret_key_iv,encrypted_webhook_hash,webhook_hash_iv,environment,status,created_by) VALUES (?,?,?,?,?,?,?,'sandbox','disabled',?) ON CONFLICT(organization_id) DO UPDATE SET provider=excluded.provider,encrypted_secret_key=excluded.encrypted_secret_key,secret_key_iv=excluded.secret_key_iv,encrypted_webhook_hash=excluded.encrypted_webhook_hash,webhook_hash_iv=excluded.webhook_hash_iv,environment='sandbox',status='disabled',updated_at=datetime('now')",
+            const saved = await db().prepare(
+              "INSERT INTO commerce_payment_connections (id,organization_id,provider,encrypted_secret_key,secret_key_iv,encrypted_webhook_hash,webhook_hash_iv,environment,status,created_by) SELECT ?,?,?,?,?,?,?,'sandbox','disabled',? WHERE EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?) ON CONFLICT(organization_id) DO UPDATE SET provider=excluded.provider,encrypted_secret_key=excluded.encrypted_secret_key,secret_key_iv=excluded.secret_key_iv,encrypted_webhook_hash=excluded.encrypted_webhook_hash,webhook_hash_iv=excluded.webhook_hash_iv,environment='sandbox',status='disabled',updated_at=datetime('now')",
             ).bind(
               id,
               organizationId,
@@ -157,7 +164,17 @@ export const Route = createFileRoute("/api/customer-payment-connections")({
               encryptedWebhookHash.ciphertext,
               encryptedWebhookHash.iv,
               user.id,
+              organizationId,
+              user.id,
+              membership.role,
             ).run();
+            if (!saved.meta.changes) {
+              const currentRole = await getOrganizationMembership(organizationId, user.id);
+              if (!currentRole || currentRole.role !== membership.role || !hasOrganizationCapability(currentRole.role, "payments.connections.manage")) {
+                return json({ error: "Your organization access changed. Refresh and try again." }, 403);
+              }
+              return json({ error: "Payment settings changed elsewhere. Refresh and try again." }, 409);
+            }
 
             return json({
               saved: true,
@@ -182,7 +199,7 @@ export const Route = createFileRoute("/api/customer-payment-connections")({
               return json({ error: "Choose a valid workspace." }, 400);
             }
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!hasOrganizationCapability(membership?.role, "payments.connections.manage")) {
+            if (!membership || !hasOrganizationCapability(membership.role, "payments.connections.manage")) {
               return json({ error: "Only the workspace owner can remove payment credentials." }, 403);
             }
 
@@ -195,9 +212,15 @@ export const Route = createFileRoute("/api/customer-payment-connections")({
               }, 409);
             }
 
-            await db().prepare(
-              "DELETE FROM commerce_payment_connections WHERE organization_id=?",
-            ).bind(organizationId).run();
+            const removed = await db().prepare(
+              "DELETE FROM commerce_payment_connections WHERE organization_id=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
+            ).bind(organizationId, organizationId, user.id, membership.role).run();
+            if (!removed.meta.changes) {
+              const currentRole = await getOrganizationMembership(organizationId, user.id);
+              if (!currentRole || currentRole.role !== membership.role || !hasOrganizationCapability(currentRole.role, "payments.connections.manage")) {
+                return json({ error: "Your organization access changed. Refresh and try again." }, 403);
+              }
+            }
             return json({ removed: true });
           });
         } catch {
