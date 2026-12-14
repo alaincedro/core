@@ -10,18 +10,23 @@ import { PageContentRenderer } from "@/components/page-content-renderer";
 
 type PageEditorProps = {
   pageName:string;
+  pageSlug:string;
   initialContent:string;
+  initialSeoTitle:string;
+  initialSeoDescription:string;
   saving:boolean;
-  onSave:(content:PageContent)=>void;
+  onSave:(content:PageContent,seoTitle:string,seoDescription:string)=>void;
   onClose:()=>void;
 };
 const SECTION_TYPES:PageSectionType[]=["hero","text","services","contact","faq","cta"];
 const SECTION_LABELS:Record<PageSectionType,string>={hero:"Hero",text:"Text",services:"Services",contact:"Contact details",faq:"FAQ",cta:"Call to action"};
 const emptyContent:PageContent={schemaVersion:1,sections:[]};
 
-export function PageEditor({pageName,initialContent,saving,onSave,onClose}:PageEditorProps) {
+export function PageEditor({pageName,pageSlug,initialContent,initialSeoTitle,initialSeoDescription,saving,onSave,onClose}:PageEditorProps) {
   const parsed=parsePageContent(initialContent);
   const [sections,setSections]=useState<PageSection[]>(parsed?.sections||[]);
+  const [seoTitle,setSeoTitle]=useState(initialSeoTitle);
+  const [seoDescription,setSeoDescription]=useState(initialSeoDescription);
   const [addingType,setAddingType]=useState<PageSectionType>("hero");
   const [preview,setPreview]=useState(false);
   const [localError,setLocalError]=useState("");
@@ -47,7 +52,7 @@ export function PageEditor({pageName,initialContent,saving,onSave,onClose}:PageE
     const safe=parsePageContent({schemaVersion:1,sections});
     if(!safe){setLocalError("One of the sections contains invalid content. Review the fields and try again.");return;}
     setLocalError("");
-    onSave(safe);
+    onSave(safe,seoTitle.trim(),seoDescription.trim());
   }
 
   return <div className="fixed inset-0 z-[70] flex items-stretch justify-center bg-[#101712]/60 p-0 backdrop-blur-sm sm:items-center sm:p-5" role="dialog" aria-modal="true" aria-label={"Edit "+pageName}>
@@ -63,6 +68,19 @@ export function PageEditor({pageName,initialContent,saving,onSave,onClose}:PageE
             <label className={label+" flex-1"}>Add a section<select className={field} value={addingType} onChange={event=>setAddingType(event.target.value as PageSectionType)}>{SECTION_TYPES.map(type=><option key={type} value={type}>{SECTION_LABELS[type]}</option>)}</select></label>
             <button type="button" onClick={addSection} disabled={sections.length>=20} className="rounded-xl bg-[#17231D] px-5 py-3 text-sm font-semibold text-white disabled:opacity-40">Add section</button>
           </div>
+          <section className="mt-5 rounded-2xl border border-[#E2E8DF] bg-white p-5 sm:p-6">
+            <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-[#52735A]">SEARCH & SHARING</p><h3 className="mt-2 text-base font-semibold text-[#17231D]">Search appearance</h3><p className="mt-1 text-xs leading-5 text-[#788478]">Choose the title and description people see when this Page appears in search results or is shared.</p></div>
+            <div className="mt-4 grid gap-3">
+              <label className={label}>Search title <span className="text-[#8A9188]">({seoTitle.length}/120)</span><input className={field} maxLength={120} value={seoTitle} onChange={event=>setSeoTitle(event.target.value)} placeholder={pageName+" — CORE"}/></label>
+              <label className={label}>Search description <span className="text-[#8A9188]">({seoDescription.length}/300)</span><textarea className={field} rows={3} maxLength={300} value={seoDescription} onChange={event=>setSeoDescription(event.target.value)} placeholder="Describe what visitors will find on this Page."/></label>
+            </div>
+            <div className="mt-4 rounded-xl border border-[#E6EAE3] bg-[#F8FAF7] p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[.14em] text-[#7A857A]">SEARCH PREVIEW</p>
+              <p className="mt-2 text-sm font-semibold text-[#315C3A]">{seoTitle.trim()||pageName+" — CORE"}</p>
+              <p className="mt-1 text-[11px] text-[#788478]">core.crt.rw/{pageSlug}</p>
+              <p className="mt-2 text-xs leading-5 text-[#626D64]">{seoDescription.trim()||"Your Page description will appear here when you add one."}</p>
+            </div>
+          </section>
           {!sections.length&&<div className="mt-5 rounded-2xl border border-dashed border-[#D6DED3] bg-white p-10 text-center"><h3 className="text-lg font-semibold text-[#17231D]">Start with a clear introduction</h3><p className="mt-2 text-sm leading-6 text-[#69736A]">Add a hero section, explain what you offer, and give visitors a clear next step.</p></div>}
           <div className="mt-5 space-y-4">
             {sections.map((section,index)=><article key={section.id} className="rounded-2xl border border-[#E2E8DF] bg-white p-5 sm:p-6">
