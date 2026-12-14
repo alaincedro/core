@@ -81,6 +81,7 @@ type WebsiteForm = { id: string; public_id: string; name: string; website_domain
 type WebsiteSubmission = { id: string; form_id: string; contact_name: string; email: string; company: string; phone: string; message: string; source_url: string; consent_given: number; status: string; client_id: number | null; created_at: string; form_name: string };
 type WebsiteApiKey = { id: string; form_id: string; name: string; token_prefix: string; token_last_four: string; created_at: string; last_used_at: string | null; revoked_at: string | null };
 type CommerceOrder = { id: string; product_id: number; product_name: string; customer_name: string; customer_email: string; customer_note: string; amount: number; currency: string; payment_status: "unpaid" | "confirmed"; payment_reference: string; fulfillment_status: "pending" | "fulfilled" | "cancelled"; created_at: string; client_id: number | null };
+type CustomerPaymentConnection = { provider: string; environment: string; status: string; credentialsStored: boolean } | null;
 type DigitalProduct = { id: number; name: string; description: string; category: string; kind: "Download" | "Template" | "Course" | "Audio & video" | "Software" | "Other"; price: number; currency: Currency; status: "Draft" | "Ready" | "Published"; createdAt: string; file?: { name: string; contentType: string; sizeBytes: number } };
 type TimeEntry = {
   id: number;
@@ -164,6 +165,12 @@ function Workspace() {
   const [websiteConnectBusy, setWebsiteConnectBusy] = useState(false);
   const [websiteConnectError, setWebsiteConnectError] = useState("");
   const [ordersLoading, setOrdersLoading] = useState(false);
+  const [customerPaymentConnection, setCustomerPaymentConnection] = useState<CustomerPaymentConnection>(null);
+  const [customerPaymentSecretKey, setCustomerPaymentSecretKey] = useState("");
+  const [customerPaymentWebhookHash, setCustomerPaymentWebhookHash] = useState("");
+  const [customerPaymentBusy, setCustomerPaymentBusy] = useState(false);
+  const [customerPaymentError, setCustomerPaymentError] = useState("");
+  const [customerPaymentCheckoutLinks, setCustomerPaymentCheckoutLinks] = useState<Record<string, string>>({});
   const [orderActionBusyId, setOrderActionBusyId] = useState("");
   const [productInput, setProductInput] = useState({ name: "", description: "", category: "", kind: "Download" as DigitalProduct["kind"], price: "" });
   const [editingProductId, setEditingProductId] = useState<number | null>(null);
@@ -1628,6 +1635,116 @@ function Workspace() {
     return () => { active = false; };
   }, [section, activeOrganizationId]);
 
+  useEffect(() => {
+    let active = true;
+    if (section !== "Commerce" || !activeOrganizationId || !["owner", "admin"].includes(activeOrganization?.role || "")) {
+      setCustomerPaymentConnection(null);
+      return () => { active = false; };
+    }
+    fetch("/api/customer-payment-connections?organizationId=" + encodeURIComponent(activeOrganizationId), { cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Payment settings could not be loaded.");
+        if (active) setCustomerPaymentConnection(payload.connection || null);
+      })
+      .catch((error) => { if (active) setCustomerPaymentError(error instanceof Error ? error.message : "Payment settings could not be loaded."); });
+    return () => { active = false; };
+  }, [section, activeOrganizationId, activeOrganization?.role]);
+
+  async function saveCustomerPaymentConnection() {
+    if (!activeOrganizationId || !customerPaymentSecretKey || !customerPaymentWebhookHash) {
+      setCustomerPaymentError("Enter both the Flutterwave sandbox secret key and webhook hash.");
+      return;
+    }
+    setCustomerPaymentBusy(true);
+    setCustomerPaymentError("");
+    try {
+      const response = await fetch("/api/customer-payment-connections", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          organizationId: activeOrganizationId,
+          provider: "flutterwave",
+          environment: "sandbox",
+          secretKey: customerPaymentSecretKey,
+          webhookHash: customerPaymentWebhookHash,
+        }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Sandbox credentials could not be saved.");
+      setCustomerPaymentConnection(payload.connection || null);
+      setCustomerPaymentSecretKey("");
+      setCustomerPaymentWebhookHash("");
+      setNotice("Flutterwave sandbox credentials encrypted and saved. Connection remains disabled until activated.");
+    } catch (error) {
+      setCustomerPaymentError(error instanceof Error ? error.message : "Sandbox credentials could not be saved.");
+    } finally {
+      setCustomerPaymentBusy(false);
+    }
+  }
+
+  async function activateCustomerPaymentSandbox() {
+    if (!activeOrganizationId) return;
+    setCustomerPaymentBusy(true);
+    setCustomerPaymentError("");
+    try {
+      const response = await fetch("/api/customer-payment-connections", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organizationId: activeOrganizationId, action: "activate-sandbox" }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Sandbox payments could not be activated.");
+      setCustomerPaymentConnection((current) => current ? { ...current, environment: "sandbox", status: "active" } : current);
+      setNotice("Flutterwave sandbox checkout is enabled. Live payments remain unavailable.");
+    } catch (error) {
+      setCustomerPaymentError(error instanceof Error ? error.message : "Sandbox payments could not be activated.");
+    } finally {
+      setCustomerPaymentBusy(false);
+    }
+  }
+
+  async function removeCustomerPaymentConnection() {
+    if (!activeOrganizationId || !window.confirm("Remove the stored Flutterwave sandbox credentials?")) return;
+    setCustomerPaymentBusy(true);
+    setCustomerPaymentError("");
+    try {
+      const response = await fetch("/api/customer-payment-connections", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organizationId: activeOrganizationId }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Payment connection could not be removed.");
+      setCustomerPaymentConnection(null);
+      setNotice("Flutterwave sandbox connection removed.");
+    } catch (error) {
+      setCustomerPaymentError(error instanceof Error ? error.message : "Payment connection could not be removed.");
+    } finally {
+      setCustomerPaymentBusy(false);
+    }
+  }
+
+  async function createCustomerCheckout(order: CommerceOrder) {
+    if (!activeOrganizationId) return;
+    setOrderActionBusyId(order.id);
+    try {
+      const response = await fetch("/api/customer-payments/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organizationId: activeOrganizationId, orderId: order.id }),
+      });
+      const payload = await response.json();
+      if (!response.ok || typeof payload.checkoutUrl !== "string") throw new Error(payload.error || "Checkout link could not be created.");
+      setCustomerPaymentCheckoutLinks((current) => ({ ...current, [order.id]: payload.checkoutUrl }));
+      setNotice("Secure sandbox checkout link created. Share it with the customer; payment is confirmed only after provider verification.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Checkout link could not be created.");
+    } finally {
+      setOrderActionBusyId("");
+    }
+  }
+
   async function updateCommerceOrder(order: CommerceOrder, update: { paymentStatus?: "unpaid" | "confirmed"; fulfillmentStatus?: "pending" | "fulfilled" | "cancelled"; paymentReference?: string; linkCustomer?: boolean }) {
     if (!activeOrganizationId) return;
     setOrderActionBusyId(order.id);
@@ -2536,7 +2653,37 @@ function Workspace() {
               );
             })()}
             {section === "Commerce" && (
-              <div className="space-y-5">
+              <>
+                {["owner", "admin"].includes(activeOrganization?.role || "") && (
+                  <section className="rounded-2xl border border-[#E2E1DC] bg-white p-5 sm:p-6">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#059669]">CUSTOMER PAYMENT GATEWAY</p>
+                        <h3 className="mt-2 text-xl font-semibold">Flutterwave sandbox</h3>
+                        <p className="mt-1 max-w-2xl text-xs leading-5 text-[#62635F]">Connect test credentials to create hosted checkout links for Commerce orders. Credentials are encrypted by CORE. This is a sandbox integration only; live payments are not available.</p>
+                      </div>
+                      <span className="rounded-full border border-[#E2E1DC] px-3 py-1.5 text-xs capitalize text-[#62635F]">{customerPaymentConnection?.status || "not connected"} · sandbox</span>
+                    </div>
+                    {activeOrganization?.role === "owner" ? (
+                      <div className="mt-5 grid gap-3 md:grid-cols-2">
+                        <label className="block text-xs text-[#62635F]">Flutterwave test secret key
+                          <input className={inputClass + " mt-2"} type="password" autoComplete="off" value={customerPaymentSecretKey} onChange={(event) => setCustomerPaymentSecretKey(event.target.value)} placeholder="FLWSECK_TEST-…" />
+                        </label>
+                        <label className="block text-xs text-[#62635F]">Webhook secret hash
+                          <input className={inputClass + " mt-2"} type="password" autoComplete="off" value={customerPaymentWebhookHash} onChange={(event) => setCustomerPaymentWebhookHash(event.target.value)} placeholder="Webhook secret hash" />
+                        </label>
+                        <div className="flex flex-wrap items-center gap-2 md:col-span-2">
+                          <button disabled={customerPaymentBusy} onClick={() => void saveCustomerPaymentConnection()} className="rounded-xl bg-[#111827] px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-50">{customerPaymentBusy ? "Saving…" : customerPaymentConnection?.credentialsStored ? "Replace sandbox credentials" : "Save sandbox credentials"}</button>
+                          {customerPaymentConnection?.credentialsStored && customerPaymentConnection.status !== "active" && <button disabled={customerPaymentBusy} onClick={() => void activateCustomerPaymentSandbox()} className="rounded-xl border border-[#059669]/40 px-4 py-2.5 text-xs font-semibold text-[#047857] disabled:opacity-50">Activate sandbox</button>}
+                          {customerPaymentConnection?.credentialsStored && <button disabled={customerPaymentBusy} onClick={() => void removeCustomerPaymentConnection()} className="rounded-xl px-3 py-2.5 text-xs text-[#9B4545] disabled:opacity-50">Remove connection</button>}
+                        </div>
+                      </div>
+                    ) : <p className="mt-4 text-xs text-[#62635F]">Only the workspace owner can change payment credentials or activate the sandbox connection.</p>}
+                    {customerPaymentError && <p className="mt-3 text-xs text-[#9B4545]" role="alert">{customerPaymentError}</p>}
+                    <p className="mt-3 text-[11px] leading-5 text-[#777872]">The platform encryption secret must be configured by the platform operator before connecting. Never paste live payment credentials here.</p>
+                  </section>
+                )}
+                <div className="space-y-5">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                   <div className="max-w-2xl">
                     <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#059669]">SELL DIGITAL PRODUCTS</p>
@@ -2643,6 +2790,8 @@ function Workspace() {
                         </div>
                         <div className="mt-3 flex flex-wrap gap-2">
                           {order.client_id ? <button onClick={() => { setSelectedClientId(order.client_id); setSection("Clients"); }} className="rounded-lg bg-[#E6F4EF] px-3 py-2 text-xs font-semibold text-[#047857]">Open linked client</button> : ["owner", "admin"].includes(activeOrganization?.role || "") ? <button disabled={orderActionBusyId === order.id} onClick={() => void updateCommerceOrder(order, { linkCustomer: true })} className="rounded-lg border border-[#059669]/30 px-3 py-2 text-xs font-semibold text-[#059669] disabled:opacity-50">{orderActionBusyId === order.id ? "Linking…" : "Add to Clients"}</button> : <span className="self-center text-[10px] text-[#8491A4]">Client link requires an owner or admin</span>}
+                          {order.payment_status !== "confirmed" && customerPaymentConnection?.status === "active" && <button disabled={orderActionBusyId === order.id} onClick={() => void createCustomerCheckout(order)} className="rounded-lg border border-[#059669]/30 px-3 py-2 text-xs font-semibold text-[#047857] disabled:opacity-50">{orderActionBusyId === order.id ? "Creating…" : "Create checkout link"}</button>}
+                          {customerPaymentCheckoutLinks[order.id] && <a href={customerPaymentCheckoutLinks[order.id]} target="_blank" rel="noreferrer" className="self-center text-xs font-semibold text-[#047857] underline">Open checkout link</a>}
                           {order.payment_status !== "confirmed" && <button disabled={orderActionBusyId === order.id} onClick={() => {
                             const reference = window.prompt("Enter the payment reference or a short confirmation note. Only confirm after checking the payment in your payment channel.");
                             if (reference && reference.trim().length >= 2) void updateCommerceOrder(order, { paymentStatus: "confirmed", paymentReference: reference.trim() });
@@ -2660,7 +2809,7 @@ function Workspace() {
                   <h3 className="mt-2 text-lg font-semibold">From catalog to digital storefront</h3>
                   <p className="mt-2 max-w-3xl text-sm leading-6 text-[#62635F]">Your public catalog is available at <a className="font-semibold text-[#059669] underline" href={"/store?organizationId=" + encodeURIComponent(activeOrganizationId)} target="_blank" rel="noreferrer">Open storefront ↗</a>. Only published products appear there. Checkout, verified payment notifications and automatic customer delivery are not enabled yet.</p>
                 </div>
-              </div>
+              </>
             )}
             {section === "More" && (
               <div className="space-y-6">
