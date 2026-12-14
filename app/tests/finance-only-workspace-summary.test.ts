@@ -14,8 +14,8 @@ test("Finance-only summaries include approved fees and derived labour costs with
       { id: 7, approved: false },
     ],
     [
-      { id: 5, projectId: 2, costAmount: 120 },
-      { id: 8, projectId: 2, costAmount: 60 },
+      { projectId: 2, costAmount: 120 },
+      { projectId: 2, costAmount: 60 },
     ],
   );
 
