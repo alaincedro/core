@@ -2418,7 +2418,17 @@ function Workspace() {
           </div>
         </aside>
         <section className="min-w-0 flex-1">
-          <header className="sticky top-0 z-20 flex min-h-[76px] items-center justify-between border-b border-[#E2E1DC] bg-white/90 px-5 backdrop-blur-xl sm:px-8 lg:px-10">
+          {account && allowedWorkspaceSections === null && (
+        <div className="fixed inset-0 z-[100] grid place-items-center bg-[#F7F8F5] p-6">
+          <div className="w-full max-w-md rounded-2xl border border-[#E2E1DC] bg-white p-6 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#059669]">CORE ACCESS CHECK</p>
+            <h1 className="mt-3 text-xl font-semibold text-[#18211B]">Verifying workspace access</h1>
+            <p className="mt-2 text-sm leading-6 text-[#62635F]">CORE is checking your permissions for this organization before displaying saved workspace information.</p>
+            <p className="mt-4 text-xs text-[#818981]">{cloudStatus}</p>
+          </div>
+        </div>
+      )}
+      <header className="sticky top-0 z-20 flex min-h-[76px] items-center justify-between border-b border-[#E2E1DC] bg-white/90 px-5 backdrop-blur-xl sm:px-8 lg:px-10">
             <div className="min-w-0">
               <a href="/app" className="mb-1 inline-flex lg:hidden" aria-label="Go to workspace home"><BrandLogo markSize={27} /></a>
               <h1 className="fos-type-section">{visibleNav.find((item) => item.target === section)?.label ?? section}</h1>
