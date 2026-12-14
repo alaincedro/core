@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   ORGANIZATION_CAPABILITIES,
@@ -84,4 +85,27 @@ test("member management preserves owner and admin hierarchy constraints", () => 
   assert.equal(canManageOrganizationMember("admin", "member", "admin"), false);
   assert.equal(canManageOrganizationMember("admin", "admin", "member"), false);
   assert.equal(canManageOrganizationMember("member", "member", "member"), false);
+});
+
+test("sensitive organization route families consume the centralized capability contract", () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const commerceFiles = read("../src/routes/api/commerce.files.ts");
+  const proposalShares = read("../src/routes/api/proposals.share.ts");
+  const paymentConnections = read("../src/routes/api/customer-payment-connections.ts");
+  const shop = read("../src/routes/api/storefront.shop.ts");
+  const website = read("../src/routes/api/website.connect.ts");
+  const domains = read("../src/lib/pages-domains.server.ts");
+
+  assert.match(commerceFiles, /hasOrganizationCapability[\s\S]*commerce\.files\.read/);
+  assert.match(commerceFiles, /commerce\.files\.write/);
+  assert.match(commerceFiles, /commerce\.files\.delete/);
+  assert.match(proposalShares, /proposals\.share\.create/);
+  assert.match(proposalShares, /proposals\.share\.revoke/);
+  assert.match(paymentConnections, /payments\.connections\.read/);
+  assert.match(paymentConnections, /payments\.activate/);
+  assert.match(paymentConnections, /payments\.connections\.manage/);
+  assert.match(shop, /shop\.manage/);
+  assert.match(shop, /shop\.unpublish/);
+  assert.match(website, /website\.connections\.manage/);
+  assert.match(domains, /domains\.manage/);
 });
