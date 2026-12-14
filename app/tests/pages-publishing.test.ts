@@ -9,11 +9,12 @@ const workspace = readFileSync(new URL("../src/components/pages-workspace.tsx", 
 const auth = readFileSync(new URL("../src/lib/accounts.server.ts", import.meta.url), "utf8");
 const migration = readFileSync(new URL("../migrations/0026_page_publications.sql", import.meta.url), "utf8");
 
-test("publishing requires same-origin authentication, owner/admin membership and a rate limit", () => {
+test("publishing requires same-origin authentication, the Pages publish capability and a rate limit", () => {
   assert.match(publishApi,/withSameOriginUser/);
   assert.match(publishApi,/consumeRateLimit/);
   assert.match(publishApi,/getOrganizationMembership/);
-  assert.match(publishApi,/\["owner", "admin"\]/);
+  assert.match(publishApi,/hasOrganizationCapability/);
+  assert.match(publishApi, /pages\.publish/);
   assert.match(auth,/Sign in required\."\s*\}, 401\)/);
   assert.match(auth,/Request origin rejected\."\s*\}, 403\)/);
 });
