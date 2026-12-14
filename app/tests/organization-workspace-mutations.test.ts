@@ -137,3 +137,18 @@ test("commerce order mutations recheck the actor's current organization role ato
   assert.ok(route.includes("UPDATE commerce_orders SET client_id=?,updated_at=datetime('now') WHERE id=? AND organization_id=? AND client_id IS NULL AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)"));
   assert.ok(route.includes("UPDATE commerce_orders SET payment_status=COALESCE(?,payment_status),payment_reference=CASE WHEN ? IS NULL THEN payment_reference ELSE ? END,fulfillment_status=COALESCE(?,fulfillment_status),updated_at=datetime('now') WHERE id=? AND organization_id=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)"));
 });
+
+
+test("Website Connect management rechecks current membership for every connection and enquiry mutation", () => {
+  const website = readFileSync(new URL("../src/routes/api/website.connect.ts", import.meta.url), "utf8");
+  assert.ok(website.includes("INSERT INTO website_forms") && website.includes("organization_memberships"));
+  assert.ok(website.includes("UPDATE website_forms SET name=") && website.includes("AND role=?"));
+  assert.ok(website.includes("UPDATE website_api_keys SET revoked_at=") && website.includes("AND role=?"));
+  assert.ok(website.includes("UPDATE website_forms SET verified_at=") && website.includes("AND role=?"));
+  assert.ok(website.includes("UPDATE website_submissions SET client_id=") && website.includes("AND role=?"));
+  assert.ok(website.includes("UPDATE website_forms SET is_active=") && website.includes("AND role=?"));
+  assert.ok(website.includes("DELETE FROM website_api_keys") && website.includes("AND role=?"));
+  assert.ok(website.includes("DELETE FROM website_submissions") && website.includes("AND role=?"));
+  assert.ok(website.includes("DELETE FROM website_forms") && website.includes("AND role=?"));
+  assert.match(website, /organization_workspaces SET data_json=.*AND role=\?\) RETURNING version/);
+});

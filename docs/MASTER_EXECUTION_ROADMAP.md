@@ -139,3 +139,11 @@ The named Apple, Google and Meta roles are internal AI-assisted perspectives bas
 - Preserve existing customer data and the owner/admin/member compatibility policy throughout the migration.
 - Do not enable granular My Access or claim module-level isolation while the legacy full-snapshot endpoint remains available to organization members.
 - Next: complete route parity and regression tests, then inventory and migrate every remaining workspace snapshot writer before safely retiring the legacy write path.
+
+
+## Organization Map security progress — 14 December 2026
+
+- PR #230 — atomic current-role checks for website credentials and Commerce order updates — merged; both automated validation suites passed.
+- PR #231 — atomic current-role checks for Page creation/edit/archive/publish/unpublish/restore and associated records — merged; Core CI and public-route validation passed. Cloudflare Worker deploy completed, but the post-deploy endpoint check failed on DNS resolution for `core.crt.rw`; production release verification remains open.
+- PR #232 — atomic role checks for Website Connect management and enquiry linking — pending automated validation.
+- Next: complete Website Connect and custom-domain mutation checks, audit all remaining signed-in workspace writers, then retire or safely restrict the legacy full-snapshot write route before enabling granular employee access.
