@@ -155,6 +155,7 @@ export function canManageOrganizationMember(
 
 /** All workspace domains required for a complete snapshot export or restore. */
 export const ORGANIZATION_WORKSPACE_READ_CAPABILITIES = [
+  "workspace.read",
   "crm.read",
   "proposals.read",
   "delivery.read",
