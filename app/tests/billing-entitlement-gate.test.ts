@@ -122,3 +122,54 @@ test("deployment marks the implemented Pro entitlement policy ready without enab
   assert.match(status, /proEntitlementsReady/);
   assert.match(deployment, /\.proEntitlementsReady == true/);
 });
+
+
+test("every Free and Pro record ceiling is enforced by the shared capacity policy", () => {
+  const fields: Record<string, string> = {
+    clients: "clients", leads: "leads", activeProjects: "projects", tasks: "tasks",
+    proposals: "savedProposals", expenses: "expenses", timeEntries: "timeEntries",
+    scopeChanges: "scopeChanges", paymentRecords: "paymentRecords", digitalProducts: "digitalProducts",
+  };
+  for (const plan of ["free", "pro"] as const) {
+    for (const [feature, limit] of Object.entries(WORKSPACE_CAPACITY_LIMITS[plan])) {
+      const field = fields[feature];
+      assert.ok(field, `missing data field mapping for ${feature}`);
+      const record = feature === "activeProjects" ? { status: "In Progress" } : { id: "record" };
+      const previous = { [field]: [] };
+      const next = { [field]: Array.from({ length: limit + 1 }, () => record) };
+      assert.deepEqual(
+        findWorkspaceCapacityViolation(previous, next, plan),
+        { feature, current: limit + 1, limit },
+        `${plan} ${feature} limit must be enforced`,
+      );
+    }
+  }
+});
+
+test("completed projects do not consume active-project capacity", () => {
+  const completed = { projects: Array.from({ length: 8 }, (_, id) => ({ id, status: "Completed" })) };
+  const active = { projects: Array.from({ length: 6 }, (_, id) => ({ id, status: "In Progress" })) };
+  assert.equal(findWorkspaceCapacityViolation({}, completed, "free"), null);
+  assert.deepEqual(findWorkspaceCapacityViolation({}, active, "free"), {
+    feature: "activeProjects", current: 6, limit: WORKSPACE_CAPACITY_LIMITS.free.activeProjects,
+  });
+});
+
+test("existing over-limit workspaces remain reducible across every record category", () => {
+  const fields: Record<string, string> = {
+    clients: "clients", leads: "leads", activeProjects: "projects", tasks: "tasks",
+    proposals: "savedProposals", expenses: "expenses", timeEntries: "timeEntries",
+    scopeChanges: "scopeChanges", paymentRecords: "paymentRecords", digitalProducts: "digitalProducts",
+  };
+  for (const [feature, limit] of Object.entries(WORKSPACE_CAPACITY_LIMITS.free)) {
+    const field = fields[feature];
+    const makeRecords = (count: number) => Array.from({ length: count }, (_, id) =>
+      feature === "activeProjects" ? { id, status: "In Progress" } : { id },
+    );
+    const previous = { [field]: makeRecords(limit + 2) };
+    const unchanged = { [field]: makeRecords(limit + 2) };
+    const reduced = { [field]: makeRecords(limit + 1) };
+    assert.equal(findWorkspaceCapacityViolation(previous, unchanged, "free"), null, feature);
+    assert.equal(findWorkspaceCapacityViolation(previous, reduced, "free"), null, feature);
+  }
+});
