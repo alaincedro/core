@@ -1,7 +1,7 @@
 # CORE Pages — Product Architecture and Migration Plan
 
 **Task ID:** CORE-PAGES-ARCH-001  
-**Status:** Architecture and inventory merged in PR #198; Storefront renderer unified in PR #199; canonical Page identity deployed in PR #200; Pages workspace management in progress.  
+**Status:** Initial CORE Pages release deployed through PRs #202–#208 (14 December 2026): structured editor, public published-page rendering, immutable publication snapshots, publish/unpublish, SEO controls, dynamic sitemap and seven starter templates. Custom-domain hosting/routing and multi-route websites remain future stages.  
 **Decision:** Replace the separate Websites product area with Pages; preserve current Storefront and external-site intake integrations, and build the general website editor/renderer and custom-domain hosting as new capabilities.  
 **Scope:** Product information architecture, domain model, runtime boundaries, migration sequence, compatibility and acceptance criteria.
 
@@ -9,7 +9,7 @@
 
 CORE will expose one product capability named **Pages**. Pages is the unified online-presence system for people, businesses, teams and organizations.
 
-Pages replaces Websites as a separate top-level product category. The current repository contains Website Connect (external-site enquiry intake), hosted enquiry forms, a WordPress adapter and Storefront routes. It does **not** currently contain a general-purpose website editor, a published multi-page website renderer, a Page content model or custom-domain hosting/routing. Those are new Pages capabilities to build. Existing intake integrations and Storefront behavior must be preserved.
+Pages replaces Websites as a separate top-level product category. The repository now contains a first production Pages release: a versioned structured content model, draft editor and private preview, public rendering for published non-store Pages, immutable publication snapshots, publish/unpublish controls, SEO metadata and sitemap inclusion. The editor supports six structured section types and seven starter templates. It is not yet a full multi-page website builder: nested routes/navigation, shared media management and custom-domain hosting/routing remain to build. Existing Website Connect intake integrations and Storefront Commerce behavior must be preserved.
 
 The architecture is one shared Pages Engine with configurable page types and capabilities. Page types are presets and configuration, not separate applications, databases or editors.
 
@@ -108,7 +108,7 @@ Use reusable section blocks such as hero, text, image, gallery, video embed, ser
 
 ## 5. Conceptual domain model
 
-The following is a logical model, not a mandate to create every table immediately. Before implementation, map it against existing migrations and models; extend existing records where appropriate and avoid duplicate entities.
+The following is a logical model. Page, PageRoute and PagePublication now exist for the initial release; PageDomain and full multi-route navigation remain proposed. Extend existing records where appropriate and avoid duplicate entities.
 
 ### Page
 
@@ -213,7 +213,7 @@ Rules:
 - Maintain a reserved-route list for system paths such as account, auth, API, admin/Black, assets and product routes.
 - Support rename with an explicit confirmation, availability check and permanent redirect from the old path where safe.
 - Prevent path traversal, encoded-slash ambiguity, Unicode confusables and case/normalization collisions.
-- Resolve custom domains only after ownership verification and successful platform provisioning.
+- Resolve custom domains only after ownership verification and successful platform provisioning. This is not yet implemented.
 - One canonical host/path per published page; redirect aliases to canonical URLs.
 - Do not break existing public routes. Route conflicts must be detected before rollout.
 
@@ -235,7 +235,7 @@ This is a compatibility-first migration. Inventory actual code, routes, tables, 
 
 ### Existing public page-like routes and Storefront
 
-The repository inventory (CORE-PAGES-INV-001) found no general-purpose website-builder UI, website content records, published website renderer, Page/PageRoute/PageDomain tables, or custom-domain hosting/routing. Do not describe these as existing functionality or claim they have been migrated. They are new Pages capabilities.
+The original inventory found no general-purpose website-builder UI or Page content model. PRs #202–#208 have since added a structured single-page editor, public published-page renderer, PagePublication snapshots, publish/unpublish, SEO controls, sitemap entries and starter templates. The repository still does not contain a PageDomain schema or custom-domain routing/TLS provisioning, nor a complete multi-route website builder. Do not describe those remaining capabilities as live.
 
 Preserve and consolidate the actual public routes:
 - `/$shop` is the preferred public Storefront route. It resolves the existing unique shop username and already provides product search/category filtering and order-request submission.
