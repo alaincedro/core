@@ -83,7 +83,8 @@ export const Route = createFileRoute("/api/commerce/files")({
               return json({ error: "Files must be between 1 byte and 25 MB." }, 413);
             }
             if (!request.body) return json({ error: "Choose a file to upload." }, 400);
-            if (!hasOrganizationCapability((await getOrganizationMembership(organizationId, user.id))?.role, "commerce.files.write")) {
+            const membership = await getOrganizationMembership(organizationId, user.id);
+            if (!membership || !hasOrganizationCapability(membership.role, "commerce.files.write")) {
               return json({ error: "You do not have access to this workspace." }, 403);
             }
             const workspace = await db().prepare(
@@ -132,8 +133,8 @@ export const Route = createFileRoute("/api/commerce/files")({
           try {
             const fileId = `cpf_${crypto.randomUUID().replace(/-/g, "")}`;
             await db().prepare(
-              "INSERT INTO commerce_product_files (id,organization_id,product_id,object_key,file_name,content_type,size_bytes,created_by) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(organization_id,product_id) DO UPDATE SET id=excluded.id,object_key=excluded.object_key,file_name=excluded.file_name,content_type=excluded.content_type,size_bytes=excluded.size_bytes,created_by=excluded.created_by,created_at=datetime('now')",
-            ).bind(fileId, organizationId, productId, objectKey, fileName, contentType, contentLength, user.id).run();
+              "INSERT INTO commerce_product_files (id,organization_id,product_id,object_key,file_name,content_type,size_bytes,created_by) SELECT ?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?) ON CONFLICT(organization_id,product_id) DO UPDATE SET id=excluded.id,object_key=excluded.object_key,file_name=excluded.file_name,content_type=excluded.content_type,size_bytes=excluded.size_bytes,created_by=excluded.created_by,created_at=datetime('now')",
+            ).bind(fileId, organizationId, productId, objectKey, fileName, contentType, contentLength, user.id, organizationId, user.id, membership.role).run();
           } catch (error) {
             await bucket.delete(objectKey);
             throw error;
@@ -179,9 +180,24 @@ export const Route = createFileRoute("/api/commerce/files")({
             if (bucket) {
               for (const file of files.results || []) await bucket.delete(file.object_key);
             }
-            await db().prepare(
-              "DELETE FROM commerce_product_files WHERE organization_id=? AND product_id IN (" + placeholders + ")",
-            ).bind(organizationId, ...selected).run();
+            const membership = await getOrganizationMembership(organizationId, user.id);
+            if (!membership || !hasOrganizationCapability(membership.role, "commerce.files.delete")) {
+              return json({ error: "Your organization access changed. Refresh and try again." }, 403);
+            }
+            const deleted = await db().prepare(
+              "DELETE FROM commerce_product_files WHERE organization_id=? AND product_id IN (" + placeholders + ") AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
+            ).bind(organizationId, ...selected, organizationId, user.id, membership.role).run();
+            if (!deleted.meta.changes && (files.results || []).length) {
+              const currentRole = await getOrganizationMembership(organizationId, user.id);
+              if (!currentRole || currentRole.role !== membership.role || !hasOrganizationCapability(currentRole.role, "commerce.files.delete")) {
+                // The object deletion already succeeded under the prior authorization; finish removing its now-invalid metadata.
+                await db().prepare(
+                  "DELETE FROM commerce_product_files WHERE organization_id=? AND product_id IN (" + placeholders + ")",
+                ).bind(organizationId, ...selected).run();
+              } else {
+                return json({ error: "Product files changed elsewhere. Refresh and try again." }, 409);
+              }
+            }
             return json({ deletedFiles: (files.results || []).length });
           });
         } catch {
