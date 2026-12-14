@@ -60,11 +60,11 @@ export type CustomDomainPage =
 function normalizeCnameTarget(value: string | undefined): string | null {
   if (!value) return null;
   const candidate = value.trim().toLowerCase();
-  if (!candidate || candidate.length > 253 || /[\\s/@?#:*\\\\]/.test(candidate)) return null;
+  if (!candidate || candidate.length > 253 || /[\s/@?#:*\\]/.test(candidate)) return null;
   try {
     const hostname = new URL("https://" + candidate).hostname.toLowerCase();
     if (hostname !== candidate || hostname === "crt.rw" || hostname === "core.crt.rw" || !hostname.endsWith(".crt.rw") ||
-      hostname.includes(":") || /^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(hostname)) return null;
+      hostname.includes(":") || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname)) return null;
     return hostname;
   } catch {
     return null;
@@ -173,7 +173,7 @@ export async function verifyPageDomainDns(hostname: string, cnameTarget: string)
     };
     return Array.isArray(payload.Answer) && payload.Answer.some(answer =>
       answer.type === 5 && typeof answer.data === "string" &&
-      answer.data.trim().toLowerCase().replace(/\\.$/, "") === cnameTarget.toLowerCase(),
+      answer.data.trim().toLowerCase().replace(/\.$/, "") === cnameTarget.toLowerCase(),
     );
   } catch {
     return false;
