@@ -1,0 +1,192 @@
+# CORE — Organization Access Boundaries: Read Projection and Permission Profiles
+
+**Status:** Engineering design proposal; not implemented  
+**Date:** 14 December 2026  
+**Parent workstream:** Q-015 — Organization Map and authorization foundation  
+**Next phase:** Q-016 — Module-level read boundaries and access profiles
+
+## 1. Executive decision
+
+Do not enable custom module permissions yet.
+
+The first Organization Map release accurately explains the current owner/admin/member compatibility policy. The workspace mutation contract now supports changed-key writes, and the organization-wide full-snapshot PUT path returns HTTP 410. However, the read side still returns the complete organization workspace snapshot to any member with `workspace.read`.
+
+That means a member who is denied a future module's write capability could still receive that module's records through `GET /api/workspace`. Hiding a tool or denying writes is not data isolation.
+
+**Required order:** establish module-aware read projections and all related data-leak boundaries first; then add access profiles and activate differentiated capabilities. Until then, My Access must remain an explanation of existing role behavior, not a promise of granular data privacy.
+
+## 2. Verified current architecture
+
+The following facts were confirmed in the current `main` source:
+
+- `organization_memberships` stores one of three roles: `owner`, `admin` or `member`.
+- `organization-capabilities.ts` maps those roles to the current capability catalog. Member compatibility currently includes `workspace.read`, `workspace.write`, CRM, delivery, finance, proposals and several Commerce capabilities.
+- `GET /api/workspace?organizationId=...` checks membership and `workspace.read`, then returns the complete parsed `organization_workspaces.data_json` document.
+- The snapshot contains CRM, proposals, projects, tasks, expenses, time entries, scope changes, payment records, product catalogue and workspace preferences.
+- `POST /api/workspace/mutations` accepts only code-owned changed keys, checks the current role's mapped capability, merges only the submitted keys and validates the full canonical document before a version-checked write.
+- The organization-wide `PUT /api/workspace` compatibility path now returns HTTP 410. Personal workspace writes remain separate.
+- `validWorkspaceData` enforces relationships across collections. Examples include leads and proposals referring to clients, proposals referring to projects, and expenses, tasks, time entries, scope changes and payment records referring to projects.
+- The Organization Map's CRM, Delivery, Finance and Commerce entries still use `workspace.read` as their read capability. That is accurate for the present model, but it is not a module-level read boundary.
+
+These constraints mean the current snapshot cannot safely be filtered by simply deleting arbitrary arrays. The client validator and existing UI depend on cross-module relationships.
+
+## 3. Target authorization model
+
+Separate four questions that must never be conflated:
+
+1. **Can view?** May the user receive the module's records and safe relationship context?
+2. **Can act?** Which create, edit, publish, approve, manage or delete actions may they perform?
+3. **What is the scope?** Organization-wide, team/project, assigned records or an explicit shared resource.
+4. **Why?** Existing role, assigned access profile, explicit grant or accepted resource share.
+
+The first differentiated release should support module-level view and action capabilities. Team, project and record scopes should follow only when a real workflow requires them and their enforcement can be tested end-to-end.
+
+### Role and profile relationship
+
+Keep the existing membership role as the authority ceiling and hierarchy:
+
+- **Owner:** immutable full organization authority; cannot be restricted by a custom profile.
+- **Admin:** retains current admin authority and owner-only exclusions. A profile may narrow it, but cannot add owner-only actions.
+- **Member:** retains the current compatibility defaults until an owner deliberately assigns a different profile. A profile may narrow access and may add only explicitly delegable capabilities approved by the organization owner. It cannot grant membership administration, invitation administration, owner-only payment actions or owner transfer.
+
+Do not silently change existing members' effective access during migration. A missing profile means the current role defaults continue to apply.
+
+## 4. Module read projection
+
+Keep D1 and the canonical organization snapshot as the source of truth. Do not copy business records into a second database or graph store.
+
+Introduce a server-owned read projection that returns a safe view of the canonical snapshot according to the viewer's effective read capabilities.
+
+Initial domain grouping:
+
+| Domain | Canonical workspace keys | Proposed read capability |
+|---|---|---|
+| CRM | `clients`, `leads` | `crm.read` |
+| Proposals | `savedProposals` and proposal-specific preferences | `proposals.read` |
+| Delivery | `projects`, `tasks`, `scopeChanges` | `delivery.read` |
+| Finance | `expenses`, `timeEntries`, `paymentRecords`, `rateInputs` | `finance.read` |
+| Commerce catalogue | `digitalProducts` | `commerce.catalog.read` |
+| Workspace preferences | notification preferences and non-sensitive display settings | explicit preference read policy |
+
+Existing independent read capabilities such as `members.read`, `pages.read`, `website.connections.read`, `payments.connections.read`, `orders.read` and `commerce.files.read` remain separate.
+
+### Safe cross-module references
+
+A user may be allowed to view one domain while lacking access to a linked domain. The projection must preserve useful relationships without exposing the hidden record.
+
+- Return full records only for domains the viewer may read.
+- Where a visible record requires a reference to a hidden record, return a minimal redacted reference (stable opaque ID and a generic label such as “Restricted client” or “Restricted project”) only when that reference is necessary to render the visible record.
+- Do not return hidden record names, emails, notes, amounts, statuses, counts, private metadata or searchable text.
+- Never persist redacted reference stubs into the canonical snapshot.
+- Server-side mutation validation must continue to validate against the full canonical snapshot, not the redacted client projection.
+- The client may submit only changed keys. A user without write access must not be able to submit the hidden domain key directly.
+
+The exact redaction contract must be validated against every existing cross-collection relationship before implementation. If a safe projection cannot preserve a workflow without exposing confidential data, that workflow must remain unavailable rather than leaking data.
+
+## 5. Other read surfaces that must use the same policy
+
+Filtering only `GET /api/workspace` is insufficient. The audit must include:
+
+- Global workspace search and record pickers.
+- My Day, dashboards, notifications and derived counts.
+- CSV exports and data-management bulk selection.
+- Proposals, projects, clients and Commerce cross-links.
+- Workspace restore, import, conflict recovery and local backup flows.
+- Organization Map nodes, systems, member lists and relationship metadata.
+- Any API that returns records or derived information from the canonical snapshot.
+
+Exports and search must not reveal records hidden in the normal UI. A partial read projection must never be accepted as an unrestricted full-workspace restore. Restore must either require a full-authority capability or use an explicit scoped merge contract.
+
+## 6. Access profile model
+
+After read projection is complete, add reusable organization access profiles rather than a long list of unrelated per-user switches.
+
+A profile should contain:
+- organization ID;
+- stable profile ID, name and plain-language purpose;
+- allowed view and action capabilities;
+- version and update metadata;
+- creator and last editor;
+- assignment references to organization memberships.
+
+The first release should provide a small number of understandable presets (for example, Sales, Delivery, Finance, Commerce, Website Manager and Read-only), plus a controlled custom profile. Presets are starting points, not separate business logic.
+
+Rules:
+
+- Profiles are organization-scoped and never transferable across tenants.
+- Effective capabilities are computed server-side from the membership role ceiling and the assigned profile.
+- Owner authority is immutable.
+- Admins cannot grant capabilities they do not possess or bypass owner-only boundaries.
+- Membership administration and invitation administration remain reserved to the existing owner/admin hierarchy.
+- A role change must re-evaluate the assigned profile against the new role ceiling; it must never accidentally increase access.
+- Profile edits and assignments require an impact preview and an auditable confirmation.
+- Revocation or profile changes take effect on the next server request.
+- A missing or malformed profile fails closed for the affected custom grant; it must not fall back to broader custom permissions.
+
+Do not add team or record-level scopes in this first profile release.
+
+## 7. Mutation-time enforcement
+
+The existing role-bound SQL predicates prevent a role change between an early check and a database write. Custom profiles must preserve that property.
+
+For every write route:
+
+1. Resolve the authenticated user and current organization membership.
+2. Resolve the exact action capability.
+3. Check the current profile and role ceiling.
+4. Repeat the decisive capability check in the mutation statement or an equivalent atomic transaction.
+5. Ensure a concurrent profile change, membership removal or role change prevents the write.
+6. Preserve version checks, idempotency and existing external-side-effect reconciliation.
+
+Do not rely on a cached capability list or a hidden button as the final authorization decision.
+
+## 8. Rollout sequence
+
+### Stage A — Read-surface inventory
+- Enumerate every API and UI read path that consumes workspace data.
+- Map each canonical key to its owning domain, read capability, write capability and cross-domain references.
+- Identify all derived surfaces: search, notifications, dashboards, exports and recovery.
+
+### Stage B — Read projection and tests
+- Add domain read capabilities while preserving current role behavior by default.
+- Build the server-side projection and safe reference contract.
+- Update client validation and module navigation to handle projected data without changing the canonical snapshot.
+- Test that hidden values and metadata do not appear in APIs, search, exports or derived UI.
+- Keep all existing customers on the current effective role defaults.
+
+### Stage C — Access profiles
+- Add additive, tenant-scoped profile storage and membership assignment.
+- Add owner/admin profile management with role ceilings, impact preview and audit events.
+- Migrate all read and write authorization checks to effective profile-aware decisions.
+- Verify atomic mutation-time authorization for every route family.
+
+### Stage D — Controlled activation
+- Enable profiles only after route parity, tenant isolation, export/recovery safety and regression suites pass.
+- Keep manual two-account acceptance and rendered accessibility testing in the final platform-wide test phase, as previously directed.
+- Roll out to designated Founder-created test accounts first; never seed or alter production customer data.
+
+## 9. Required acceptance tests
+
+- A member without Finance read access cannot retrieve finance records from any endpoint, search, dashboard, notification, export or bulk-selection path.
+- A member with Finance read but without Finance write can view records but cannot mutate them through direct API calls.
+- A user cannot infer hidden record names, contact details, amounts, notes, counts or private resource existence through redacted references.
+- Visible records remain usable when linked records are restricted; redacted references are never persisted.
+- A mutation to one domain preserves every omitted canonical domain.
+- A role, profile or membership change that occurs during a write prevents unauthorized mutation.
+- Admins cannot grant owner-only or capabilities they do not possess.
+- Owner authority cannot be removed or delegated.
+- Profile deletion or reassignment cannot silently broaden access.
+- Search, CSV, import, restore and conflict recovery obey the same policy.
+- Personal workspaces and organizations remain isolated.
+- Existing organizations and customer records require no destructive migration.
+
+## 10. Explicit non-goals
+
+- No graph database.
+- No automatic team or department inference.
+- No cross-organization data sharing as a side effect of a relationship.
+- No per-field permission editor.
+- No AI-generated authorization decisions.
+- No silent role changes or broad permission reductions.
+- No production customer-data seeding or destructive migration.
+- No claim of granular access until the complete read and write paths enforce it.
