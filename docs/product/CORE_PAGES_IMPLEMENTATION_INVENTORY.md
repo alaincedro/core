@@ -3,7 +3,7 @@
 **Task ID:** CORE-PAGES-INV-001  
 **Baseline inspected:** `main`, 14 December 2026  
 **Scope:** Repository-grounded inventory of current public storefronts, website intake integrations, WordPress adapter, data ownership and duplicate surfaces.  
-**Status:** Complete for the inspected repository. Production/manual browser acceptance remains deferred to the final platform-wide test phase.
+**Status:** Baseline inventory complete; Storefront renderer deduplication merged in PR #199; canonical Page identity and Store Page backfill merged/deployed in PR #200. Pages workspace management is the current implementation stage. Production/manual browser acceptance remains deferred to the final platform-wide test phase.
 
 ## Executive findings
 
@@ -17,7 +17,7 @@ The repository does contain a live Storefront implementation. This is the first 
 
 | Route | Current purpose | Decision |
 |---|---|---|
-| `/$shop` | Public shop resolved by unique username; product search, category filters and order requests | **KEEP / PRIORITIZE.** This is the canonical Store Page experience and preferred public route. |
+| `/$shop` | Public shop resolved by unique username; product search, category filters and order requests | **KEEP / PRIORITIZE.** Now uses the shared renderer from PR #199 and the canonical Pages identity from PR #200. |
 | `/store?organizationId=...` | Older public storefront with a separate, simpler renderer and order form | **MERGE.** Preserve this URL as a compatibility adapter. Reuse the canonical Store Page renderer and redirect to `/{username}` when a username exists. Do not delete the route until compatibility is covered. |
 | `/shops` | Searchable public shop directory | **KEEP.** This is discovery/search, not another storefront renderer. |
 | `/website/$publicId` | Hosted enquiry form for an external website connection | **KEEP / RENAME PRESENTATION LATER.** It is a form endpoint UI, not a hosted website or Page. |
@@ -29,8 +29,8 @@ The static `/store` route is reserved ahead of the dynamic `/$shop` route. The s
 
 | File | Responsibility | Decision |
 |---|---|---|
-| `app/src/routes/$shop.tsx` | Current best public Storefront renderer; resolves `shop`, loads products, searches/filters and submits order requests | **PRIORITIZE.** Reuse this UI as the Store Page rendering baseline. |
-| `app/src/routes/store.tsx` | Legacy organization-ID Storefront renderer; duplicates catalogue/product/order UI with a simpler layout | **MERGE.** Replace duplicate rendering with a compatibility wrapper around the canonical renderer. |
+| `app/src/routes/$shop.tsx` | Canonical public Storefront route wrapper | **KEEP.** Delegates to the shared `PublicStorefront` component introduced in PR #199. |
+| `app/src/routes/store.tsx` | Legacy organization-ID Storefront URL adapter | **MERGED in PR #199.** The duplicate renderer was removed; the route delegates to the shared component. |
 | `app/src/routes/shops.tsx` | Public directory UI | **KEEP.** Continue to index eligible published/discoverable Store Pages. |
 | `app/src/routes/api/storefront.ts` | Public catalogue endpoint; supports username and legacy organization-ID lookup | **KEEP / ADAPT.** One read service, retain organization-ID lookup during transition. |
 | `app/src/routes/api/storefront.shop.ts` | Owner/admin username read, update and delete | **ADAPT.** Keep API compatibility; move its user-facing control from Commerce into Pages > Domains & URLs after parity. |
@@ -157,6 +157,6 @@ Manual browser acceptance remains deferred until the final platform-wide testing
 
 ## 10. Inventory exit
 
-The Phase 0 inventory is complete for the repository state inspected on 14 December 2026. The code-grounded duplicate is the two public Storefront renderers. The preferred implementation is `/$shop`; the legacy organization-ID URL remains as a compatibility adapter. Website Connect is not a duplicate website builder and must be retained as an integration capability.
+The Phase 0 inventory is complete for the repository state inspected on 14 December 2026. PR #199 removed the duplicate Storefront renderer while preserving the legacy URL. PR #200 established `pages` and `page_routes` as the canonical Page identity for Storefronts and backfilled existing shop usernames. Website Connect remains an external-site intake integration, not a duplicate website builder.
 
 This inventory does not claim manual production acceptance or WordPress runtime testing is complete.

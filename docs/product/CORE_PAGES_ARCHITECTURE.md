@@ -1,7 +1,7 @@
 # CORE Pages — Product Architecture and Migration Plan
 
 **Task ID:** CORE-PAGES-ARCH-001  
-**Status:** Architecture proposal and repository-grounded Phase 0 inventory documented; Pages implementation not started  
+**Status:** Architecture and inventory merged in PR #198; Storefront renderer unified in PR #199; canonical Page identity deployed in PR #200; Pages workspace management in progress.  
 **Decision:** Replace the separate Websites product area with Pages; preserve current Storefront and external-site intake integrations, and build the general website editor/renderer and custom-domain hosting as new capabilities.  
 **Scope:** Product information architecture, domain model, runtime boundaries, migration sequence, compatibility and acceptance criteria.
 
@@ -548,21 +548,26 @@ The Pages and Storefront work should be delivered as one coordinated architectur
 - The inventory confirms there is no existing general website editor, website page schema, published website renderer or custom-domain hosting implementation.
 - No production schema or application code was changed as part of the inventory.
 
-### Step 1 — Deduplicate Storefront and establish Page identity
-- Use `/$shop` as the preferred Store Page renderer.
-- Extract the Storefront presentation into one shared component and make `/store?organizationId=...` a compatibility adapter; redirect to `/{shopUsername}` when one is assigned.
-- Preserve `/shops`, public order-request resolution and organization-ID API reads.
-- Design an additive Page identity migration that backfills existing `commerce_storefronts` usernames and retains rollback compatibility. Do not create a second slug registry.
-- Add route, authorization and legacy-compatibility tests before changing production routing.
+### Step 1 — Deduplicate Storefront and establish Page identity (complete)
+- PR #199 extracted one shared Storefront component, prioritized `/$shop`, and made `/store?organizationId=...` a compatibility adapter with canonical username redirect.
+- PR #199 preserved `/shops`, public order-request resolution and organization-ID API reads.
+- PR #200 added `pages` and `page_routes`, backfilled existing shop usernames as published Store Pages, and made Page records canonical for Storefront reads, directory search and order requests.
+- The legacy `commerce_storefronts` table remains mirrored during the rollback window; no slug registry is duplicated in normal runtime reads.
+- Automated compatibility, migration and authorization checks passed; production migration, endpoint verification, Lighthouse and Black release recording completed.
 
-### Step 2 — Bring Storefront into the shared Pages editor
-- Show existing stores in Pages > All Pages as Store Pages.
-- Open the current storefront management/editing functionality through the shared Pages entry point.
-- Use one shared editor and renderer; store-specific sections configure canonical Commerce components.
-- Keep shop address management available to existing Commerce owners/admins during transition; redirect or consolidate navigation only after parity.
+### Step 2 — Pages workspace management (in progress)
+- Show existing stores and other Page records in Pages > All Pages.
+- Move shop address management from Commerce into Pages while keeping the existing API compatible.
+- Add draft Page creation for Business, Personal, Portfolio, Booking, Landing and Organization presets.
+- Add safe Page detail editing and archive behavior; archiving a Page must not delete Commerce, CRM or project records.
+- Keep Website Connect accessible from Pages as an integration surface, not as a second website builder.
+
+### Step 3 — Pages editor and renderer
+- Build one shared editor and renderer; Store-specific sections configure canonical Commerce components.
 - Support combined Business + Store + Portfolio/Booking capabilities on one Page where authorized.
+- Add draft save, preview, versioning and publish/unpublish only when the runtime and security model are ready.
 
-### Step 3 — Complete the storefront shopping journey
+### Step 4 — Complete the storefront shopping journey
 - Improve product details, variants/options and product availability by extending existing Commerce models.
 - Design a multi-item cart and secure hosted checkout as a distinct later capability.
 - Keep order-request flow available until live checkout is actually ready.
@@ -570,12 +575,12 @@ The Pages and Storefront work should be delivered as one coordinated architectur
 - Add payment gateway integrations only with verified provider setup, secure webhook handling and reconciliation.
 - Make all customer/order/payment activity appear in the shared CRM and Finance views without duplicate records.
 
-### Step 4 — Add custom-domain connection
+### Step 5 — Add custom-domain connection
 - Allow a Store Page or any other Page to use a verified owner-controlled custom domain.
 - Keep the CORE URL live as an alias and establish canonical redirects carefully.
 - Apply the same domain service across all Page types rather than building storefront-specific domain handling.
 
-### Step 5 — Directory, analytics and final consolidation
+### Step 6 — Directory, analytics and final consolidation
 - Keep `/shops` as the public shop discovery directory and integrate it with Pages discovery.
 - Preserve search by shop name and username, with explicit published/discoverable visibility.
 - Connect Page analytics to Commerce conversion and canonical order data.
@@ -585,9 +590,9 @@ The Pages and Storefront work should be delivered as one coordinated architectur
 
 **CORE-PAGES-INV-001 is complete.** The detailed inventory is `docs/product/CORE_PAGES_IMPLEMENTATION_INVENTORY.md`.
 
-The next implementation is the renderer deduplication described in Step 1. It must keep the legacy organization-ID URL and current order-request behavior working. The shared Page identity migration follows only after its backfill, uniqueness, authorization and rollback design is tested.
+Storefront renderer deduplication was completed in PR #199. The canonical `pages` and `page_routes` foundation, including the backfill of existing shop usernames and root routes, was deployed in PR #200. The legacy `commerce_storefronts` table remains mirrored during the rollback window.
 
-**Do not begin a parallel Storefront rewrite.** Reuse the current `/$shop` experience as the first Store Page renderer.
+The current implementation stage is the Pages workspace: All Pages, draft Page creation, safe edit/archive controls, and moving Store Page identity management from Commerce into Pages. The editor and publishing engine follow after this management surface.
 
 Storefront-specific definition of done:
 1. Existing shops remain live at their current username URLs.

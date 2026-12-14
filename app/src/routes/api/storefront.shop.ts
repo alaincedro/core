@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { db, getOrganizationMembership, json, readJson, withSameOriginUser, withSignedInUser } from "@/lib/accounts.server";
-
-const reserved = new Set(["api", "app", "account", "black", "about", "product", "products", "pricing", "pay", "payment-return", "store", "shops", "resources", "solutions", "robots.txt", "sitemap.xml"]);
-const validSlug = (value: string) => value.length >= 3 && value.length <= 30 && /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){1,28}[a-z0-9]$/.test(value) && !reserved.has(value);
+import { isValidPageSlug, normalizePageSlug } from "@/lib/pages";
 
 export const Route = createFileRoute("/api/storefront/shop")({
   server: {
@@ -30,9 +28,9 @@ export const Route = createFileRoute("/api/storefront/shop")({
           return await withSameOriginUser(request, async (user) => {
             const body = await readJson(request, 2_000);
             const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
-            const slug = typeof body?.slug === "string" ? body.slug.trim().toLowerCase() : "";
+            const slug = typeof body?.slug === "string" ? normalizePageSlug(body.slug) : "";
             if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId)) return json({ error: "Choose a valid workspace." }, 400);
-            if (!validSlug(slug)) return json({ error: "Use 3–30 characters: lowercase letters, numbers and single hyphens. Avoid reserved addresses." }, 400);
+            if (!isValidPageSlug(slug)) return json({ error: "Use 3–30 characters: lowercase letters, numbers and single hyphens. Avoid reserved addresses." }, 400);
             const membership = await getOrganizationMembership(organizationId, user.id);
             if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can change the shop address." }, 403);
             const database = db();

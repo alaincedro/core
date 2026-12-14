@@ -9,7 +9,7 @@ export const Route = createFileRoute("/api/storefront/search")({
       if (raw.trim() && query.length < 2) return json({ shops: [] });
       const pattern = query ? "%" + query + "%" : "%";
       const result = await db().prepare(
-        "SELECT p.slug,o.name FROM pages p JOIN organizations o ON o.id=p.organization_id WHERE p.page_type='store' AND p.status='published' AND p.is_discoverable=1 AND (? = '%' OR lower(o.name) LIKE lower(?) OR lower(p.slug) LIKE lower(?)) ORDER BY p.updated_at DESC LIMIT 40",
+        "SELECT p.slug,p.name AS name FROM pages p WHERE p.page_type='store' AND p.status='published' AND p.is_discoverable=1 AND (? = '%' OR lower(o.name) LIKE lower(?) OR lower(p.slug) LIKE lower(?)) ORDER BY p.updated_at DESC LIMIT 40",
       ).bind(pattern, pattern, pattern).all<{slug:string;name:string}>();
       return json({ shops: (result.results || []).map(shop => ({ name: shop.name, slug: shop.slug, url: "/" + shop.slug })) }, 200, {
         "Cache-Control": "public, max-age=30, s-maxage=30",

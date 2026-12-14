@@ -1,0 +1,201 @@
+import { useEffect, useMemo, useState } from "react";
+import { isValidPageSlug, normalizePageSlug, type PageType } from "@/lib/pages";
+
+type PageRecord = {
+  id:string;
+  name:string;
+  slug:string;
+  page_type:PageType;
+  status:"draft"|"published"|"archived"|"suspended";
+  is_discoverable:number;
+  version:number;
+  created_at?:string;
+  updated_at?:string;
+};
+type PagesWorkspaceProps = {
+  organizationId:string;
+  organizationName:string;
+  canManage:boolean;
+  onOpenIntegrations:()=>void;
+};
+const PAGE_TYPE_LABELS:Record<PageType,string> = {
+  business:"Business",
+  personal:"Personal",
+  store:"Store",
+  portfolio:"Portfolio",
+  booking:"Booking",
+  landing:"Landing",
+  organization:"Organization",
+};
+const CREATABLE_PAGE_TYPES:PageType[] = ["business","personal","portfolio","booking","landing","organization"];
+
+export function PagesWorkspace({organizationId,organizationName,canManage,onOpenIntegrations}:PagesWorkspaceProps) {
+  const [pages,setPages]=useState<PageRecord[]>([]);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [shopSlug,setShopSlug]=useState("");
+  const [shopLoaded,setShopLoaded]=useState(false);
+  const [shopError,setShopError]=useState("");
+  const [newName,setNewName]=useState("");
+  const [newSlug,setNewSlug]=useState("");
+  const [newType,setNewType]=useState<PageType>("business");
+  const [pageDrafts,setPageDrafts]=useState<Record<string,{name:string;slug:string}>>({});
+  const [notice,setNotice]=useState("");
+
+  const shopPage=pages.find(page=>page.page_type==="store")||null;
+  const otherPages=useMemo(()=>pages.filter(page=>page.page_type!=="store"&&page.status!=="archived"),[pages]);
+
+  async function loadPages() {
+    setLoading(true);setError("");
+    try {
+      const response=await fetch("/api/pages?organizationId="+encodeURIComponent(organizationId),{cache:"no-store"});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Pages could not be loaded.");
+      const records=Array.isArray(data.pages)?data.pages as PageRecord[]:[];
+      setPages(records);
+      setPageDrafts(Object.fromEntries(records.map(page=>[page.id,{name:page.name,slug:page.slug}])));
+      if(canManage){
+        const shopResponse=await fetch("/api/storefront/shop?organizationId="+encodeURIComponent(organizationId),{cache:"no-store"});
+        const shopData=await shopResponse.json();
+        if(!shopResponse.ok)throw new Error(shopData.error||"Store Page settings could not be loaded.");
+        setShopSlug(shopData.storefront?.slug||normalizePageSlug(organizationName));
+      }
+    } catch(reason) {
+      setError(reason instanceof Error?reason.message:"Pages could not be loaded.");
+    } finally {setLoading(false);setShopLoaded(true);}
+  }
+
+  useEffect(()=>{void loadPages();},[organizationId,canManage,organizationName]);
+
+  async function saveShopAddress() {
+    if(!isValidPageSlug(normalizePageSlug(shopSlug))) {setShopError("Use 3–30 characters: lowercase letters, numbers and single hyphens.");return;}
+    setBusy(true);setShopError("");setNotice("");
+    try {
+      const response=await fetch("/api/storefront/shop",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({organizationId,slug:normalizePageSlug(shopSlug)})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Store Page could not be published.");
+      setShopSlug(data.storefront.slug);
+      setNotice("Your Store Page is published and ready to share.");
+      await loadPages();
+    } catch(reason) {setShopError(reason instanceof Error?reason.message:"Store Page could not be published.");}
+    finally {setBusy(false);}
+  }
+
+  async function createPage(event:React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if(!newName.trim())return;
+    setBusy(true);setError("");setNotice("");
+    try {
+      const response=await fetch("/api/pages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({organizationId,name:newName,slug:newSlug,pageType:newType})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Page could not be created.");
+      setNewName("");setNewSlug("");setNewType("business");
+      setNotice("Draft Page created. Your content remains private until you publish it.");
+      await loadPages();
+    } catch(reason) {setError(reason instanceof Error?reason.message:"Page could not be created.");}
+    finally {setBusy(false);}
+  }
+
+  async function savePage(page:PageRecord) {
+    const draft=pageDrafts[page.id]||{name:page.name,slug:page.slug};
+    setBusy(true);setError("");setNotice("");
+    try {
+      const response=await fetch("/api/pages",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({organizationId,pageId:page.id,name:draft.name,slug:draft.slug})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Page details could not be saved.");
+      setNotice("Page details saved.");
+      await loadPages();
+    } catch(reason) {setError(reason instanceof Error?reason.message:"Page details could not be saved.");}
+    finally {setBusy(false);}
+  }
+
+  async function archivePage(page:PageRecord) {
+    if(!confirm("Archive “"+page.name+"”? Its public page will become unavailable. Products, orders, clients and other CORE records will remain untouched."))return;
+    setBusy(true);setError("");setNotice("");
+    try {
+      const response=await fetch("/api/pages",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({organizationId,pageId:page.id})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Page could not be archived.");
+      setNotice("Page archived. Its underlying CORE records were preserved.");
+      await loadPages();
+    } catch(reason) {setError(reason instanceof Error?reason.message:"Page could not be archived.");}
+    finally {setBusy(false);}
+  }
+
+  return <div className="space-y-6">
+    <section className="overflow-hidden rounded-3xl bg-[#17231D] p-6 text-white sm:p-9">
+      <div className="flex flex-wrap items-start justify-between gap-5">
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-[.2em] text-[#B7C9B8]">CORE PAGES</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-.04em] sm:text-4xl">Your business, online.</h2>
+          <p className="mt-3 text-sm leading-7 text-[#D0D8D0]">Start with a short CORE address. Custom-domain connection is part of the Pages rollout; your pages, shop and customer enquiries will share one workspace.</p>
+        </div>
+        <div className="rounded-2xl border border-white/15 bg-white/5 px-4 py-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[.14em] text-[#B7C9B8]">YOUR PAGES</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">{pages.length}</p>
+        </div>
+      </div>
+      <div className="mt-6 flex flex-wrap gap-2">
+        <span className="rounded-full border border-white/15 px-3 py-1.5 text-xs text-[#E0E7DF]">CORE hosting included</span>
+        <span className="rounded-full border border-white/15 px-3 py-1.5 text-xs text-[#E0E7DF]">Custom domain optional</span>
+        <span className="rounded-full border border-white/15 px-3 py-1.5 text-xs text-[#E0E7DF]">One Commerce and CRM</span>
+      </div>
+    </section>
+
+    {notice&&<p role="status" className="rounded-xl border border-[#CFE3D4] bg-[#F2F8F2] px-4 py-3 text-sm text-[#315C3A]">{notice}</p>}
+    {error&&<p role="alert" className="rounded-xl border border-[#E6D5D2] bg-white px-4 py-3 text-sm text-[#A0443E]">{error}</p>}
+
+    {canManage&&<section className="rounded-2xl border border-[#E2E1DC] bg-white p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-[#52735A]">STORE PAGE</p><h3 className="mt-2 text-xl font-semibold">Your online shop</h3><p className="mt-1 text-sm leading-6 text-[#62635F]">Give customers one memorable address for your products. Your catalogue and orders continue to live in Commerce.</p></div>
+        {shopPage&&<span className={"rounded-full px-3 py-1.5 text-xs font-semibold "+(shopPage.status==="published"?"bg-[#E8F4EA] text-[#315C3A]":"bg-[#F4F1E8] text-[#826A32]")}>{shopPage.status==="published"?"Published":"Draft"}</span>}
+      </div>
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
+        <label className="block flex-1 text-xs font-medium text-[#62635F]">Shop username
+          <div className="mt-2 flex overflow-hidden rounded-xl border border-[#DCE4DA] bg-[#F8FAF7] focus-within:border-[#52735A]">
+            <span className="flex items-center border-r border-[#DCE4DA] px-3 text-xs text-[#788478]">core.crt.rw/</span>
+            <input disabled={!shopLoaded||busy} className="min-w-0 flex-1 bg-white px-3 py-3 text-sm outline-none disabled:bg-[#F8FAF7]" value={shopSlug} onChange={event=>{setShopSlug(normalizePageSlug(event.target.value));setShopError("");}} placeholder="yourshop" maxLength={30}/>
+          </div>
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" disabled={busy||!shopLoaded} onClick={()=>void saveShopAddress()} className="rounded-xl bg-[#17231D] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{busy?"Saving…":shopPage?.status==="published"?"Save shop address":"Publish Store Page"}</button>
+          {shopPage&&shopPage.status!=="archived"&&<button type="button" disabled={busy} onClick={()=>void archivePage(shopPage)} className="rounded-xl border border-[#E6D5D2] px-4 py-3 text-sm font-semibold text-[#A0443E] disabled:opacity-50">Unpublish</button>}
+        </div>
+      </div>
+      <p className="mt-2 text-[11px] text-[#788478]">3–30 characters. Lowercase letters, numbers and single hyphens. The username must be unique.</p>
+      {shopSlug&&shopPage?.status==="published"&&<a href={"/"+shopPage.slug} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-sm font-semibold text-[#52735A] underline">Open your Store Page ↗</a>}
+      {shopError&&<p role="alert" className="mt-3 text-xs text-[#A0443E]">{shopError}</p>}
+    </section>}
+
+    <section className="rounded-2xl border border-[#E2E1DC] bg-white p-5 sm:p-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-[#52735A]">ALL PAGES</p><h3 className="mt-2 text-xl font-semibold">Create a new Page</h3><p className="mt-1 text-sm text-[#62635F]">Start with a purpose. You can add more capabilities as your online presence grows.</p></div>
+      </div>
+      {canManage?<form className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-[1.2fr_1fr_1fr_auto]" onSubmit={event=>void createPage(event)}>
+        <label className="text-xs font-medium text-[#62635F]">Page name<input required minLength={2} maxLength={120} value={newName} onChange={event=>{setNewName(event.target.value);setNewSlug(normalizePageSlug(event.target.value));}} placeholder="e.g. Cedro Studio" className="mt-2 w-full rounded-xl border border-[#DCE4DA] px-3 py-3 text-sm outline-none focus:border-[#52735A]"/></label>
+        <label className="text-xs font-medium text-[#62635F]">Page type<select value={newType} onChange={event=>setNewType(event.target.value as PageType)} className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-white px-3 py-3 text-sm outline-none focus:border-[#52735A]">{CREATABLE_PAGE_TYPES.map(type=><option key={type} value={type}>{PAGE_TYPE_LABELS[type]}</option>)}</select></label>
+        <label className="text-xs font-medium text-[#62635F]">CORE username<div className="mt-2 flex overflow-hidden rounded-xl border border-[#DCE4DA]"><span className="flex items-center border-r border-[#DCE4DA] bg-[#F8FAF7] px-2 text-[10px] text-[#788478]">/</span><input required minLength={3} maxLength={30} value={newSlug} onChange={event=>setNewSlug(normalizePageSlug(event.target.value))} placeholder="your-page" className="min-w-0 flex-1 px-3 py-3 text-sm outline-none"/></div></label>
+        <button type="submit" disabled={busy||!newName.trim()||!isValidPageSlug(normalizePageSlug(newSlug))} className="self-end rounded-xl bg-[#52735A] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{busy?"Saving…":"Create Page"}</button>
+      </form>:<p className="mt-4 text-sm text-[#62635F]">Only workspace owners and admins can create or manage Pages.</p>}
+    </section>
+
+    <section className="space-y-3">
+      <div className="flex items-center justify-between"><h3 className="text-lg font-semibold">Your pages</h3><span className="text-xs text-[#788478]">{otherPages.length} {otherPages.length===1?"page":"pages"}</span></div>
+      {loading?<p className="rounded-xl bg-white p-5 text-sm text-[#62635F]">Loading Pages…</p>:otherPages.length?<div className="grid gap-3 lg:grid-cols-2">{otherPages.map(page=>{
+        const draft=pageDrafts[page.id]||{name:page.name,slug:page.slug};
+        return <article key={page.id} className="rounded-2xl border border-[#E2E1DC] bg-white p-5">
+          <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[.16em] text-[#788478]">{PAGE_TYPE_LABELS[page.page_type]}</p><h4 className="mt-1 text-lg font-semibold">{page.name}</h4></div><span className="rounded-full bg-[#F4F1E8] px-3 py-1 text-[10px] font-semibold capitalize text-[#826A32]">{page.status}</span></div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2"><label className="text-[11px] font-medium text-[#62635F]">Page name<input disabled={!canManage||busy} value={draft.name} onChange={event=>setPageDrafts(current=>({...current,[page.id]:{...draft,name:event.target.value}}))} className="mt-1 w-full rounded-lg border border-[#DCE4DA] px-3 py-2.5 text-sm disabled:bg-[#F8FAF7]"/></label><label className="text-[11px] font-medium text-[#62635F]">CORE username<input disabled={!canManage||busy||page.status!=="draft"} value={draft.slug} onChange={event=>setPageDrafts(current=>({...current,[page.id]:{...draft,slug:normalizePageSlug(event.target.value)}}))} className="mt-1 w-full rounded-lg border border-[#DCE4DA] px-3 py-2.5 text-sm disabled:bg-[#F8FAF7]"/></label></div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-[#788478]">core.crt.rw/{page.slug}</span>{canManage&&<div className="flex gap-2"><button type="button" disabled={busy} onClick={()=>void savePage(page)} className="rounded-lg border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A] disabled:opacity-50">Save details</button><button type="button" disabled={busy} onClick={()=>void archivePage(page)} className="rounded-lg px-3 py-2 text-xs font-semibold text-[#A0443E] disabled:opacity-50">Archive</button></div>}</div>
+          <p className="mt-3 border-t border-[#ECEEE8] pt-3 text-xs leading-5 text-[#788478]">This draft is private. The content editor and publishing controls are the next Pages implementation stage.</p>
+        </article>;
+      })}</div>:<div className="rounded-2xl border border-dashed border-[#DADDD5] bg-white p-10 text-center"><h4 className="text-base font-semibold">No additional Pages yet</h4><p className="mt-2 text-sm text-[#73766F]">Create a Business, Personal, Portfolio, Booking, Landing or Organization Page above.</p></div>}
+    </section>
+
+    <section className="flex flex-col gap-3 rounded-2xl border border-[#E2E1DC] bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div><h3 className="font-semibold">Connect an existing website</h3><p className="mt-1 text-sm text-[#62635F]">Bring external website enquiries, WordPress forms and other integrations into your CORE workspace.</p></div>
+      <button type="button" onClick={onOpenIntegrations} className="shrink-0 rounded-xl border border-[#DCE4DA] px-4 py-3 text-sm font-semibold text-[#315C3A]">Open integrations</button>
+    </section>
+  </div>;
+}

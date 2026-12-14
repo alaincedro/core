@@ -20,7 +20,7 @@ export const Route = createFileRoute("/api/storefront")({
           let row: OrganizationRow | null = null;
           if (shop) {
             row = await db().prepare(
-              "SELECT o.id,o.name,w.data_json,p.slug FROM pages p JOIN organizations o ON o.id=p.organization_id JOIN organization_workspaces w ON w.organization_id=o.id WHERE p.slug=? COLLATE NOCASE AND p.page_type='store' AND p.status='published'",
+              "SELECT o.id,p.name,w.data_json,p.slug FROM pages p JOIN organizations o ON o.id=p.organization_id JOIN organization_workspaces w ON w.organization_id=o.id WHERE p.slug=? COLLATE NOCASE AND p.page_type='store' AND p.status='published'",
             ).bind(shop).first<OrganizationRow>();
             if (!row) {
               // Read-only fallback for a workspace not yet backfilled; Pages remains canonical.
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/api/storefront")({
             }
           } else {
             row = await db().prepare(
-              "SELECT o.id,o.name,w.data_json,p.slug FROM pages p JOIN organizations o ON o.id=p.organization_id JOIN organization_workspaces w ON w.organization_id=o.id WHERE p.organization_id=? AND p.page_type='store' AND p.status='published'",
+              "SELECT o.id,p.name,w.data_json,p.slug FROM pages p JOIN organizations o ON o.id=p.organization_id JOIN organization_workspaces w ON w.organization_id=o.id WHERE p.organization_id=? AND p.page_type='store' AND p.status='published'",
             ).bind(requestedOrganizationId).first<OrganizationRow>();
             if (!row) {
               row = await db().prepare(
