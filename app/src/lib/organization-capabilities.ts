@@ -47,10 +47,6 @@ export const ORGANIZATION_CAPABILITIES = [
 
 export type OrganizationCapability = (typeof ORGANIZATION_CAPABILITIES)[number];
 
-const ALL_ROLES = ["owner", "admin", "member"] as const;
-const OWNER_ADMIN = ["owner", "admin"] as const;
-const OWNER_ONLY = ["owner"] as const;
-
 /**
  * Compatibility policy, not a new security grant table. Keep in sync with the
  * route parity tests until every route has migrated to this shared contract.
@@ -58,7 +54,9 @@ const OWNER_ONLY = ["owner"] as const;
 export const ORGANIZATION_ROLE_CAPABILITIES: Readonly<
   Record<OrganizationRole, readonly OrganizationCapability[]>
 > = {
-  owner: ORGANIZATION_CAPABILITIES,
+  owner: ORGANIZATION_CAPABILITIES.filter((capability) =>
+    !["network.links.read", "network.links.manage", "network.grants.manage"].includes(capability),
+  ),
   admin: ORGANIZATION_CAPABILITIES.filter((capability) =>
     ![
       "members.grant_admin",
@@ -128,7 +126,3 @@ export function canManageOrganizationMember(
   return true;
 }
 
-// Compile-time references ensure the compatibility groups remain intentional.
-void ALL_ROLES;
-void OWNER_ADMIN;
-void OWNER_ONLY;
