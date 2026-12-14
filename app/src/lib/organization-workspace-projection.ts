@@ -1,5 +1,5 @@
 import type { OrganizationCapability } from "./organization-capabilities.ts";
-import { normalizeWorkspaceFinancials } from "./workspace-financial-normalization.ts";
+import { normalizeWorkspaceFinancials, validNormalizedWorkspaceFinancials } from "./workspace-financial-normalization.ts";
 
 /**
  * Server-owned projection of the canonical organization workspace.
@@ -28,7 +28,7 @@ export type WorkspaceProjectionResult =
   | { ok: true; data: Record<string, unknown> }
   | {
       ok: false;
-      code: "WORKSPACE_READ_DEPENDENCY";
+      code: "WORKSPACE_READ_DEPENDENCY" | "WORKSPACE_FINANCIAL_DATA_INVALID";
       requiredCapabilities: ["delivery.read", "finance.read"];
     };
 
@@ -52,6 +52,9 @@ export function projectOrganizationWorkspace(
   canRead: WorkspaceReadDecision,
 ): WorkspaceProjectionResult {
   const source = normalizeWorkspaceFinancials(canonical);
+  if (!validNormalizedWorkspaceFinancials(source)) {
+    return { ok: false, code: "WORKSPACE_FINANCIAL_DATA_INVALID", requiredCapabilities: [] };
+  }
   const canReadDelivery = canRead("delivery.read");
   const canReadFinance = canRead("finance.read");
 
