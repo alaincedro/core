@@ -92,7 +92,9 @@ export function FinanceOnlyProjectLedger({
             return <form className="mt-4 grid gap-2 border-t border-[#E7E8E3] pt-4 sm:grid-cols-2" onSubmit={(event) => {
               event.preventDefault();
               const baseValue = Number(draft.baseValue);
-              if (!Number.isFinite(baseValue) || baseValue < 0) return;
+              const minimumBaseValue = Math.max(0, project.paid - project.approvedScopeChangeFees);
+              if (!Number.isFinite(baseValue) || baseValue < minimumBaseValue ||
+                (draft.paymentDue !== "" && !Number.isFinite(Date.parse(draft.paymentDue)))) return;
               const saved = onUpdateProjectFinance(project.id, { baseValue, paymentDue: draft.paymentDue });
               if (saved) setFinanceDrafts((current) => ({ ...current, [project.id]: { ...draft, baseValue: String(baseValue) } }));
             }}>
@@ -110,7 +112,8 @@ export function FinanceOnlyProjectLedger({
             return <form className="mt-4 grid gap-2 border-t border-[#E7E8E3] pt-4 sm:grid-cols-2" onSubmit={(event) => {
               event.preventDefault();
               const amount = Number(draft.amount);
-              if (!Number.isFinite(amount) || amount <= 0 || amount > project.outstanding || !draft.date) return;
+              if (!Number.isFinite(amount) || amount <= 0 || amount > project.outstanding || !draft.date ||
+                !Number.isFinite(Date.parse(draft.date)) || !draft.method.trim() || draft.note.length > 300) return;
               const saved = onRecordPayment(project.id, { amount, date: draft.date, method: draft.method, note: draft.note.trim() });
               if (saved) setPaymentDrafts((current) => ({ ...current, [project.id]: { ...draft, amount: "", note: "" } }));
             }}>
