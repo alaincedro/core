@@ -70,7 +70,7 @@ export const Route = createFileRoute("/api/pages")({
             const routeId = "proute_" + crypto.randomUUID().replace(/-/g, "");
             const initialContent = JSON.stringify(createPageTemplate(templateId));
             try {
-              await db().batch([
+              const results = await db().batch([
                 db().prepare(
                   "INSERT INTO pages (id,organization_id,created_by,name,slug,page_type,status,is_discoverable,content_json,theme_json,settings_json,schema_version,version) SELECT ?,?,?,?,?,?,'draft',0,'{}','{}','{}',1,1 WHERE EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
                 ).bind(pageId, organizationId, user.id, name, slug, pageType, organizationId, user.id, membership.role),
@@ -78,6 +78,7 @@ export const Route = createFileRoute("/api/pages")({
                   "INSERT INTO page_routes (id,page_id,path,title,content_json,is_home,is_published) SELECT ?,?,'/',?,?,1,0 WHERE EXISTS (SELECT 1 FROM pages p JOIN organization_memberships m ON m.organization_id=p.organization_id WHERE p.id=? AND p.organization_id=? AND m.user_id=? AND m.role=?)",
                 ).bind(routeId, pageId, name, initialContent, pageId, organizationId, user.id, membership.role),
               ]);
+              if (!(results[0]?.meta?.changes)) return json({ error: "Your organization access changed. Refresh and try again." }, 403);
             } catch {
               return json({ error: pageType === "store" ? "This workspace already has a Store Page or the username is taken." : "That username is already in use. Choose another." }, 409);
             }
@@ -146,7 +147,14 @@ export const Route = createFileRoute("/api/pages")({
                   "INSERT INTO commerce_storefronts (organization_id,slug) SELECT ?,? WHERE EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?) ON CONFLICT(organization_id) DO UPDATE SET slug=excluded.slug,updated_at=datetime('now')",
                 ).bind(organizationId, nextSlug, organizationId, user.id, membership.role));
               }
-              await db().batch(statements);
+              const results = await db().batch(statements);
+              if (!(results[0]?.meta?.changes)) {
+                const currentRole = await getOrganizationMembership(organizationId, user.id);
+                if (!currentRole || currentRole.role !== membership.role || !hasOrganizationCapability(currentRole.role, "pages.manage")) {
+                  return json({ error: "Your organization access changed. Refresh and try again." }, 403);
+                }
+                return json({ error: "The Page changed before it could be updated. Refresh and try again." }, 409);
+              }
             } catch { return json({ error: "That username is already in use. Choose another." }, 409); }
             return json({ updated: true, page: { ...page, name: nextName, slug: nextSlug, seo_title: nextSeoTitle, seo_description: nextSeoDescription, content_json: content ? JSON.stringify(content) : undefined } });
           });
