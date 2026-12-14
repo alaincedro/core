@@ -35,7 +35,7 @@ test("workspace GET preserves the existing session cookie parser", () => {
 
 test("workspace GET uses the same subscription-backed plan as authenticated account routes", () => {
   assert.ok(workspaceRoute.includes('import { EFFECTIVE_PLAN_SQL } from "@/lib/plan-entitlements";'));
-  assert.ok(workspaceRoute.includes('import { getWorkspaceCapacityCheck } from "@/lib/organization-workspace-capacity.server";'));
+  assert.ok(workspaceRoute.includes('import { getWorkspaceCapacityCheck, workspaceCapacityError } from "@/lib/organization-workspace-capacity.server";'));
   assert.equal((getHandler.match(/\$\{EFFECTIVE_PLAN_SQL\} AS plan/g) || []).length, 2);
   assert.doesNotMatch(getHandler, /u\.id AS user_id, u\.email, u\.plan,/);
   assert.match(getHandler, /u\.plan!='demo'/);
