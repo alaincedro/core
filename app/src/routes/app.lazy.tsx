@@ -2323,7 +2323,7 @@ function Workspace() {
             <BrandLogo markSize={38} />
           </a>
           <div className="mb-3 px-3 text-xs font-bold uppercase tracking-[.16em] text-[#65758B]">WORKSPACE</div>
-          <WorkspaceMegaMenu section={section} onNavigate={setSection} />
+          <WorkspaceMegaMenu section={section} onNavigate={setSection} canReadDelivery={canReadDelivery} canReadFinance={canReadFinance} />
           <div className="mt-auto rounded-2xl border border-[#E2E1DC] bg-[#F8F8F6] p-4">
             <div className="text-xs font-semibold text-[#090A0C]">Your account</div>
             {account && <p className="mt-2 break-all text-xs leading-5 text-[#62635F]">{account.email}</p>}
