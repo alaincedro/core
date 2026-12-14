@@ -22,6 +22,7 @@ export const Route = createLazyFileRoute("/app")({ component: Workspace });
 
 const LazyWorkspaceDataManager = lazy(() => import("@/components/workspace-data-manager").then((module) => ({ default: module.WorkspaceDataManager })));
 const LazyWorkspaceGuideCenter = lazy(() => import("@/components/workspace-guide-center").then((module) => ({ default: module.WorkspaceGuideCenter })));
+const LazyGuidedSetupPanel = lazy(() => import("@/components/guided-setup-panel").then((module) => ({ default: module.GuidedSetupPanel })));
 
 
 type WorkspaceIconName = "home" | "clients" | "projects" | "tasks" | "money" | "documents" | "more" | "commerce";
@@ -976,6 +977,7 @@ function Workspace() {
     { group: "DELIVERY", label: "Tasks", target: "Tasks", icon: "tasks" },
     { group: "BUSINESS", label: "Money", target: "Time & Profit", icon: "money" },
     { group: "BUSINESS", label: "Commerce", target: "Commerce", icon: "commerce" },
+    { group: "SETUP", label: "Guided Setup", target: "Guided Setup", icon: "more" },
     { group: "SETUP", label: "Setup & Guides", target: "Guides", icon: "more" },
     { group: "SETUP", label: "More tools", target: "More", icon: "more" },
   ] as const;
@@ -991,6 +993,7 @@ function Workspace() {
     Proposals: "Prepare proposals and quotations, then track client decisions.",
     Commerce: "Manage products, storefront orders, payment records and fulfilment.",
     More: "Manage the tools and settings that support your workspace.",
+    "Guided Setup": "Answer a few questions, review CORE recommendations and track your onboarding progress.",
     Guides: "Set up your workspace and learn how to use every part of CORE.",
   };
   const activeNavTarget = section === "Today" ? "Today"
@@ -1002,9 +1005,10 @@ function Workspace() {
     : section === "Time & Profit" || section === "Pricing" ? "Time & Profit"
     : section === "Proposals" ? "Proposals"
     : section === "Commerce" ? "Commerce"
+    : section === "Guided Setup" ? "Guided Setup"
     : section === "Guides" ? "Guides"
     : "More";
-  const mobileNavTarget = ["Today", "Leads", "Clients", "Projects", "Tasks", "Commerce", "Guides"].includes(section) ? section : "More";
+  const mobileNavTarget = ["Today", "Leads", "Clients", "Projects", "Tasks", "Commerce", "Guided Setup", "Guides"].includes(section) ? section : "More";
   const entrySeconds = (entry: TimeEntry) => {
     const start = Date.parse(entry.startedAt);
     const end = entry.endedAt ? Date.parse(entry.endedAt) : clockNow;
@@ -2825,6 +2829,18 @@ function Workspace() {
               </div>
             )}
 
+            {section === "Guided Setup" && (
+              <div className="space-y-5">
+                <div className="max-w-3xl">
+                  <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#059669]">PERSONAL WORKSPACE ONBOARDING</p>
+                  <h2 className="mt-2 text-3xl font-semibold tracking-tight">Make CORE work around the way you work.</h2>
+                  <p className="mt-3 text-sm leading-6 text-[#62635F]">Answer the essential questions, review recommendations based on your workspace, and decide what to adopt. Your answers and decisions are saved to this organization and can be revisited later.</p>
+                </div>
+                <Suspense fallback={<div className="rounded-xl border border-[#E2E1DC] bg-white p-5 text-sm text-[#68736B]">Loading your guided setup…</div>}>
+                  <LazyGuidedSetupPanel scope="personal" organizationId={activeOrganizationId} onNavigate={(target) => setSection(target)} />
+                </Suspense>
+              </div>
+            )}
             {section === "Guides" && (
               <Suspense fallback={<div className="rounded-xl border border-[#E2E1DC] bg-white p-5 text-sm text-[#68736B]">Loading guides…</div>}><LazyWorkspaceGuideCenter organizationId={activeOrganizationId} canSetup={Boolean(account && account.plan !== "demo")} onNavigate={(target) => setSection(target)} /></Suspense>
             )}
@@ -4566,12 +4582,12 @@ function Workspace() {
               </p>
             </div>
           </div>
-          <nav className="mobile-workspace-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-8 border-t border-[#E2E1DC] bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden" aria-label="Workspace navigation">
-            {nav.filter((item) => ["Today", "Leads", "Clients", "Projects", "Tasks", "Commerce", "Guides", "More"].includes(item.target)).map((item) => (
+          <nav className="mobile-workspace-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-9 border-t border-[#E2E1DC] bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden" aria-label="Workspace navigation">
+            {nav.filter((item) => ["Today", "Leads", "Clients", "Projects", "Tasks", "Commerce", "Guided Setup", "Guides", "More"].includes(item.target)).map((item) => (
               <button key={item.label} onClick={() => setSection(item.target)} aria-current={mobileNavTarget === item.target ? "page" : undefined}
                 className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium transition ${mobileNavTarget === item.target ? "text-[#059669]" : "text-[#65758B]"}`}>
                 <span className={`grid h-6 w-8 place-items-center rounded-lg ${mobileNavTarget === item.target ? "bg-[#E6F4EF]" : ""}`}><WorkspaceIcon name={item.icon} /></span>
-                {item.target === "Today" ? "My Day" : item.target === "Guides" ? "Guides" : item.target === "More" ? "More" : item.label}
+                {item.target === "Today" ? "My Day" : item.target === "Guided Setup" ? "Setup" : item.target === "Guides" ? "Guides" : item.target === "More" ? "More" : item.label}
               </button>
             ))}
           </nav>
