@@ -1046,8 +1046,8 @@ function Workspace() {
   const hourlyFloor = pricing.loadedHourlyCost;
   const projectCostWithBuffer = pricing.projectCostWithBuffer;
   const quote = pricing.suggestedQuote;
-  const canReadDelivery = workspaceAccessRef.current === null || workspaceAccessRef.current === true || workspaceReadCapabilitiesRef.current.includes("delivery.read");
-  const canReadFinance = workspaceAccessRef.current === null || workspaceAccessRef.current === true || workspaceReadCapabilitiesRef.current.includes("finance.read");
+  const canReadDelivery = workspaceAccessRef.current === true || (workspaceAccessRef.current === false && workspaceReadCapabilitiesRef.current.includes("delivery.read")) || (!account && workspaceAccessRef.current === null);
+  const canReadFinance = workspaceAccessRef.current === true || (workspaceAccessRef.current === false && workspaceReadCapabilitiesRef.current.includes("finance.read")) || (!account && workspaceAccessRef.current === null);
   const financeBaseline = workspaceBaselineRef.current || {};
   const financeProjectRecords = Array.isArray(financeBaseline.projectFinancials)
     ? financeBaseline.projectFinancials as Array<{ id: number; value: number; paid: number; paymentDue?: string }>
