@@ -291,3 +291,18 @@ test("workspace migration and autosave preserve normalized Finance records", () 
   assert.ok(restore.includes("normalizeWorkspaceFinancials(rawData)"));
   assert.ok(restore.includes("normalizeWorkspaceFinancials(parsed as Record<string, unknown>)"));
 });
+
+
+test("all direct organization workspace writers normalize legacy financial fields before persistence", () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const commerce = read("../src/routes/api/storefront.orders.ts");
+  const proposals = read("../src/routes/api/proposals.share.ts");
+  const website = read("../src/routes/api/website.connect.ts");
+  const personalWorkspace = read("../src/routes/api/workspace.ts");
+  assert.ok(commerce.includes("normalizeWorkspaceFinancials(JSON.parse(workspace.data_json)"));
+  assert.ok(commerce.includes("validWorkspaceData(data)"));
+  assert.ok(proposals.includes("normalizeWorkspaceFinancials(JSON.parse(latest.data_json)"));
+  assert.ok(proposals.includes("validWorkspaceData(latestData)"));
+  assert.ok(website.includes("normalizeWorkspaceFinancials(parsed as Record<string, unknown>)"));
+  assert.ok(personalWorkspace.includes("normalizeWorkspaceFinancials(body.data as Record<string, unknown>)"));
+});
