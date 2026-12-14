@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { db, json, requireOrganizationAccess } from "@/lib/accounts.server";
 import { hasOrganizationCapability, isOrganizationRole, ORGANIZATION_ROLE_CAPABILITIES } from "@/lib/organization-capabilities";
-import { buildOrganizationMapTools } from "@/lib/organization-map";
+import { buildOrganizationMapTools, buildOrganizationWorkflows } from "@/lib/organization-map";
 
 type OrganizationRow = {
   id: string;
@@ -124,6 +124,7 @@ export const Route = createFileRoute("/api/organization-map")({
               isPersonal: item.is_personal === 1,
             })),
             tools: buildOrganizationMapTools(role),
+            workflows: buildOrganizationWorkflows(role),
             systems,
           });
         } catch {

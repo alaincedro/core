@@ -235,3 +235,13 @@ This is not the completion of Q-016 and does not enable custom access profiles. 
 The current canonical workspace embeds project contract value/paid/payment due, scope-change fees and time-entry cost rates inside Delivery records. This prevents safe independent module access. Q-017 defines the normalized collections `projectFinancials`, `scopeChangeFinancials` and `timeEntryCosts`, plus an idempotent legacy normalizer and staged backfill.
 
 The full field map and acceptance tests are in `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`, section 13. Keep Delivery and Finance coupled until the data split and all read/write/restore paths are verified.
+
+
+## Organization Map Work Paths — continuation on current main (14 December 2026)
+
+- PR #237 established the membership-scoped Organization Map with Structure, Work, Systems and My Access views; PR #239 added safe switching between organizations the signed-in person already belongs to.
+- PR #256 merged the normalized Delivery/Finance collections. Delivery and Finance remain coupled in the read projection; custom profiles remain disabled.
+- The next Work lens increment adds deterministic Work Paths with ordered steps, preconditions, destination tools and capability-filtered availability for client-to-project delivery, website enquiry-to-proposal, page publishing, online shop/order handling, payment configuration and organization access management.
+- Work Paths are navigation guidance only. They do not execute writes, claim persisted progress or bypass destination endpoint authorization.
+- Automated owner/admin/member scenarios use synthetic TEST/DEMO fixtures only. Real multi-account browser acceptance remains a later release gate.
+- The production release remains blocked by the missing GitHub Actions repository secret `RESEND_API_KEY`; no production migration or Worker deployment was completed by the PR #256 merge.
