@@ -3472,7 +3472,7 @@ function Workspace() {
                 </div>
               </div>
             )}
-            {section === "Projects" && (
+            {section === "Projects" && canReadDelivery && (
               <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                 <div className={panelClass}>
                   <p className="text-xs font-bold uppercase tracking-[.18em] text-[#059669]">
@@ -3705,7 +3705,7 @@ function Workspace() {
                 </div>
               </div>
             )}
-            {section === "Tasks" && (
+            {section === "Tasks" && canReadDelivery && (
               <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                 <div className={panelClass}>
                   <div className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">
@@ -3854,7 +3854,7 @@ function Workspace() {
                 </div>
               </div>
             )}
-            {section === "Time & Profit" && (
+            {section === "Time & Profit" && canReadDelivery && (
               <div className="space-y-5">
                 <div className="grid gap-3 sm:grid-cols-3">
                   {[
@@ -4109,7 +4109,7 @@ function Workspace() {
                 </div>
               </div>
             )}
-            {section === "Scope Control" && (
+            {section === "Scope Control" && canReadDelivery && (
               <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                 <div className={panelClass}>
                   <div className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">
@@ -4577,6 +4577,13 @@ function Workspace() {
                 </div>
               </div>
             )}
+            {!canReadDelivery && ["Projects", "Tasks", "Time & Profit", "Scope Control"].includes(section) && (
+              <section className={panelClass}>
+                <h2 className="text-lg font-semibold">Delivery access is restricted</h2>
+                <p className="mt-2 text-sm text-[#62635F]">Project names, tasks, time records and delivery details are not included in your current workspace view. Your Finance access remains available separately.</p>
+                {canReadFinance && <button type="button" onClick={() => setSection("Expenses")} className="mt-4 rounded-lg border border-[#D9DED8] px-3 py-2 text-xs font-semibold">Open Finance overview</button>}
+              </section>
+            )}
             {section === "Expenses" && (
               canReadFinance ? <>
                 <div className="grid gap-3 sm:grid-cols-3">
@@ -4781,7 +4788,7 @@ function Workspace() {
             </div>
           </div>
           <nav className="mobile-workspace-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-9 border-t border-[#E2E1DC] bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden" aria-label="Workspace navigation">
-            {nav.filter((item) => ["Today", "Leads", "Clients", "Projects", "Tasks", "Commerce", "Pages", "Guided Setup", "Guides", "More"].includes(item.target)).map((item) => (
+            {nav.filter((item) => (canReadDelivery || item.group !== "DELIVERY") && ["Today", "Leads", "Clients", "Projects", "Tasks", "Commerce", "Pages", "Guided Setup", "Guides", "More"].includes(item.target)).map((item) => (
               <button key={item.label} onClick={() => setSection(item.target)} aria-current={mobileNavTarget === item.target ? "page" : undefined}
                 className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium transition ${mobileNavTarget === item.target ? "text-[#059669]" : "text-[#65758B]"}`}>
                 <span className={`grid h-6 w-8 place-items-center rounded-lg ${mobileNavTarget === item.target ? "bg-[#E6F4EF]" : ""}`}><WorkspaceIcon name={item.icon} /></span>
