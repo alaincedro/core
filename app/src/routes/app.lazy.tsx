@@ -2711,7 +2711,7 @@ function Workspace() {
             })()}
             {section === "Organization Map" && (
               <Suspense fallback={<div className="rounded-xl border border-[#E2E1DC] bg-white p-5 text-sm text-[#68736B]">Loading map…</div>}>
-                <LazyOrganizationMap organizationId={activeOrganizationId} onNavigate={setSection} />
+                <LazyOrganizationMap organizationId={activeOrganizationId} onNavigate={setSection} onSwitchOrganization={switchOrganization} />
               </Suspense>
             )}
             {section === "Pages" && (
