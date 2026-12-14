@@ -120,3 +120,14 @@ test("explicit workspace restore is versioned, role-bound and separated from ord
   assert.match(restore, /AND role=\?\) RETURNING version,updated_at/);
   assert.match(legacy, /WORKSPACE_RESTORE_REQUIRED/);
 });
+
+test("all workspace write paths share the same owner-plan capacity policy", () => {
+  const mutation = readFileSync(new URL("../src/routes/api/workspace.mutations.ts", import.meta.url), "utf8");
+  const restore = readFileSync(new URL("../src/routes/api/workspace.restore.ts", import.meta.url), "utf8");
+  const legacy = readFileSync(new URL("../src/routes/api/workspace.ts", import.meta.url), "utf8");
+  const capacity = readFileSync(new URL("../src/lib/organization-workspace-capacity.server.ts", import.meta.url), "utf8");
+  assert.match(mutation, /getWorkspaceCapacityCheck\(database, user, organizationId, currentData, merged\)/);
+  assert.match(restore, /getWorkspaceCapacityCheck\(database, user, organizationId, previousData, data\)/);
+  assert.match(legacy, /getWorkspaceCapacityCheck\(database, user, organizationId, previousData, data\)/);
+  assert.match(capacity, /findWorkspaceCapacityViolation\(previousData, nextData, workspacePlan\)/);
+});
