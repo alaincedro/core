@@ -1,0 +1,106 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { currentUser, db, getOrganizationMembership, json, readJson, sameOrigin } from "@/lib/accounts.server";
+import { hasOrganizationCapability } from "@/lib/organization-capabilities";
+import {
+  mergeWorkspaceMutation,
+  resolveWorkspaceMutationCapabilities,
+  type WorkspaceMutationChanges,
+} from "@/lib/organization-workspace-mutations";
+import { validWorkspaceData } from "@/lib/workspace-validation";
+
+export const Route = createFileRoute("/api/workspace/mutations")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
+        try {
+          const user = await currentUser(request);
+          if (!user) return json({ error: "Sign in required." }, 401);
+
+          const body = await readJson(request, 500_000);
+          if (!body || Object.keys(body).some((key) => !["organizationId", "expectedVersion", "changes"].includes(key))) {
+            return json({ error: "Choose valid workspace changes." }, 400);
+          }
+
+          const organizationId = typeof body.organizationId === "string" ? body.organizationId : "";
+          const expectedVersion = body.expectedVersion;
+          if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId)) {
+            return json({ error: "Choose a valid organization." }, 400);
+          }
+          if (typeof expectedVersion !== "number" || !Number.isSafeInteger(expectedVersion) || expectedVersion < 1) {
+            return json({ error: "A valid workspace version is required. Refresh and try again." }, 428);
+          }
+
+          const changes = body.changes;
+          const requiredCapabilities = resolveWorkspaceMutationCapabilities(changes);
+          if (!requiredCapabilities || !changes || typeof changes !== "object" || Array.isArray(changes)) {
+            return json({ error: "Choose one or more supported workspace changes." }, 400);
+          }
+
+          const membership = await getOrganizationMembership(organizationId, user.id);
+          if (!membership) return json({ error: "You do not have access to this organization." }, 403);
+          if (!requiredCapabilities.every((capability) => hasOrganizationCapability(membership.role, capability))) {
+            return json({ error: "You do not have permission to update one or more selected workspace areas." }, 403);
+          }
+
+          const database = db();
+          const current = await database.prepare(
+            "SELECT data_json,version FROM organization_workspaces WHERE organization_id=?",
+          ).bind(organizationId).first<{ data_json: string; version: number }>();
+          if (!current) return json({ error: "Organization workspace not found." }, 404);
+          if (current.version !== expectedVersion) {
+            return json({
+              error: "This workspace changed elsewhere. Your local changes were not uploaded.",
+              currentVersion: current.version,
+            }, 409);
+          }
+
+          let currentData: Record<string, unknown>;
+          try {
+            const parsed: unknown = JSON.parse(current.data_json);
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+              return json({ error: "Existing workspace data is invalid. Contact support before saving." }, 500);
+            }
+            currentData = parsed as Record<string, unknown>;
+          } catch {
+            return json({ error: "Existing workspace data could not be read. Contact support before saving." }, 500);
+          }
+
+          const merged = mergeWorkspaceMutation(currentData, changes as WorkspaceMutationChanges);
+          if (!validWorkspaceData(merged)) {
+            return json({ error: "Workspace changes are invalid or break existing record relationships." }, 400);
+          }
+          const serialized = JSON.stringify(merged);
+          if (serialized.length > 450_000) {
+            return json({ error: "Workspace is too large to save." }, 413);
+          }
+
+          const saved = await database.prepare(
+            "UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?) RETURNING version,updated_at",
+          ).bind(serialized, organizationId, expectedVersion, organizationId, user.id, membership.role)
+            .first<{ version: number; updated_at: string }>();
+
+          if (!saved) {
+            const stillAuthorized = await database.prepare(
+              "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
+            ).bind(organizationId, user.id).first<{ role: string }>();
+            if (!stillAuthorized || stillAuthorized.role !== membership.role) {
+              return json({ error: "Your organization access changed. Refresh and try again." }, 403);
+            }
+            const latest = await database.prepare(
+              "SELECT version FROM organization_workspaces WHERE organization_id=?",
+            ).bind(organizationId).first<{ version: number }>();
+            return json({
+              error: "This workspace changed elsewhere. Your local changes were not uploaded.",
+              currentVersion: latest?.version ?? null,
+            }, 409);
+          }
+
+          return json({ ok: true, version: saved.version, updatedAt: saved.updated_at });
+        } catch {
+          return json({ error: "Workspace changes could not be saved." }, 503);
+        }
+      },
+    },
+  },
+});
