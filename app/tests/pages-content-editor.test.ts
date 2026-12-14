@@ -75,5 +75,13 @@ test("Pages workspace exposes the private structured editor and preview", () => 
   assert.match(editor,/Add a section/);
   assert.match(editor,/Search appearance/);
   assert.match(editor,/SEARCH PREVIEW/);
+  assert.match(editor,/LIVE PREVIEW/);
+  assert.match(editor,/Updates as you edit/);
+  assert.match(editor,/previewDevice/);
+  assert.match(editor,/aria-label="Preview size"/);
+  assert.match(editor,/Desktop/);
+  assert.match(editor,/Tablet/);
+  assert.match(editor,/Mobile/);
+  assert.match(editor,/lg:grid-cols-\[minmax\(0,1fr\)_minmax\(320px,0\.85fr\)\]/);
   assert.match(renderer,/function PageSectionView/);
 });
