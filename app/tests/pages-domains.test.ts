@@ -119,3 +119,10 @@ test("Pages workspace supports domain setup for Store and non-Store Pages", () =
   assert.match(workspace, /Disconnect/);
   assert.match(workspace, /domain\.dnsStatus/);
 });
+
+test("Store Page canonical URLs require an active hostname, verified DNS and the published home route", () => {
+  assert.match(
+    publicApi,
+    /JOIN page_routes r ON r\\.page_id=p\\.id AND r\\.is_home=1 AND r\\.is_published=1 LEFT JOIN page_domains d ON d\\.page_id=p\\.id AND d\\.organization_id=p\\.organization_id AND d\\.status='active' AND d\\.ssl_status='active' AND d\\.dns_status='verified' WHERE p\\.slug=\\? COLLATE NOCASE AND p\\.page_type='store' AND p\\.status='published'/,
+  );
+});
