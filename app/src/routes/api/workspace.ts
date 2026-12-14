@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { currentUser, db, json, readJson, sameOrigin, sessionToken, sha256 } from "@/lib/accounts.server";
-import { EFFECTIVE_PLAN_SQL, findWorkspaceCapacityViolation } from "@/lib/plan-entitlements";
+import { EFFECTIVE_PLAN_SQL } from "@/lib/plan-entitlements";
+import { getWorkspaceCapacityCheck } from "@/lib/organization-workspace-capacity.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 
@@ -109,22 +110,8 @@ export const Route = createFileRoute("/api/workspace")({
               return json({ error: "Existing workspace data could not be read. Contact support before saving." }, 500);
             }
           }
-          let workspacePlan = user.plan;
-          if (organizationId) {
-            // Shared organization capacity follows the workspace owner’s
-            // subscription so invited collaborators do not need separate Pro
-            // subscriptions to work in an owner-funded Pro workspace.
-            const owner = await database.prepare(
-              "SELECT o.created_by AS owner_user_id FROM organizations o JOIN organization_memberships m ON m.organization_id=o.id AND m.user_id=? WHERE o.id=?",
-            ).bind(user.id, organizationId).first<{ owner_user_id: string }>();
-            if (owner?.owner_user_id) {
-              const ownerPlan = await database.prepare(
-                `SELECT ${EFFECTIVE_PLAN_SQL} AS plan FROM users u WHERE u.id=?`,
-              ).bind(owner.owner_user_id).first<{ plan: string }>();
-              workspacePlan = ownerPlan?.plan || "free";
-            }
-          }
-          const capacityViolation = findWorkspaceCapacityViolation(previousData, data, workspacePlan);
+          // Organization workspaces inherit capacity from their owner's plan.
+          const { workspacePlan, capacityViolation } = await getWorkspaceCapacityCheck(database, user, organizationId, previousData, data);
           if (capacityViolation) {
             const featureLabel = capacityViolation.feature.replace(/([A-Z])/g, " $1").toLowerCase();
             return json({
