@@ -323,6 +323,6 @@ The following security and workspace-safety changes have since been merged:
 - My Day Finance-only actions use finance-safe records and avoid duplicate actions for users who can read Delivery (PR #281).
 - Signed-in workspace reloads no longer hydrate an old private local snapshot before fresh server authorization confirms access (PR #283). This intentionally favors confidentiality over offline display of unverified private data.
 
-Active-session permission revalidation is in progress in PR #284. Its public website validation passed, but Core CI still needs to pass the lazy workspace-route performance budget (85.5 KiB gzip maximum; latest observed result 85.6 KiB). Do not relax the budget or mark the work complete until the full checks pass.
+Active-session permission revalidation is in progress in PR #284. Its public website validation passed, but Core CI still needs to pass the lazy workspace-route performance budget (85.5 KiB gzip maximum; the latest completed run displayed 85.5 KiB but failed on the unrounded byte count). A further size reduction is awaiting CI. Do not relax the budget or mark the work complete until the full checks pass.
 
 Production deployment remains blocked until the authorized repository owner configures the `RESEND_API_KEY` GitHub Actions secret. This is an operational prerequisite, not a code change; never expose the key in chat or source control.
