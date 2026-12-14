@@ -150,7 +150,9 @@ export function projectOrganizationWorkspace(
     data.rateInputs = { ...(source.rateInputs as Record<string, unknown>) };
   }
 
-  if (canReadPreferences && typeof source.currency === "string") {
+  // Currency is essential context for interpreting Finance amounts. A Finance
+  // reader may receive it without gaining access to unrelated workspace preferences.
+  if ((canReadFinance || canReadPreferences) && typeof source.currency === "string") {
     data.currency = source.currency;
   }
 
@@ -178,5 +180,5 @@ export const WORKSPACE_READ_CAPABILITIES = {
   digitalProducts: "commerce.catalog.read",
   notificationReadIds: "workspace.preferences.read",
   mutedNotificationCategories: "workspace.preferences.read",
-  currency: "workspace.preferences.read",
-} as const satisfies Record<string, OrganizationCapability>;
+  currency: ["finance.read", "workspace.preferences.read"],
+} as const satisfies Record<string, OrganizationCapability | readonly OrganizationCapability[]>;
