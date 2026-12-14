@@ -1994,6 +1994,26 @@ function Workspace() {
       setNotice("Private product file downloaded.");
     } catch (error) { setNotice(error instanceof Error ? error.message : "The product file could not be downloaded."); }
   }
+  function updateFinanceProject(projectId: number, finance: { baseValue: number; paymentDue: string }): boolean {
+    const summary = financeOnlyProjectSummaries.find((item) => item.id === projectId);
+    const financialRecord = projectFinancials.find((item) => item.id === projectId);
+    if (!summary || !financialRecord) {
+      setNotice("The financial record is no longer available. Refresh the workspace and try again.");
+      return false;
+    }
+    const minimumBaseValue = Math.max(0, financialRecord.paid - summary.approvedScopeChangeFees);
+    if (!Number.isFinite(finance.baseValue) || finance.baseValue < minimumBaseValue ||
+      (finance.paymentDue !== "" && !Number.isFinite(Date.parse(finance.paymentDue)))) {
+      setNotice("Project value must cover payments already recorded, and the due date must be valid.");
+      return false;
+    }
+    setProjectFinancials((items) => items.map((item) => item.id === projectId
+      ? { ...item, value: finance.baseValue, paymentDue: finance.paymentDue || undefined }
+      : item));
+    setNotice(`Financial details updated for restricted project #${projectId}.`);
+    return true;
+  }
+
   function recordFinancePayment(projectId: number, payment: { amount: number; date: string; method: string; note: string }): boolean {
     const project = financeOnlyProjectSummaries.find((item) => item.id === projectId);
     const financialRecord = projectFinancials.find((item) => item.id === projectId);
@@ -3166,6 +3186,7 @@ function Workspace() {
                     paymentRecords={paymentRecords}
                     currency={currency}
                     onRecordPayment={recordFinancePayment}
+                    onUpdateProjectFinance={updateFinanceProject}
                     showSummary
                     onOpenExpenses={() => setSection("Expenses")}
                   />
@@ -4705,6 +4726,7 @@ function Workspace() {
                       paymentRecords={paymentRecords}
                       currency={currency}
                       onRecordPayment={recordFinancePayment}
+                    onUpdateProjectFinance={updateFinanceProject}
                     />
                   </Suspense>
                 </div>}
