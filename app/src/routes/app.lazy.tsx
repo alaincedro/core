@@ -4672,6 +4672,7 @@ function Workspace() {
                           className={`${inputClass} mt-2`}
                           placeholder="e.g. Software subscription"
                           maxLength={200}
+                          disabled={!canWriteFinance}
                           value={expenseInput.label}
                           onChange={(e) => setExpenseInput((v) => ({ ...v, label: e.target.value }))}
                         />
@@ -4679,6 +4680,7 @@ function Workspace() {
                       <label className="block fos-type-label text-[#62635F]">Assign to project · optional
                       <select
                         className={`${inputClass} mt-2`}
+                        disabled={!canWriteFinance}
                         value={expenseInput.projectId}
                         onChange={(e) =>
                           setExpenseInput((v) => ({ ...v, projectId: e.target.value }))
@@ -4696,6 +4698,7 @@ function Workspace() {
                           type="number"
                           min="0"
                           placeholder="0.00"
+                          disabled={!canWriteFinance}
                           value={expenseInput.amount}
                           onChange={(e) => setExpenseInput((v) => ({ ...v, amount: e.target.value }))}
                         />
