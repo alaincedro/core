@@ -76,6 +76,8 @@ test("workspace mutation endpoint enforces membership, capabilities, merged vali
   assert.match(route, /getOrganizationMembership\(organizationId, user\.id\)/);
   assert.match(route, /hasOrganizationCapability\(membership\.role, "workspace\.read"\)/);
   assert.match(route, /requiredCapabilities\.every\(\(capability\) => hasOrganizationCapability/);
+  assert.match(route, /resolveWorkspaceMutationCapabilities\(changes, currentData\)/);
+  assert.match(route, /resolveWorkspaceMutationReadCapabilities\(changes, currentData\)/);
   assert.match(route, /mergeWorkspaceMutation\(currentData, changes/);
   assert.match(route, /validWorkspaceData\(merged\)/);
   assert.match(route, /WHERE organization_id=\? AND version=\?/);
