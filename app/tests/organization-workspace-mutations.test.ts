@@ -383,6 +383,6 @@ test("Finance-only search and notifications use safe restricted project referenc
   assert.ok(app.includes('target: "Expenses"'));
   assert.ok(app.includes("...(canReadFinance ? paymentRecords.map"));
   assert.ok(app.includes('"Restricted project #" + item.projectId'));
-  assert.ok(app.includes('(canReadDelivery ? "Projects" : "Expenses") as const'));
+  assert.ok(app.includes('canReadDelivery ? "Projects" as const : "Expenses" as const'));
   assert.ok(app.includes('project.client + " · " + project.name + " · " + money(Math.max(0, getProjectValue(project) - project.paid), currency) + " outstanding"'));
 });
