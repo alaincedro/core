@@ -2634,7 +2634,7 @@ function Workspace() {
                         {canReadFinance && <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Recorded expenses</p><p className="mt-2 text-lg font-semibold">{money(recordedExpenses, currency)}</p></div>}
                         {!canReadDelivery && canReadFinance && <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Overdue payments</p><p className="mt-2 text-lg font-semibold">{financeOverdueCount}</p></div>}
                       </div>
-                      <p className="mt-4 text-xs leading-5 text-[#62635F]">{needsAttention ? needsAttention + " overdue item(s) need review across tasks, projects and lead follow-ups." : "No overdue tasks, projects or lead follow-ups are recorded."} Financial totals reflect saved records, not bank reconciliation.</p>
+                      <p className="mt-4 text-xs leading-5 text-[#62635F]">{needsAttention ? needsAttention + (!canReadDelivery && canReadFinance ? " overdue payment(s) need review." : " overdue item(s) need review across tasks, projects and lead follow-ups.") : (!canReadDelivery && canReadFinance ? "No overdue payments are recorded." : "No overdue tasks, projects or lead follow-ups are recorded.")} Financial totals reflect saved records, not bank reconciliation.</p>
                     </section>
                   </div>
                   <div className="grid items-start gap-5 xl:grid-cols-2">
