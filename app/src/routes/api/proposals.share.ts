@@ -14,6 +14,7 @@ import {
   sha256,
 } from "@/lib/accounts.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
+import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 import { calculateQuotationTotals } from "@/lib/quotations";
 
 type SharedProposalRow = {
@@ -85,7 +86,7 @@ export const Route = createFileRoute("/api/proposals/share")({
           const membership = await database.prepare(
             "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
           ).bind(organizationId, user.id).first<{ role: string }>();
-          if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
+          if (!hasOrganizationCapability(membership?.role, "proposals.share.create")) return json({ error: "You do not have access to this workspace." }, 403);
           const organization = await database.prepare(
             "SELECT name FROM organizations WHERE id=?",
           ).bind(organizationId).first<{ name: string }>();
@@ -237,7 +238,7 @@ export const Route = createFileRoute("/api/proposals/share")({
             const membership = await database.prepare(
               "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
             ).bind(organizationId, user.id).first<{ role: string }>();
-            if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
+            if (!hasOrganizationCapability(membership?.role, "proposals.share.revoke")) return json({ error: "You do not have access to this workspace." }, 403);
             const placeholders = proposalIds.map(() => "?").join(",");
             const result = await database.prepare(
               "UPDATE shared_proposals SET revoked_at=datetime('now') WHERE organization_id=? AND proposal_id IN (" + placeholders + ") AND response_status IS NULL AND revoked_at IS NULL",
