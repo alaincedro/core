@@ -4593,6 +4593,12 @@ function Workspace() {
                 {canReadFinance && <button type="button" onClick={() => setSection("Expenses")} className="mt-4 rounded-lg border border-[#D9DED8] px-3 py-2 text-xs font-semibold">Open Finance overview</button>}
               </section>
             )}
+            {section === "Pricing" && !canReadFinance && (
+              <section className={panelClass}>
+                <h2 className="text-lg font-semibold">Finance access is restricted</h2>
+                <p className="mt-2 text-sm text-[#62635F]">Ask an organization owner or administrator to review your Finance access.</p>
+              </section>
+            )}
             {section === "Expenses" && (
               canReadFinance ? <>
                 <div className="grid gap-3 sm:grid-cols-3">
