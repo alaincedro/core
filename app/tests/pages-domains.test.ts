@@ -123,3 +123,20 @@ test("Pages workspace supports domain setup for Store and non-Store Pages", () =
 test("Store Page canonical URLs require an active hostname, verified DNS and the published home route", () => {
   assert.ok(publicApi.includes("JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 AND r.is_published=1 LEFT JOIN page_domains d ON d.page_id=p.id AND d.organization_id=p.organization_id AND d.status='active' AND d.ssl_status='active' AND d.dns_status='verified' WHERE p.slug=? COLLATE NOCASE AND p.page_type='store' AND p.status='published'"));
 });
+
+
+test("custom-domain create and refresh writes recheck the current organization role", () => {
+  assert.ok(domainService.includes("membershipRole: membership.role"));
+  assert.ok(api.includes("INSERT INTO page_domains") && api.includes("organization_memberships"));
+  assert.ok(api.includes("UPDATE page_domains SET status=") && api.includes("AND role=?"));
+  assert.ok(api.includes("INSERT INTO page_domain_events") && api.includes("m.role=?"));
+  assert.ok(api.includes("Your organization access changed. Refresh and try again."));
+});
+
+test("custom-domain removal revalidates access before Cloudflare deletion and persists confirmed completion", () => {
+  assert.ok(api.includes("currentMembership.role !== membershipRole"));
+  assert.ok(api.includes('hasOrganizationCapability(currentMembership.role, "domains.manage")'));
+  assert.ok(api.includes("await deleteCloudflareHostname(credentials, domain.cloudflare_hostname_id)"));
+  assert.ok(api.includes("cloudflare_hostname_id=? AND status<>'removed'"));
+  assert.ok(api.includes("Cloudflare deletion has succeeded. Persisting that result is completion"));
+});
