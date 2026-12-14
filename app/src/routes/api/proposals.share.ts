@@ -46,7 +46,8 @@ export const Route = createFileRoute("/api/proposals/share")({
             isValidOrganizationId: (value) => value.length <= 128,
           });
           if (access instanceof Response) return access;
-          const { organizationId } = access;
+          const { organizationId, membership } = access;
+          if (!hasOrganizationCapability(membership.role, "proposals.read")) return json({ error: "You do not have permission to view proposal sharing records." }, 403);
           const database = db();
           const result = await database.prepare(
             "SELECT proposal_id,expires_at,viewed_at,view_count,response_status,responded_at,revoked_at,created_at FROM shared_proposals WHERE organization_id=? ORDER BY created_at DESC, rowid DESC LIMIT 100",
