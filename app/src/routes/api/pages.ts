@@ -54,6 +54,8 @@ export const Route = createFileRoute("/api/pages")({
             const pageType = typeof body.pageType === "string" ? body.pageType as PageType : "business";
             const slug = normalizePageSlug(typeof body.slug === "string" && body.slug.trim() ? body.slug : name);
             if (!validOrganizationId(organizationId) || name.length < 2 || name.length > 120 ||
+              ("pageType" in body && (typeof body.pageType !== "string" || !PAGE_TYPES.includes(pageType))) ||
+              ("slug" in body && typeof body.slug !== "string") ||
               !PAGE_TYPES.includes(pageType) || !isValidPageSlug(slug)) {
               return json({ error: "Enter a page name and a valid, available CORE username." }, 400);
             }
