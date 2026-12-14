@@ -22,6 +22,8 @@ test("team workspace GET joins session, membership and workspace in one D1 query
   assert.match(getHandler, /LEFT JOIN organization_memberships m/);
   assert.match(getHandler, /LEFT JOIN organization_workspaces w ON w\.organization_id=m\.organization_id/);
   assert.match(getHandler, /member_user_id/);
+  assert.match(getHandler, /member_role/);
+  assert.ok(workspaceRoute.includes('hasOrganizationCapability(row.member_role, "workspace.read")'));
   assert.match(getHandler, /You do not have access to this organization/);
 });
 
