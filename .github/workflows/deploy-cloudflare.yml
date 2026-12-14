@@ -170,7 +170,12 @@ jobs:
           set -euo pipefail
           base="https://core.crt.rw"
           status_json="$(curl --retry 5 --retry-all-errors --retry-delay 3 -fsS "$base/api/system/status")"
-          printf '%s' "$status_json" | jq -e '.localWorkspaceEnabled == true and .cloudWorkspaceEnabled == true and .accountRegistrationEnabled == true and .publicAccountCreationEnabled == true and .invitationOnlyAccountCreationEnabled == false and .emailVerificationRequired == true and .emailLinksEnabled == true and .proEntitlementsReady == true' >/dev/null
+          echo "Production system readiness snapshot (non-secret fields only):"
+          printf '%s' "$status_json" | jq '{databaseConfigured,databaseAvailable,emailDeliveryConfigured,emailLinksEnabled,cloudWorkspaceEnabled,localWorkspaceEnabled,accountRegistrationEnabled,publicAccountCreationEnabled,invitationOnlyAccountCreationEnabled,emailVerificationRequired,proEntitlementsReady}'
+          if ! printf '%s' "$status_json" | jq -e '.localWorkspaceEnabled == true and .cloudWorkspaceEnabled == true and .accountRegistrationEnabled == true and .publicAccountCreationEnabled == true and .invitationOnlyAccountCreationEnabled == false and .emailVerificationRequired == true and .emailLinksEnabled == true and .proEntitlementsReady == true' >/dev/null; then
+            echo "::error::Production system readiness contract failed. Inspect the non-secret status snapshot above."
+            exit 1
+          fi
           echo "Public account creation and email verification are enabled."
           for path in / /product /product/enquiries /product/workflow /product/visibility /solutions /solutions/creative-professionals /solutions/creative-studios /solutions/service-teams /resources /about /pricing /account /app /black; do
             code="$(curl --retry 5 --retry-all-errors --retry-delay 3 -sS -o /dev/null -w '%{http_code}' "$base$path")"
