@@ -118,3 +118,22 @@ test("organization workspace reads and writes use the centralized compatibility 
   assert.equal(hasOrganizationCapability("member", "workspace.write"), true);
   assert.equal(hasOrganizationCapability("unknown", "workspace.write"), false);
 });
+
+test("organization member, invitation, Pages and website credential routes use canonical capabilities", () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const invitations = read("../src/routes/api/organizations.invitations.ts");
+  const members = read("../src/routes/api/organizations.members.ts");
+  const pages = read("../src/routes/api/pages.ts");
+  const history = read("../src/routes/api/pages.history.ts");
+  const publication = read("../src/routes/api/pages.publish.ts");
+  const credentials = read("../src/routes/api/website.credentials.ts");
+
+  assert.match(invitations, /invitations\\.manage/);
+  assert.match(invitations, /invitations\\.invite_admin/);
+  assert.match(members, /members\\.manage/);
+  assert.match(members, /members\\.grant_admin/);
+  assert.match(pages, /pages\\.manage/);
+  assert.match(history, /pages\\.manage/);
+  assert.match(publication, /pages\\.publish/);
+  assert.match(credentials, /website\\.credentials\\.manage/);
+});
