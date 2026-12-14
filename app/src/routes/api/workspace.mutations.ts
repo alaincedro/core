@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, getOrganizationMembership, json, readJson, sameOrigin } from "@/lib/accounts.server";
+import { db, getOrganizationMembership, json, readJson } from "@/lib/accounts.server";
+import { requireOrganizationWorkspaceWriter } from "@/lib/organization-workspace-access.server";
+import { getWorkspaceCapacityCheck } from "@/lib/organization-workspace-capacity.server";
 import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 import {
   mergeWorkspaceMutation,
@@ -12,10 +14,10 @@ export const Route = createFileRoute("/api/workspace/mutations")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+          const access = await requireOrganizationWorkspaceWriter(request);
+          if (access instanceof Response) return access;
+          const { user } = access;
 
           const body = await readJson(request, 500_000);
           if (!body || Object.keys(body).some((key) => !["organizationId", "expectedVersion", "changes"].includes(key))) {
@@ -69,6 +71,18 @@ export const Route = createFileRoute("/api/workspace/mutations")({
           const merged = mergeWorkspaceMutation(currentData, changes as WorkspaceMutationChanges);
           if (!validWorkspaceData(merged)) {
             return json({ error: "Workspace changes are invalid or break existing record relationships." }, 400);
+          }
+          const { workspacePlan, capacityViolation } = await getWorkspaceCapacityCheck(database, user, organizationId, currentData, merged);
+          if (capacityViolation) {
+            const featureLabel = capacityViolation.feature.replace(/([A-Z])/g, " $1").toLowerCase();
+            return json({
+              error: `Your ${workspacePlan === "pro" ? "Pro" : "Free"} workspace has reached its ${featureLabel} capacity (${capacityViolation.limit}). Existing records remain available. Remove an unused record before adding another.`,
+              code: "PLAN_CAPACITY_LIMIT",
+              feature: capacityViolation.feature,
+              current: capacityViolation.current,
+              limit: capacityViolation.limit,
+              plan: workspacePlan,
+            }, 403);
           }
           const serialized = JSON.stringify(merged);
           if (serialized.length > 450_000) {
