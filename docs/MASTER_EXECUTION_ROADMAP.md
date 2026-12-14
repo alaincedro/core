@@ -283,3 +283,12 @@ The full field map and acceptance tests are in `docs/product/ORGANIZATION_ACCESS
 - The Organization Map is now a direct destination in the workspace menu.
 - This is a presentation and navigation control only. Every read and write endpoint continues to enforce authorization independently; client state is never accepted as a grant.
 - Custom profiles remain disabled until Finance/Delivery field-level UI, derived read surfaces, offline cache behavior, restore/import and two-account acceptance are complete.
+
+
+## Q-017 Finance-only employee experience — implementation under review
+
+- Finance-only projections include currency, stable project financial IDs, a derived approved/not-approved flag for scope-change fees and derived time-entry cost amounts. No Delivery descriptions, project names, client details or time logs are returned.
+- The Time & Profit and Expenses views now separate Finance-only summaries from Delivery-only time tracking. Finance-only users see generic project references, project value, collected amount, approved scope fees, outstanding balance, labour costs and recorded payments. Delivery-only users can track time without seeing hourly cost rates or profitability.
+- Workspace navigation and section availability continue to come from the server-authorized capability catalog. Delivery and Finance sections are filtered independently; direct navigation is resolved against the same server-supplied list.
+- Accessible-view exports include normalized Finance collections so a Finance-only user does not lose authorized financial records from their export. The file remains marked partial and cannot be imported as a full workspace.
+- Remaining gates: write-capability-aware controls, all direct read-route parity, offline cache policy, restore/import safeguards and two-account browser acceptance. Custom access profiles remain disabled.
