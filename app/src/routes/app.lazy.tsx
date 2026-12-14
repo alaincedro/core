@@ -13,7 +13,7 @@ import { WorkspaceMegaMenu } from "@/components/workspace-mega-menu";
 
 import type { ManagedRecord } from "@/components/workspace-data-manager";
 import { DataTable } from "@/components/data-table";
-import { buildWorkspaceSectionUrl, getWorkspaceSection, resolveWorkspaceSection } from "@/lib/workspace-navigation";
+import { buildWorkspaceSectionUrl, getAvailableWorkspaceSections, getWorkspaceSection, isWorkspaceSectionAvailable, resolveWorkspaceSection, WORKSPACE_SECTIONS } from "@/lib/workspace-navigation";
 import { buildMyDayActions, countOverdueLeadFollowUps, getMyDayQueueTarget } from "@/lib/my-day";
 import { toCsv } from "@/lib/csv-export";
 import { calculateQuotationTotals } from "@/lib/quotations";
@@ -126,6 +126,7 @@ const localDateKey = (date = new Date()) => {
 
 function Workspace() {
   const [section, setSectionState] = useState("Today");
+  const [workspaceCapabilities, setWorkspaceCapabilities] = useState<string[] | null>(null);
 
   useEffect(() => {
     setSectionState(getWorkspaceSection(window.location.search));
@@ -133,7 +134,12 @@ function Workspace() {
 
   function setSection(next: string | ((current: string) => string)) {
     const requested = typeof next === "function" ? next(section) : next;
-    const resolved = resolveWorkspaceSection(requested);
+    const candidate = resolveWorkspaceSection(requested);
+    const fullAccess = workspaceAccessRef.current === true;
+    const allowed = workspaceCapabilities === null || isWorkspaceSectionAvailable(candidate, workspaceCapabilities, fullAccess);
+    const resolved = allowed
+      ? candidate
+      : isWorkspaceSectionAvailable("Today", workspaceCapabilities ?? [], fullAccess) ? "Today" : "Guides";
     if (typeof window !== "undefined") {
       window.history.replaceState(
         window.history.state,
@@ -143,6 +149,14 @@ function Workspace() {
     }
     setSectionState(resolved);
   }
+
+  useEffect(() => {
+    if (workspaceCapabilities === null) return;
+    if (!isWorkspaceSectionAvailable(section, workspaceCapabilities, workspaceAccessRef.current === true)) {
+      setSection("Today");
+    }
+  }, [section, workspaceCapabilities]);
+
   const [clients, setClients] = useState<Client[]>([]);
   const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
   const [clientSearch, setClientSearch] = useState("");
@@ -336,6 +350,7 @@ function Workspace() {
     setRateInputs({ monthlyPay: "", expenses: "", hours: "", projectHours: "", contingency: "", targetMargin: "" });
     setProposal((current) => ({ ...current, client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", clientId: "", lineItems: [] }));
     workspaceAccessRef.current = null;
+    setWorkspaceCapabilities([]);
     setCloudConflict(false);
     workspaceBaselineRef.current = null;
     cloudVersionRef.current = null;
@@ -358,6 +373,7 @@ function Workspace() {
       if (!response.ok || !validWorkspaceReadProjection(latest.data)) throw new Error("The updated workspace could not be refreshed.");
       if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
       workspaceAccessRef.current = latest.access?.complete === true;
+      setWorkspaceCapabilities(Array.isArray(latest.access?.readableCapabilities) ? latest.access.readableCapabilities : []);
       workspaceBaselineRef.current = latest.data as Record<string, unknown>;
       cloudVersionRef.current = Number.isSafeInteger(latest.version) ? latest.version : cloudVersionRef.current;
       setCloudReady(true);
@@ -581,6 +597,7 @@ function Workspace() {
     workspaceSessionRef.current += 1;
     setCloudReady(false);
     setCloudResolved(false);
+    setWorkspaceCapabilities(null);
     setCloudConflict(false);
     setSyncFailed(false);
     setLocalRecoveryFailed(false);
@@ -597,6 +614,7 @@ function Workspace() {
     try {
       setLocalDataValid(true);
       workspaceAccessRef.current = null;
+      setWorkspaceCapabilities(null);
       setClients([]);
       setSelectedClientId(null);
       setLeads([]);
@@ -762,6 +780,7 @@ function Workspace() {
         const cloud = await cloudResponse.json();
         if (active) {
           workspaceAccessRef.current = cloud.access?.complete === true;
+          setWorkspaceCapabilities(Array.isArray(cloud.access?.readableCapabilities) ? cloud.access.readableCapabilities : []);
         }
         if (cloud.updatedAt && cloud.data && typeof cloud.data === "object") {
           if (!validWorkspaceReadProjection(cloud.data)) {
@@ -1052,6 +1071,9 @@ function Workspace() {
   const costTotal = expenses.reduce((s, e) => s + e.amount, 0);
   const activeProjects = projects.filter((p) => p.status !== "Completed").length;
   const activeTimer = timeEntries.find((entry) => !entry.endedAt) ?? null;
+  const availableWorkspaceSections = workspaceCapabilities === null
+    ? [...WORKSPACE_SECTIONS]
+    : getAvailableWorkspaceSections(workspaceCapabilities, workspaceAccessRef.current === true);
   const nav = [
     { group: "OVERVIEW", label: "My Day", target: "Today", icon: "home" },
     { group: "CUSTOMERS", label: "Leads", target: "Leads", icon: "clients" },
@@ -1067,6 +1089,7 @@ function Workspace() {
     { group: "SETUP", label: "Setup & Guides", target: "Guides", icon: "more" },
     { group: "SETUP", label: "More tools", target: "More", icon: "more" },
   ] as const;
+  const visibleNav = nav.filter((item) => availableWorkspaceSections.includes(item.target as (typeof WORKSPACE_SECTIONS)[number]));
   const sectionDescriptions: Record<string, string> = {
     Today: "Your next actions, follow-ups and work that needs attention.",
     Leads: "Track potential customers and move the right opportunities forward.",
@@ -2276,7 +2299,7 @@ function Workspace() {
             <BrandLogo markSize={38} />
           </a>
           <div className="mb-3 px-3 text-xs font-bold uppercase tracking-[.16em] text-[#65758B]">WORKSPACE</div>
-          <WorkspaceMegaMenu section={section} onNavigate={setSection} />
+          <WorkspaceMegaMenu section={section} onNavigate={setSection} allowedSections={availableWorkspaceSections} />
           <div className="mt-auto rounded-2xl border border-[#E2E1DC] bg-[#F8F8F6] p-4">
             <div className="text-xs font-semibold text-[#090A0C]">Your account</div>
             {account && <p className="mt-2 break-all text-xs leading-5 text-[#62635F]">{account.email}</p>}
@@ -2287,7 +2310,7 @@ function Workspace() {
           <header className="sticky top-0 z-20 flex min-h-[76px] items-center justify-between border-b border-[#E2E1DC] bg-white/90 px-5 backdrop-blur-xl sm:px-8 lg:px-10">
             <div className="min-w-0">
               <a href="/app" className="mb-1 inline-flex lg:hidden" aria-label="Go to workspace home"><BrandLogo markSize={27} /></a>
-              <h1 className="fos-type-section">{nav.find((item) => item.target === section)?.label ?? section}</h1>
+              <h1 className="fos-type-section">{visibleNav.find((item) => item.target === section)?.label ?? section}</h1>
               <p className="mt-0.5 hidden text-xs text-[#65758B] sm:block">{sectionDescriptions[section] || "A connected view of your business workspace."}</p>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
@@ -4727,7 +4750,7 @@ function Workspace() {
             </div>
           </div>
           <nav className="mobile-workspace-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-9 border-t border-[#E2E1DC] bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden" aria-label="Workspace navigation">
-            {nav.filter((item) => ["Today", "Leads", "Clients", "Projects", "Tasks", "Commerce", "Pages", "Guided Setup", "Guides", "More"].includes(item.target)).map((item) => (
+            {visibleNav.filter((item) => ["Today", "Leads", "Clients", "Projects", "Tasks", "Commerce", "Pages", "Guided Setup", "Guides", "More"].includes(item.target)).map((item) => (
               <button key={item.label} onClick={() => setSection(item.target)} aria-current={mobileNavTarget === item.target ? "page" : undefined}
                 className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium transition ${mobileNavTarget === item.target ? "text-[#059669]" : "text-[#65758B]"}`}>
                 <span className={`grid h-6 w-8 place-items-center rounded-lg ${mobileNavTarget === item.target ? "bg-[#E6F4EF]" : ""}`}><WorkspaceIcon name={item.icon} /></span>
