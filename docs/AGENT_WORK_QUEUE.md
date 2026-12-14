@@ -241,3 +241,20 @@ The active direction is now documented in `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIV
 - **PR #237 deployment:** Worker upload completed, but endpoint verification failed the production system-readiness contract. Production verification is not complete.
 - **Human action required:** authorized repository owner adds `RESEND_API_KEY` in GitHub Settings → Secrets and variables → Actions, then reruns the deployment workflow. Do not share the key in chat or commit it.
 - **Q-015 status:** the first read-only map is implemented; workspace switching between existing memberships is implemented; role-based access explanation is visible. Granular custom permissions, teams and dual-consent cross-organization sharing remain future work. Do not imply they are live.
+
+
+## Q-016 — Module-level read boundaries and organization access profiles
+
+| Field | Current state |
+|---|---|
+| Priority | P0 security / Organization Map Phase 2 |
+| Status | IN_PROGRESS — design documented; implementation not started |
+| Owner | Product Architecture + CTO + QA/Security |
+| Objective | Make employee access genuinely enforceable across both data reads and mutations before enabling custom access profiles. |
+| Evidence | `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md` |
+| Critical finding | `GET /api/workspace` still returns the full canonical organization snapshot to every member with `workspace.read`. Module write capabilities do not provide module-level read confidentiality. |
+| Acceptance | Module read projections; safe cross-domain references; search/dashboard/notification/export/recovery parity; profile-aware mutation-time authorization; no change to existing customers' effective access by default. |
+| Guardrail | Do not enable custom profiles, team scopes or module confidentiality claims until all read and write surfaces are covered and tested. |
+| Next action | Build the complete read-surface and cross-domain-reference inventory, then implement the first read projection slice with regression tests. |
+
+The design deliberately preserves existing role defaults. A member without a new profile continues to receive the current compatibility access until an authorized owner deliberately assigns a profile. This avoids silently reducing access during migration.

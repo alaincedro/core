@@ -173,3 +173,12 @@ The named Apple, Google and Meta roles are internal AI-assisted perspectives bas
 - Main SHA after PR #239: `e7453f55695b28ca3a698dfcee375f1d79a91feb`. PR Core CI and public-route validation passed; main Core CI run `49322421586` was still running at the checkpoint.
 - Production verification remains blocked: deployment run `49322421385` failed at the missing email-secret preflight. PR #237's earlier deployment uploaded the Worker but failed endpoint readiness verification. No production release claim is permitted.
 - Required owner action: add the existing Resend API key as GitHub Actions repository secret `RESEND_API_KEY`, never in chat or source control, then rerun and verify the complete production release workflow.
+
+
+## Organization Map Phase 2 — module-level read boundaries and access profiles — 14 December 2026
+
+Q-016 is now the next P0 security workstream. A code audit found that the organization workspace GET endpoint returns the complete canonical snapshot to every member with `workspace.read`. The existing per-domain mutation capabilities do not yet provide read confidentiality.
+
+The snapshot contains cross-domain references. Read isolation must therefore use a server-owned projection with safe redacted references, not naïve array omission. The same policy must cover search, dashboards, notifications, exports, import, restore and local recovery.
+
+The design and rollout sequence are documented in `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`. Preserve existing role defaults during migration. Custom access profiles, team scopes and module confidentiality claims remain disabled until all read and write surfaces enforce the same server-side effective capability policy.

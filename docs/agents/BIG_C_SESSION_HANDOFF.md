@@ -323,3 +323,15 @@ The checkpoint below records the former external-runner setup and is retained fo
 - **Required human action:** the authorized repository owner must add `RESEND_API_KEY` under GitHub repository Settings → Secrets and variables → Actions, using the existing Resend API key. Never paste the key into ChatGPT, commit it, or put it in logs. Then rerun the production deployment workflow and verify the endpoint checks, Lighthouse and signed release recording.
 - **Organization Map limitation:** My Access is a truthful explanation of the current role policy, not a custom permission editor. The shared workspace has completed its organization-wide PUT retirement and changed-key mutation cutover, but differentiated member/team grants are not yet enabled. Keep this distinction explicit.
 - **Next action:** resolve the production secret gate through the authorized owner, then resume Q-015 with the next granular-authorization design/implementation slice. Keep two-account browser acceptance and rendered accessibility acceptance in the final platform-wide test phase as previously directed.
+
+
+## Active task — Q-016: Module-level read boundaries and access profiles — 14 December 2026
+
+- **Status:** `IN_PROGRESS` — design documented; implementation not started.
+- **Design:** `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`.
+- **Verified main at task start:** `18b1a4fc4d1a5f878e161d8e751f2fd78dfa7c4b` (documentation checkpoint after PR #241).
+- **Key code finding:** `GET /api/workspace?organizationId=...` returns the complete canonical organization snapshot to every member with `workspace.read`. Therefore module-level write denials alone cannot create confidentiality.
+- **Data-shape constraint:** `validWorkspaceData` enforces cross-domain references between clients, leads, proposals, projects, tasks, expenses, time entries, scope changes and payment records. A filtered read response needs a carefully validated redacted-reference contract; simply omitting arrays is unsafe.
+- **Next action:** inventory all workspace read surfaces and cross-domain dependencies (API, search, My Day, notifications, dashboards, exports, restore/import and local recovery), then implement one bounded server-side read projection slice.
+- **Guardrail:** existing role defaults remain unchanged. Do not assign custom profiles or claim module-level confidentiality until the full read and write paths enforce the effective capability decision. Keep production customer data untouched.
+- **Separate release blocker:** production deployment remains blocked by missing GitHub Actions repository secret `RESEND_API_KEY`. The authorized repository owner must configure it; do not ask for or accept its value in chat. After configuration, rerun deployment and verify endpoint checks, Lighthouse and signed release recording.

@@ -274,3 +274,18 @@ The audit confirms that public proposal responses and provisioning paths must re
 - PR #239 merged a direct workspace-switch action for other organizations already associated with the signed-in user. This reuses the established workspace-switch routine and does not merge records or grant cross-organization access.
 - Formal organization-to-organization relationships and resource sharing remain separate dual-consent capabilities; shared membership, names or email addresses never imply a relationship or data grant.
 - Production verification is still blocked by the missing GitHub Actions repository secret `RESEND_API_KEY`. PR #237's Worker upload completed but endpoint readiness failed; PR #238's deployment gate stops before migration/deploy until the secret is configured. Keep the release state unverified.
+
+
+## 20. Read-side authorization gap and Q-016
+
+The route audit identified a material limitation that must be resolved before custom module permissions are enabled:
+
+- `GET /api/workspace?organizationId=...` checks organization membership and `workspace.read`, then returns the full canonical `organization_workspaces.data_json` snapshot.
+- The snapshot includes CRM, proposals, delivery, finance, Commerce and workspace preference collections.
+- The existing mutation registry maps changed keys to write capabilities, but those write capabilities do not filter the data returned by the workspace GET endpoint.
+- Consequently, denying a future module write capability would not prevent the member from reading that module's records through the shared snapshot.
+- Cross-domain references are enforced by `validWorkspaceData`; naive omission of arrays would break valid client data and relationships.
+
+Q-016 addresses this gap before access-profile activation. See `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md` for the domain mapping, safe reference projection, other read surfaces, migration stages and acceptance tests.
+
+Until Q-016 is complete, preserve the current role compatibility matrix and describe My Access only as an explanation of the existing policy. Do not claim module-level read isolation or activate custom profiles.
