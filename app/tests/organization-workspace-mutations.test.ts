@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { hasOrganizationCapability } from "../src/lib/organization-capabilities.ts";
+import {
+  mergeWorkspaceMutation,
+  resolveWorkspaceMutationCapabilities,
+} from "../src/lib/organization-workspace-mutations.ts";
+
+test("workspace mutation registry maps each canonical collection to one capability domain", () => {
+  assert.deepEqual(resolveWorkspaceMutationCapabilities({ clients: [] }), ["crm.write"]);
+  assert.deepEqual(resolveWorkspaceMutationCapabilities({ leads: [], clients: [] }), ["crm.write"]);
+  assert.deepEqual(resolveWorkspaceMutationCapabilities({ savedProposals: [] }), ["proposals.write"]);
+  assert.deepEqual(resolveWorkspaceMutationCapabilities({ projects: [], tasks: [] }), ["delivery.write"]);
+  assert.deepEqual(resolveWorkspaceMutationCapabilities({ expenses: [], paymentRecords: [] }), ["finance.write"]);
+  assert.deepEqual(resolveWorkspaceMutationCapabilities({ digitalProducts: [] }), ["commerce.catalog.write"]);
+  assert.deepEqual(resolveWorkspaceMutationCapabilities({ currency: "USD", proposal: {} }), ["workspace.preferences.write"]);
+});
+
+test("unknown, empty and non-object workspace mutations fail closed", () => {
+  assert.equal(resolveWorkspaceMutationCapabilities({}), null);
+  assert.equal(resolveWorkspaceMutationCapabilities({ organizationId: "org_123" }), null);
+  assert.equal(resolveWorkspaceMutationCapabilities({ clients: [], isOwner: true }), null);
+  assert.equal(resolveWorkspaceMutationCapabilities([]), null);
+  assert.equal(resolveWorkspaceMutationCapabilities(null), null);
+  assert.equal(resolveWorkspaceMutationCapabilities("clients"), null);
+});
+
+test("module capability compatibility preserves existing workspace member access", () => {
+  for (const capability of [
+    "crm.write",
+    "proposals.write",
+    "delivery.write",
+    "finance.write",
+    "commerce.catalog.write",
+    "workspace.preferences.write",
+  ] as const) {
+    assert.equal(hasOrganizationCapability("owner", capability), true, capability);
+    assert.equal(hasOrganizationCapability("admin", capability), true, capability);
+    assert.equal(hasOrganizationCapability("member", capability), true, capability);
+    assert.equal(hasOrganizationCapability("unknown", capability), false, capability);
+  }
+});
+
+test("workspace mutation merge changes only explicitly named keys", () => {
+  const current = {
+    clients: [{ id: 1, name: "Existing client" }],
+    leads: [{ id: 2, name: "Existing lead" }],
+    projects: [{ id: 3, name: "Existing project" }],
+    currency: "USD",
+  };
+  const merged = mergeWorkspaceMutation(current, {
+    leads: [{ id: 4, name: "Updated lead" }],
+    currency: "RWF",
+  });
+  assert.deepEqual(merged, {
+    clients: current.clients,
+    leads: [{ id: 4, name: "Updated lead" }],
+    projects: current.projects,
+    currency: "RWF",
+  });
+  assert.deepEqual(current.leads, [{ id: 2, name: "Existing lead" }]);
+});
+
+test("workspace mutation endpoint enforces membership, capabilities, merged validation and atomic version/role checks", () => {
+  const route = readFileSync(new URL("../src/routes/api/workspace.mutations.ts", import.meta.url), "utf8");
+  assert.match(route, /getOrganizationMembership\(organizationId, user\.id\)/);
+  assert.match(route, /requiredCapabilities\.every\(\(capability\) => hasOrganizationCapability/);
+  assert.match(route, /mergeWorkspaceMutation\(currentData, changes/);
+  assert.match(route, /validWorkspaceData\(merged\)/);
+  assert.match(route, /WHERE organization_id=\? AND version=\?/);
+  assert.match(route, /AND role=\?\) RETURNING version,updated_at/);
+  assert.match(route, /currentVersion: current\.version/);
+});
