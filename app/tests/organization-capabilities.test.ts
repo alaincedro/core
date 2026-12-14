@@ -245,3 +245,17 @@ test("organization Guided Setup counts only domains from the server-owned worksp
   }
   assert.equal(guided.includes('recordCount(workspaceData, "clients")'), false);
 });
+
+
+test("organization workspace response describes completeness and the app refuses stale or partial recovery paths", () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const workspace = read("../src/routes/api/workspace.ts");
+  const app = read("../src/routes/app.lazy.tsx");
+  assert.ok(workspace.includes("hasFullOrganizationWorkspaceReadAccess(role)"));
+  assert.ok(workspace.includes("readableCapabilities: ORGANIZATION_WORKSPACE_READ_CAPABILITIES.filter"));
+  assert.ok(app.includes("validWorkspaceReadProjection(cloud.data)"));
+  assert.ok(app.includes("clearWorkspaceView()"));
+  assert.ok(app.includes("scope: workspaceAccess.complete ? \"full-workspace\" : \"accessible-view\""));
+  assert.ok(app.includes("parsed?.complete === false || parsed?.scope === \"accessible-view\""));
+  assert.ok(app.includes("!workspaceAccess.available || !workspaceAccess.complete"));
+});
