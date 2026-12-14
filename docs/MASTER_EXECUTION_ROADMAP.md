@@ -162,3 +162,14 @@ The named Apple, Google and Meta roles are internal AI-assisted perspectives bas
 - `MAIL_FROM` is already set in the production Wrangler configuration. The missing Worker secret is `RESEND_API_KEY`.
 - PR #238 (pending): require `RESEND_API_KEY` as a GitHub Actions repository secret before production migrations/deployment, then synchronize it to the production Worker without logging its value.
 - Do not weaken or remove the production readiness contract to make deployment appear successful. If the repository secret is absent, the workflow must stop before migrations and report the exact configuration requirement.
+
+
+## Organization Map and production readiness update — 14 December 2026
+
+- PR #237 merged the first membership-scoped Organization Map with Structure, Work, Systems and My Access lenses.
+- PR #239 merged workspace switching from the list of organizations the signed-in person already belongs to. Switching preserves separate workspace data and permissions; it does not create a cross-organization link or share records.
+- My Access remains a projection of the current owner/admin/member compatibility policy. It is not a custom permission editor. Differentiated employee/team/resource grants remain a separate implementation phase.
+- PR #238 merged a production deployment gate requiring the `RESEND_API_KEY` GitHub Actions repository secret and synchronizing it to the Worker. The deployment correctly stops before migration/deploy when the secret is missing.
+- Main SHA after PR #239: `e7453f55695b28ca3a698dfcee375f1d79a91feb`. PR Core CI and public-route validation passed; main Core CI run `49322421586` was still running at the checkpoint.
+- Production verification remains blocked: deployment run `49322421385` failed at the missing email-secret preflight. PR #237's earlier deployment uploaded the Worker but failed endpoint readiness verification. No production release claim is permitted.
+- Required owner action: add the existing Resend API key as GitHub Actions repository secret `RESEND_API_KEY`, never in chat or source control, then rerun and verify the complete production release workflow.
