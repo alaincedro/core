@@ -3134,6 +3134,643 @@ function Workspace() {
                 <p className="text-xs leading-5 text-[#62635F]">Website Connect preserves the original enquiry and lets your team add it to Leads when it is ready for follow-up. Adding a lead does not automatically create a client or mark the enquiry as a sale.</p>
               </div>
             )}
+            {section === "Projects" && canReadDelivery && (
+              <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
+                <div className={panelClass}>
+                  <p className="text-xs font-bold uppercase tracking-[.18em] text-[#059669]">
+                    {projects.length === 0 ? "START HERE · ABOUT 1 MINUTE" : "NEW WORK"}
+                  </p>
+                  <h2 className="mt-2 text-xl font-semibold">{projects.length === 0 ? "Add your first project." : "Create a project."}</h2>
+                  <p className="mt-2 text-sm leading-6 text-[#62635F]">
+                    Start with the project name and agreed fee. You can add the rest later.
+                  </p>
+                  <div className="mt-5 space-y-3">
+                    <label className="block">
+                      <span className="mb-2 block text-xs text-[#62635F]">What are you working on?</span>
+                      <input
+                        className={inputClass}
+                        placeholder="e.g. Brand photoshoot"
+                        maxLength={200}
+                        value={newProject.name}
+                        onChange={(e) => setNewProject((v) => ({ ...v, name: e.target.value }))}
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="mb-2 block text-xs text-[#62635F]">Agreed project fee ({currency})</span>
+                      <input
+                        className={inputClass}
+                        type="number"
+                        min="0"
+                        step="any"
+                        placeholder="e.g. 1200"
+                        value={newProject.value}
+                        onChange={(e) => setNewProject((v) => ({ ...v, value: e.target.value }))}
+                      />
+                    </label>
+                    {clients.length > 0 && (
+                      <label className="block">
+                        <span className="mb-2 block text-xs text-[#62635F]">Client · optional</span>
+                        <select
+                          className={inputClass}
+                          value={newProject.client}
+                          onChange={(e) => setNewProject((v) => ({ ...v, client: e.target.value }))}
+                        >
+                          <option value="">Add client later</option>
+                          {clients.map((c) => (
+                            <option key={c.id} value={c.company || c.name}>
+                              {c.company || c.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    {newProject.value && Number(newProject.value) > 0 && newProject.estimatedHours && Number(newProject.estimatedHours) > 0 && (
+                      <div className="rounded-xl border border-[#059669]/20 bg-[#059669]/[.06] p-4" aria-live="polite">
+                        <p className="text-xs font-bold uppercase tracking-[.14em] text-[#059669]">Quick project check</p>
+                        <p className="mt-2 text-sm font-semibold">{money(Number(newProject.value) - Number(newProject.estimatedHours) * hourlyFloor, currency)}</p>
+                        <p className="mt-1 text-xs leading-5 text-[#62635F]">Estimated contribution after your labour-cost allowance. Based on {newProject.estimatedHours} hours and your current pricing settings; not a guaranteed profit figure.</p>
+                      </div>
+                    )}
+                    <details className="rounded-xl border border-[#E2E1DC] px-4 py-3">
+                      <summary className="cursor-pointer text-sm font-medium text-[#62635F]">Add details (optional)</summary>
+                      <div className="mt-4 space-y-3">
+                        <label className="block">
+                          <span className="mb-2 block text-xs text-[#62635F]">Estimated hours</span>
+                          <input className={inputClass} type="number" min="0" step="0.5" placeholder="e.g. 12" value={newProject.estimatedHours} onChange={(e) => setNewProject((v) => ({ ...v, estimatedHours: e.target.value }))} />
+                        </label>
+                        <label className="block">
+                          <span className="mb-2 block text-xs text-[#62635F]">Agreed scope and deliverables</span>
+                          <textarea className={`${inputClass} min-h-20`} placeholder="What will you deliver?" maxLength={10000} value={newProject.scopeSummary} onChange={(e) => setNewProject((v) => ({ ...v, scopeSummary: e.target.value }))} />
+                        </label>
+                        <label className="block">
+                          <span className="mb-2 block text-xs text-[#62635F]">Delivery date</span>
+                          <input className={inputClass} type="date" value={newProject.due} onChange={(e) => setNewProject((v) => ({ ...v, due: e.target.value }))} />
+                        </label>
+                        <label className="block">
+                          <span className="mb-2 block text-xs text-[#62635F]">Agreed payment date · optional</span>
+                          <input className={inputClass} type="date" value={newProject.paymentDue} onChange={(e) => setNewProject((v) => ({ ...v, paymentDue: e.target.value }))} />
+                        </label>
+                        <label className="block">
+                          <span className="mb-2 block text-xs text-[#62635F]">Included revision rounds</span>
+                          <input className={inputClass} type="number" min="0" step="1" value={newProject.includedRevisions} onChange={(e) => setNewProject((v) => ({ ...v, includedRevisions: e.target.value }))} />
+                        </label>
+                      </div>
+                    </details>
+                    <button onClick={addProject} className="fos-primary-button w-full rounded-xl px-4 py-3.5 text-sm font-bold">
+                      {projects.length === 0 ? "Create my first project" : "Create project"}
+                    </button>
+                    <p className="text-center text-xs text-[#62635F]">You can edit these details at any time.</p>
+                  </div>
+                </div>
+                <div className={panelClass}>
+                  <h2 className="text-xl font-semibold">Project tracker</h2>
+                  <p className="mt-2 text-xs leading-5 text-[#62635F]">
+                    Update delivery status and record payments you receive. This tracker does not
+                    process payments.
+                  </p>
+                  <div className="mt-5 space-y-3">
+                    {projects.length ? (
+                      projects.map((p) => (
+                        <div key={p.id} className="rounded-xl border border-[#E2E1DC] p-4">
+                          <div className="flex flex-wrap justify-between gap-3">
+                            <div>
+                              <div className="text-sm font-semibold">{p.name}</div>
+                              <div className="mt-1 text-xs text-[#62635F]">
+                                {p.client} · Delivery: {p.due || "No deadline"}
+                                {p.paymentDue ? ` · Payment due: ${p.paymentDue}${p.paymentDue < localDateKey() && p.paid < getProjectValue(p) ? " · OVERDUE" : ""}` : ""}
+                              </div>
+                              {p.scopeSummary && (
+                                <div className="mt-2 max-w-xl text-xs leading-5 text-[#62635F]">
+                                  {p.scopeSummary}
+                                </div>
+                              )}
+                              <div className="mt-1 text-xs text-[#62635F]">
+                                {p.usedRevisions ?? 0} / {p.includedRevisions ?? 2} included
+                                revisions used
+                              </div>
+                              <div className="mt-3 max-w-sm">
+                                <div className="flex items-center justify-between gap-2 text-[10px] text-[#62635F]">
+                                  <span>{tasks.filter((task) => task.projectId === p.id && task.done).length} / {tasks.filter((task) => task.projectId === p.id).length} tasks complete</span>
+                                  <span className={p.status === "Completed" ? "font-semibold text-[#26734D]" : p.due && p.due < localDateKey() ? "font-semibold text-[#B54747]" : "font-semibold text-[#62635F]"}>{p.status === "Completed" ? "Complete" : p.due && p.due < localDateKey() ? "Overdue" : "Active"}</span>
+                                </div>
+                                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#F0F0EC]"><div className="h-full rounded-full bg-[#059669]" style={{ width: (tasks.filter((task) => task.projectId === p.id).length ? Math.round(tasks.filter((task) => task.projectId === p.id && task.done).length / tasks.filter((task) => task.projectId === p.id).length * 100) : 0) + "%" }} /></div>
+                              </div>
+                            </div>
+                            <div className="text-sm font-semibold">
+                              {money(getProjectValue(p), currency)}
+                            </div>
+                          </div>
+                          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                            <label className="sr-only" htmlFor={`project-status-${p.id}`}>Project status for {p.name}</label>
+                            <select
+                              id={`project-status-${p.id}`}
+                              className="rounded-lg border border-[#E2E1DC] bg-[#F0F0EC] px-3 py-2 text-xs"
+                              value={p.status}
+                              onChange={(e) =>
+                                setProjects((v) =>
+                                  v.map((x) =>
+                                    x.id === p.id ? { ...x, status: e.target.value } : x,
+                                  ),
+                                )
+                              }
+                            >
+                              <option>Discovery</option>
+                              <option>Proposal sent</option>
+                              <option>In progress</option>
+                              <option>Completed</option>
+                            </select>
+                            <div className="text-xs text-[#62635F]">Received {money(p.paid, currency)} · Outstanding {money(Math.max(0, getProjectValue(p) - p.paid), currency)}</div>
+                            <button
+                              onClick={() => downloadInvoice(p)}
+                              className="text-xs font-semibold text-[#059669]"
+                            >
+                              Invoice ↓
+                            </button>
+                            <button onClick={() => { setNewProject({ name: p.name + " (copy)", client: p.client, value: String(getProjectValue(p)), due: "", paymentDue: "", estimatedHours: String(p.estimatedHours || ""), scopeSummary: p.scopeSummary || "", includedRevisions: String(p.includedRevisions ?? 2) }); setNotice("Project details loaded as a starting template. Review the fee, client and dates before creating it."); }} className="text-xs font-semibold text-[#059669]">Use as template</button>
+                            <button
+                              onClick={() => {
+                                if (
+                                  !confirm(
+                                    `Delete ${p.name}? Its time sessions will be removed; linked expenses will become business overhead and tasks will become unassigned.`,
+                                  )
+                                )
+                                  return;
+                                setProjects((v) => v.filter((x) => x.id !== p.id));
+                                setTimeEntries((v) =>
+                                  v.filter((entry) => entry.projectId !== p.id),
+                                );
+                                setScopeChanges((v) =>
+                                  v.filter((change) => change.projectId !== p.id),
+                                );
+                                setPaymentRecords((v) => v.filter((record) => record.projectId !== p.id));
+                                setTasks((v) =>
+                                  v.map((task) =>
+                                    task.projectId === p.id ? { ...task, projectId: null } : task,
+                                  ),
+                                );
+                                setExpenses((v) =>
+                                  v.map((expense) =>
+                                    expense.projectId === p.id
+                                      ? { ...expense, projectId: null }
+                                      : expense,
+                                  ),
+                                );
+                              }}
+                              aria-label={`Delete project ${p.name}`}
+                              className="text-xs text-[#62635F] hover:text-red-700"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                          <details className="mt-4 rounded-xl border border-[#E2E1DC] px-3 py-3">
+                            <summary className="cursor-pointer text-xs font-semibold text-[#62635F]">Payments · {paymentRecords.filter((record) => record.projectId === p.id).length} recorded</summary>
+                            <label className="mt-3 block text-xs text-[#62635F]">Agreed payment date
+                              <input className={`${inputClass} mt-1`} type="date" value={p.paymentDue || ""} onChange={(e) => setProjects((items) => items.map((item) => item.id === p.id ? { ...item, paymentDue: e.target.value } : item))} />
+                            </label>
+                            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                              <label className="text-xs text-[#62635F]">Amount received<input className={`${inputClass} mt-1`} type="number" min="0.01" step="any" placeholder={`Up to ${Math.max(0, getProjectValue(p) - p.paid)}`} value={paymentInputs[p.id]?.amount ?? ""} onChange={(e) => setPaymentInputs((items) => ({ ...items, [p.id]: { amount: e.target.value, date: items[p.id]?.date || localDateKey(), method: items[p.id]?.method || "Bank transfer", note: items[p.id]?.note || "" } }))} /></label>
+                              <label className="text-xs text-[#62635F]">Date received<input className={`${inputClass} mt-1`} type="date" value={paymentInputs[p.id]?.date ?? localDateKey()} onChange={(e) => setPaymentInputs((items) => ({ ...items, [p.id]: { amount: items[p.id]?.amount || "", date: e.target.value, method: items[p.id]?.method || "Bank transfer", note: items[p.id]?.note || "" } }))} /></label>
+                              <label className="text-xs text-[#62635F]">Payment method<select className={`${inputClass} mt-1`} value={paymentInputs[p.id]?.method ?? "Bank transfer"} onChange={(e) => setPaymentInputs((items) => ({ ...items, [p.id]: { amount: items[p.id]?.amount || "", date: items[p.id]?.date || localDateKey(), method: e.target.value, note: items[p.id]?.note || "" } }))}><option>Bank transfer</option><option>Cash</option><option>Card</option><option>Mobile money</option><option>Other</option></select></label>
+                              <label className="text-xs text-[#62635F]">Reference / note · optional<input className={`${inputClass} mt-1`} maxLength={300} placeholder="Transaction reference" value={paymentInputs[p.id]?.note ?? ""} onChange={(e) => setPaymentInputs((items) => ({ ...items, [p.id]: { amount: items[p.id]?.amount || "", date: items[p.id]?.date || localDateKey(), method: items[p.id]?.method || "Bank transfer", note: e.target.value } }))} /></label>
+                            </div>
+                            <button onClick={() => recordPayment(p)} className="fos-primary-button mt-3 min-h-9 rounded-lg px-3 py-2 text-xs">Add payment record</button>
+                            {paymentRecords.filter((record) => record.projectId === p.id).length > 0 && <div className="mt-4 space-y-2 border-t border-[#E2E1DC] pt-3">{paymentRecords.filter((record) => record.projectId === p.id).sort((a,b) => b.date.localeCompare(a.date)).map((record) => <div key={record.id} className="flex flex-wrap justify-between gap-2 text-xs"><span className="text-[#62635F]">{record.date} · {record.method}{record.note ? ` · ${record.note}` : ""}</span><strong>{money(record.amount, currency)}</strong></div>)}</div>}
+                            {getProjectValue(p) > p.paid && <button onClick={() => void copyPaymentFollowUp(p)} className="mt-4 text-xs font-semibold text-[#059669]">Copy payment follow-up message ↗</button>}
+                            <p className="mt-2 text-xs leading-4 text-[#62635F]">Records payments you have already received. It does not collect money or verify bank transactions.</p>
+                          </details>
+                          <details className="mt-3 rounded-xl border border-[#E2E1DC] px-3 py-3">
+                            <summary className="cursor-pointer text-xs font-semibold text-[#62635F]">Milestones · {(p.milestones || []).filter((milestone) => milestone.done).length}/{(p.milestones || []).length} complete</summary>
+                            <div className="mt-3 space-y-2">
+                              {(p.milestones || []).map((milestone) => <div key={milestone.id} className="flex items-center gap-2 rounded-lg bg-[#F8F8F6] p-2">
+                                <input type="checkbox" checked={milestone.done} onChange={(event) => toggleProjectMilestone(p.id, milestone.id, event.target.checked)} aria-label={"Mark milestone " + milestone.title + " complete"} />
+                                <span className={"min-w-0 flex-1 text-xs " + (milestone.done ? "text-[#62635F] line-through" : "text-[#40516A]")}>{milestone.title}</span>
+                                <span className="shrink-0 text-[10px] text-[#62635F]">{milestone.due || "No date"}</span>
+                                <button onClick={() => setProjects((items) => items.map((project) => project.id === p.id ? { ...project, milestones: (project.milestones || []).filter((item) => item.id !== milestone.id) } : project))} aria-label={"Remove milestone " + milestone.title} className="text-xs text-[#62635F]">×</button>
+                              </div>)}
+                              {!p.milestones?.length && <p className="text-xs text-[#62635F]">Break the project into clear delivery checkpoints.</p>}
+                            </div>
+                            <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_140px]">
+                              <input className={inputClass} maxLength={200} placeholder="Milestone name" value={milestoneInputs[p.id]?.title || ""} onChange={(event) => setMilestoneInputs((items) => ({ ...items, [p.id]: { title: event.target.value, due: items[p.id]?.due || "" } }))} />
+                              <input className={inputClass} type="date" value={milestoneInputs[p.id]?.due || ""} onChange={(event) => setMilestoneInputs((items) => ({ ...items, [p.id]: { title: items[p.id]?.title || "", due: event.target.value } }))} />
+                            </div>
+                            <button onClick={() => addProjectMilestone(p.id)} className="fos-secondary-button mt-2 rounded-lg px-3 py-2 text-xs font-semibold">Add milestone</button>
+                          </details>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">
+                        No projects yet. Create a project to track its status, deadline, value and
+                        payments.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+            {section === "Tasks" && canReadDelivery && (
+              <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
+                <div className={panelClass}>
+                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">
+                    Work queue
+                  </div>
+                  <h2 className="mt-3 text-2xl font-semibold">Make the next step visible.</h2>
+                  <p className="mt-2 text-sm leading-6 text-[#62635F]">
+                    Keep delivery actions and deadlines beside your client work. Tasks are saved
+                    with this workspace.
+                  </p>
+                  <div className="mt-5 space-y-3">
+                    <label className="block fos-type-label text-[#62635F]">Task
+                      <input
+                        className={`${inputClass} mt-2`}
+                        placeholder="e.g. Send the first draft"
+                        maxLength={500}
+                        value={taskInput.title}
+                        onChange={(e) => setTaskInput((v) => ({ ...v, title: e.target.value }))}
+                      />
+                    </label>
+                    <label className="block fos-type-label text-[#62635F]">Project · optional
+                    <select
+                      className={`${inputClass} mt-2`}
+                      value={taskInput.projectId}
+                      onChange={(e) => setTaskInput((v) => ({ ...v, projectId: e.target.value, dependsOnTaskId: "" }))}
+                    >
+                      <option value="">No project link</option>
+                      {projects.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                    </label>
+                    <label className="block fos-type-label text-[#62635F]">Assign to · optional
+                      <select className={`${inputClass} mt-2`} value={taskInput.assigneeEmail} onChange={(e) => setTaskInput((v) => ({ ...v, assigneeEmail: e.target.value }))}><option value="">Unassigned</option>{(members.some((member) => member.email === account?.email) ? members : [...members, ...(account ? [{ userId: account.id, email: account.email, role: activeOrganization?.role || "member", joinedAt: "" } as OrganizationMember] : [])]).map((member) => <option key={member.userId} value={member.email}>{member.email}</option>)}</select>
+                    </label>
+                    <label className="block fos-type-label text-[#62635F]">Priority
+                      <select className={`${inputClass} mt-2`} value={taskInput.priority} onChange={(e) => setTaskInput((v) => ({ ...v, priority: e.target.value as TaskPriority }))}>
+                        <option>Low</option><option>Normal</option><option>High</option><option>Urgent</option>
+                      </select>
+                    </label>
+                    <label className="block fos-type-label text-[#62635F]">Blocked by · optional
+                      <select className={`${inputClass} mt-2`} value={taskInput.dependsOnTaskId} onChange={(e) => setTaskInput((v) => ({ ...v, dependsOnTaskId: e.target.value }))}>
+                        <option value="">No dependency</option>
+                        {tasks.filter((task) => !task.done && task.projectId === (taskInput.projectId ? Number(taskInput.projectId) : null)).map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}
+                      </select>
+                    </label>
+                    <label className="block fos-type-label text-[#62635F]">Repeat
+                      <select className={`${inputClass} mt-2`} value={taskInput.recurrence} onChange={(e) => setTaskInput((v) => ({ ...v, recurrence: e.target.value as "" | "Weekly" | "Monthly" }))}>
+                        <option value="">Does not repeat</option><option value="Weekly">Weekly</option><option value="Monthly">Monthly</option>
+                      </select>
+                    </label>
+                    <label className="block text-xs text-[#62635F]">
+                      Due date
+                      <input
+                        className={`${inputClass} mt-2`}
+                        type="date"
+                        value={taskInput.due}
+                        onChange={(e) => setTaskInput((v) => ({ ...v, due: e.target.value }))}
+                      />
+                    </label>
+                    <button
+                      onClick={addTask}
+                      className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold"
+                    >
+                      Add task
+                    </button>
+                  </div>
+                </div>
+                <div className={panelClass}>
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xl font-semibold">Your work queue</h2>
+                    <span className="text-xs text-[#62635F]">
+                      {tasks.filter((t) => !t.done).length} open
+                    </span>
+                  </div>
+                  <div className="mt-5 space-y-2">
+                    {tasks.length ? (
+                      [...tasks]
+                        .sort(
+                          (a, b) =>
+                            Number(a.done) - Number(b.done) ||
+                            ["Urgent", "High", "Normal", "Low"].indexOf(a.priority || "Normal") - ["Urgent", "High", "Normal", "Low"].indexOf(b.priority || "Normal") ||
+                            (a.due || "9999").localeCompare(b.due || "9999"),
+                        )
+                        .map((t) => {
+                          const project = projects.find((p) => p.id === t.projectId);
+                          const overdue = Boolean(
+                            t.due && !t.done && t.due < new Date().toISOString().slice(0, 10),
+                          );
+                          return (
+                            <div
+                              key={t.id}
+                              className="flex items-start gap-3 rounded-xl bg-[#F8F8F6] p-4"
+                            >
+                              <input
+                                aria-label={`Mark ${t.title} complete`}
+                                type="checkbox"
+                                checked={t.done}
+                                onChange={(e) => toggleTaskCompletion(t.id, e.target.checked)}
+                                className="mt-1 h-4 w-4 accent-[#059669]"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <div
+                                  className={`text-sm font-medium ${t.done ? "text-[#62635F] line-through" : "text-[#090A0C]"}`}
+                                >
+                                  {t.title}
+                                </div>
+                                {t.priority && t.priority !== "Normal" && <span className={"mt-1 inline-flex rounded-full px-2 py-1 text-[10px] font-semibold " + (t.priority === "Urgent" ? "bg-[#FCE8E8] text-[#A53B3B]" : t.priority === "High" ? "bg-[#FFF2DD] text-[#93611B]" : "bg-[#F0F0EC] text-[#62635F]")}>{t.priority} priority</span>}
+                                <div className="mt-1 text-xs text-[#62635F]">
+                                  {project?.name || "General task"}
+                                  {t.due ? ` · Due ${t.due}` : " · No due date"}{t.assigneeEmail ? ` · Assigned to ${t.assigneeEmail}` : " · Unassigned"}{t.priority && t.priority !== "Normal" ? ` · ${t.priority} priority` : ""}{t.dependsOnTaskId ? ` · Blocked by ${tasks.find((dependency) => dependency.id === t.dependsOnTaskId)?.title || "another task"}` : ""}{t.recurrence ? ` · Repeats ${t.recurrence.toLowerCase()}` : ""}
+                                </div>
+                                {overdue && (
+                                  <div className="mt-1 text-xs font-semibold text-rose-700">
+                                    OVERDUE
+                                  </div>
+                                )}
+                              </div>
+                              <button
+                                onClick={() => setTasks((v) => v.filter((x) => x.id !== t.id).map((task) => task.dependsOnTaskId === t.id ? { ...task, dependsOnTaskId: null } : task))}
+                                className="text-xs text-[#62635F] hover:text-rose-700"
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          );
+                        })
+                    ) : (
+                      <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm leading-6 text-[#62635F]">
+                        Your work queue is clear. Add the next action for a project, such as sending
+                        a draft, confirming a brief or preparing delivery files.
+                      </p>
+                    )}
+                  </div>
+                  <div className="mt-5 flex justify-between border-t border-[#E2E1DC] pt-4 text-xs text-[#62635F]">
+                    <span>{tasks.filter((t) => t.done).length} completed</span>
+                    <button
+                      onClick={() => setTasks((v) => v.filter((t) => !t.done))}
+                      className="hover:text-[#090A0C]"
+                    >
+                      Clear completed
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+            {section === "Time & Profit" && canReadDelivery && (
+              <div className="space-y-5">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {[
+                    ["Tracked time", formatDuration(totalTrackedSeconds)],
+                    [
+                      "Projects with time",
+                      String(new Set(timeEntries.map((entry) => entry.projectId)).size),
+                    ],
+                    ["Loaded hourly cost", money(hourlyFloor, currency)],
+                  ].map(([label, value]) => (
+                    <div key={label} className={panelClass}>
+                      <div className="text-xs text-[#62635F]">{label}</div>
+                      <div className="mt-3 text-2xl font-semibold">{value}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
+                  <div className={panelClass}>
+                    <div className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">
+                      Time tracker
+                    </div>
+                    <h2 className="mt-3 text-2xl font-semibold">
+                      Track the work, not just the quote.
+                    </h2>
+                    <p className="mt-2 text-sm leading-6 text-[#62635F]">
+                      Start a session against a project. The timer keeps running if you refresh or
+                      close this tab; stop it when the work session ends.
+                    </p>
+                    {activeTimer ? (
+                      <div className="mt-6 rounded-xl border border-[#059669]/25 bg-[#059669]/[.06] p-4">
+                        <div className="text-xs text-[#059669]">TIMER RUNNING</div>
+                        <div className="mt-2 text-3xl font-semibold tabular-nums">
+                          {formatDuration(entrySeconds(activeTimer))}
+                        </div>
+                        <div className="mt-2 text-xs text-[#62635F]">
+                          {projects.find((project) => project.id === activeTimer.projectId)?.name ||
+                            "Project removed"}
+                          {` · ${activeTimer.description}`}
+                        </div>
+                        <button
+                          onClick={stopTimer}
+                          className="fos-primary-button mt-4 w-full rounded-xl px-4 py-3 text-sm"
+                        >
+                          Stop and save session
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="mt-6 space-y-3">
+                        <label className="block text-xs text-[#62635F]">
+                          Project
+                          <select
+                            className={`${inputClass} mt-2`}
+                            value={timeInput.projectId}
+                            onChange={(e) =>
+                              setTimeInput((value) => ({ ...value, projectId: e.target.value }))
+                            }
+                          >
+                            <option value="">Choose a project</option>
+                            {projects.map((project) => (
+                              <option key={project.id} value={project.id}>
+                                {project.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="block text-xs text-[#62635F]">
+                          What are you working on?
+                          <input
+                            className={`${inputClass} mt-2`}
+                            placeholder="e.g. Editing first video cut"
+                            maxLength={300}
+                            value={timeInput.description}
+                            onChange={(e) =>
+                              setTimeInput((value) => ({ ...value, description: e.target.value }))
+                            }
+                          />
+                        </label>
+                        <button
+                          onClick={startTimer}
+                          disabled={!projects.length}
+                          className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          Start timer
+                        </button>
+                        {!projects.length && (
+                          <p className="text-xs text-[#62635F]">
+                            Create a project before tracking time.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <div className={panelClass}>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h2 className="text-xl font-semibold">Project profitability</h2>
+                        <p className="mt-1 text-xs text-[#62635F]">
+                          Estimated contribution = project value minus tracked labour cost and
+                          linked direct expenses.
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => setSection("Pricing")}
+                        className="text-xs text-[#059669]"
+                      >
+                        Adjust cost rate ↗
+                      </button>
+                    </div>
+                    <div className="mt-5 space-y-3">
+                      {projects.length ? (
+                        projects.map((project) => {
+                          const metrics = projectMetrics(project);
+                          const hourBudget = getProjectHourBudget(project);
+                          const progress = hourBudget
+                            ? Math.min(100, (metrics.hours / hourBudget) * 100)
+                            : 0;
+                          return (
+                            <div
+                              key={project.id}
+                              className="rounded-xl border border-[#E2E1DC] p-4"
+                            >
+                              <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                  <div className="text-sm font-semibold">{project.name}</div>
+                                  <div className="mt-1 text-xs text-[#62635F]">{project.client}</div>
+                                </div>
+                                <div className="text-right">
+                                  <div
+                                    className={`text-sm font-semibold ${metrics.contribution >= 0 ? "text-[#059669]" : "text-rose-700"}`}
+                                  >
+                                    {money(metrics.contribution, currency)}
+                                  </div>
+                                  <div className="mt-1 text-xs text-[#62635F]">
+                                    Estimated contribution
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+                                <div>
+                                  <div className="text-[#62635F]">Tracked</div>
+                                  <div className="mt-1 font-semibold">
+                                    {formatDuration(metrics.seconds)}
+                                  </div>
+                                </div>
+                                <div>
+                                  <div className="text-[#62635F]">Labour cost</div>
+                                  <div className="mt-1 font-semibold">
+                                    {money(metrics.labourCost, currency)}
+                                  </div>
+                                </div>
+                                <div>
+                                  <div className="text-[#62635F]">Direct costs</div>
+                                  <div className="mt-1 font-semibold">
+                                    {money(metrics.directCosts, currency)}
+                                  </div>
+                                </div>
+                                <div>
+                                  <div className="text-[#62635F]">Contribution margin</div>
+                                  <div className="mt-1 font-semibold">
+                                    {metrics.margin.toFixed(1)}%
+                                  </div>
+                                </div>
+                              </div>
+                              {project.estimatedHours ? (
+                                <div className="mt-4">
+                                  <div className="flex justify-between text-xs text-[#62635F]">
+                                    <span>
+                                      Time budget · {metrics.hours.toFixed(1)} / {hourBudget} hours
+                                    </span>
+                                    <span>
+                                      {Math.max(0, metrics.hours - hourBudget).toFixed(1)}h over
+                                    </span>
+                                  </div>
+                                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#F0F0EC]">
+                                    <div
+                                      className={`h-full rounded-full ${progress >= 100 ? "bg-rose-400" : "bg-[#059669]"}`}
+                                      style={{ width: `${progress}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              ) : (
+                                <p className="mt-3 text-xs text-[#62635F]">
+                                  No time budget set. Add an estimated number of hours when creating
+                                  the project.
+                                </p>
+                              )}
+                            </div>
+                          );
+                        })
+                      ) : (
+                        <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">
+                          Create a project to start tracking time and measuring project
+                          contribution.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div className={panelClass}>
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="text-lg font-semibold">Recent time entries</h2>
+                    <span className="text-xs text-[#62635F]">{timeEntries.length} sessions</span>
+                  </div>
+                  <div className="mt-4 space-y-2">
+                    {timeEntries.length ? (
+                      [...timeEntries]
+                        .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))
+                        .slice(0, 12)
+                        .map((entry) => (
+                          <div
+                            key={entry.id}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#F8F8F6] px-4 py-3"
+                          >
+                            <div>
+                              <div className="text-sm">{entry.description}</div>
+                              <div className="mt-1 text-xs text-[#62635F]">
+                                {projects.find((project) => project.id === entry.projectId)?.name ||
+                                  "Project removed"}{" "}
+                                · {new Date(entry.startedAt).toLocaleString()}
+                                {` · ${money(entry.hourlyCostRate ?? hourlyFloor, currency)}/hr cost rate`}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <span className="text-xs font-semibold">
+                                {entry.endedAt ? formatDuration(entrySeconds(entry)) : "Running"}
+                              </span>
+                              {entry.endedAt && (
+                                <button
+                                  onClick={() =>
+                                    setTimeEntries((entries) =>
+                                      entries.filter((item) => item.id !== entry.id),
+                                    )
+                                  }
+                                  className="text-xs text-[#62635F] hover:text-rose-700"
+                                >
+                                  Remove
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))
+                    ) : (
+                      <p className="text-sm text-[#62635F]">No time recorded yet.</p>
+                    )}
+                  </div>
+                  <p className="mt-4 text-xs leading-5 text-[#62635F]">
+                    New sessions save the loaded hourly cost rate from your pricing profile when the
+                    timer starts, so later rate changes do not rewrite their cost. Older sessions
+                    without a saved rate use the current profile. This is a management estimate, not
+                    accounting profit or tax reporting.
+                  </p>
+                </div>
+              </div>
+            )}
             {section === "Scope Control" && canReadDelivery && (
               <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                 <div className={panelClass}>
