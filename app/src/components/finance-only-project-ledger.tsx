@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Currency } from "@/lib/currencies";
 import type { FinanceOnlyProjectSummary } from "@/lib/finance-only-workspace-summary";
 
@@ -18,6 +19,7 @@ type Props = {
   currency: Currency;
   showSummary?: boolean;
   onOpenExpenses?: () => void;
+  onRecordPayment?: (projectId: number, payment: { amount: number; date: string; method: string; note: string }) => boolean;
 };
 
 function formatMoney(value: number, currency: Currency) {
@@ -36,7 +38,9 @@ export function FinanceOnlyProjectLedger({
   currency,
   showSummary = false,
   onOpenExpenses,
+  onRecordPayment,
 }: Props) {
+  const [paymentDrafts, setPaymentDrafts] = useState<Record<number, { amount: string; date: string; method: string; note: string }>>({});
   const totalValue = projects.reduce((total, project) => total + project.value, 0);
   const collected = projects.reduce((total, project) => total + project.paid, 0);
   const outstanding = Math.max(0, totalValue - collected);
@@ -68,6 +72,32 @@ export function FinanceOnlyProjectLedger({
             <div><span className="text-[#62635F]">Labour cost</span><p className="mt-1 font-semibold">{formatMoney(project.labourCost, currency)}</p></div>
             <div><span className="text-[#62635F]">Outstanding</span><p className="mt-1 font-semibold">{formatMoney(project.outstanding, currency)}</p></div>
           </div>
+          {onRecordPayment && project.outstanding > 0 && (() => {
+            const draft = paymentDrafts[project.id] ?? { amount: "", date: new Date().toISOString().slice(0, 10), method: "Bank transfer", note: "" };
+            return <form className="mt-4 grid gap-2 border-t border-[#E7E8E3] pt-4 sm:grid-cols-2" onSubmit={(event) => {
+              event.preventDefault();
+              const amount = Number(draft.amount);
+              if (!Number.isFinite(amount) || amount <= 0 || amount > project.outstanding || !draft.date) return;
+              const saved = onRecordPayment(project.id, { amount, date: draft.date, method: draft.method, note: draft.note.trim() });
+              if (saved) setPaymentDrafts((current) => ({ ...current, [project.id]: { ...draft, amount: "", note: "" } }));
+            }}>
+              <label className="text-xs text-[#62635F]">Amount received
+                <input className="mt-1 w-full rounded-lg border border-[#D9DED8] px-3 py-2 text-sm" type="number" min="0.01" max={project.outstanding} step="any" required value={draft.amount} onChange={(event) => setPaymentDrafts((current) => ({ ...current, [project.id]: { ...draft, amount: event.target.value } }))} />
+              </label>
+              <label className="text-xs text-[#62635F]">Date received
+                <input className="mt-1 w-full rounded-lg border border-[#D9DED8] px-3 py-2 text-sm" type="date" required value={draft.date} onChange={(event) => setPaymentDrafts((current) => ({ ...current, [project.id]: { ...draft, date: event.target.value } }))} />
+              </label>
+              <label className="text-xs text-[#62635F]">Payment method
+                <select className="mt-1 w-full rounded-lg border border-[#D9DED8] px-3 py-2 text-sm" value={draft.method} onChange={(event) => setPaymentDrafts((current) => ({ ...current, [project.id]: { ...draft, method: event.target.value } }))}>
+                  {["Bank transfer", "Mobile Money", "Cash", "Card", "Other"].map((method) => <option key={method}>{method}</option>)}
+                </select>
+              </label>
+              <label className="text-xs text-[#62635F]">Reference note · optional
+                <input className="mt-1 w-full rounded-lg border border-[#D9DED8] px-3 py-2 text-sm" maxLength={300} value={draft.note} onChange={(event) => setPaymentDrafts((current) => ({ ...current, [project.id]: { ...draft, note: event.target.value } }))} />
+              </label>
+              <button type="submit" className="fos-primary-button rounded-lg px-3 py-2 text-xs font-semibold sm:col-span-2">Record payment</button>
+            </form>;
+          })()}
         </article>)}
       </div> : <p className="mt-4 rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">No project financial records are available.</p>}
       {paymentRecords.length > 0 && <div className="mt-5 border-t border-[#E2E1DC] pt-4">
