@@ -52,3 +52,11 @@ test("organization autosave sends only changed workspace keys through the mutati
   assert.match(app, /workspaceBaselineRef\.current = cloud\.data/);
   assert.match(app, /workspaceBaselineRef\.current = \{ \.\.\.baseline, \.\.\.changes \}/);
 });
+
+test("full organization workspace replacement uses explicit restore for migration and conflict recovery", () => {
+  const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.match(app, /fetch\("\/api\/workspace\/restore", \{\s*method: "POST"/);
+  assert.match(app, /restoreReason: "device-migration"/);
+  assert.match(app, /restoreReason: "conflict-resolution"/);
+  assert.doesNotMatch(app, /fetch\("\/api\/workspace", \{\s*method: "PUT"/);
+});
