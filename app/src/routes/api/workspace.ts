@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { currentUser, db, json, readJson, sameOrigin, sessionToken, sha256 } from "@/lib/accounts.server";
 import { EFFECTIVE_PLAN_SQL, findWorkspaceCapacityViolation } from "@/lib/plan-entitlements";
 import { validWorkspaceData } from "@/lib/workspace-validation";
+import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 
 export const Route = createFileRoute("/api/workspace")({
   server: {
@@ -18,9 +19,9 @@ export const Route = createFileRoute("/api/workspace")({
           const database = db();
           const row = organizationId
             ? await database
-                .prepare(`SELECT u.id AS user_id, u.email, ${EFFECTIVE_PLAN_SQL} AS plan, u.email_verified, w.data_json, w.updated_at, w.version, m.user_id AS member_user_id FROM sessions s JOIN users u ON u.id=s.user_id LEFT JOIN organization_memberships m ON m.organization_id=? AND m.user_id=u.id LEFT JOIN organization_workspaces w ON w.organization_id=m.organization_id WHERE s.token_hash=? AND s.expires_at>? AND u.plan!='demo' AND u.email_verified=1`)
+                .prepare(`SELECT u.id AS user_id, u.email, ${EFFECTIVE_PLAN_SQL} AS plan, u.email_verified, w.data_json, w.updated_at, w.version, m.user_id AS member_user_id, m.role AS member_role FROM sessions s JOIN users u ON u.id=s.user_id LEFT JOIN organization_memberships m ON m.organization_id=? AND m.user_id=u.id LEFT JOIN organization_workspaces w ON w.organization_id=m.organization_id WHERE s.token_hash=? AND s.expires_at>? AND u.plan!='demo' AND u.email_verified=1`)
                 .bind(organizationId, tokenHash, now)
-                .first<{ user_id: string; email: string; plan: string; email_verified: number; data_json: string | null; updated_at: string | null; version: number | null; member_user_id: string | null }>()
+                .first<{ user_id: string; email: string; plan: string; email_verified: number; data_json: string | null; updated_at: string | null; version: number | null; member_user_id: string | null; member_role: string | null }>()
             : await database
                 .prepare(`SELECT u.id AS user_id, u.email, ${EFFECTIVE_PLAN_SQL} AS plan, u.email_verified, w.data_json, w.updated_at, w.version FROM sessions s JOIN users u ON u.id=s.user_id LEFT JOIN workspaces w ON w.user_id=u.id WHERE s.token_hash=? AND s.expires_at>? AND u.plan!='demo' AND u.email_verified=1`)
                 .bind(tokenHash, now)
@@ -28,6 +29,9 @@ export const Route = createFileRoute("/api/workspace")({
           if (!row) return json({ error: "Sign in required." }, 401);
           if (organizationId && !("member_user_id" in row && row.member_user_id)) {
             return json({ error: "You do not have access to this organization." }, 403);
+          }
+          if (organizationId && !("member_role" in row && hasOrganizationCapability(row.member_role, "workspace.read"))) {
+            return json({ error: "You do not have permission to read this organization workspace." }, 403);
           }
           let data: unknown = {};
           try {
@@ -80,7 +84,9 @@ export const Route = createFileRoute("/api/workspace")({
               .prepare("SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?")
               .bind(organizationId, user.id)
               .first<{ role: string }>();
-            if (!membership) return json({ error: "You do not have access to this organization." }, 403);
+            if (!hasOrganizationCapability(membership?.role, "workspace.write")) {
+              return json({ error: "You do not have permission to update this organization workspace." }, 403);
+            }
           }
           const previousRow = organizationId
             ? await database.prepare("SELECT data_json FROM organization_workspaces WHERE organization_id=?").bind(organizationId).first<{ data_json: string }>()
