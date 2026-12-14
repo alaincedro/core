@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { validWorkspaceData, validWorkspaceReadProjection } from "../src/lib/workspace-validation.ts";
-import { normalizeWorkspaceFinancials } from "../src/lib/workspace-financial-normalization.ts";
+import { normalizeWorkspaceFinancials, validNormalizedWorkspaceFinancials } from "../src/lib/workspace-financial-normalization.ts";
 import { CURRENCIES } from "../src/lib/currencies.ts";
 
 const validWorkspace = () => ({
@@ -472,6 +472,7 @@ test("normalizes legacy Delivery financial fields into separate Finance collecti
   assert.equal("fee" in (normalized.scopeChanges as Record<string, unknown>[])[0], false);
   assert.equal("hourlyCostRate" in (normalized.timeEntries as Record<string, unknown>[])[0], false);
   assert.equal(validWorkspaceData(normalized), true);
+  assert.equal(validNormalizedWorkspaceFinancials(normalized), true);
   assert.deepEqual(normalizeWorkspaceFinancials(normalized), normalized);
 });
 
@@ -492,9 +493,9 @@ test("normalized Finance values remain authoritative when a projected Delivery w
 
 test("normalized workspaces reject missing project financial records and incomplete legacy values", () => {
   const normalized = normalizeWorkspaceFinancials(validWorkspace());
-  assert.equal(validWorkspaceData({ ...normalized, projectFinancials: [] }), false);
+  assert.equal(validNormalizedWorkspaceFinancials({ ...normalized, projectFinancials: [] }), false);
   const legacy = validWorkspace();
   legacy.projects[0].value = undefined as never;
   legacy.projects[0].paid = undefined as never;
-  assert.equal(validWorkspaceData(normalizeWorkspaceFinancials(legacy)), false);
+  assert.equal(validNormalizedWorkspaceFinancials(normalizeWorkspaceFinancials(legacy)), false);
 });
