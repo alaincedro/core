@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { buildOrganizationMapTools } from "../src/lib/organization-map";
+import { buildOrganizationMapTools } from "../src/lib/organization-map.ts";
 
 test("Organization Map reflects the current owner, admin and member compatibility policy", () => {
   const owner = buildOrganizationMapTools("owner");
