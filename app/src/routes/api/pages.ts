@@ -162,7 +162,7 @@ export const Route = createFileRoute("/api/pages")({
             const pageId = typeof body.pageId === "string" ? body.pageId : "";
             if (!validOrganizationId(organizationId) || !validPageId(pageId)) return json({ error: "Choose a valid Page." }, 400);
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can archive Pages." }, 403);
+            if (!membership || !hasOrganizationCapability(membership.role, "pages.manage")) return json({ error: "Only workspace owners and admins can archive Pages." }, 403);
             const page = await db().prepare(
               "SELECT id,page_type,status,version FROM pages WHERE id=? AND organization_id=?",
             ).bind(pageId, organizationId).first<{id:string;page_type:PageType;status:string;version:number}>();
