@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { hasOrganizationCapability } from "@/lib/organization-capabilities";
-import { normalizeWorkspaceFinancials } from "@/lib/workspace-financial-normalization";
+import { normalizeWorkspaceFinancials, validNormalizedWorkspaceFinancials } from "@/lib/workspace-financial-normalization";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 import { consumeRateLimit, withSameOriginUser, db, getOrganizationMembership, isValidEmail, requireOrganizationAccess, json, normalizeEmail, readJson, readOrganizationRequest, sameOrigin } from "@/lib/accounts.server";
 
@@ -130,7 +130,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
                   notes: "Added from Commerce order " + orderId + ".",
                 };
                 data.clients = [...clients, client];
-                if (!validWorkspaceData(data)) return json({ error: "The customer could not be safely added to this workspace." }, 409);
+                if (!validWorkspaceData(data) || !validNormalizedWorkspaceFinancials(data)) return json({ error: "The customer could not be safely added to this workspace." }, 409);
                 nextDataJson = JSON.stringify(data);
                 clientCreated = true;
               }
