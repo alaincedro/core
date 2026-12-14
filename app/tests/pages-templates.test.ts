@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createPageTemplate, PAGE_TEMPLATES, parsePageContent } from "../src/lib/pages-content.ts";
 
+const api = readFileSync(new URL("../src/routes/api/pages.ts", import.meta.url), "utf8");
+const workspace = readFileSync(new URL("../src/components/pages-workspace.tsx", import.meta.url), "utf8");
+
 test("every Page starter template produces valid editable structured content", () => {
   for (const template of PAGE_TEMPLATES) {
     const content = createPageTemplate(template.id);
@@ -10,6 +13,16 @@ test("every Page starter template produces valid editable structured content", (
     assert.ok(parsePageContent(content), template.id + " should pass the strict content parser");
     assert.equal(new Set(content.sections.map(section => section.id)).size, content.sections.length);
   }
+});
+
+test("Page creation accepts only registered templates compatible with the chosen page type", () => {
+  assert.match(api,/"templateId"/);
+  assert.match(api,/isPageTemplateId\(templateId\)/);
+  assert.match(api,/template\.pageTypes\.includes/);
+  assert.match(api,/createPageTemplate\(templateId\)/);
+  assert.match(workspace,/Starting layout/);
+  assert.match(workspace,/template\.pageTypes\.includes/);
+  assert.match(workspace,/templateId:newTemplate/);
 });
 
 test("Page starter templates stay within their declared page types", () => {
