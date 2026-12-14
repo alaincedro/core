@@ -30,6 +30,7 @@ const groups: NavigationGroup[] = [
     { label: "Guided Setup", target: "Guided Setup", description: "Personal onboarding and saved setup recommendations" },
     { label: "Setup & Guides", target: "Guides", description: "Tutorials and how-to help" },
     { label: "Data management", target: "Data Management", description: "Edit, select and remove workspace records" },
+    { label: "Organization Map", target: "Organization Map", description: "Structure, tools, systems and access" },
     { label: "More tools", target: "More", description: "Additional workspace utilities" },
   ]},
 ];
