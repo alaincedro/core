@@ -341,3 +341,18 @@ test("Delivery and Finance mutations preserve the other domain's normalized reco
   assert.deepEqual(financeMerged.projects, current.projects);
   assert.deepEqual(financeMerged.projectFinancials, financeChanges.projectFinancials);
 });
+
+
+test("Finance-only ledger is read-only unless the server grants finance.write", () => {
+  const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  const ledger = readFileSync(new URL("../src/components/finance-only-project-ledger.tsx", import.meta.url), "utf8");
+  assert.ok(app.includes("allowedWorkspaceCapabilities"));
+  assert.ok(app.includes('allowedWorkspaceCapabilities.includes("finance.write")'));
+  assert.ok(app.includes("canWriteFinance={canWriteFinance}"));
+  assert.ok(ledger.includes("canWriteFinance: boolean"));
+  assert.ok(ledger.includes("if (!canWriteFinance) return false;"));
+  assert.ok(ledger.includes("if (!canWriteFinance || financePaymentLockRef.current) return false;"));
+  assert.ok(ledger.includes("{canWriteFinance && (() => {"));
+  assert.ok(ledger.includes("{canWriteFinance && project.outstanding > 0"));
+  assert.ok(ledger.includes("You have read-only Finance access."));
+});
