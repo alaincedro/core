@@ -2715,7 +2715,7 @@ function Workspace() {
                       { title: "Create a proposal or quotation", description: "Set out the scope, deliverables and agreed price.", done: savedProposals.length > 0, target: "Proposals", action: "Open proposals" },
                       { title: "Start a project", description: "Turn agreed work into a project your team can deliver.", done: projects.length > 0, target: "Projects", action: "Open projects" },
                       { title: "Assign the next task", description: "Give the work an owner and a clear next action.", done: tasks.length > 0, target: "Tasks", action: "Open tasks" },
-                      { title: "Record a payment", description: "Keep received payments connected to project value.", done: paymentRecords.length > 0, target: "Projects", action: "Open projects & payments" },
+                      { title: "Record a payment", description: "Keep received payments connected to project value.", done: paymentRecords.length > 0, target: canReadDelivery ? "Projects" : "Expenses", action: "Open projects & payments" },
                     ];
                     const completed = steps.filter((step) => step.done).length;
                     if (completed === steps.length) return null;
@@ -2767,10 +2767,10 @@ function Workspace() {
                   {hasRecords && (
                     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                       {[
-                        { label: "Active projects", value: String(active.length), target: "Projects" },
-                        { label: "Open tasks", value: String(openTasks.length), target: "Tasks" },
-                        { label: "Needs attention", value: String(proposedChanges.length + overdueTasks.length + paymentOverdue.length + leadsDueCount), target: getMyDayQueueTarget(actions) || "Tasks" },
-                        { label: "Outstanding", value: money(totalOutstanding, currency), target: "Projects" },
+                        { label: canReadDelivery ? "Active projects" : "Financial records", value: String(canReadDelivery ? active.length : financeProjectRecords.length), target: canReadDelivery ? "Projects" : "Expenses" },
+                        ...(canReadDelivery ? [{ label: "Open tasks", value: String(openTasks.length), target: "Tasks" }] : []),
+                        ...((canReadDelivery || canReadCrm) ? [{ label: "Needs attention", value: String(proposedChanges.length + overdueTasks.length + paymentOverdue.length + leadsDueCount), target: getMyDayQueueTarget(actions) || "Tasks" }] : []),
+                        ...(canReadDelivery && canReadFinance ? [{ label: "Outstanding", value: money(totalOutstanding, currency), target: "Projects" }] : []),
                       ].map((item) => (
                         <button key={item.label} onClick={() => setSection(item.target)} className="fos-card p-5 text-left transition hover:border-[#059669]/40">
                           <span className="block text-xs text-[#62635F]">{item.label}</span>
@@ -2835,7 +2835,7 @@ function Workspace() {
                       <section className="fos-card p-5 sm:p-6">
                         <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#059669]">A HEALTHY DAILY LOOP</p>
                         <div className="mt-4 space-y-3 text-sm">
-                          {[{ label: "Qualify an opportunity", target: "Leads" }, { label: "Agree scope and price", target: "Proposals" }, { label: "Deliver through projects and tasks", target: "Projects" }, { label: "Track time, costs and payments", target: "Time & Profit" }].map((step, index) => <button key={step.label} onClick={() => setSection(step.target)} className="flex w-full items-center gap-3 text-left text-[#62635F] hover:text-[#090A0C]"><span className="grid h-6 w-6 place-items-center rounded-full bg-[#F0F0EC] text-xs font-bold text-[#059669]">{index + 1}</span>{step.label}<span className="ml-auto text-[#059669]">↗</span></button>)}
+                          {[{ label: "Qualify an opportunity", target: "Leads" }, { label: "Agree scope and price", target: "Proposals" }, { label: "Deliver through projects and tasks", target: "Projects" }, { label: "Track time, costs and payments", target: canReadDelivery ? "Time & Profit" : "Expenses" }].map((step, index) => <button key={step.label} onClick={() => setSection(step.target)} className="flex w-full items-center gap-3 text-left text-[#62635F] hover:text-[#090A0C]"><span className="grid h-6 w-6 place-items-center rounded-full bg-[#F0F0EC] text-xs font-bold text-[#059669]">{index + 1}</span>{step.label}<span className="ml-auto text-[#059669]">↗</span></button>)}
                         </div>
                       </section>
                     </div>
