@@ -46,3 +46,40 @@ test("Black logout only consumes and clears the dedicated Black session cookie",
   assert.doesNotMatch(code, /fos_session=/);
   assert.match(code, /sameOrigin\(request\)/);
 });
+
+
+test("customer sessions require verified, non-demo accounts at every entry point", () => {
+  const accounts = source("../src/lib/accounts.server.ts");
+  const login = source("../src/routes/api/auth.login.ts");
+  const consumeLink = source("../src/routes/api/auth.consume-link.ts");
+  const verifyEmail = source("../src/routes/api/auth.verify-email.ts");
+  const register = source("../src/routes/api/auth.register.ts");
+  const invitation = source("../src/routes/api/auth.accept-account-invitation.ts");
+  const magicLink = source("../src/routes/api/auth.magic-link.ts");
+
+  const currentUser = accounts.slice(
+    accounts.indexOf("export async function currentUser"),
+    accounts.indexOf("type AuthenticatedUser"),
+  );
+  assert.match(currentUser, /s\.expires_at>\?/);
+  assert.match(currentUser, /u\.plan!='demo'/);
+  assert.match(currentUser, /u\.email_verified=1/);
+
+  assert.match(login, /if \(!user\.email_verified\)/);
+  assert.match(consumeLink, /users\.email_verified=1 AND users\.plan!='demo'/);
+  assert.match(verifyEmail, /UPDATE users SET email_verified=1/);
+  assert.ok(verifyEmail.indexOf("UPDATE users SET email_verified=1") < verifyEmail.indexOf("createSession(consumed.user_id)"));
+  assert.match(register, /email_verified,plan\) VALUES \(\?,\?,\?,0,'free'\)/);
+  assert.doesNotMatch(register, /createSession\(/);
+  assert.match(invitation, /VALUES \(\?,email,\?,1,'free'\)/);
+  assert.match(magicLink, /if \(!user\.email_verified\)/);
+});
+
+test("customer session creation paths require verification or a verified invitation", () => {
+  const consumeLink = source("../src/routes/api/auth.consume-link.ts");
+  const verifyEmail = source("../src/routes/api/auth.verify-email.ts");
+  const invitation = source("../src/routes/api/auth.accept-account-invitation.ts");
+  assert.match(consumeLink, /EXISTS \(SELECT 1 FROM users WHERE users\.id=magic_links\.user_id AND users\.email_verified=1/);
+  assert.match(verifyEmail, /UPDATE users SET email_verified=1 WHERE id=\?/);
+  assert.match(invitation, /INSERT INTO users \(id,email,password_hash,email_verified,plan\).*1,'free'/s);
+});
