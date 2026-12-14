@@ -64,6 +64,7 @@ export const ORGANIZATION_ROLE_CAPABILITIES: Readonly<
       "shop.unpublish",
       "payments.activate",
       "payments.connections.manage",
+      "network.links.read",
       "network.links.manage",
       "network.grants.manage",
     ].includes(capability),
