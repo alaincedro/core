@@ -258,3 +258,14 @@ The active direction is now documented in `PRODUCT_STRATEGY_CLIENT_REVENUE_DELIV
 | Next action | Build the complete read-surface and cross-domain-reference inventory, then implement the first read projection slice with regression tests. |
 
 The design deliberately preserves existing role defaults. A member without a new profile continues to receive the current compatibility access until an authorized owner deliberately assigns a profile. This avoids silently reducing access during migration.
+
+
+## Q-016 read-surface audit update — 14 December 2026
+
+- **PR #244 merged** at `2ec692ad4670b166e000305ade7119ff4538a499`: Guided Setup now checks `workspace.read` before reading organization workspace data for assessment counts. Both PR checks passed.
+- **PR #246 merged** at `847b0cd619f1dc1c826335c3458d3d24f9385655`: Pages, Website Connect and proposal-sharing GET endpoints now enforce `pages.read`, `website.connections.read` and `proposals.read`. Both PR checks passed.
+- The remaining major gap is unchanged: `GET /api/workspace` returns the full canonical organization snapshot to members with `workspace.read`. Client-side global search, notifications/My Day and local export derive from that full snapshot.
+- Workspace restore accepts a complete snapshot under `workspace.restore`; restricted projections must never be accepted as complete restore sources.
+- A route-by-route read-surface table is now in `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`.
+- Main CI after PR #246: run `49325009709` was in progress at this checkpoint. Main deployment run `49325009760` was also in progress; prior deployment attempts stopped at the missing `RESEND_API_KEY` preflight.
+- **Next implementation target:** build the server-side projection for `GET /api/workspace`, then adapt client-side search, notifications and export/recovery to the projected view. Preserve canonical server validation and changed-key writes.
