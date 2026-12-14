@@ -1283,7 +1283,7 @@ function Workspace() {
     ...tasks.map((item) => ({ id: "task-" + item.id, title: item.title, detail: [projects.find((project) => project.id === item.projectId)?.name, item.done ? "Completed" : "Open", item.due ? "Due " + item.due : ""].filter(Boolean).join(" · "), target: "Tasks" as const })),
     ...paymentRecords.map((item) => ({ id: "payment-" + item.id, title: "Payment · " + (projects.find((project) => project.id === item.projectId)?.name || (canReadDelivery ? "Project" : "Restricted project #" + item.projectId)), detail: [money(item.amount, currency), item.date, item.method, item.note].filter(Boolean).join(" · "), target: canReadDelivery ? "Projects" as const : "Expenses" as const })),
     ...expenses.map((item) => ({ id: "expense-" + item.id, title: item.label, detail: [projects.find((project) => project.id === item.projectId)?.name || (item.projectId ? "Restricted project #" + item.projectId : "Business overhead"), money(item.amount, currency)].join(" · "), target: "Expenses" as const })),
-    ...scopeChanges.map((item) => ({ id: "scope-" + item.id, title: item.title, detail: [projects.find((project) => project.id === item.projectId)?.name, item.status, money(item.fee, currency)].filter(Boolean).join(" · "), target: "Scope Control" as const })),
+    ...scopeChanges.map((item) => ({ id: "scope-" + item.id, title: item.title, detail: [projects.find((project) => project.id === item.projectId)?.name, item.status, ...(canReadFinance ? [money(item.fee, currency)] : [])].filter(Boolean).join(" · "), target: "Scope Control" as const })),
   ].filter((item) => (item.title + " " + item.detail).toLowerCase().includes(searchTerm)).slice(0, 20) : [];
 
 
@@ -1544,15 +1544,16 @@ function Workspace() {
       setNotice("Choose a project and name the requested change.");
       return;
     }
-    if (Number(scopeChangeInput.fee) < 0 || Number(scopeChangeInput.hours) < 0) {
+    if ((canReadFinance && Number(scopeChangeInput.fee) < 0) || Number(scopeChangeInput.hours) < 0) {
       setNotice("Additional fees and hours cannot be negative.");
       return;
     }
-    if (
-      !scopeChangeInput.description.trim() ||
-      (Number(scopeChangeInput.fee) <= 0 && Number(scopeChangeInput.hours) <= 0)
-    ) {
-      setNotice("Describe the extra work and enter an additional fee or time estimate.");
+    if (!scopeChangeInput.description.trim() || (canReadFinance
+      ? Number(scopeChangeInput.fee) <= 0 && Number(scopeChangeInput.hours) <= 0
+      : Number(scopeChangeInput.hours) <= 0)) {
+      setNotice(canReadFinance
+        ? "Describe the extra work and enter an additional fee or time estimate."
+        : "Describe the extra work and enter an additional time estimate.");
       return;
     }
     setScopeChanges((changes) => [
@@ -1562,7 +1563,7 @@ function Workspace() {
         projectId: Number(scopeChangeInput.projectId),
         title: scopeChangeInput.title.trim(),
         description: scopeChangeInput.description.trim(),
-        fee: Number(scopeChangeInput.fee) || 0,
+        ...(canReadFinance ? { fee: Number(scopeChangeInput.fee) || 0 } : {}),
         hours: Number(scopeChangeInput.hours) || 0,
         status: "Proposed",
         clientApprovalReference: "",
@@ -3239,7 +3240,7 @@ function Workspace() {
                 ...projects.map((project) => ({ id: `project-${project.id}`, kind: "Project", title: project.name, detail: canReadFinance ? `${project.client} · ${project.status} · ${money(getProjectValue(project), currency)} project value` : `${project.client} · ${project.status}`, date: project.due || undefined, dateLabel: project.due ? "Delivery due" : "Date not recorded", person: project.client, searchable: `${project.name} ${project.client}` })),
                 ...tasks.map((task) => ({ id: `task-${task.id}`, kind: "Task", title: task.title, detail: `${task.projectId ? projects.find((project) => project.id === task.projectId)?.name || "Project" : "General task"} · ${task.done ? "Completed" : "Open"}`, date: task.due || undefined, dateLabel: task.due ? "Due date" : "Date not recorded", person: task.projectId ? projects.find((project) => project.id === task.projectId)?.client || "" : "", searchable: `${task.title} ${projects.find((project) => project.id === task.projectId)?.name || ""} ${projects.find((project) => project.id === task.projectId)?.client || ""}` })),
                 ...paymentRecords.map((payment) => { const project = projects.find((item) => item.id === payment.projectId); return { id: `payment-${payment.id}`, kind: "Payment", title: `${money(payment.amount, currency)} received`, detail: `${project?.client || "Client not linked"} · ${project?.name || "Project not linked"} · ${payment.method}${payment.note ? ` · ${payment.note}` : ""}`, date: payment.date, dateLabel: "Payment recorded", person: project?.client || "", searchable: `${project?.client || ""} ${project?.name || ""} ${payment.method} ${payment.note}` }; }),
-                ...scopeChanges.map((change) => { const project = projects.find((item) => item.id === change.projectId); return { id: `change-${change.id}`, kind: "Scope change", title: change.title, detail: `${project?.client || "Client not linked"} · ${project?.name || "Project not linked"} · ${change.status} · ${money(change.fee, currency)}`, date: change.approvedAt || change.createdAt, dateLabel: change.approvedAt ? "Approved" : "Created", person: project?.client || "", searchable: `${change.title} ${change.description} ${project?.client || ""} ${project?.name || ""}` }; }),
+                ...scopeChanges.map((change) => { const project = projects.find((item) => item.id === change.projectId); return { id: `change-${change.id}`, kind: "Scope change", title: change.title, detail: `${project?.client || "Client not linked"} · ${project?.name || "Project not linked"} · ${change.status}${canReadFinance ? " · " + money(change.fee, currency) : ""}`, date: change.approvedAt || change.createdAt, dateLabel: change.approvedAt ? "Approved" : "Created", person: project?.client || "", searchable: `${change.title} ${change.description} ${project?.client || ""} ${project?.name || ""}` }; }),
               ].filter((item) => !normalized || `${item.kind} ${item.title} ${item.detail} ${item.searchable}`.toLowerCase().includes(normalized)).sort((a, b) => (Date.parse(b.date || "") || 0) - (Date.parse(a.date || "") || 0));
               return <div className="space-y-5">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">CUSTOMER CONTEXT</p><h2 className="mt-2 text-2xl font-semibold tracking-tight">One history across the work.</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-[#62635F]">Find a person or company to see the connected leads, proposals, projects, tasks, payments and scope changes in this workspace.</p></div><div className="text-xs text-[#62635F]">{items.length} records</div></div>
@@ -4208,6 +4209,7 @@ function Workspace() {
                       />
                     </label>
                     <div className="grid grid-cols-2 gap-3">
+                      {canReadFinance && (
                       <label className="text-xs text-[#62635F]">
                         Additional fee ({currency})
                         <input
@@ -4220,6 +4222,7 @@ function Workspace() {
                           }
                         />
                       </label>
+                      )}
                       <label className="text-xs text-[#62635F]">
                         Additional hours
                         <input
@@ -4328,7 +4331,7 @@ function Workspace() {
                                 </p>
                               )}
                               <div className="mt-3 flex flex-wrap gap-4 text-xs text-[#62635F]">
-                                <span>Fee: {money(change.fee, currency)}</span>
+                                {canReadFinance && <span>Fee: {money(change.fee, currency)}</span>}
                                 <span>Extra time: {change.hours}h</span>
                               </div>
                               {change.status === "Approved" && (
