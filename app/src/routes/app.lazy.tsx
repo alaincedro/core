@@ -181,7 +181,7 @@ function Workspace() {
   const [shopError, setShopError] = useState("");
   const [shopLoaded, setShopLoaded] = useState(false);
   useEffect(() => {
-    if (section !== "Commerce" || !activeOrganizationId || !["owner", "admin"].includes(activeOrganization?.role || "")) return;
+    if (section !== "Commerce" || !activeOrganizationId) return;
     let active = true;
     setShopLoaded(false);
     fetch("/api/storefront/shop?organizationId=" + encodeURIComponent(activeOrganizationId), { cache: "no-store" })
@@ -189,7 +189,7 @@ function Workspace() {
       .catch(reason => { if (active) setShopError(reason instanceof Error ? reason.message : "Shop settings could not be loaded."); })
       .finally(() => { if (active) setShopLoaded(true); });
     return () => { active = false; };
-  }, [section, activeOrganizationId, activeOrganization?.role]);
+  }, [section, activeOrganizationId]);
 
   const [notificationReadIds, setNotificationReadIds] = useState<string[]>([]);
   const [mutedNotificationCategories, setMutedNotificationCategories] = useState<string[]>([]);
