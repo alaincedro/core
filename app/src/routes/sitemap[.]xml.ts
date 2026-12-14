@@ -31,8 +31,8 @@ export const Route = createFileRoute('/sitemap.xml')({
     handlers: {
       GET: async ({ request }) => {
         const requestUrl = new URL(request.url)
-        const origin = requestUrl.origin
         const hostname = requestUrl.hostname.toLowerCase()
+        const origin = hostname === 'core.crt.rw' ? 'https://core.crt.rw' : requestUrl.origin
         const today = new Date().toISOString().split('T')[0]
 
         if (hostname !== 'core.crt.rw') {
