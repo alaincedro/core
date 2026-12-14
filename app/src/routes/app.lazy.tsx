@@ -4171,9 +4171,11 @@ function Workspace() {
                         }
                       >
                         <option value="">Choose project</option>
-                        {canReadDelivery
-                          ? projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)
-                          : financeOnlyProjectSummaries.map((project) => <option key={project.id} value={project.id}>Restricted project #{project.id}</option>)}
+                        {projects.map((project) => (
+                          <option key={project.id} value={project.id}>
+                            {project.name}
+                          </option>
+                        ))}
                       </select>
                     </label>
                     <label className="block fos-type-label text-[#62635F]">Change title
