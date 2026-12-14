@@ -1,3 +1,11 @@
+test("workspace read projections reject malformed optional Finance collections", () => {
+  const valid = { clients: [], projects: [], expenses: [], projectFinancials: [], scopeChangeFinancials: [], timeEntryCosts: [], scopeChangeApprovalStates: [], timeEntryCostSummaries: [] };
+  assert.equal(validWorkspaceReadProjection(valid), true);
+  assert.equal(validWorkspaceReadProjection({ ...valid, projectFinancials: {} }), false);
+  assert.equal(validWorkspaceReadProjection({ ...valid, scopeChangeApprovalStates: null }), false);
+  assert.equal(validWorkspaceReadProjection({ ...valid, timeEntryCostSummaries: "invalid" }), false);
+});
+
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { validWorkspaceData, validWorkspaceReadProjection } from "../src/lib/workspace-validation.ts";
