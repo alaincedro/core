@@ -1086,12 +1086,8 @@ function Workspace() {
     scopeChanges
       .filter((change) => change.projectId === project.id && change.status === "Approved")
       .reduce((total, change) => total + change.hours, 0);
-  const totalValue = canReadDelivery
-    ? projects.reduce((s, p) => s + getProjectValue(p), 0)
-    : financeProjectRecords.reduce((total, project) => total + project.value, 0) + financeApprovedScopeFeeTotals.reduce((total, item) => total + item.feeTotal, 0);
-  const collected = canReadDelivery
-    ? projects.reduce((s, p) => s + (Number.isFinite(p.paid) ? p.paid : 0), 0)
-    : financeProjectRecords.reduce((total, project) => total + project.paid, 0);
+  const totalValue = projects.reduce((total, project) => total + getProjectValue(project), 0);
+  const collected = projects.reduce((total, project) => total + (Number.isFinite(project.paid) ? project.paid : 0), 0);
   const outstanding = totalValue - collected;
   const costTotal = expenses.reduce((s, e) => s + e.amount, 0);
   const activeProjects = projects.filter((p) => p.status !== "Completed").length;
@@ -2630,7 +2626,7 @@ function Workspace() {
                       ...(canReadFinance ? [{
                         label: canReadDelivery ? "Outstanding balance" : "Project financial records",
                         value: canReadDelivery ? money(outstanding, currency) : String(financeProjectRecords.length),
-                        detail: canReadDelivery ? projects.filter((project) => Math.max(0, getProjectValue(project) - project.paid) > 0).length + " projects with a balance" : money(outstanding, currency) + " outstanding",
+                        detail: canReadDelivery ? projects.filter((project) => Math.max(0, getProjectValue(project) - project.paid) > 0).length + " projects with a balance" : "View balances in Expenses",
                         target: canReadDelivery ? "Projects" : "Expenses",
                       }] : []),
                     ].map((item) => (
@@ -3622,7 +3618,7 @@ function Workspace() {
             )}
             {section === "Expenses" && (
               canReadFinance ? <>
-                <div className="grid gap-3 sm:grid-cols-3">
+                {canReadDelivery && <div className="grid gap-3 sm:grid-cols-3">
                   {[
                     ["Project value", money(totalValue, currency)],
                     ["Collected", money(collected, currency)],
@@ -3633,7 +3629,7 @@ function Workspace() {
                       <div className="mt-3 text-3xl font-semibold">{v}</div>
                     </div>
                   ))}
-                </div>
+                </div>}
                 {!canReadDelivery && <div className="mt-5">
                   <Suspense fallback={<div className={panelClass}>Loading Finance records…</div>}>
                     <LazyFinanceOnlyProjectLedger
@@ -3642,6 +3638,7 @@ function Workspace() {
                       timeEntryCostSummaries={financeTimeCostSummaries}
                       paymentRecords={paymentRecords}
                       currency={currency}
+                      showSummary
                       onRecordPayment={recordFinancePayment}
                     onUpdateProjectFinance={updateFinanceProject}
                     />
