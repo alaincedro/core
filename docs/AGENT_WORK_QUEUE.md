@@ -341,3 +341,16 @@ The app clears in-memory workspace records when the server returns 401/403, does
 | Dependency | Q-016 custom access profiles remain disabled; Delivery/Finance read grants remain coupled and fail closed. |
 
 Next engineering task: implement the normalized financial data adapter and canonical validation without changing production data, then migrate the workspace UI to separate Delivery and Finance mutation keys.
+
+
+## Verified continuation update — 14 December 2026, 21:48 UTC
+
+- **PR #267 — Complete the Finance-only workspace experience — merged** at `8e723a66ea0a56bcbd637658551d4d840421330d`. Core CI and public website validation passed; the production application build passed.
+- Finance-only users now have a restricted project ledger in Expenses with generic project references, project values, collected/outstanding balances, approved scope fees, labour costs and payment records. Delivery-only users retain time tracking without Finance rates or profitability.
+- History, Leads, Clients, Proposals, project Finance details, invoices and payment follow-up actions are now gated or redacted according to the server-authorized section/capability list.
+- Accessible-view exports preserve authorized normalized Finance collections and remain partial/non-restorable. Projection-only summary fields are not persisted.
+- No production permissions or customer data were changed.
+- **Production deployment did not run:** merge-triggered deployment failed at the required `RESEND_API_KEY` preflight. All database and Worker deployment steps were skipped. The authorized repository owner must configure the existing key as the GitHub Actions repository secret; never share it in chat or source control.
+- **Q-017:** normalized Finance collections, mutation preservation, independent Delivery/Finance projection and Finance-only employee experience are implemented and merged. No destructive production migration was included.
+- **Q-016 remains IN_PROGRESS.** Custom access profiles remain disabled. Remaining gates: direct organization read-route parity, write-control parity, restricted-view/offline cache policy, restore/import review, derived-surface parity and two-account browser acceptance.
+- **Next task selected:** audit all remaining organization-scoped read and mutation endpoints against the typed capability catalog; add route-level allow/deny tests without changing owner/admin/member outcomes. Public/customer/service/Black principals must remain separate.
