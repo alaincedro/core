@@ -218,3 +218,17 @@ The follow-on design is recorded in `docs/product/ORGANIZATION_WORKSPACE_MUTATIO
 - The atomic SQL predicates remain in place where writes can race with role changes. Centralized capability checks do not replace mutation-time authorization.
 - PR #229 validation is pending. Do not treat its code as merged or deployed until checks pass and the merge is verified.
 - The legacy whole-snapshot `PUT /api/workspace` remains a compatibility path. Granular module permissions and user-facing My Access must remain unavailable until all workspace writers are migrated and the legacy path is retired or safely restricted.
+
+
+## 15. Workspace snapshot write-path audit — 14 December 2026
+
+The route-source audit distinguishes ongoing mutations from initial provisioning and public token workflows:
+
+- **Normal signed-in autosave:** `POST /api/workspace/mutations`, using the canonical changed-key registry, membership capability checks, merged-data validation, version compare-and-swap and atomic current-role recheck.
+- **Legacy signed-in compatibility:** `PUT /api/workspace` still accepts a full snapshot. Its current role is checked atomically, but it remains a broad replacement path and must be retired or safely restricted before granular access is enabled.
+- **Signed-in direct snapshot writers:** proposal email status updates, website enquiry-to-lead conversion and commerce order-to-client linking. These retain version checks and atomic membership-role predicates while migration proceeds.
+- **Public proposal response:** `POST /api/proposals/public` is a separate token-authorized customer action. It updates the canonical workspace using a version check and a still-valid, unrevoked proposal token; it must not be treated as an organization member or forced through a human-session permission check.
+- **Initial provisioning only:** account registration, personal-organization creation, invitation acceptance and personal-workspace-to-organization bootstrap can insert or copy an initial workspace snapshot. These are creation/migration paths, not ongoing replacement writers; they still require tenant-safe membership and idempotency checks.
+- **Read-only paths:** public storefront resolution, Commerce product-file reads, guided setup's workspace-derived suggestions, and Black's workspace counts do not mutate the organization snapshot.
+
+The audit confirms that public proposal responses and provisioning paths must remain explicitly documented exceptions. They do not justify retaining broad signed-in snapshot replacement for ordinary editing. The migration acceptance tests must cover all these distinct principals and write categories.
