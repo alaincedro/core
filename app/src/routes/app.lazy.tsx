@@ -7,6 +7,7 @@ import {
   formatDuration,
 } from "@/lib/project-economics";
 import { validWorkspaceData } from "@/lib/workspace-validation";
+import { diffWorkspaceMutation } from "@/lib/organization-workspace-mutations";
 import { BrandLogo } from "@/components/brand-logo";
 import { WorkspaceMegaMenu } from "@/components/workspace-mega-menu";
 
@@ -234,6 +235,7 @@ function Workspace() {
   const [syncRetryNonce, setSyncRetryNonce] = useState(0);
   const [connectionRetryNonce, setConnectionRetryNonce] = useState(0);
   const cloudVersionRef = useRef<number | null>(null);
+  const workspaceBaselineRef = useRef<Record<string, unknown> | null>(null);
   const cloudSaveInFlightRef = useRef(false);
   const cloudSavePendingRef = useRef(false);
   const workspaceSessionRef = useRef(0);
@@ -313,6 +315,12 @@ function Workspace() {
   const quotationTotal = quotationTotals.total;
   const workspaceStorageKey = (organizationId = activeOrganizationId) =>
     `core-workspace-v2:${account?.id || ""}:${organizationId}`;
+
+  function updateWorkspaceBaseline(changes: Record<string, unknown>) {
+    if (workspaceBaselineRef.current) {
+      workspaceBaselineRef.current = { ...workspaceBaselineRef.current, ...changes };
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -675,6 +683,7 @@ function Workspace() {
     async function connectCloud() {
       try {
         if (!account || !active) return;
+        workspaceBaselineRef.current = null;
         // Authentication was already verified by checkAccess(). Reuse that
         // session state and load the status + authorized workspace concurrently
         // instead of performing a second /api/auth/me round trip on every refresh.
@@ -704,6 +713,7 @@ function Workspace() {
             return;
           }
           cloudVersionRef.current = Number.isSafeInteger(cloud.version) ? cloud.version : 1;
+          workspaceBaselineRef.current = cloud.data as Record<string, unknown>;
           // Cloud is the single source of truth for a signed-in organization.
           // Browser storage is a cache, not a second competing workspace.
           localStorage.removeItem(workspaceStorageKey(activeOrganizationId));
@@ -792,6 +802,7 @@ function Workspace() {
             throw new Error(uploaded.error || "Could not move this browser's workspace to your cloud account.");
           }
           cloudVersionRef.current = Number.isSafeInteger(uploaded.version) ? uploaded.version : 1;
+          workspaceBaselineRef.current = local as Record<string, unknown>;
         }
         canSync = true;
         if (active) {
