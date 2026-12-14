@@ -466,9 +466,9 @@ test("normalizes legacy Delivery financial fields into separate Finance collecti
     due: "2026-12-31", estimatedHours: 20, scopeSummary: "One film",
     includedRevisions: 2, usedRevisions: 1,
   }]);
-  assert.deepEqual(normalized.projectFinancials, [{ id: 2, projectId: 2, value: 1_000, paid: 200 }]);
-  assert.deepEqual(normalized.scopeChangeFinancials, [{ id: 6, scopeChangeId: 6, projectId: 2, fee: 100 }]);
-  assert.deepEqual(normalized.timeEntryCosts, [{ id: 5, timeEntryId: 5, projectId: 2, hourlyCostRate: 35 }]);
+  assert.deepEqual(normalized.projectFinancials, [{ id: 2, value: 1_000, paid: 200 }]);
+  assert.deepEqual(normalized.scopeChangeFinancials, [{ id: 6, projectId: 2, fee: 100 }]);
+  assert.deepEqual(normalized.timeEntryCosts, [{ id: 5, projectId: 2, hourlyCostRate: 35 }]);
   assert.equal("fee" in (normalized.scopeChanges as Record<string, unknown>[])[0], false);
   assert.equal("hourlyCostRate" in (normalized.timeEntries as Record<string, unknown>[])[0], false);
   assert.equal(validWorkspaceData(normalized), true);
