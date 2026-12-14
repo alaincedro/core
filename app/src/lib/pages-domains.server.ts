@@ -211,6 +211,7 @@ export async function resolveCustomDomainPage(hostname: string): Promise<CustomD
     seo_description: string | null;
   }>();
   if (!row) return null;
+  if (row.domain_status === "failed") return { kind: "unavailable" };
   if (row.domain_status !== "active" || row.ssl_status !== "active") return { kind: "pending" };
   if (row.page_status !== "published") return { kind: "unavailable" };
   const canonicalUrl = "https://" + host + "/";
