@@ -14,8 +14,8 @@ type PublicPageData = {
   content: PageContent;
 };
 type PublicPageResponse =
-  | { kind: "store" }
-  | { kind: "page"; page: PublicPageData };
+  | { kind: "store"; canonicalUrl?: string | null }
+  | { kind: "page"; page: PublicPageData; canonicalUrl?: string | null };
 
 
 export function CustomDomainPageView({ result }: { result: Exclude<CustomDomainPage, null> }) {
@@ -76,7 +76,17 @@ export function PublicPage({ slug }: { slug: string }) {
   }, [slug]);
 
   useEffect(() => {
-    if (!result || result.kind !== "page") return;
+    if (!result) return;
+    if (result.canonicalUrl) {
+      let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      if (!canonical) {
+        canonical = document.createElement("link");
+        canonical.rel = "canonical";
+        document.head.appendChild(canonical);
+      }
+      canonical.href = result.canonicalUrl;
+    }
+    if (result.kind !== "page") return;
     document.title = result.page.seoTitle || result.page.name + " — CORE";
     const descriptionText = result.page.seoDescription || result.page.name + " on CORE.";
     let description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
