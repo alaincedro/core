@@ -347,6 +347,7 @@ test("Finance-only ledger is read-only unless the server grants finance.write", 
   const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
   const ledger = readFileSync(new URL("../src/components/finance-only-project-ledger.tsx", import.meta.url), "utf8");
   assert.ok(app.includes("allowedWorkspaceCapabilities"));
+  assert.equal((app.match(/setAllowedWorkspaceSections\(null\)/g) || []).length, (app.match(/setAllowedWorkspaceCapabilities\(null\)/g) || []).length);
   assert.ok(app.includes('allowedWorkspaceCapabilities.includes("finance.write")'));
   assert.ok(app.includes("canWriteFinance={canWriteFinance}"));
   assert.ok(ledger.includes("canWriteFinance: boolean"));
