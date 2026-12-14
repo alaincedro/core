@@ -279,3 +279,15 @@ test("workspace UI clears stale organization data and distinguishes partial expo
   assert.ok(app.includes("A partial view cannot replace a full workspace."));
   assert.ok(app.includes("workspaceAccessRef.current !== true"));
 });
+
+
+test("workspace migration and autosave preserve normalized Finance records", () => {
+  const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  const restore = readFileSync(new URL("../src/routes/api/workspace.restore.ts", import.meta.url), "utf8");
+  assert.ok(app.includes("projectFinancials: baseline.projectFinancials ?? []"));
+  assert.ok(app.includes("scopeChangeFinancials: baseline.scopeChangeFinancials ?? []"));
+  assert.ok(app.includes("timeEntryCosts: baseline.timeEntryCosts ?? []"));
+  assert.ok(app.includes("await refreshWorkspaceBaseline()"));
+  assert.ok(restore.includes("normalizeWorkspaceFinancials(rawData)"));
+  assert.ok(restore.includes("normalizeWorkspaceFinancials(parsed as Record<string, unknown>)"));
+});
