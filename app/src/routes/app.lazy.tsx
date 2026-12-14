@@ -1071,16 +1071,17 @@ function Workspace() {
   const projectCostWithBuffer = pricing.projectCostWithBuffer;
   const quote = pricing.suggestedQuote;
   const canReadDelivery = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Projects");
-  const canWriteDelivery = allowedWorkspaceCapabilities?.includes("delivery.write") ?? !account;
+  const canWriteCapability = (capability: string) => allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes(capability);
+  const canWriteDelivery = canWriteCapability("delivery.write");
   const canReadCrm = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Leads");
-  const canWriteCrm = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("crm.write");
-  const canManageOrders = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("orders.manage");
+  const canWriteCrm = canWriteCapability("crm.write");
+  const canManageOrders = canWriteCapability("orders.manage");
   const canReadProposals = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Proposals");
   const canReadHistory = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("History");
   const canReadFinance = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Expenses");
-  const canWriteFinance = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("finance.write");
-  const canWriteWorkspacePreferences = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("workspace.preferences.write");
-  const canWriteProposals = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("proposals.write");
+  const canWriteFinance = canWriteCapability("finance.write");
+  const canWriteWorkspacePreferences = canWriteCapability("workspace.preferences.write");
+  const canWriteProposals = canWriteCapability("proposals.write");
   const financeBaseline = workspaceBaselineRef.current || {};
   const financeProjectRecords = projectFinancials;
   const financeApprovedScopeFeeTotals = Array.isArray(financeBaseline.approvedScopeChangeFeeTotals)
