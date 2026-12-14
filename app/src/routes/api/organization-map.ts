@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { db, json, requireOrganizationAccess } from "@/lib/accounts.server";
-import { hasOrganizationCapability, ORGANIZATION_ROLE_CAPABILITIES } from "@/lib/organization-capabilities";
+import { hasOrganizationCapability, isOrganizationRole, ORGANIZATION_ROLE_CAPABILITIES } from "@/lib/organization-capabilities";
 import { buildOrganizationMapTools } from "@/lib/organization-map";
 
 type OrganizationRow = {
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/api/organization-map")({
           });
           if (access instanceof Response) return access;
           const { organizationId, membership, user } = access;
-          if (!hasOrganizationCapability(membership.role, "organization.read")) {
+          if (!isOrganizationRole(membership.role) || !hasOrganizationCapability(membership.role, "organization.read")) {
             return json({ error: "You do not have permission to view this organization map." }, 403);
           }
 
