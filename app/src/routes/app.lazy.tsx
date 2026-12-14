@@ -831,6 +831,7 @@ function Workspace() {
           if (data.proposal) setProposal(data.proposal);
         } else {
           if (cloud.access?.complete !== true) {
+            clearWorkspaceView();
             setCloudStatus("A full workspace restore requires access to every workspace area. Your device copy remains untouched.");
             return;
           }
