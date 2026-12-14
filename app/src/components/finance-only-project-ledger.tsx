@@ -20,6 +20,7 @@ type Props = {
   showSummary?: boolean;
   onOpenExpenses?: () => void;
   onRecordPayment?: (projectId: number, payment: { amount: number; date: string; method: string; note: string }) => boolean;
+  onUpdateProjectFinance?: (projectId: number, finance: { baseValue: number; paymentDue: string }) => boolean;
 };
 
 function localDateValue() {
@@ -46,6 +47,7 @@ export function FinanceOnlyProjectLedger({
   onRecordPayment,
 }: Props) {
   const [paymentDrafts, setPaymentDrafts] = useState<Record<number, { amount: string; date: string; method: string; note: string }>>({});
+  const [financeDrafts, setFinanceDrafts] = useState<Record<number, { baseValue: string; paymentDue: string }>>({});
   const totalValue = projects.reduce((total, project) => total + project.value, 0);
   const collected = projects.reduce((total, project) => total + project.paid, 0);
   const outstanding = Math.max(0, totalValue - collected);
@@ -71,12 +73,32 @@ export function FinanceOnlyProjectLedger({
             <div><h3 className="text-sm font-semibold">Restricted project #{project.id}</h3><p className="mt-1 text-[11px] text-[#62635F]">{project.paymentDue ? "Payment due " + project.paymentDue : "No payment due date recorded"}</p></div>
             <span className="text-sm font-semibold">{formatMoney(project.outstanding, currency)} outstanding</span>
           </div>
-          <div className="mt-3 grid gap-2 text-xs sm:grid-cols-4">
-            <div><span className="text-[#62635F]">Project value</span><p className="mt-1 font-semibold">{formatMoney(project.value, currency)}</p></div>
+          <div className="mt-3 grid gap-2 text-xs sm:grid-cols-3">
+            <div><span className="text-[#62635F]">Base project value</span><p className="mt-1 font-semibold">{formatMoney(project.baseValue, currency)}</p></div>
+            <div><span className="text-[#62635F]">Approved scope fees</span><p className="mt-1 font-semibold">{formatMoney(project.approvedScopeChangeFees, currency)}</p></div>
+            <div><span className="text-[#62635F]">Total value</span><p className="mt-1 font-semibold">{formatMoney(project.value, currency)}</p></div>
             <div><span className="text-[#62635F]">Collected</span><p className="mt-1 font-semibold">{formatMoney(project.paid, currency)}</p></div>
             <div><span className="text-[#62635F]">Labour cost</span><p className="mt-1 font-semibold">{formatMoney(project.labourCost, currency)}</p></div>
             <div><span className="text-[#62635F]">Outstanding</span><p className="mt-1 font-semibold">{formatMoney(project.outstanding, currency)}</p></div>
           </div>
+          {onUpdateProjectFinance && (() => {
+            const draft = financeDrafts[project.id] ?? { baseValue: String(project.baseValue), paymentDue: project.paymentDue };
+            return <form className="mt-4 grid gap-2 border-t border-[#E7E8E3] pt-4 sm:grid-cols-2" onSubmit={(event) => {
+              event.preventDefault();
+              const baseValue = Number(draft.baseValue);
+              if (!Number.isFinite(baseValue) || baseValue < 0) return;
+              const saved = onUpdateProjectFinance(project.id, { baseValue, paymentDue: draft.paymentDue });
+              if (saved) setFinanceDrafts((current) => ({ ...current, [project.id]: { ...draft, baseValue: String(baseValue) } }));
+            }}>
+              <label className="text-xs text-[#62635F]">Base project value ({currency})
+                <input className="mt-1 w-full rounded-lg border border-[#D9DED8] px-3 py-2 text-sm" type="number" min="0" step="any" required value={draft.baseValue} onChange={(event) => setFinanceDrafts((current) => ({ ...current, [project.id]: { ...draft, baseValue: event.target.value } }))} />
+              </label>
+              <label className="text-xs text-[#62635F]">Payment due date
+                <input className="mt-1 w-full rounded-lg border border-[#D9DED8] px-3 py-2 text-sm" type="date" value={draft.paymentDue} onChange={(event) => setFinanceDrafts((current) => ({ ...current, [project.id]: { ...draft, paymentDue: event.target.value } }))} />
+              </label>
+              <button type="submit" className="fos-primary-button rounded-lg px-3 py-2 text-xs font-semibold sm:col-span-2">Save financial details</button>
+            </form>;
+          })()}
           {onRecordPayment && project.outstanding > 0 && (() => {
             const draft = paymentDrafts[project.id] ?? { amount: "", date: localDateValue(), method: "Bank transfer", note: "" };
             return <form className="mt-4 grid gap-2 border-t border-[#E7E8E3] pt-4 sm:grid-cols-2" onSubmit={(event) => {
