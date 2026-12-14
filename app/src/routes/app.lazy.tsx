@@ -34,7 +34,7 @@ const LazyLeadPipelineBoard = lazy(() => import("@/components/lead-pipeline-boar
 type WorkspaceIconName = "home" | "clients" | "projects" | "tasks" | "money" | "documents" | "more" | "commerce" | "pages";
 
 function workspaceAccessSignature(access: { complete?: boolean; availableSections?: string[]; capabilities?: string[] }) {
-  return [access.complete, access.availableSections, access.capabilities].join("|");
+  return `${access.complete}|${access.availableSections}|${access.capabilities}`;
 }
 
 function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
@@ -363,12 +363,11 @@ function Workspace() {
   }
 
   async function refreshWorkspaceBaseline() {
-    const organizationId = activeOrganizationId;
     const session = workspaceSessionRef.current;
     if (!organizationId) return;
     setCloudReady(false);
     try {
-      const response = await fetch("/api/workspace?organizationId=" + encodeURIComponent(organizationId), { cache: "no-store" });
+      const response = await fetch("/api/workspace?organizationId=" + encodeURIComponent(activeOrganizationId), { cache: "no-store" });
       const latest = await response.json();
       if (response.status === 401 || response.status === 403) {
         if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
