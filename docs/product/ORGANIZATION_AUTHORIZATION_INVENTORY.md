@@ -189,3 +189,16 @@ Automated tests cover role compatibility, owner/admin hierarchy, unknown-role fa
 ## 11. Scope and evidence limits
 
 This is a source-code review of all 54 API route modules and selected shared helpers/migrations on the stated baseline. It does not establish that every conditional branch, database migration, deployed binding or live account has been tested. Route-level parity tests, downstream data-access review, migration verification and final browser acceptance remain outstanding. Manual browser acceptance stays deferred until the full CORE build is complete, as directed.
+
+
+## 12. Implementation checkpoint — 14 December 2026
+
+- PR #220 merged the architecture and initial authorization inventory.
+- PR #221 merged `app/src/lib/organization-capabilities.ts`, the typed owner/admin/member compatibility catalog, unknown-role/capability denial, and the first migration slice for commerce files, proposal shares, payment connections, storefront shop controls, website connections and page domains.
+- PR #222 merged centralized `workspace.read` and `workspace.write` compatibility checks into `/api/workspace`; organization GET now projects the current membership role for the read check, and organization PUT resolves the current role before write authorization.
+- PR #222 deliberately preserves the existing compatibility policy: all current members retain `workspace.write`. This is centralization, not a permission reduction or module isolation. The PUT handler still accepts a complete workspace snapshot, so it remains unsafe to expose granular module-level permissions.
+- PR #222 PR checks passed: Core typecheck/tests/production build and public-route validation. Main CI and production deployment were still running at the checkpoint; no production deployment claim is made here.
+
+### Next implementation milestone
+
+Design and implement a backward-compatible, module-owned mutation contract for the shared organization workspace. Each mutation must identify one canonical collection/domain and operation; the server must load the current organization membership and capability, validate the targeted records and relationships, and apply the change without replacing unrelated collections. Add idempotency/concurrency protection and negative tests for cross-organization IDs, unauthorized collections, stale versions and destructive relationship side effects. Migrate one bounded workflow first, keep the legacy snapshot path explicitly marked as compatibility-only, and do not present My Access as granular until all supported write paths have equivalent enforcement.
