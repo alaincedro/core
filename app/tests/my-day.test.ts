@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildMyDayActions, getMyDayQueueTarget } from "../src/lib/my-day.ts";
+import { buildMyDayActions, countOverdueLeadFollowUps, getMyDayQueueTarget } from "../src/lib/my-day.ts";
 
 const formatMoney = (amount: number) => `$${amount.toFixed(2)}`;
 const getProjectValue = (project: { value: number }) => project.value;
@@ -139,6 +139,18 @@ test("includes the recorded next action in lead follow-up priorities", () => {
     projects: [], scopeChanges: [], getProjectValue, formatMoney,
   });
   assert.match(actions[0]?.detail || "", /Next action: Send the project brief/);
+});
+
+test("counts only active leads with follow-up dates before today", () => {
+  const leads = [
+    { id: 1, name: "Overdue", status: "New", source: "Website", nextFollowUp: "2026-12-10" },
+    { id: 2, name: "Due today", status: "Qualified", source: "Referral", nextFollowUp: "2026-12-11" },
+    { id: 3, name: "Won", status: "Won", source: "Website", nextFollowUp: "2026-12-09" },
+    { id: 4, name: "Lost", status: "Lost", source: "Website", nextFollowUp: "2026-12-09" },
+    { id: 5, name: "Unscheduled", status: "New", source: "Website", nextFollowUp: "" },
+  ];
+  assert.equal(countOverdueLeadFollowUps(leads, "2026-12-11"), 1);
+  assert.equal(countOverdueLeadFollowUps([], "2026-12-11"), 0);
 });
 
 test("My Day queue shortcut opens the first visible priority instead of always opening Tasks", () => {

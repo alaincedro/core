@@ -13,7 +13,7 @@ import { WorkspaceMegaMenu } from "@/components/workspace-mega-menu";
 import type { ManagedRecord } from "@/components/workspace-data-manager";
 import { DataTable } from "@/components/data-table";
 import { buildWorkspaceSectionUrl, getWorkspaceSection, resolveWorkspaceSection } from "@/lib/workspace-navigation";
-import { buildMyDayActions, getMyDayQueueTarget } from "@/lib/my-day";
+import { buildMyDayActions, countOverdueLeadFollowUps, getMyDayQueueTarget } from "@/lib/my-day";
 import { toCsv } from "@/lib/csv-export";
 import { calculateQuotationTotals } from "@/lib/quotations";
 import { buildQuotationInvoiceHtml } from "@/lib/quotation-invoice";
@@ -2378,6 +2378,7 @@ function Workspace() {
               const openTasks = tasks.filter((task) => !task.done);
               const overdueTasks = openTasks.filter((task) => task.due && task.due < today);
               const overdueProjects = activeProjects.filter((project) => project.due && project.due < today);
+              const overdueLeadFollowUps = countOverdueLeadFollowUps(leads, today);
               const outstanding = projects.reduce((sum, project) => sum + Math.max(0, getProjectValue(project) - project.paid), 0);
               const recordedPayments = paymentRecords.reduce((sum, payment) => sum + Math.max(0, payment.amount || 0), 0);
               const recordedExpenses = expenses.reduce((sum, expense) => sum + Math.max(0, expense.amount || 0), 0);
@@ -2399,7 +2400,7 @@ function Workspace() {
                 count: leads.filter((lead) => lead.status === stage).length,
                 value: leads.filter((lead) => lead.status === stage).reduce((sum, lead) => sum + Math.max(0, lead.value || 0), 0),
               }));
-              const needsAttention = overdueTasks.length + overdueProjects.length + leads.filter((lead) => !["Won", "Lost"].includes(lead.status) && lead.nextFollowUp && lead.nextFollowUp < today).length;
+              const needsAttention = overdueTasks.length + overdueProjects.length + overdueLeadFollowUps;
               return (
                 <div className="space-y-6">
                   <div className="flex flex-wrap items-end justify-between gap-4">
@@ -2455,14 +2456,15 @@ function Workspace() {
                       </div>
                     </section>
                     <section className={panelClass}>
-                      <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[#059669]">DELIVERY HEALTH</p><h3 className="mt-2 text-lg font-semibold">Projects requiring attention</h3></div><button onClick={() => setSection("Projects")} className="text-xs font-semibold text-[#059669]">Open projects ↗</button></div>
+                      <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[#059669]">WORK & FOLLOW-UP HEALTH</p><h3 className="mt-2 text-lg font-semibold">Items requiring attention</h3></div><button onClick={() => setSection("Today")} className="text-xs font-semibold text-[#059669]">Open My Day ↗</button></div>
                       <div className="mt-5 grid grid-cols-2 gap-3">
                         <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Overdue tasks</p><p className="mt-2 text-2xl font-semibold">{overdueTasks.length}</p></div>
                         <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Past-due projects</p><p className="mt-2 text-2xl font-semibold">{overdueProjects.length}</p></div>
+                        <button type="button" onClick={() => setSection("Leads")} className="rounded-xl bg-[#F8F8F6] p-4 text-left transition hover:bg-[#F0F0EC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A52]"><span className="block text-xs text-[#62635F]">Overdue lead follow-ups</span><span className="mt-2 block text-2xl font-semibold">{overdueLeadFollowUps}</span><span className="mt-1 block text-[11px] font-semibold text-[#087A52]">Review leads ↗</span></button>
                         <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Recorded payments</p><p className="mt-2 text-lg font-semibold">{money(recordedPayments, currency)}</p></div>
                         <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Recorded expenses</p><p className="mt-2 text-lg font-semibold">{money(recordedExpenses, currency)}</p></div>
                       </div>
-                      <p className="mt-4 text-xs leading-5 text-[#62635F]">{needsAttention ? needsAttention + " overdue item(s) need review." : "No overdue tasks, projects or lead follow-ups are recorded."} Financial totals reflect saved records, not bank reconciliation.</p>
+                      <p className="mt-4 text-xs leading-5 text-[#62635F]">{needsAttention ? needsAttention + " overdue item(s) need review across tasks, projects and lead follow-ups." : "No overdue tasks, projects or lead follow-ups are recorded."} Financial totals reflect saved records, not bank reconciliation.</p>
                     </section>
                   </div>
                   <div className="grid items-start gap-5 xl:grid-cols-2">

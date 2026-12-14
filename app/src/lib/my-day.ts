@@ -17,6 +17,11 @@ export type MyDayLead = {
   nextAction?: string;
 };
 
+/** Count open leads whose recorded follow-up date is before the workspace's local today. */
+export function countOverdueLeadFollowUps(leads: MyDayLead[], today: string): number {
+  return leads.filter((lead) => lead.status !== "Won" && lead.status !== "Lost" && Boolean(lead.nextFollowUp) && lead.nextFollowUp < today).length;
+}
+
 export type MyDayProject = {
   id: number;
   name: string;

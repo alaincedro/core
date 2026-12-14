@@ -30,3 +30,9 @@ test("Lead pipeline board exposes five stages and actionable follow-up controls"
   assert.match(workspace,/leadView === "board"/);
   assert.match(workspace,/LeadPipelineBoard/);
 });
+
+test("management overview exposes an actionable overdue lead follow-up metric",()=>{
+  assert.ok(workspace.includes("countOverdueLeadFollowUps(leads, today)"));
+  assert.ok(workspace.includes("Overdue lead follow-ups"));
+  assert.ok(workspace.includes('setSection("Leads")'));
+});
