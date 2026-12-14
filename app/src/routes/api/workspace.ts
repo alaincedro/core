@@ -70,7 +70,15 @@ export const Route = createFileRoute("/api/workspace")({
                   hasOrganizationCapability(role, capability),
                 ))],
               }
-            : { complete: true, readableCapabilities: [], capabilities: [] };
+            : {
+                complete: true,
+                readableCapabilities: ORGANIZATION_WORKSPACE_READ_CAPABILITIES.filter((capability) =>
+                  hasOrganizationCapability("owner", capability),
+                ),
+                capabilities: [...new Set(ORGANIZATION_CAPABILITIES.filter((capability) =>
+                  hasOrganizationCapability("owner", capability),
+                ))],
+              };
           return json({ data, updatedAt: row.updated_at || null, version: row.version ?? null, access });
         } catch {
           return json({ error: "Workspace service unavailable." }, 503);
