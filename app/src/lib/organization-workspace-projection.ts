@@ -9,11 +9,10 @@ import { validWorkspaceData } from "./workspace-validation.ts";
  * read model containing only known workspace keys and fields allowed by the
  * viewer's effective read capabilities.
  *
- * Delivery and Finance are deliberately coupled for this first slice because
- * canonical project records currently embed financial values (value/paid),
- * while Finance records require project references. Until those fields and
- * references are separated safely, either capability without the other must
- * fail closed.
+ * Delivery and Finance are separate read domains in the normalized workspace.
+ * Delivery projections contain operational records without financial fields;
+ * Finance projections contain financial collections and stable IDs without
+ * project names, delivery descriptions or other operational details.
  */
 export type WorkspaceReadCapability =
   | "crm.read"
@@ -29,8 +28,8 @@ export type WorkspaceProjectionResult =
   | { ok: true; data: Record<string, unknown> }
   | {
       ok: false;
-      code: "WORKSPACE_READ_DEPENDENCY" | "WORKSPACE_FINANCIAL_DATA_INVALID";
-      requiredCapabilities: Array<"delivery.read" | "finance.read">;
+      code: "WORKSPACE_FINANCIAL_DATA_INVALID";
+      requiredCapabilities: [];
     };
 
 const asArray = (value: unknown): Record<string, unknown>[] =>
@@ -58,16 +57,6 @@ export function projectOrganizationWorkspace(
   }
   const canReadDelivery = canRead("delivery.read");
   const canReadFinance = canRead("finance.read");
-
-  // Project records currently contain both delivery and finance information.
-  // Do not guess at redactions: deny this unsupported permission combination.
-  if (canReadDelivery !== canReadFinance) {
-    return {
-      ok: false,
-      code: "WORKSPACE_READ_DEPENDENCY",
-      requiredCapabilities: ["delivery.read", "finance.read"],
-    };
-  }
 
   const canReadCrm = canRead("crm.read");
   const canReadProposals = canRead("proposals.read");
@@ -148,7 +137,7 @@ export function projectOrganizationWorkspace(
     });
   }
 
-  if (!canReadDelivery && !canReadFinance && canReadProposals) {
+  if (!canReadDelivery && canReadProposals) {
     // Accepted proposal links must not reveal hidden project identifiers.
     data.savedProposals = (data.savedProposals as Record<string, unknown>[]).map((proposal) => {
       const safeProposal = { ...proposal };
