@@ -199,7 +199,7 @@ export const Route = createFileRoute("/api/customer-payment-connections")({
               return json({ error: "Choose a valid workspace." }, 400);
             }
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!hasOrganizationCapability(membership?.role, "payments.connections.manage")) {
+            if (!membership || !hasOrganizationCapability(membership.role, "payments.connections.manage")) {
               return json({ error: "Only the workspace owner can remove payment credentials." }, 403);
             }
 
