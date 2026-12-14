@@ -206,6 +206,18 @@ The checkpoint below records the former external-runner setup and is retained fo
 - `docs/CORE_PLATFORM_GUIDE.md`
 - `docs/agents/PROJECT_CONTINUATION_AGENT.md`
 
+## CORE continuation update — 14 December 2026
+
+- **Main SHA:** `960ca505278e7173ff6b6dbc18ed76d034edcad6`.
+- **PR #214:** verified-DNS/SSL custom-domain canonical URL guard merged and deployed.
+- **PR #215:** Pages editor persistent responsive live preview merged and deployed.
+- **PR #216:** CRM five-stage lead pipeline merged and deployed, including due/overdue follow-ups, next-action tracking, owner assignment, last-contact recording, My Day integration and export updates.
+- **CI:** run `49291672315` completed successfully.
+- **Production:** deployment run `49291672346` completed successfully, including restore point, migration safety, Worker deployment, endpoint verification, Lighthouse and signed release recording in Black.
+- **New task Q-013:** dedicated pre-login CORE Product Overview page, informed by the structure of `https://claude.com/product/overview`. This is an original CORE page, not a copy. It must show the actual connected client-to-cash workflow, group capabilities by outcomes, demonstrate real product UI, clearly label roadmap items, and link to feature detail, pricing and signup.
+- **Next engineering action:** continue the highest-value existing workflow reliability improvement; do not expand speculative feature scope while customer validation remains open. The Product Overview is queued as P1 and should be coordinated with positioning validation.
+- **Testing boundary:** continue automated checks; defer manual browser/accessibility acceptance until the final platform-wide testing phase, as directed.
+
 ## New-session resume instruction
 “Resume Core with BIG C. Read `docs/agents/BIG_C_SESSION_HANDOFF.md` and `docs/agents/PROJECT_CONTINUATION_AGENT.md` first. Verify all recorded GitHub and production state live, then continue the first incomplete next action. Do not restart completed work or ask me to repeat repository context. At each completed task boundary, reassess and execute the next safe, highest-value task.”
 
