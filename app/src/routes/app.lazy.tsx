@@ -1076,11 +1076,6 @@ function Workspace() {
   const financeTimeCostSummaries = Array.isArray(financeBaseline.timeEntryCostSummaries)
     ? financeBaseline.timeEntryCostSummaries as Array<{ projectId: number; costAmount: number }>
     : [];
-  const getFinanceProjectOutstanding = (projectId: number) => {
-    const record = financeProjectRecords.find((item) => item.id === projectId);
-    const approvedFees = financeApprovedScopeFeeTotals.filter((item) => item.projectId === projectId).reduce((total, item) => total + item.feeTotal, 0);
-    return Math.max(0, (record?.value ?? 0) + approvedFees - (record?.paid ?? 0));
-  };
   const getProjectValue = (project: Project) =>
     (Number.isFinite(project.value) ? project.value : 0) +
     scopeChanges
@@ -1252,15 +1247,6 @@ function Workspace() {
       date: project.paymentDue || "",
       priority: 0,
     })),
-    ...(!canReadDelivery && canReadFinance ? financeProjectRecords.filter((project) => project.paymentDue && project.paymentDue < notificationToday && getFinanceProjectOutstanding(project.id) > 0).map((project) => ({
-      id: "payment-overdue-restricted-" + project.id + "-" + project.paymentDue,
-      category: "Finance",
-      title: "Payment follow-up overdue",
-      detail: "Restricted project #" + project.id + " · " + money(getFinanceProjectOutstanding(project.id), currency) + " outstanding",
-      target: "Expenses",
-      date: project.paymentDue,
-      priority: 0,
-    })) : []),
     ...savedProposals.filter((proposal) => proposal.status === "Accepted" && proposal.acceptedAt).map((proposal) => ({
       id: "proposal-accepted-" + proposal.id + "-" + proposal.acceptedAt,
       category: "Proposals",
@@ -2591,7 +2577,7 @@ function Workspace() {
               const overdueTasks = openTasks.filter((task) => task.due && task.due < today);
               const overdueProjects = activeProjects.filter((project) => project.due && project.due < today);
               const overdueLeadFollowUps = countOverdueLeadFollowUps(leads, today);
-              const outstanding = canReadDelivery ? projects.reduce((sum, project) => sum + Math.max(0, getProjectValue(project) - (Number.isFinite(project.paid) ? project.paid : 0)), 0) : financeProjectRecords.reduce((sum, project) => sum + getFinanceProjectOutstanding(project.id), 0);
+              const outstanding = Math.max(0, totalValue - collected);
               const recordedPayments = paymentRecords.reduce((sum, payment) => sum + Math.max(0, payment.amount || 0), 0);
               const recordedExpenses = expenses.reduce((sum, expense) => sum + Math.max(0, expense.amount || 0), 0);
               const contribution = activeProjects.reduce((sum, project) => sum + projectMetrics(project).contribution, 0);
@@ -2612,8 +2598,7 @@ function Workspace() {
                 count: leads.filter((lead) => lead.status === stage).length,
                 value: leads.filter((lead) => lead.status === stage).reduce((sum, lead) => sum + Math.max(0, lead.value || 0), 0),
               }));
-              const financeOverdueCount = financeProjectRecords.filter((project) => project.paymentDue && project.paymentDue < today && getFinanceProjectOutstanding(project.id) > 0).length;
-              const needsAttention = overdueTasks.length + overdueProjects.length + overdueLeadFollowUps + (!canReadDelivery && canReadFinance ? financeOverdueCount : 0);
+              const needsAttention = overdueTasks.length + overdueProjects.length + overdueLeadFollowUps;
               return (
                 <div className="space-y-6">
                   <div className="flex flex-wrap items-end justify-between gap-4">
@@ -2645,7 +2630,7 @@ function Workspace() {
                       ...(canReadFinance ? [{
                         label: canReadDelivery ? "Outstanding balance" : "Project financial records",
                         value: canReadDelivery ? money(outstanding, currency) : String(financeProjectRecords.length),
-                        detail: canReadDelivery ? financeProjectRecords.filter((project) => getFinanceProjectOutstanding(project.id) > 0).length + " projects with a balance" : money(outstanding, currency) + " outstanding",
+                        detail: canReadDelivery ? projects.filter((project) => Math.max(0, getProjectValue(project) - project.paid) > 0).length + " projects with a balance" : money(outstanding, currency) + " outstanding",
                         target: canReadDelivery ? "Projects" : "Expenses",
                       }] : []),
                     ].map((item) => (
@@ -2681,9 +2666,8 @@ function Workspace() {
                         <button type="button" onClick={() => setSection("Leads")} className="rounded-xl bg-[#F8F8F6] p-4 text-left transition hover:bg-[#F0F0EC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A52]"><span className="block text-xs text-[#62635F]">Overdue lead follow-ups</span><span className="mt-2 block text-2xl font-semibold">{overdueLeadFollowUps}</span><span className="mt-1 block text-[11px] font-semibold text-[#087A52]">Review leads ↗</span></button>
                         {canReadFinance && <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Recorded payments</p><p className="mt-2 text-lg font-semibold">{money(recordedPayments, currency)}</p></div>}
                         {canReadFinance && <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Recorded expenses</p><p className="mt-2 text-lg font-semibold">{money(recordedExpenses, currency)}</p></div>}
-                        {!canReadDelivery && canReadFinance && <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Overdue payments</p><p className="mt-2 text-lg font-semibold">{financeOverdueCount}</p></div>}
                       </div>
-                      <p className="mt-4 text-xs leading-5 text-[#62635F]">{needsAttention ? needsAttention + (!canReadDelivery && canReadFinance ? " overdue payment(s) need review." : " overdue item(s) need review across tasks, projects and lead follow-ups.") : (!canReadDelivery && canReadFinance ? "No overdue payments are recorded." : "No overdue tasks, projects or lead follow-ups are recorded.")} Financial totals reflect saved records, not bank reconciliation.</p>
+                      <p className="mt-4 text-xs leading-5 text-[#62635F]">{needsAttention ? needsAttention + " overdue item(s) need review across tasks, projects and lead follow-ups." : "No overdue tasks, projects or lead follow-ups are recorded."} Financial totals reflect saved records, not bank reconciliation.</p>
                     </section>
                   </div>
                   <div className="grid items-start gap-5 xl:grid-cols-2">
