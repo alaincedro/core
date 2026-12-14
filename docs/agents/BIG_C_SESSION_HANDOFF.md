@@ -1,3 +1,14 @@
+## Verified continuation update — 14 December 2026, 13:44 UTC
+
+- **PR #220:** merged at `8546eefcaf303e8e63b0b6db00bc2990ef7b925a`; Organization Map architecture and Q-015 discovery are now on main.
+- **Full route inventory:** reviewed all 54 `app/src/routes/api/*.ts` modules. The authorization inventory now separates human organization members, public customer actions, integration/service credentials, account/billing actions and Black platform-owner operations.
+- **Capability compatibility layer:** branch `security/organization-capability-foundation` adds `app/src/lib/organization-capabilities.ts`, with typed capability IDs, owner/admin/member compatibility mapping, member hierarchy helper, and deny-by-default behavior for unknown roles. Future network-link/grant capabilities are denied for all roles until they are actually implemented.
+- **Initial route adoption:** centralized checks now cover commerce file read/write/delete, proposal share create/revoke, customer payment connection read/activation/credential management, shop management/unpublish, website connection management, and custom-domain management. Existing owner/admin/member outcomes are intentionally preserved; this is not yet granular authorization.
+- **Automated coverage:** `app/tests/organization-capabilities.test.ts` checks compatibility rules, owner/admin hierarchy, fail-closed behavior, and route adoption. CI must validate this branch before merge.
+- **Still blocking My Access:** organization workspace PUT remains a whole-document write for any member. Module-level authorization is impossible to guarantee until workspace mutations are separated and enforced per module/resource.
+- **Next action:** complete migration of the remaining routes to the central catalog, add allow/deny parity tests for every route, then plan the staged workspace data/mutation decomposition. Do not add role/team/resource-grant UI until enforcement and audit coverage are real.
+- **Manual acceptance:** continue automated checks only; full manual browser/accessibility testing remains deferred until CORE is fully built.
+
 ## Verified continuation update — 14 December 2026, 13:42 UTC
 
 - **PR #217:** merged; production deployment and endpoint verification passed. Management Overview overdue lead follow-up visibility is released.
