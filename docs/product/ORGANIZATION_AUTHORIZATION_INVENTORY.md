@@ -232,3 +232,13 @@ The route-source audit distinguishes ongoing mutations from initial provisioning
 - **Read-only paths:** public storefront resolution, Commerce product-file reads, guided setup's workspace-derived suggestions, and Black's workspace counts do not mutate the organization snapshot.
 
 The audit confirms that public proposal responses and provisioning paths must remain explicitly documented exceptions. They do not justify retaining broad signed-in snapshot replacement for ordinary editing. The migration acceptance tests must cover all these distinct principals and write categories.
+
+
+## 16. Mutation-time authorization continuation — 14 December 2026
+
+- PR #230 merged: Website API credential creation/revocation and Commerce order updates now recheck the actor's current organization role in the database write predicate.
+- PR #231 merged: Page creation, editing, archive, publish, unpublish and publication restore operations now bind every related write to the actor's current membership role. The associated Page routes, publication snapshots, audit records and Store Page address synchronization are included.
+- PR #231 Core CI and public-route validation passed. The Cloudflare Worker deploy step completed, but post-deploy endpoint verification failed because the runner could not resolve `core.crt.rw`; production release verification is therefore not confirmed.
+- PR #232 (pending): Website Connect creation, update, TXT verification, activation, API-key revocation, enquiry-to-client linking and bulk deletion are being migrated to mutation-time role checks. Enquiry-to-lead conversion already has the atomic membership predicate and workspace version compare-and-swap.
+- Public website submission intake remains a public/token-based customer workflow, not an employee mutation.
+- Continue preserving the owner/admin/member compatibility matrix. No granular grants or My Access claims are enabled until the remaining write paths and legacy snapshot route are resolved.
