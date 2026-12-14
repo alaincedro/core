@@ -186,7 +186,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         (item.clientId === undefined || (typeof item.clientId === "number" && clients.some((client) => (client as Record<string, unknown>).id === item.clientId))) &&
         projectStatuses.has(String(item.status)) &&
         ((item.value !== undefined && item.paid !== undefined && isStoredAmount(item.value) && isStoredAmount(item.paid)) ||
-          (projectFinancials.some((finance) => isRecord(finance) && finance.projectId === item.id && isStoredAmount(finance.value) && isStoredAmount(finance.paid)))) &&
+          (projectFinancials.some((finance) => isRecord(finance) && finance.id === item.id && isStoredAmount(finance.value) && isStoredAmount(finance.paid)))) &&
         (data.workspaceSchemaVersion !== 2 || (item.value === undefined && item.paid === undefined && item.paymentDue === undefined)) &&
         isShortText(item.due, 10) &&
         (item.paymentDue === undefined || (isShortText(item.paymentDue, 10) && (!item.paymentDue || Number.isFinite(Date.parse(item.paymentDue))))) &&
@@ -288,7 +288,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
         isShortText(item.description, 4_000) &&
         (item.fee === undefined || isStoredAmount(item.fee)) &&
         (data.workspaceSchemaVersion !== 2 || item.fee === undefined) &&
-        (item.fee !== undefined || scopeChangeFinancials.some((finance) => isRecord(finance) && finance.scopeChangeId === item.id && isStoredAmount(finance.fee))) &&
+        (item.fee !== undefined || scopeChangeFinancials.some((finance) => isRecord(finance) && finance.id === item.id && isStoredAmount(finance.fee))) &&
         isStoredAmount(item.hours) &&
         ["Proposed", "Approved", "Declined"].includes(String(item.status)) &&
         isShortText(item.clientApprovalReference, 300) &&
@@ -305,8 +305,7 @@ export function validWorkspaceData(data: Record<string, unknown>) {
   if (
     !projectFinancials.every((item) =>
       isRecord(item) &&
-      typeof item.projectId === "number" && projectIds.has(item.projectId) &&
-      item.id === item.projectId &&
+      typeof item.id === "number" && projectIds.has(item.id) &&
       isStoredAmount(item.value) && isStoredAmount(item.paid) &&
       (item.paymentDue === undefined || (isShortText(item.paymentDue, 10) && (!item.paymentDue || Number.isFinite(Date.parse(item.paymentDue))))),
     )
@@ -315,9 +314,8 @@ export function validWorkspaceData(data: Record<string, unknown>) {
   if (
     !scopeChangeFinancials.every((item) =>
       isRecord(item) &&
-      typeof item.scopeChangeId === "number" &&
-      scopeChanges.some((change) => isRecord(change) && change.id === item.scopeChangeId && change.projectId === item.projectId) &&
-      item.id === item.scopeChangeId &&
+      typeof item.id === "number" &&
+      scopeChanges.some((change) => isRecord(change) && change.id === item.id && change.projectId === item.projectId) &&
       isStoredAmount(item.fee),
     )
   ) return false;
@@ -325,9 +323,8 @@ export function validWorkspaceData(data: Record<string, unknown>) {
   if (
     !timeEntryCosts.every((item) =>
       isRecord(item) &&
-      typeof item.timeEntryId === "number" &&
-      timeEntries.some((entry) => isRecord(entry) && entry.id === item.timeEntryId && entry.projectId === item.projectId) &&
-      item.id === item.timeEntryId &&
+      typeof item.id === "number" &&
+      timeEntries.some((entry) => isRecord(entry) && entry.id === item.id && entry.projectId === item.projectId) &&
       isStoredAmount(item.hourlyCostRate),
     )
   ) return false;
