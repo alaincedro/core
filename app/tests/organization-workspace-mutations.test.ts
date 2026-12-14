@@ -209,11 +209,11 @@ test("legacy financial fields inside Delivery patches require Finance read and w
 test("deleting Delivery records with financial dependencies requires Finance access", () => {
   const current = {
     projects: [{ id: 2, name: "Project" }],
-    projectFinancials: [{ id: 2, projectId: 2, value: 1000, paid: 100 }],
+    projectFinancials: [{ id: 2, value: 1000, paid: 100 }],
     scopeChanges: [{ id: 6, projectId: 2 }],
-    scopeChangeFinancials: [{ id: 6, scopeChangeId: 6, projectId: 2, fee: 100 }],
+    scopeChangeFinancials: [{ id: 6, projectId: 2, fee: 100 }],
     timeEntries: [{ id: 5, projectId: 2 }],
-    timeEntryCosts: [{ id: 5, timeEntryId: 5, projectId: 2, hourlyCostRate: 35 }],
+    timeEntryCosts: [{ id: 5, projectId: 2, hourlyCostRate: 35 }],
   };
   const changes = { projects: [], scopeChanges: [], timeEntries: [] };
   assert.deepEqual(resolveWorkspaceMutationCapabilities(changes, current), ["delivery.write", "finance.write"]);
@@ -232,6 +232,6 @@ test("new Delivery records receive zero-value Finance records without requiring 
       scopeChanges: [{ id: 21, projectId: 20, title: "Change", description: "Work", hours: 2, status: "Proposed", clientApprovalReference: "", createdAt: "2026-12-10T08:00:00.000Z" }],
     },
   );
-  assert.deepEqual(merged.projectFinancials, [{ id: 20, projectId: 20, value: 0, paid: 0, paymentDue: "" }]);
-  assert.deepEqual(merged.scopeChangeFinancials, [{ id: 21, scopeChangeId: 21, projectId: 20, fee: 0 }]);
+  assert.deepEqual(merged.projectFinancials, [{ id: 20, value: 0, paid: 0, paymentDue: "" }]);
+  assert.deepEqual(merged.scopeChangeFinancials, [{ id: 21, projectId: 20, fee: 0 }]);
 });
