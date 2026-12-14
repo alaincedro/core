@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { db, getOrganizationMembership, json, readJson, withSameOriginUser, withSignedInUser } from "@/lib/accounts.server";
 import { isValidPageSlug, normalizePageSlug } from "@/lib/pages";
+import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 
 export const Route = createFileRoute("/api/storefront/shop")({
   server: {
@@ -11,7 +12,7 @@ export const Route = createFileRoute("/api/storefront/shop")({
             const organizationId = new URL(request.url).searchParams.get("organizationId") || "";
             if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId)) return json({ error: "Choose a valid workspace." }, 400);
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can manage the shop address." }, 403);
+            if (!hasOrganizationCapability(membership?.role, "shop.manage")) return json({ error: "Only workspace owners and admins can manage the shop address." }, 403);
             const row = await db().prepare(
               "SELECT slug,updated_at,status,is_discoverable FROM pages WHERE organization_id=? AND page_type='store'",
             ).bind(organizationId).first<{slug:string;updated_at:string;status:string;is_discoverable:number}>();
@@ -32,7 +33,7 @@ export const Route = createFileRoute("/api/storefront/shop")({
             if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId)) return json({ error: "Choose a valid workspace." }, 400);
             if (!isValidPageSlug(slug)) return json({ error: "Use 3–30 characters: lowercase letters, numbers and single hyphens. Avoid reserved addresses." }, 400);
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can change the shop address." }, 403);
+            if (!hasOrganizationCapability(membership?.role, "shop.manage")) return json({ error: "Only workspace owners and admins can change the shop address." }, 403);
             const database = db();
             const existing = await database.prepare(
               "SELECT id FROM pages WHERE organization_id=? AND page_type='store'",
@@ -75,7 +76,7 @@ export const Route = createFileRoute("/api/storefront/shop")({
             const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
             if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId)) return json({ error: "Choose a valid workspace." }, 400);
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || membership.role !== "owner") return json({ error: "Only the workspace owner can unpublish the public shop page." }, 403);
+            if (!hasOrganizationCapability(membership?.role, "shop.unpublish")) return json({ error: "Only the workspace owner can unpublish the public shop page." }, 403);
             const database = db();
             await database.batch([
               database.prepare("UPDATE pages SET status='draft',is_discoverable=0,published_at=NULL,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND page_type='store'").bind(organizationId),
