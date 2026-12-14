@@ -79,6 +79,18 @@ export function projectOrganizationWorkspace(
         approved: scopeChangesById.get(item.id)?.status === "Approved",
       }))
     : [];
+  const approvedScopeChangeFeeTotalsByProject = new Map<number, number>();
+  if (canReadFinance) {
+    for (const item of scopeChangeFinancials) {
+      if (scopeChangesById.get(item.id)?.status !== "Approved") continue;
+      const projectTotal = (approvedScopeChangeFeeTotalsByProject.get(item.projectId) ?? 0) + item.fee;
+      if (Number.isFinite(projectTotal)) approvedScopeChangeFeeTotalsByProject.set(item.projectId, projectTotal);
+    }
+  }
+  const approvedScopeChangeFeeTotals = [...approvedScopeChangeFeeTotalsByProject.entries()].map(([projectId, feeTotal]) => ({
+    projectId,
+    feeTotal,
+  }));
   const timeEntryCostTotals = new Map<number, number>();
   if (canReadFinance) {
     for (const cost of timeEntryCosts) {
@@ -127,10 +139,11 @@ export function projectOrganizationWorkspace(
     expenses: canReadFinance ? cloneRecords(asArray(source.expenses)) : [],
     tasks: canReadDelivery ? cloneRecords(asArray(source.tasks)) : [],
     timeEntries,
-    timeEntryCosts: canReadFinance ? timeEntryCosts : [],
+    timeEntryCosts: canReadFinance && canReadDelivery ? timeEntryCosts : [],
     scopeChanges,
-    scopeChangeFinancials: canReadFinance ? scopeChangeFinancials : [],
-    scopeChangeApprovalStates,
+    scopeChangeFinancials: canReadFinance && canReadDelivery ? scopeChangeFinancials : [],
+    scopeChangeApprovalStates: canReadFinance && canReadDelivery ? scopeChangeApprovalStates : [],
+    approvedScopeChangeFeeTotals,
     timeEntryCostSummaries,
     paymentRecords: canReadFinance
       ? cloneRecords(asArray(source.paymentRecords)).map((record) => {
@@ -210,9 +223,10 @@ export const WORKSPACE_READ_CAPABILITIES = {
   expenses: "finance.read",
   timeEntries: "delivery.read",
   projectFinancials: "finance.read",
-  scopeChangeFinancials: "finance.read",
-  scopeChangeApprovalStates: "finance.read",
-  timeEntryCosts: "finance.read",
+  scopeChangeFinancials: ["finance.read", "delivery.read"],
+  scopeChangeApprovalStates: ["finance.read", "delivery.read"],
+  approvedScopeChangeFeeTotals: "finance.read",
+  timeEntryCosts: ["finance.read", "delivery.read"],
   timeEntryCostSummaries: "finance.read",
   paymentRecords: "finance.read",
   rateInputs: "finance.read",
