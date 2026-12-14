@@ -301,8 +301,11 @@ test("all direct organization workspace writers normalize legacy financial field
   const personalWorkspace = read("../src/routes/api/workspace.ts");
   assert.ok(commerce.includes("normalizeWorkspaceFinancials(JSON.parse(workspace.data_json)"));
   assert.ok(commerce.includes("validWorkspaceData(data)"));
+  assert.ok(commerce.includes('hasOrganizationCapability(membership.role, "crm.write")'));
   assert.ok(proposals.includes("normalizeWorkspaceFinancials(JSON.parse(latest.data_json)"));
   assert.ok(proposals.includes("validWorkspaceData(latestData)"));
+  assert.ok(proposals.includes('hasOrganizationCapability(membership.role, "proposals.write")'));
   assert.ok(website.includes("normalizeWorkspaceFinancials(parsed as Record<string, unknown>)"));
+  assert.ok(website.includes('hasOrganizationCapability(role.role, "crm.write")'));
   assert.ok(personalWorkspace.includes("normalizeWorkspaceFinancials(body.data as Record<string, unknown>)"));
 });
