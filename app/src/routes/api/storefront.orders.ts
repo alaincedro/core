@@ -27,10 +27,11 @@ export const Route = createFileRoute("/api/storefront/orders")({
           if (access instanceof Response) return access;
           const { organizationId, membership } = access;
           if (!hasOrganizationCapability(membership.role, "orders.read")) return json({ error: "You do not have permission to view orders." }, 403);
+          const canReadCrm = hasOrganizationCapability(membership.role, "crm.read");
           const rows = await db().prepare(
             "SELECT id,product_id,product_name,customer_name,customer_email,customer_note,amount,currency,payment_status,payment_reference,fulfillment_status,created_at,client_id FROM commerce_orders WHERE organization_id=? ORDER BY created_at DESC LIMIT 200",
           ).bind(organizationId).all<OrderRow>();
-          return json({ orders: rows.results || [] });
+          return json({ orders: (rows.results || []).map((order) => canReadCrm ? order : { ...order, client_id: null }) });
         } catch {
           return json({ error: "Orders could not be loaded." }, 503);
         }
