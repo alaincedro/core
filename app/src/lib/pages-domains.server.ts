@@ -1,0 +1,224 @@
+import { db } from "@/lib/accounts.server";
+import { bindings } from "@/lib/bindings.server";
+import { parsePageContent, type PageContent } from "@/lib/pages-content";
+
+const CLOUDFLARE_API = "https://api.cloudflare.com/client/v4";
+
+export type CloudflareValidationRecord = {
+  txt_name: string;
+  txt_value: string;
+};
+export type CloudflareHostnameState = {
+  id: string;
+  hostname: string;
+  status: string;
+  ssl?: {
+    status?: string;
+    validation_records?: CloudflareValidationRecord[];
+  };
+  ownership_verification?: {
+    name?: string;
+    type?: string;
+    value?: string;
+  };
+};
+
+export type PageDomainDto = {
+  id: string;
+  hostname: string;
+  status: "pending" | "active" | "failed" | "removed";
+  cloudflareStatus: string;
+  sslStatus: string;
+  cnameTarget: string;
+  ownershipTxtRecord: { name: string; value: string } | null;
+  certificateTxtRecords: CloudflareValidationRecord[];
+  createdAt: string;
+  lastCheckedAt: string | null;
+};
+
+export type CustomDomainPage =
+  | { kind: "pending" }
+  | { kind: "unavailable" }
+  | { kind: "store"; slug: string; canonicalUrl: string }
+  | {
+      kind: "page";
+      canonicalUrl: string;
+      page: {
+        name: string;
+        slug: string;
+        pageType: string;
+        seoTitle: string;
+        seoDescription: string;
+        content: PageContent;
+      };
+    };
+
+export function normalizeCustomHostname(value: string): string | null {
+  const candidate = value.trim().toLowerCase();
+  if (!candidate || candidate.length > 253 ||
+    /[\s/@?#:*\\]/.test(candidate) || candidate.includes("..")) return null;
+  let hostname: string;
+  try {
+    const parsed = new URL("https://" + candidate);
+    if (parsed.username || parsed.password || parsed.port || parsed.pathname !== "/" ||
+      parsed.search || parsed.hash) return null;
+    hostname = parsed.hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+  if (hostname.length > 253 || !hostname.includes(".") ||
+    hostname.includes(":") || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname) ||
+    hostname === "crt.rw" || hostname.endsWith(".crt.rw") ||
+    hostname === "localhost" || hostname.endsWith(".localhost") ||
+    hostname.endsWith(".local") || hostname.endsWith(".internal") ||
+    hostname.endsWith(".test") || hostname.endsWith(".example") ||
+    hostname.endsWith(".invalid") || hostname.endsWith(".onion")) return null;
+  const labels = hostname.split(".");
+  if (labels.some(label => !label || label.length > 63 ||
+    !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label))) return null;
+  return hostname;
+}
+
+export function getPagesCloudflareConfig() {
+  const env = bindings();
+  const apiToken = env.CLOUDFLARE_API_TOKEN?.trim();
+  const zoneId = env.CLOUDFLARE_ZONE_ID?.trim();
+  const cnameTarget = env.PAGES_CNAME_TARGET
+    ? normalizeCustomHostname(env.PAGES_CNAME_TARGET)
+    : null;
+  if (!apiToken || !zoneId || !/^[a-f0-9]{32}$/i.test(zoneId) || !cnameTarget) return null;
+  return { apiToken, zoneId, cnameTarget };
+}
+
+async function cloudflareRequest<T>(
+  config: { apiToken: string; zoneId: string },
+  path: string,
+  init: RequestInit = {},
+): Promise<T> {
+  const response = await fetch(CLOUDFLARE_API + "/zones/" + config.zoneId + "/custom_hostnames" + path, {
+    ...init,
+    headers: {
+      Authorization: "Bearer " + config.apiToken,
+      "Content-Type": "application/json",
+      ...(init.headers || {}),
+    },
+  });
+  const payload = await response.json() as {
+    success?: boolean;
+    result?: T;
+  };
+  if (!response.ok || payload.success !== true || payload.result === undefined || payload.result === null) {
+    throw new Error("Cloudflare custom hostname request failed.");
+  }
+  return payload.result;
+}
+
+export async function createCloudflareHostname(
+  config: { apiToken: string; zoneId: string; cnameTarget: string },
+  hostname: string,
+  pageId: string,
+): Promise<CloudflareHostnameState> {
+  const created = await cloudflareRequest<CloudflareHostnameState>(config, "", {
+    method: "POST",
+    body: JSON.stringify({
+      hostname,
+      custom_metadata: { core_page_id: pageId },
+      ssl: {
+        method: "txt",
+        type: "dv",
+        bundle_method: "ubiquitous",
+        settings: { min_tls_version: "1.2", http2: "on", tls_1_3: "on" },
+      },
+    }),
+  });
+  if (!created.id) throw new Error("Cloudflare did not return a hostname identifier.");
+  try {
+    return await cloudflareRequest<CloudflareHostnameState>(config, "/" + encodeURIComponent(created.id));
+  } catch {
+    return created;
+  }
+}
+
+export async function refreshCloudflareHostname(
+  config: { apiToken: string; zoneId: string },
+  cloudflareHostnameId: string,
+): Promise<CloudflareHostnameState> {
+  return cloudflareRequest<CloudflareHostnameState>(config, "/" + encodeURIComponent(cloudflareHostnameId));
+}
+
+export async function deleteCloudflareHostname(
+  config: { apiToken: string; zoneId: string },
+  cloudflareHostnameId: string,
+): Promise<void> {
+  const response = await fetch(CLOUDFLARE_API + "/zones/" + config.zoneId + "/custom_hostnames/" + encodeURIComponent(cloudflareHostnameId), {
+    method: "DELETE",
+    headers: { Authorization: "Bearer " + config.apiToken },
+  });
+  const payload = await response.json() as { success?: boolean };
+  if (!response.ok || payload.success !== true) throw new Error("Cloudflare hostname removal failed.");
+}
+
+export function getCloudflareHostnameState(state: CloudflareHostnameState) {
+  const sslStatus = state.ssl?.status || "pending_validation";
+  const cloudflareStatus = state.status || "pending";
+  const ownership = state.ownership_verification;
+  const records = Array.isArray(state.ssl?.validation_records)
+    ? state.ssl.validation_records
+        .filter(record => typeof record.txt_name === "string" && typeof record.txt_value === "string")
+        .map(record => ({ txt_name: record.txt_name.slice(0, 255), txt_value: record.txt_value.slice(0, 500) }))
+    : [];
+  return {
+    status: cloudflareStatus === "active" && sslStatus === "active" ? "active" as const : "pending" as const,
+    cloudflareStatus: cloudflareStatus.slice(0, 80),
+    sslStatus: sslStatus.slice(0, 80),
+    ownershipTxtName: typeof ownership?.name === "string" ? ownership.name.slice(0, 255) : null,
+    ownershipTxtValue: typeof ownership?.value === "string" ? ownership.value.slice(0, 500) : null,
+    certificateRecords: records,
+  };
+}
+
+export async function resolveCustomDomainPage(hostname: string): Promise<CustomDomainPage | null> {
+  const host = hostname.toLowerCase().replace(/\.$/, "");
+  if (!host || host === "core.crt.rw" || host === "localhost" || host === "127.0.0.1") return null;
+  const row = await db().prepare(
+    "SELECT d.status AS domain_status,d.ssl_status,p.status AS page_status,p.page_type,p.slug,r.is_published,s.name AS snapshot_name,s.slug AS snapshot_slug,s.page_type AS snapshot_type,s.content_json,s.seo_title,s.seo_description FROM page_domains d JOIN pages p ON p.id=d.page_id AND p.organization_id=d.organization_id LEFT JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 LEFT JOIN page_publications s ON s.page_id=p.id AND s.organization_id=p.organization_id AND s.is_current=1 AND s.page_version=p.version WHERE d.hostname=? COLLATE NOCASE AND d.status<>'removed' LIMIT 1",
+  ).bind(host).first<{
+    domain_status: string;
+    ssl_status: string;
+    page_status: string;
+    page_type: string;
+    slug: string;
+    is_published: number | null;
+    snapshot_name: string | null;
+    snapshot_slug: string | null;
+    snapshot_type: string | null;
+    content_json: string | null;
+    seo_title: string | null;
+    seo_description: string | null;
+  }>();
+  if (!row) return null;
+  if (row.domain_status !== "active" || row.ssl_status !== "active") return { kind: "pending" };
+  if (row.page_status !== "published") return { kind: "unavailable" };
+  const canonicalUrl = "https://" + host + "/";
+  if (row.page_type === "store") {
+    return row.is_published === 1
+      ? { kind: "store", slug: row.slug, canonicalUrl }
+      : { kind: "unavailable" };
+  }
+  if (!row.snapshot_name || !row.snapshot_slug || !row.content_json ||
+    row.snapshot_type !== row.page_type || row.snapshot_slug !== row.slug) return { kind: "unavailable" };
+  const content = parsePageContent(row.content_json);
+  if (!content) return { kind: "unavailable" };
+  return {
+    kind: "page",
+    canonicalUrl,
+    page: {
+      name: row.snapshot_name.slice(0, 120),
+      slug: row.snapshot_slug,
+      pageType: row.snapshot_type,
+      seoTitle: (row.seo_title || "").slice(0, 120),
+      seoDescription: (row.seo_description || "").slice(0, 300),
+      content,
+    },
+  };
+}
