@@ -299,3 +299,14 @@ Until Q-016 is complete, preserve the current role compatibility matrix and desc
 - The complete organization snapshot remains available through `GET /api/workspace` to members with `workspace.read`. This is the major remaining read boundary. Client-side search, notifications/My Day and local export are derived from that snapshot.
 - Workspace restore remains a full-snapshot operation. It must not accept a partial, permission-filtered view as a full restore source.
 - See `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`, section 11, for the route-by-route read inventory and Q-016 implementation target.
+
+
+## Latest verification — 14 December 2026
+
+- PR #246 is merged. Its Core CI and public-route validation both passed.
+- Main Core CI run `49325009709` completed successfully, including tests, production build and client performance budgets.
+- Main deployment run `49325009760` failed at the explicit `RESEND_API_KEY` preflight. The D1 restore point, migrations, Worker deployment, endpoint verification, Lighthouse and release recording were all skipped. Production is not verified.
+- PR #247 merged the Q-016 read-surface inventory and access-boundaries design updates at docs commit `7e4907ea383ea63ae83b1ef3afb23e1dd13b371c`.
+- Latest application code commit remains `847b0cd619f1dc1c826335c3458d3d24f9385655`; the newer main head is documentation-only.
+- The next engineering task remains the server-side projection for `GET /api/workspace`, followed by search, notifications, exports and restore/recovery parity.
+- The only external release blocker is still the authorized repository owner configuring the `RESEND_API_KEY` GitHub Actions repository secret. Never request the value in chat or commit it.
