@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
+  consumeRateLimit,
   db,
   getOrganizationMembership,
   json,
@@ -13,6 +14,8 @@ import { parsePageContent } from "@/lib/pages-content";
 
 const validOrganizationId = (value: string) => /^org_[a-zA-Z0-9]{8,80}$/.test(value);
 const validPageId = (value: string) => /^page_[a-f0-9-]{32,36}$/i.test(value);
+const hasOnlyKeys = (value: Record<string, unknown>, allowed: readonly string[]) =>
+  Object.keys(value).every(key => allowed.includes(key));
 
 type PageRow = {
   id:string; name:string; slug:string; page_type:PageType;
@@ -27,12 +30,15 @@ export const Route = createFileRoute("/api/pages")({
       GET: async ({ request }) => {
         try {
           return await withSignedInUser(request, async (user) => {
-            const organizationId = new URL(request.url).searchParams.get("organizationId") || "";
+            if (!(await consumeRateLimit(request, "pages-read", 100))) return json({ error: "Too many requests. Try again later." }, 429);
+            const params = new URL(request.url).searchParams;
+            if (params.size !== 1 || !params.has("organizationId")) return json({ error: "Choose a valid workspace." }, 400);
+            const organizationId = params.get("organizationId") || "";
             if (!validOrganizationId(organizationId)) return json({ error: "Choose a valid workspace." }, 400);
             const membership = await getOrganizationMembership(organizationId, user.id);
             if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
             const result = await db().prepare(
-              "SELECT p.id,p.name,p.slug,p.page_type,p.status,p.is_discoverable,p.version,p.created_at,p.updated_at,COALESCE(r.content_json,'{}') AS content_json FROM pages p LEFT JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 WHERE p.organization_id=? ORDER BY p.updated_at DESC",
+              "SELECT p.id,p.name,p.slug,p.page_type,p.status,p.is_discoverable,p.version,p.created_at,p.updated_at,COALESCE(r.content_json,'{}') AS content_json FROM pages p LEFT JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 WHERE p.organization_id=? ORDER BY p.updated_at DESC LIMIT 100",
             ).bind(organizationId).all<PageRow>();
             return json({ pages: result.results || [], canManage: ["owner", "admin"].includes(membership.role) });
           });
@@ -41,11 +47,15 @@ export const Route = createFileRoute("/api/pages")({
       POST: async ({ request }) => {
         try {
           return await withSameOriginUser(request, async (user) => {
+            if (!(await consumeRateLimit(request, "pages-create", 20))) return json({ error: "Too many requests. Try again later." }, 429);
             const { body, organizationId } = await readOrganizationRequest(request, 4_000);
-            const name = typeof body?.name === "string" ? body.name.trim() : "";
-            const pageType = typeof body?.pageType === "string" ? body.pageType as PageType : "business";
-            const slug = normalizePageSlug(typeof body?.slug === "string" && body.slug.trim() ? body.slug : name);
+            if (!body || !hasOnlyKeys(body, ["organizationId","name","slug","pageType"])) return json({ error: "Choose a valid Page." }, 400);
+            const name = typeof body.name === "string" ? body.name.trim() : "";
+            const pageType = typeof body.pageType === "string" ? body.pageType as PageType : "business";
+            const slug = normalizePageSlug(typeof body.slug === "string" && body.slug.trim() ? body.slug : name);
             if (!validOrganizationId(organizationId) || name.length < 2 || name.length > 120 ||
+              ("pageType" in body && (typeof body.pageType !== "string" || !PAGE_TYPES.includes(pageType))) ||
+              ("slug" in body && typeof body.slug !== "string") ||
               !PAGE_TYPES.includes(pageType) || !isValidPageSlug(slug)) {
               return json({ error: "Enter a page name and a valid, available CORE username." }, 400);
             }
@@ -73,15 +83,19 @@ export const Route = createFileRoute("/api/pages")({
       PATCH: async ({ request }) => {
         try {
           return await withSameOriginUser(request, async (user) => {
+            if (!(await consumeRateLimit(request, "pages-update", 20))) return json({ error: "Too many requests. Try again later." }, 429);
             const body = await readJson(request, 50_000);
-            const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
-            const pageId = typeof body?.pageId === "string" ? body.pageId : "";
-            const name = typeof body?.name === "string" ? body.name.trim() : "";
-            const requestedSlug = typeof body?.slug === "string" ? body.slug.trim() : "";
-            const hasContent = body?.content !== undefined;
+            if (!body || !hasOnlyKeys(body, ["organizationId","pageId","name","slug","content"]) ||
+              !("name" in body || "slug" in body || "content" in body)) return json({ error: "Choose a valid Page update." }, 400);
+            const organizationId = typeof body.organizationId === "string" ? body.organizationId : "";
+            const pageId = typeof body.pageId === "string" ? body.pageId : "";
+            const name = typeof body.name === "string" ? body.name.trim() : "";
+            const requestedSlug = typeof body.slug === "string" ? body.slug.trim() : "";
+            const hasContent = body.content !== undefined;
             const content = hasContent ? parsePageContent(body.content) : null;
             if (!validOrganizationId(organizationId) || !validPageId(pageId) ||
-              (name && (name.length < 2 || name.length > 120))) return json({ error: "Choose a valid Page update." }, 400);
+              (name && (name.length < 2 || name.length > 120)) ||
+              ("name" in body && !name) || ("slug" in body && !requestedSlug)) return json({ error: "Choose a valid Page update." }, 400);
             if (hasContent && !content) return json({ error: "Page content is invalid. Review the section fields and try again." }, 400);
             const membership = await getOrganizationMembership(organizationId, user.id);
             if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can edit Pages." }, 403);
@@ -120,9 +134,11 @@ export const Route = createFileRoute("/api/pages")({
       DELETE: async ({ request }) => {
         try {
           return await withSameOriginUser(request, async (user) => {
+            if (!(await consumeRateLimit(request, "pages-archive", 20))) return json({ error: "Too many requests. Try again later." }, 429);
             const body = await readJson(request, 2_000);
-            const organizationId = typeof body?.organizationId === "string" ? body.organizationId : "";
-            const pageId = typeof body?.pageId === "string" ? body.pageId : "";
+            if (!body || !hasOnlyKeys(body, ["organizationId","pageId"])) return json({ error: "Choose a valid Page." }, 400);
+            const organizationId = typeof body.organizationId === "string" ? body.organizationId : "";
+            const pageId = typeof body.pageId === "string" ? body.pageId : "";
             if (!validOrganizationId(organizationId) || !validPageId(pageId)) return json({ error: "Choose a valid Page." }, 400);
             const membership = await getOrganizationMembership(organizationId, user.id);
             if (!membership || !["owner", "admin"].includes(membership.role)) return json({ error: "Only workspace owners and admins can archive Pages." }, 403);

@@ -1,0 +1,62 @@
+import { useEffect, useState } from "react";
+import { PageContentRenderer } from "@/components/page-content-renderer";
+import { PublicStorefront } from "@/components/public-storefront";
+import type { PageContent, PageSection } from "@/lib/pages-content";
+import { BrandLogo } from "@/components/brand-logo";
+
+type PublicPageData = {
+  name: string;
+  slug: string;
+  pageType: string;
+  content: PageContent;
+};
+type PublicPageResponse =
+  | { kind: "store" }
+  | { kind: "page"; page: PublicPageData };
+
+export function PublicPage({ slug }: { slug: string }) {
+  const [result, setResult] = useState<PublicPageResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [unavailable, setUnavailable] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setUnavailable(false);
+    setResult(null);
+    fetch("/api/pages/public?slug=" + encodeURIComponent(slug), { cache: "no-store" })
+      .then(async response => {
+        const data = await response.json();
+        if (!response.ok) throw new Error("unavailable");
+        if (active) setResult(data as PublicPageResponse);
+      })
+      .catch(() => {
+        if (active) setUnavailable(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [slug]);
+
+  if (result?.kind === "store") return <PublicStorefront shop={slug} />;
+
+  return <main className="min-h-dvh bg-[#F7F7F4] text-[#17231D]">
+    <header className="border-b border-[#E8E8E2] bg-white">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
+        <a href="/" aria-label="CORE home"><BrandLogo markSize={30}/></a>
+        <a href="/shops" className="text-xs font-semibold text-[#526C57] hover:underline">Discover CORE</a>
+      </div>
+    </header>
+    {loading ? <div className="mx-auto max-w-5xl px-5 py-20 text-sm text-[#73766F]">Loading Page…</div> :
+      unavailable || !result || result.kind !== "page" ? <section className="mx-auto max-w-3xl px-5 py-24 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#66806B]">CORE PAGES</p>
+        <h1 className="mt-4 text-3xl font-semibold tracking-tight">This Page is not available.</h1>
+        <p className="mt-3 text-sm text-[#73766F]">The address may be incorrect, or the owner may not have published this Page.</p>
+        <a href="/" className="mt-7 inline-flex rounded-full bg-[#17231D] px-5 py-3 text-sm font-semibold text-white">Explore CORE</a>
+      </section> : <main className="mx-auto max-w-7xl space-y-6 px-5 py-8 sm:px-8 sm:py-12">
+        <PageContentRenderer content={result.page.content}/>
+        <footer className="border-t border-[#E8E8E2] py-7 text-center text-xs text-[#858C83]">Powered by CORE</footer>
+      </main>}
+  </main>;
+}

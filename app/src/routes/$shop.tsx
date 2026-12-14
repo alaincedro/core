@@ -1,12 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PublicStorefront } from "@/components/public-storefront";
+import { PublicPage } from "@/components/public-page";
 
 export const Route = createFileRoute("/$shop")({
-  head: ({ params }) => ({ meta: [{ title: params.shop + " — Shop on CORE" }, { name: "description", content: "Explore products and shop directly from this CORE store." }] }),
+  head: ({ params }) => ({
+    meta: [
+      { title: params.shop + " — CORE" },
+      { name: "description", content: "Discover this page, business or shop on CORE." },
+    ],
+  }),
   component: PublicShop,
 });
 
 function PublicShop() {
   const { shop } = Route.useParams();
-  return <PublicStorefront shop={shop} />;
+  return <PublicPage slug={shop}/>;
 }
