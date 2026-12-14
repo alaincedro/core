@@ -176,6 +176,10 @@ function Workspace() {
   const [productInput, setProductInput] = useState({ name: "", description: "", category: "", kind: "Download" as DigitalProduct["kind"], price: "" });
   const [editingProductId, setEditingProductId] = useState<number | null>(null);
   const [productFileBusyId, setProductFileBusyId] = useState<number | null>(null);
+  const [shopSlug, setShopSlug] = useState("");
+  const [shopBusy, setShopBusy] = useState(false);
+  const [shopError, setShopError] = useState("");
+  const [shopLoaded, setShopLoaded] = useState(false);
   const [notificationReadIds, setNotificationReadIds] = useState<string[]>([]);
   const [mutedNotificationCategories, setMutedNotificationCategories] = useState<string[]>([]);
   const [notificationCenterOpen, setNotificationCenterOpen] = useState(false);
@@ -275,6 +279,16 @@ function Workspace() {
   });
   const [notice, setNotice] = useState("Loading your workspace…");
   const activeOrganization = organizations.find((organization) => organization.id === activeOrganizationId) ?? null;
+  useEffect(() => {
+    if (section !== "Commerce" || !activeOrganizationId) return;
+    let active = true;
+    setShopLoaded(false);
+    fetch("/api/storefront/shop?organizationId=" + encodeURIComponent(activeOrganizationId), { cache: "no-store" })
+      .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Shop settings could not be loaded."); if (active) setShopSlug(data.storefront?.slug || ""); })
+      .catch(reason => { if (active) setShopError(reason instanceof Error ? reason.message : "Shop settings could not be loaded."); })
+      .finally(() => { if (active) setShopLoaded(true); });
+    return () => { active = false; };
+  }, [section, activeOrganizationId]);
   const dataManagerCollections = [
     { key: "clients", label: "Clients", description: "Customer records", items: clients as unknown as ManagedRecord[] },
     { key: "leads", label: "Leads", description: "Sales opportunities", items: leads as unknown as ManagedRecord[] },
@@ -2658,6 +2672,33 @@ function Workspace() {
             })()}
             {section === "Commerce" && (
               <>
+                {["owner", "admin"].includes(activeOrganization?.role || "") && (
+                  <section className="rounded-2xl border border-[#DCE5DC] bg-white p-5 sm:p-6">
+                    <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#52735A]">YOUR PUBLIC SHOP</p>
+                    <h3 className="mt-2 text-xl font-semibold">Choose a memorable shop address</h3>
+                    <p className="mt-1 max-w-2xl text-sm leading-6 text-[#62635F]">Give customers a short link they can remember and share. Your products and shop page will be available at this address.</p>
+                    <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+                      <label className="block flex-1 text-xs font-medium text-[#62635F]">Shop username
+                        <div className="mt-2 flex overflow-hidden rounded-xl border border-[#DCE4DA] bg-[#F8FAF7] focus-within:border-[#52735A]">
+                          <span className="flex items-center border-r border-[#DCE4DA] px-3 text-xs text-[#788478]">core.crt.rw/</span>
+                          <input className="min-w-0 flex-1 bg-white px-3 py-3 text-sm outline-none" value={shopSlug} onChange={event => { setShopSlug(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")); setShopError(""); }} placeholder="yourshop" maxLength={30} />
+                        </div>
+                      </label>
+                      <button disabled={shopBusy || !shopLoaded || !shopSlug.trim()} onClick={async () => {
+                        setShopBusy(true); setShopError("");
+                        try {
+                          const response = await fetch("/api/storefront/shop", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, slug: shopSlug }) });
+                          const data = await response.json(); if (!response.ok) throw new Error(data.error || "Shop address could not be saved.");
+                          setShopSlug(data.storefront.slug); setNotice("Your public shop address is ready.");
+                        } catch (reason) { setShopError(reason instanceof Error ? reason.message : "Shop address could not be saved."); }
+                        finally { setShopBusy(false); }
+                      }} className="rounded-xl bg-[#17231D] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{shopBusy ? "Saving…" : "Save shop address"}</button>
+                    </div>
+                    <p className="mt-2 text-[11px] text-[#788478]">3–30 characters. Lowercase letters, numbers and hyphens. The address must be unique.</p>
+                    {shopSlug && <a href={"/" + shopSlug} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-sm font-semibold text-[#52735A] underline">Open your shop ↗</a>}
+                    {shopError && <p role="alert" className="mt-3 text-xs text-[#A0443E]">{shopError}</p>}
+                  </section>
+                )}
                 {["owner", "admin"].includes(activeOrganization?.role || "") && (
                   <section className="rounded-2xl border border-[#E2E1DC] bg-white p-5 sm:p-6">
                     <div className="flex flex-wrap items-start justify-between gap-3">
