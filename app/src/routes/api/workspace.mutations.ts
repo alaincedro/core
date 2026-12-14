@@ -6,6 +6,7 @@ import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 import {
   mergeWorkspaceMutation,
   resolveWorkspaceMutationCapabilities,
+  resolveWorkspaceMutationReadCapabilities,
   type WorkspaceMutationChanges,
 } from "@/lib/organization-workspace-mutations";
 import { validWorkspaceData } from "@/lib/workspace-validation";
@@ -38,14 +39,18 @@ export const Route = createFileRoute("/api/workspace/mutations")({
 
           const changes = body.changes;
           const requiredCapabilities = resolveWorkspaceMutationCapabilities(changes);
-          if (!requiredCapabilities || !changes || typeof changes !== "object" || Array.isArray(changes)) {
+          const requiredReadCapabilities = resolveWorkspaceMutationReadCapabilities(changes);
+          if (!requiredCapabilities || !requiredReadCapabilities || !changes || typeof changes !== "object" || Array.isArray(changes)) {
             return json({ error: "Choose one or more supported workspace changes." }, 400);
           }
 
           const membership = await getOrganizationMembership(organizationId, user.id);
           if (!membership) return json({ error: "You do not have access to this organization." }, 403);
-          if (!requiredCapabilities.every((capability) => hasOrganizationCapability(membership.role, capability))) {
-            return json({ error: "You do not have permission to update one or more selected workspace areas." }, 403);
+          if (
+            !requiredCapabilities.every((capability) => hasOrganizationCapability(membership.role, capability)) ||
+            !requiredReadCapabilities.every((capability) => hasOrganizationCapability(membership.role, capability))
+          ) {
+            return json({ error: "You do not have permission to view and update one or more selected workspace areas." }, 403);
           }
 
           const database = db();
