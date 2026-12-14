@@ -43,11 +43,12 @@ export const Route = createFileRoute("/api/website/connect")({
             }
             if (!hasOrganizationCapability(role.role, "website.connections.read")) return json({ error: "You do not have permission to view Website Connect." }, 403);
             const canManage = hasOrganizationCapability(role.role, "website.connections.manage");
+            const canReadCrm = hasOrganizationCapability(role.role, "crm.read");
             const [forms, submissions] = await Promise.all([
               db().prepare("SELECT id,public_id,organization_id,name,website_domain,CASE WHEN ?=1 THEN verification_token ELSE '' END AS verification_token,verified_at,is_active,created_at FROM website_forms WHERE organization_id=? ORDER BY created_at DESC")
                 .bind(canManage ? 1 : 0, organizationId).all<FormRow>(),
-              db().prepare("SELECT s.id,s.form_id,s.contact_name,s.email,s.company,s.phone,s.message,s.source_url,s.consent_given,s.status,s.client_id,s.created_at,f.name AS form_name FROM website_submissions s JOIN website_forms f ON f.id=s.form_id WHERE s.organization_id=? ORDER BY s.created_at DESC LIMIT 200")
-                .bind(organizationId).all<SubmissionRow>(),
+              db().prepare("SELECT s.id,s.form_id,s.contact_name,s.email,s.company,s.phone,s.message,s.source_url,s.consent_given,s.status,CASE WHEN ?=1 THEN s.client_id ELSE NULL END AS client_id,s.created_at,f.name AS form_name FROM website_submissions s JOIN website_forms f ON f.id=s.form_id WHERE s.organization_id=? ORDER BY s.created_at DESC LIMIT 200")
+                .bind(canReadCrm ? 1 : 0, organizationId).all<SubmissionRow>(),
             ]);
             return json({ forms: forms.results || [], submissions: submissions.results || [] });
           });
