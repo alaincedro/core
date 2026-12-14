@@ -295,3 +295,6 @@ The design deliberately preserves existing role defaults. A member without a new
 | Next | Run CI, review route parity, then adapt import/recovery/export and derived UI surfaces before any custom profiles |
 
 Do not merge this slice as completion of Q-016. Do not activate custom profiles.
+
+- The changed-key mutation merge preserves CRM client/lead references and hidden project links from the canonical snapshot when a caller cannot read those references. New records cannot smuggle hidden CRM/project IDs through the redacted view. This prevents an ordinary edit to a visible project or proposal from persisting a redaction placeholder or erasing an inaccessible relationship.
+- Both the base `workspace.read` capability and the relevant per-domain read plus write capabilities are required for organization workspace mutations. Full restore also requires the base workspace read capability.
