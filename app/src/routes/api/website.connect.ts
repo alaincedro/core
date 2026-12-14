@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { withSignedInUser, withSameOriginUser, consumeRateLimit, db, getOrganizationMembership, json, readJson, readOrganizationRequest, sha256 } from "@/lib/accounts.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 import { hasOrganizationCapability } from "@/lib/organization-capabilities";
-import { normalizeWorkspaceFinancials } from "@/lib/workspace-financial-normalization";
+import { normalizeWorkspaceFinancials, validNormalizedWorkspaceFinancials } from "@/lib/workspace-financial-normalization";
 
 type FormRow = {
   id: string; public_id: string; organization_id: string; name: string;
@@ -171,7 +171,7 @@ export const Route = createFileRoute("/api/website/connect")({
                 ...(submission.message.trim() ? { sourceMessage: submission.message.trim().slice(0, 4_000) } : {}),
               };
               const nextData = { ...data, leads: [lead, ...leads] };
-              if (!validWorkspaceData(nextData)) return json({ error: "The enquiry could not be safely added to this workspace. No changes were made." }, 422);
+              if (!validWorkspaceData(nextData) || !validNormalizedWorkspaceFinancials(nextData)) return json({ error: "The enquiry could not be safely added to this workspace. No changes were made." }, 422);
               const saved = await db().prepare(
                 "UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?) RETURNING version",
               ).bind(JSON.stringify(nextData), organizationId, workspace.version, organizationId, user.id, role?.role ?? "")
