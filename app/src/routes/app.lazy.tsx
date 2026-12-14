@@ -734,7 +734,6 @@ function Workspace() {
       try {
         if (!account || !active) return;
         workspaceBaselineRef.current = null;
-        setWorkspaceAccess(null);
         setCloudReady(false);
         setCloudResolved(false);
         // Authentication was already verified by checkAccess(). Reuse that
