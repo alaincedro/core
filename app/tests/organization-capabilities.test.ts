@@ -128,12 +128,12 @@ test("organization member, invitation, Pages and website credential routes use c
   const publication = read("../src/routes/api/pages.publish.ts");
   const credentials = read("../src/routes/api/website.credentials.ts");
 
-  assert.match(invitations, /invitations\\.manage/);
-  assert.match(invitations, /invitations\\.invite_admin/);
-  assert.match(members, /members\\.manage/);
-  assert.match(members, /members\\.grant_admin/);
-  assert.match(pages, /pages\\.manage/);
-  assert.match(history, /pages\\.manage/);
-  assert.match(publication, /pages\\.publish/);
-  assert.match(credentials, /website\\.credentials\\.manage/);
+  assert.ok(invitations.includes('"invitations.manage"'));
+  assert.ok(invitations.includes('"invitations.invite_admin"'));
+  assert.ok(members.includes('"members.manage"'));
+  assert.ok(members.includes('"members.grant_admin"'));
+  assert.ok(pages.includes('"pages.manage"'));
+  assert.ok(history.includes('"pages.manage"'));
+  assert.ok(publication.includes('"pages.publish"'));
+  assert.ok(credentials.includes('"website.credentials.manage"'));
 });
