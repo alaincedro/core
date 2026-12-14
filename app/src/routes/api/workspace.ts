@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { currentUser, db, json, readJson, sameOrigin, sessionToken, sha256 } from "@/lib/accounts.server";
 import { EFFECTIVE_PLAN_SQL } from "@/lib/plan-entitlements";
-import { getWorkspaceCapacityCheck } from "@/lib/organization-workspace-capacity.server";
+import { getWorkspaceCapacityCheck, workspaceCapacityError } from "@/lib/organization-workspace-capacity.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 
@@ -110,19 +110,10 @@ export const Route = createFileRoute("/api/workspace")({
               return json({ error: "Existing workspace data could not be read. Contact support before saving." }, 500);
             }
           }
-          // Organization workspaces inherit capacity from their owner's plan.
-          const { workspacePlan, capacityViolation } = await getWorkspaceCapacityCheck(database, user, organizationId, previousData, data);
-          if (capacityViolation) {
-            const featureLabel = capacityViolation.feature.replace(/([A-Z])/g, " $1").toLowerCase();
-            return json({
-              error: `Your ${workspacePlan === "pro" ? "Pro" : "Free"} workspace has reached its ${featureLabel} capacity (${capacityViolation.limit}). Existing records remain available. Upgrade to Pro or remove an unused record to add more.`,
-              code: "PLAN_CAPACITY_LIMIT",
-              feature: capacityViolation.feature,
-              current: capacityViolation.current,
-              limit: capacityViolation.limit,
-              plan: workspacePlan,
-            }, 403);
-          }
+          const capacityError = workspaceCapacityError(
+            await getWorkspaceCapacityCheck(database, user, organizationId, previousData, data),
+          );
+          if (capacityError) return capacityError;
           const saved = organizationId
             ? expectedVersion === null
               ? await database
