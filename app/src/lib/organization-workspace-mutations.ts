@@ -47,7 +47,7 @@ export function resolveWorkspaceMutationCapabilities(
 export function mergeWorkspaceMutation(
   current: Record<string, unknown>,
   changes: WorkspaceMutationChanges,
-  options: { canReadCrm?: boolean } = {},
+  options: { canReadCrm?: boolean; canReadDelivery?: boolean } = {},
 ): Record<string, unknown> {
   const merged = { ...current, ...changes };
   if (options.canReadCrm !== false) return merged;
@@ -91,9 +91,14 @@ export function mergeWorkspaceMutation(
         else delete proposal.clientId;
         if (Object.prototype.hasOwnProperty.call(existing, "leadId")) proposal.leadId = existing.leadId;
         else delete proposal.leadId;
+        if (options.canReadDelivery === false) {
+          if (Object.prototype.hasOwnProperty.call(existing, "projectId")) proposal.projectId = existing.projectId;
+          else delete proposal.projectId;
+        }
       } else {
         delete proposal.clientId;
         proposal.leadId = null;
+        if (options.canReadDelivery === false) delete proposal.projectId;
       }
       return proposal;
     });
