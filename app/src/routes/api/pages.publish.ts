@@ -72,7 +72,7 @@ export const Route = createFileRoute("/api/pages/publish")({
             const snapshotVersion = page.version + 1;
             const statements = await database.batch([
               database.prepare(
-                "INSERT INTO page_publications (id,organization_id,page_id,page_version,slug,page_type,name,seo_title,seo_description,content_json,published_by,is_current) SELECT ?,p.organization_id,p.id,p.version+1,p.slug,p.page_type,p.name,COALESCE(r.seo_title,''),COALESCE(r.seo_description,''),?,?,1 FROM pages p JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 WHERE p.id=? AND p.organization_id=? AND p.status='draft' AND p.version=? AND p.page_type!='store' AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=p.organization_id AND user_id=? AND role=?)",
+                "INSERT INTO page_publications (id,organization_id,page_id,page_version,slug,page_type,name,seo_title,seo_description,content_json,published_by,is_current) SELECT ?,p.organization_id,p.id,p.version+1,p.slug,p.page_type,p.name,COALESCE(r.seo_title,''),COALESCE(r.seo_description,''),?,?,1 FROM pages p JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 WHERE p.id=? AND p.organization_id=? AND p.status='draft' AND p.version=? AND p.page_type!='store' AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
               ).bind(publicationId, JSON.stringify(content), user.id, pageId, organizationId, page.version, user.id, membership.role),
               database.prepare(
                 "UPDATE pages SET status='published',is_discoverable=0,published_at=datetime('now'),updated_at=datetime('now'),version=version+1 WHERE id=? AND organization_id=? AND status='draft' AND version=? AND EXISTS (SELECT 1 FROM page_publications s WHERE s.page_id=? AND s.page_version=?+1 AND s.is_current=1) AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
@@ -127,11 +127,11 @@ export const Route = createFileRoute("/api/pages/publish")({
                 "UPDATE pages SET status='draft',is_discoverable=0,published_at=NULL,updated_at=datetime('now'),version=version+1 WHERE id=? AND organization_id=? AND status='published' AND version=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
               ).bind(pageId, organizationId, page.version, organizationId, user.id, membership.role),
               database.prepare(
-                "UPDATE page_routes SET is_published=0,updated_at=datetime('now') WHERE page_id=? AND is_home=1 AND EXISTS (SELECT 1 FROM pages p WHERE p.id=? AND p.organization_id=? AND p.status='draft' AND p.version=?) AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=p.organization_id AND user_id=? AND role=?)",
-              ).bind(pageId, pageId, organizationId, nextVersion, user.id, membership.role),
+                "UPDATE page_routes SET is_published=0,updated_at=datetime('now') WHERE page_id=? AND is_home=1 AND EXISTS (SELECT 1 FROM pages p WHERE p.id=? AND p.organization_id=? AND p.status='draft' AND p.version=?) AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
+              ).bind(pageId, pageId, organizationId, nextVersion, organizationId, user.id, membership.role),
               database.prepare(
-                "UPDATE page_publications SET is_current=0 WHERE page_id=? AND is_current=1 AND EXISTS (SELECT 1 FROM pages p WHERE p.id=? AND p.organization_id=? AND p.status='draft' AND p.version=?) AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=p.organization_id AND user_id=? AND role=?)",
-              ).bind(pageId, pageId, organizationId, nextVersion, user.id, membership.role),
+                "UPDATE page_publications SET is_current=0 WHERE page_id=? AND is_current=1 AND EXISTS (SELECT 1 FROM pages p WHERE p.id=? AND p.organization_id=? AND p.status='draft' AND p.version=?) AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
+              ).bind(pageId, pageId, organizationId, nextVersion, organizationId, user.id, membership.role),
               database.prepare(
                 "INSERT INTO page_audit_events (id,organization_id,page_id,actor_user_id,event_type,metadata_json,occurred_at) SELECT ?,?,?,?,'unpublished',?,unixepoch() WHERE EXISTS (SELECT 1 FROM pages WHERE id=? AND organization_id=? AND status='draft' AND version=?) AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
               ).bind(auditId, organizationId, pageId, user.id, JSON.stringify({version:page.version}), pageId, organizationId, nextVersion, organizationId, user.id, membership.role),
