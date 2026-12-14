@@ -1,7 +1,7 @@
 # CORE — Organization Access Boundaries: Read Projection and Permission Profiles
 
-**Status:** Engineering design proposal; not implemented  
-**Date:** 14 December 2026  
+**Status:** First server-side projection and independent Delivery/Finance read experience implemented; Q-016 remains IN_PROGRESS pending full read/write parity and acceptance  
+**Last verified:** 14 December 2026  
 **Parent workstream:** Q-015 — Organization Map and authorization foundation  
 **Next phase:** Q-016 — Module-level read boundaries and access profiles
 
@@ -192,9 +192,9 @@ Do not rely on a cached capability list or a hidden button as the final authoriz
 - No claim of granular access until the complete read and write paths enforce it.
 
 
-## 11. Verified read-surface inventory — 14 December 2026
+## 11. Historical read-surface inventory — 14 December 2026
 
-The following source review records the main employee-facing read paths and their current authorization state. This is an inventory checkpoint, not a claim that module-level projection is complete.
+The following source review records the main employee-facing read paths at the start of Q-016. The `GET /api/workspace` row and the derived client-side surfaces are superseded by the verified implementation recorded in section 14 below. This table remains useful for the independent route families that still require profile-aware parity.
 
 | Surface | Current data returned | Current authorization | Q-016 requirement |
 |---|---|---|---|
@@ -385,3 +385,36 @@ Finance-only workspace reads may include the following projection-only fields, w
 - The organization currency is available with either Finance or workspace-preference read access.
 
 The Expenses view may use these summaries to display project financial totals under generic project references when Delivery is hidden. Delivery-only users may continue time tracking, but must not see hourly cost rates, labour costs or project profitability. Accessible-view exports include canonical normalized Finance collections but omit projection-only summaries and remain non-restorable. These changes do not enable custom access profiles or grant additional write permissions.
+
+
+## 14. Verified Q-016 / Q-017 implementation state — 14 December 2026
+
+### Merged implementation
+
+- **PR #267 — Complete the Finance-only workspace experience** merged to `main` at merge commit `8e723a66ea0a56bcbd637658551d4d840421330d`.
+- Core CI and public website validation passed on the merged head `14e3506def402aa21fc2f9410e59dfc6fab6a2d8`; the production application build passed.
+- The server-owned allowlist projection now returns independent Delivery and Finance views. Finance-only readers receive normalized financial records and safe generic project references without project names, client details, task data, time-entry descriptions or delivery notes.
+- Delivery-only readers do not receive project values, payments, expenses, hourly cost rates, labour costs or profitability.
+- The Finance-only ledger is available in the Expenses workspace. Time & Profit remains in Delivery and requires Delivery access.
+- Project fee, payment due, collected/outstanding balances, invoice/payment-follow-up actions, contribution, labour cost, direct costs, margin and hourly cost rates are gated by Finance access.
+- History, Leads, Clients and both Proposals views are gated by their corresponding server-authorized section availability. Finance-sensitive amounts in History are redacted when Finance is unavailable.
+- Accessible-view exports retain the authorized normalized Finance collections while remaining explicitly partial and non-restorable. Projection-only summaries are not persisted.
+- Existing owner/admin/member compatibility behavior is preserved. No production data or permissions were changed by this implementation.
+
+### Remaining Q-016 release gates
+
+- **Direct read-route parity:** complete a fresh route-by-route audit of every organization-scoped GET/list/search endpoint and confirm that each uses the centralized capability policy. The section 11 inventory is historical and must be reconciled against current code.
+- **Write-control parity:** ensure every visible create/edit/delete/approve/publish action is capability-filtered in the UI and independently denied by its mutation endpoint. Current role compatibility still grants broad member writes; no custom profile is active.
+- **Offline and recovery policy:** restricted accessible views are not written to the partial-workspace recovery cache. A previously authorized browser session may still retain a full local cache while offline; define and test the revocation policy before custom profiles.
+- **Restore/import:** keep full restore limited to complete workspace authority; reject partial accessible-view files as full backups and validate legacy normalized Finance data before restore.
+- **Derived read surfaces:** verify Guided Setup counts, global search, My Day, notifications, record pickers, dashboards, exports and local recovery against the projected view. Do not issue secondary requests that rehydrate hidden canonical records.
+- **Two-account acceptance:** after automated coverage, prove a restricted user cannot retrieve hidden data through the DOM, network, search, exports, local state or direct routes. Manual browser acceptance remains deferred until the full platform is built, per Founder direction.
+- **Custom access profiles remain disabled.** Do not represent the current role-based view as configurable employee permissions.
+
+### Production deployment status
+
+The merge-triggered production workflow for commit `8e723a66ea0a56bcbd637658551d4d840421330d` passed Core CI but failed at the required `RESEND_API_KEY` preflight. The workflow skipped the D1 restore point, migrations, Worker deployment, endpoint verification, Lighthouse and Black release recording. Production is therefore **not verified for PR #267**. The authorized repository owner must configure the existing Resend API key as the GitHub Actions repository secret `RESEND_API_KEY`; never place the secret in chat or source control.
+
+### Next engineering task
+
+Complete the Q-016 direct read-route and write-control parity audit, beginning with organization-scoped endpoints outside `GET /api/workspace`. Add an allow/deny test for each sensitive read and mutation family, preserve the current role compatibility matrix, and record any endpoint that requires a separate public/customer/service principal. Do not activate custom profiles until these checks, offline-cache policy, restore/import safeguards and two-account acceptance are complete.
