@@ -89,7 +89,7 @@ export const Route = createFileRoute("/api/workspace/mutations")({
             canReadCrm: hasOrganizationCapability(membership.role, "crm.read"),
             canReadDelivery: hasOrganizationCapability(membership.role, "delivery.read"),
           });
-          if (!validWorkspaceData(merged)) {
+          if (!validWorkspaceData(merged) || !validNormalizedWorkspaceFinancials(merged)) {
             return json({ error: "Workspace changes are invalid or break existing record relationships." }, 400);
           }
           const capacityError = workspaceCapacityError(
