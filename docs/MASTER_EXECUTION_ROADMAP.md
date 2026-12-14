@@ -147,3 +147,10 @@ The named Apple, Google and Meta roles are internal AI-assisted perspectives bas
 - PR #231 — atomic current-role checks for Page creation/edit/archive/publish/unpublish/restore and associated records — merged; Core CI and public-route validation passed. Cloudflare Worker deploy completed, but the post-deploy endpoint check failed on DNS resolution for `core.crt.rw`; production release verification remains open.
 - PR #232 — atomic role checks for Website Connect management and enquiry linking — pending automated validation.
 - Next: complete Website Connect and custom-domain mutation checks, audit all remaining signed-in workspace writers, then retire or safely restrict the legacy full-snapshot write route before enabling granular employee access.
+
+
+## Business mutation authorization continuation — 14 December 2026
+
+- PR #235 — custom-domain mutation authorization — merged; automated validation passed. Production release status remains subject to the separate deployment endpoint verification.
+- PR #236 — Store Page, private Commerce files, payment connection and proposal-link mutation-time role checks — pending automated validation.
+- Continue route-by-route authorization parity and race-condition review. Preserve the current owner/admin/member policy and keep granular My Access disabled until all shared-snapshot writers are migrated and the legacy full-snapshot route is safely retired or restricted.
