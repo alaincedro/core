@@ -190,6 +190,25 @@ test("redacted CRM relationships are restored from canonical records during visi
   assert.deepEqual(current.projects, [{ id: 3, name: "Project", client: "Private client", clientId: 1 }]);
 });
 
+test("accessible-view export retains normalized Finance collections and Delivery screens are capability-gated", () => {
+  const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.match(app, /projectFinancials: Array\.isArray\(workspaceBaselineRef\.current\?\.projectFinancials\)/);
+  assert.match(app, /scopeChangeFinancials: Array\.isArray\(workspaceBaselineRef\.current\?\.scopeChangeFinancials\)/);
+  assert.match(app, /timeEntryCosts: Array\.isArray\(workspaceBaselineRef\.current\?\.timeEntryCosts\)/);
+  assert.ok(app.includes('section === "Projects" && canReadDelivery'));
+  assert.ok(app.includes('section === "Tasks" && canReadDelivery'));
+  assert.ok(app.includes('section === "Time & Profit" && canReadDelivery'));
+  assert.ok(app.includes('section === "Scope Control" && canReadDelivery'));
+  assert.ok(app.includes('section === "Pricing" && canReadFinance'));
+  assert.ok(app.includes('section === "Pricing" && !canReadFinance'));
+  assert.ok(app.includes('section === "Expenses"'));
+  assert.ok(app.includes("workspaceAccessRef.current === true"));
+  const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
+  assert.ok(menu.includes("allowedSections"));
+  assert.ok(menu.includes("group.items.filter"));
+  assert.ok(app.includes("allowedSections={allowedWorkspaceSections ?? undefined}"));
+});
+
 test("workspace mutation endpoint preserves redacted CRM references using current canonical records", () => {
   const route = readFileSync(new URL("../src/routes/api/workspace.mutations.ts", import.meta.url), "utf8");
   assert.match(route, /canReadCrm: hasOrganizationCapability\(membership\.role, "crm\.read"\)/);
