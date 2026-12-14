@@ -81,7 +81,11 @@ export function validWorkspaceData(data: Record<string, unknown>) {
     !Array.isArray(paymentRecords) ||
     paymentRecords.length > 10_000 ||
     !Array.isArray(digitalProducts) ||
-    digitalProducts.length > 500
+    digitalProducts.length > 500 ||
+    !Array.isArray(projectFinancials) || projectFinancials.length > 500 ||
+    !Array.isArray(scopeChangeFinancials) || scopeChangeFinancials.length > 2_000 ||
+    !Array.isArray(timeEntryCosts) || timeEntryCosts.length > 10_000 ||
+    (data.workspaceSchemaVersion !== undefined && data.workspaceSchemaVersion !== 1 && data.workspaceSchemaVersion !== 2)
   )
     return false;
   if (
