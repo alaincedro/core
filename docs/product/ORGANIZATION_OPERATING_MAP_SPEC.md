@@ -343,3 +343,10 @@ The Organization Map Work lens is being extended from a grouped tool directory i
 - Paths are navigation guidance only. They do not execute writes or bypass the destination tool's server authorization.
 - Automated TEST/DEMO role scenarios use synthetic fixtures and do not create or modify production accounts or customer records.
 - Persistent progress tracking and record-specific deep links remain follow-up work; the current release does not invent completion state.
+
+
+## Domain-specific tool visibility — 14 December 2026
+
+The Organization Map's grouped Work directory now evaluates tool visibility against the relevant domain read capability (CRM, Proposals, Delivery, Finance, Commerce, Pages, Website Connect, Payments or Members) instead of treating broad workspace membership as universal read access. Multi-domain tools declare their supported read capabilities and remain open only when at least one relevant read surface is available. Step actions continue to be checked independently.
+
+The capability-decision callback is server-supplied and supports future profile-aware authorization. The current API still uses the existing role policy; this change does not enable custom profiles or change any existing user's grants.
