@@ -26,7 +26,6 @@ const groups: NavigationGroup[] = [
     { label: "Commerce", target: "Commerce", description: "Products, orders and storefront" },
   ]},
   { title: "Connections & Workspace", description: "Configure and extend your workspace", items: [
-    { label: "Organization Map", target: "Organization Map", description: "Understand people, tools, systems and access" },
     { label: "Website Connect", target: "Website Connect", description: "Bring website enquiries into CORE" },
     { label: "Guided Setup", target: "Guided Setup", description: "Personal onboarding and saved setup recommendations" },
     { label: "Setup & Guides", target: "Guides", description: "Tutorials and how-to help" },
