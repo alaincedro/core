@@ -357,3 +357,18 @@ The checkpoint below records the former external-runner setup and is retained fo
 - Latest application code commit remains `847b0cd619f1dc1c826335c3458d3d24f9385655`; the newer main head is documentation-only.
 - The next engineering task remains the server-side projection for `GET /api/workspace`, followed by search, notifications, exports and restore/recovery parity.
 - The only external release blocker is still the authorized repository owner configuring the `RESEND_API_KEY` GitHub Actions repository secret. Never request the value in chat or commit it.
+
+
+## Active implementation — Q-016 first server-side projection slice
+
+- **Branch:** `feat/organization-workspace-read-projection`.
+- **Base main at branch creation:** `1cad85d90ec548db81e31e5335c328bb68639e15`.
+- **Implemented in branch:** six module read capabilities; explicit allowlist projection for organization `GET /api/workspace`; CRM reference redaction; Delivery/Finance fail-closed dependency; read+write capability checks for changed-key mutations; full-domain read requirement for workspace restore; projection and route regression tests.
+- **Compatibility:** owner/admin/member roles all retain the new read capabilities. Existing behavior is not reduced.
+- **Important limitation:** Delivery and Finance cannot yet be granted independently because project records contain `value`/`paid` and finance records depend on project references. The API returns a safe 403 dependency response for mismatched access.
+- **Not enabled:** custom access profiles. Current role checks are still the effective policy.
+- **Next actions:** validate the branch with CI; inspect all route changes and tests; then cover import/local recovery, partial export labeling, Guided Setup/notifications/search/record pickers and direct read endpoints. Split Delivery/Finance data before enabling independent profiles. Never accept a partial view as a full restore.
+- **Production remains separately blocked** by the missing `RESEND_API_KEY` repository secret; no secret should be pasted into chat or committed.
+
+- The changed-key mutation merge preserves CRM client/lead references and hidden project links from the canonical snapshot when a caller cannot read those references. New records cannot smuggle hidden CRM/project IDs through the redacted view. This prevents an ordinary edit to a visible project or proposal from persisting a redaction placeholder or erasing an inaccessible relationship.
+- Both the base `workspace.read` capability and the relevant per-domain read plus write capabilities are required for organization workspace mutations. Full restore also requires the base workspace read capability.

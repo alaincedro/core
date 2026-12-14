@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { db, json } from "@/lib/accounts.server";
 import { readOrganizationWorkspaceWriteBody, requireOrganizationWorkspaceWriter } from "@/lib/organization-workspace-access.server";
 import { getWorkspaceCapacityCheck, workspaceCapacityError } from "@/lib/organization-workspace-capacity.server";
-import { hasOrganizationCapability } from "@/lib/organization-capabilities";
+import { hasFullOrganizationWorkspaceReadAccess, hasOrganizationCapability } from "@/lib/organization-capabilities";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 
 type RestoreReason = "device-migration" | "conflict-resolution";
@@ -50,8 +50,11 @@ export const Route = createFileRoute("/api/workspace/restore")({
           const membership = await database.prepare(
             "SELECT role FROM organization_memberships WHERE organization_id=? AND user_id=?",
           ).bind(organizationId, user.id).first<{ role: string }>();
-          if (!hasOrganizationCapability(membership?.role, "workspace.restore")) {
-            return json({ error: "You do not have permission to restore this organization workspace." }, 403);
+          if (
+            !hasOrganizationCapability(membership?.role, "workspace.restore") ||
+            !hasFullOrganizationWorkspaceReadAccess(membership?.role)
+          ) {
+            return json({ error: "A complete workspace restore requires access to every organization workspace domain." }, 403);
           }
           const organizationRole = membership?.role ?? "";
 

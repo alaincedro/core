@@ -47,8 +47,76 @@ export function resolveWorkspaceMutationCapabilities(
 export function mergeWorkspaceMutation(
   current: Record<string, unknown>,
   changes: WorkspaceMutationChanges,
+  options: { canReadCrm?: boolean; canReadDelivery?: boolean } = {},
 ): Record<string, unknown> {
-  return { ...current, ...changes };
+  const merged = { ...current, ...changes };
+  if (options.canReadCrm !== false) return merged;
+
+  // The read projection redacts CRM references from projects and proposals.
+  // When those visible domains are edited, restore the hidden relationship
+  // fields from the canonical snapshot rather than persisting placeholders.
+  if (Array.isArray(changes.projects)) {
+    const existingProjects = new Map(
+      (Array.isArray(current.projects) ? current.projects : [])
+        .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item))
+        .map((item) => [item.id, item]),
+    );
+    merged.projects = changes.projects.map((item) => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) return item;
+      const project = { ...(item as Record<string, unknown>) };
+      const existing = existingProjects.get(project.id);
+      if (existing) {
+        if (Object.prototype.hasOwnProperty.call(existing, "client")) project.client = existing.client;
+        if (Object.prototype.hasOwnProperty.call(existing, "clientId")) project.clientId = existing.clientId;
+        else delete project.clientId;
+      } else {
+        delete project.clientId;
+      }
+      return project;
+    });
+  }
+
+  if (Array.isArray(changes.savedProposals)) {
+    const existingProposals = new Map(
+      (Array.isArray(current.savedProposals) ? current.savedProposals : [])
+        .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item))
+        .map((item) => [item.id, item]),
+    );
+    merged.savedProposals = changes.savedProposals.map((item) => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) return item;
+      const proposal = { ...(item as Record<string, unknown>) };
+      const existing = existingProposals.get(proposal.id);
+      if (existing) {
+        if (Object.prototype.hasOwnProperty.call(existing, "clientId")) proposal.clientId = existing.clientId;
+        else delete proposal.clientId;
+        if (Object.prototype.hasOwnProperty.call(existing, "leadId")) proposal.leadId = existing.leadId;
+        else delete proposal.leadId;
+        if (options.canReadDelivery === false) {
+          if (Object.prototype.hasOwnProperty.call(existing, "projectId")) proposal.projectId = existing.projectId;
+          else delete proposal.projectId;
+        }
+      } else {
+        delete proposal.clientId;
+        proposal.leadId = null;
+        if (options.canReadDelivery === false) delete proposal.projectId;
+      }
+      return proposal;
+    });
+  }
+
+  if (changes.proposal && typeof changes.proposal === "object" && !Array.isArray(changes.proposal)) {
+    const previousDraft = current.proposal;
+    const nextDraft = { ...(changes.proposal as Record<string, unknown>) };
+    if (previousDraft && typeof previousDraft === "object" && !Array.isArray(previousDraft) &&
+      Object.prototype.hasOwnProperty.call(previousDraft, "leadId")) {
+      nextDraft.leadId = (previousDraft as Record<string, unknown>).leadId;
+    } else {
+      delete nextDraft.leadId;
+    }
+    merged.proposal = nextDraft;
+  }
+
+  return merged;
 }
 
 /** Return only canonical keys whose values differ from the last confirmed snapshot. */
@@ -63,4 +131,37 @@ export function diffWorkspaceMutation(
     }
   }
   return changes;
+}
+
+
+/** Read access is required as well as write access for every changed domain. */
+const WORKSPACE_MUTATION_READ_CAPABILITIES = {
+  clients: "crm.read",
+  leads: "crm.read",
+  savedProposals: "proposals.read",
+  projects: "delivery.read",
+  tasks: "delivery.read",
+  scopeChanges: "delivery.read",
+  expenses: "finance.read",
+  timeEntries: "finance.read",
+  paymentRecords: "finance.read",
+  digitalProducts: "commerce.catalog.read",
+  notificationReadIds: "workspace.preferences.read",
+  mutedNotificationCategories: "workspace.preferences.read",
+  currency: "workspace.preferences.read",
+  rateInputs: "finance.read",
+  proposal: "proposals.read",
+} as const satisfies Record<WorkspaceMutationKey, OrganizationCapability>;
+
+export function resolveWorkspaceMutationReadCapabilities(
+  changes: unknown,
+): OrganizationCapability[] | null {
+  if (!resolveWorkspaceMutationCapabilities(changes) || !changes || typeof changes !== "object" || Array.isArray(changes)) {
+    return null;
+  }
+  return [...new Set(
+    Object.keys(changes).map((key) =>
+      WORKSPACE_MUTATION_READ_CAPABILITIES[key as WorkspaceMutationKey],
+    ),
+  )];
 }

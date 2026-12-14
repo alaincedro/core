@@ -6,6 +6,7 @@ import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 import {
   mergeWorkspaceMutation,
   resolveWorkspaceMutationCapabilities,
+  resolveWorkspaceMutationReadCapabilities,
   type WorkspaceMutationChanges,
 } from "@/lib/organization-workspace-mutations";
 import { validWorkspaceData } from "@/lib/workspace-validation";
@@ -38,14 +39,19 @@ export const Route = createFileRoute("/api/workspace/mutations")({
 
           const changes = body.changes;
           const requiredCapabilities = resolveWorkspaceMutationCapabilities(changes);
-          if (!requiredCapabilities || !changes || typeof changes !== "object" || Array.isArray(changes)) {
+          const requiredReadCapabilities = resolveWorkspaceMutationReadCapabilities(changes);
+          if (!requiredCapabilities || !requiredReadCapabilities || !changes || typeof changes !== "object" || Array.isArray(changes)) {
             return json({ error: "Choose one or more supported workspace changes." }, 400);
           }
 
           const membership = await getOrganizationMembership(organizationId, user.id);
           if (!membership) return json({ error: "You do not have access to this organization." }, 403);
-          if (!requiredCapabilities.every((capability) => hasOrganizationCapability(membership.role, capability))) {
-            return json({ error: "You do not have permission to update one or more selected workspace areas." }, 403);
+          if (
+            !hasOrganizationCapability(membership.role, "workspace.read") ||
+            !requiredCapabilities.every((capability) => hasOrganizationCapability(membership.role, capability)) ||
+            !requiredReadCapabilities.every((capability) => hasOrganizationCapability(membership.role, capability))
+          ) {
+            return json({ error: "You do not have permission to view and update one or more selected workspace areas." }, 403);
           }
 
           const database = db();
@@ -71,7 +77,10 @@ export const Route = createFileRoute("/api/workspace/mutations")({
             return json({ error: "Existing workspace data could not be read. Contact support before saving." }, 500);
           }
 
-          const merged = mergeWorkspaceMutation(currentData, changes as WorkspaceMutationChanges);
+          const merged = mergeWorkspaceMutation(currentData, changes as WorkspaceMutationChanges, {
+            canReadCrm: hasOrganizationCapability(membership.role, "crm.read"),
+            canReadDelivery: hasOrganizationCapability(membership.role, "delivery.read"),
+          });
           if (!validWorkspaceData(merged)) {
             return json({ error: "Workspace changes are invalid or break existing record relationships." }, 400);
           }

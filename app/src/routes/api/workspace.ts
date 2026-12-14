@@ -4,6 +4,7 @@ import { EFFECTIVE_PLAN_SQL } from "@/lib/plan-entitlements";
 import { getWorkspaceCapacityCheck, workspaceCapacityError } from "@/lib/organization-workspace-capacity.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 import { hasOrganizationCapability } from "@/lib/organization-capabilities";
+import { projectOrganizationWorkspace } from "@/lib/organization-workspace-projection";
 
 export const Route = createFileRoute("/api/workspace")({
   server: {
@@ -42,6 +43,21 @@ export const Route = createFileRoute("/api/workspace")({
           }
           if (!data || typeof data !== "object" || Array.isArray(data)) {
             return json({ error: "Workspace data is invalid." }, 500);
+          }
+          if (organizationId) {
+            const role = "member_role" in row ? row.member_role : null;
+            const projection = projectOrganizationWorkspace(
+              data as Record<string, unknown>,
+              (capability) => hasOrganizationCapability(role, capability),
+            );
+            if (!projection.ok) {
+              return json({
+                error: "This combination of Delivery and Finance access cannot yet be provided safely.",
+                code: projection.code,
+                requiredCapabilities: projection.requiredCapabilities,
+              }, 403);
+            }
+            data = projection.data;
           }
           return json({ data, updatedAt: row.updated_at || null, version: row.version ?? null });
         } catch {

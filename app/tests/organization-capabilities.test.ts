@@ -6,6 +6,7 @@ import {
   ORGANIZATION_ROLE_CAPABILITIES,
   canManageOrganizationMember,
   hasOrganizationCapability,
+  hasFullOrganizationWorkspaceReadAccess,
   isOrganizationCapability,
   isOrganizationRole,
 } from "../src/lib/organization-capabilities.ts";
@@ -23,6 +24,11 @@ test("member compatibility preserves existing shared workspace and ordinary coll
     "organization.read",
     "members.read",
     "workspace.read",
+    "crm.read",
+    "delivery.read",
+    "finance.read",
+    "commerce.catalog.read",
+    "workspace.preferences.read",
     "workspace.write",
     "proposals.read",
     "proposals.write",
@@ -184,4 +190,47 @@ test("organization read endpoints enforce their canonical domain capabilities", 
   assert.ok(website.includes('hasOrganizationCapability(role.role, "website.connections.read")'));
   assert.ok(shares.includes('hasOrganizationCapability(membership.role, "proposals.read")'));
   assert.ok(shares.includes("const { organizationId, membership } = access;"));
+});
+
+
+test("organization workspace GET applies the server-owned projection only to organization reads", () => {
+  const workspace = readFileSync(new URL("../src/routes/api/workspace.ts", import.meta.url), "utf8");
+  assert.ok(workspace.includes('import { projectOrganizationWorkspace } from "@/lib/organization-workspace-projection"'));
+  assert.ok(workspace.includes("projectOrganizationWorkspace("));
+  assert.ok(workspace.includes('(capability) => hasOrganizationCapability(role, capability)'));
+  assert.ok(workspace.includes('if (organizationId) {'));
+  assert.ok(workspace.includes('code: projection.code'));
+  assert.ok(workspace.includes('data = projection.data'));
+});
+
+test("current owner, admin and member compatibility grants include all first-slice read capabilities", () => {
+  const readCapabilities = [
+    "crm.read", "proposals.read", "delivery.read", "finance.read",
+    "commerce.catalog.read", "workspace.preferences.read",
+  ] as const;
+  for (const role of ["owner", "admin", "member"] as const) {
+    for (const capability of readCapabilities) {
+      assert.equal(hasOrganizationCapability(role, capability), true, `${role}:${capability}`);
+    }
+  }
+});
+
+
+test("workspace mutation routes require read and write capabilities for every changed key", () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const mutationHelper = read("../src/lib/organization-workspace-mutations.ts");
+  const mutationRoute = read("../src/routes/api/workspace.mutations.ts");
+  assert.ok(mutationHelper.includes("WORKSPACE_MUTATION_READ_CAPABILITIES"));
+  assert.ok(mutationHelper.includes("resolveWorkspaceMutationReadCapabilities"));
+  assert.ok(mutationRoute.includes("requiredReadCapabilities.every"));
+  assert.ok(mutationRoute.includes('hasOrganizationCapability(membership.role, "workspace.read")'));
+});
+
+test("complete workspace restore requires every domain read capability", () => {
+  const restore = readFileSync(new URL("../src/routes/api/workspace.restore.ts", import.meta.url), "utf8");
+  assert.ok(restore.includes("hasFullOrganizationWorkspaceReadAccess(membership?.role)"));
+  assert.equal(hasFullOrganizationWorkspaceReadAccess("owner"), true);
+  assert.equal(hasFullOrganizationWorkspaceReadAccess("admin"), true);
+  assert.equal(hasFullOrganizationWorkspaceReadAccess("member"), true);
+  assert.equal(hasFullOrganizationWorkspaceReadAccess("unknown"), false);
 });

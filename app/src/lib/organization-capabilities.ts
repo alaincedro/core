@@ -18,6 +18,12 @@ export const ORGANIZATION_CAPABILITIES = [
   "invitations.manage",
   "invitations.invite_admin",
   "workspace.read",
+  "crm.read",
+  "proposals.read",
+  "delivery.read",
+  "finance.read",
+  "commerce.catalog.read",
+  "workspace.preferences.read",
   "workspace.write",
   "workspace.restore",
   "crm.write",
@@ -79,6 +85,12 @@ export const ORGANIZATION_ROLE_CAPABILITIES: Readonly<
     "organization.read",
     "members.read",
     "workspace.read",
+    "crm.read",
+    "proposals.read",
+    "delivery.read",
+    "finance.read",
+    "commerce.catalog.read",
+    "workspace.preferences.read",
     "workspace.write",
     "workspace.restore",
     "crm.write",
@@ -139,3 +151,21 @@ export function canManageOrganizationMember(
   return true;
 }
 
+
+
+/** All workspace domains required for a complete snapshot export or restore. */
+export const ORGANIZATION_WORKSPACE_READ_CAPABILITIES = [
+  "workspace.read",
+  "crm.read",
+  "proposals.read",
+  "delivery.read",
+  "finance.read",
+  "commerce.catalog.read",
+  "workspace.preferences.read",
+] as const satisfies readonly OrganizationCapability[];
+
+export function hasFullOrganizationWorkspaceReadAccess(role: unknown): boolean {
+  return ORGANIZATION_WORKSPACE_READ_CAPABILITIES.every((capability) =>
+    hasOrganizationCapability(role, capability),
+  );
+}

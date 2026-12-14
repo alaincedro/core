@@ -280,3 +280,21 @@ The design deliberately preserves existing role defaults. A member without a new
 - Latest application code commit remains `847b0cd619f1dc1c826335c3458d3d24f9385655`; the newer main head is documentation-only.
 - The next engineering task remains the server-side projection for `GET /api/workspace`, followed by search, notifications, exports and restore/recovery parity.
 - The only external release blocker is still the authorized repository owner configuring the `RESEND_API_KEY` GitHub Actions repository secret. Never request the value in chat or commit it.
+
+
+## Q-016 implementation progress — server-side projection slice
+
+| Field | Current state |
+|---|---|
+| Priority | P0 security |
+| Status | IN_PROGRESS — first implementation branch opened; CI/review pending |
+| Branch | `feat/organization-workspace-read-projection` |
+| Scope | Domain read capabilities, server-owned allowlist projection, read+write mutation checks, full-restore guard and projection regression tests |
+| Compatibility | Existing owner/admin/member roles retain all new read capabilities; no current access reduction |
+| Security dependency | Delivery and Finance are coupled until project financial fields are separated; mismatched grants fail closed |
+| Next | Run CI, review route parity, then adapt import/recovery/export and derived UI surfaces before any custom profiles |
+
+Do not merge this slice as completion of Q-016. Do not activate custom profiles.
+
+- The changed-key mutation merge preserves CRM client/lead references and hidden project links from the canonical snapshot when a caller cannot read those references. New records cannot smuggle hidden CRM/project IDs through the redacted view. This prevents an ordinary edit to a visible project or proposal from persisting a redaction placeholder or erasing an inaccessible relationship.
+- Both the base `workspace.read` capability and the relevant per-domain read plus write capabilities are required for organization workspace mutations. Full restore also requires the base workspace read capability.

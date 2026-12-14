@@ -67,6 +67,7 @@ test("workspace mutation merge changes only explicitly named keys", () => {
 test("workspace mutation endpoint enforces membership, capabilities, merged validation and atomic version/role checks", () => {
   const route = readFileSync(new URL("../src/routes/api/workspace.mutations.ts", import.meta.url), "utf8");
   assert.match(route, /getOrganizationMembership\(organizationId, user\.id\)/);
+  assert.match(route, /hasOrganizationCapability\(membership\.role, "workspace\.read"\)/);
   assert.match(route, /requiredCapabilities\.every\(\(capability\) => hasOrganizationCapability/);
   assert.match(route, /mergeWorkspaceMutation\(currentData, changes/);
   assert.match(route, /validWorkspaceData\(merged\)/);
@@ -151,4 +152,36 @@ test("Website Connect management rechecks current membership for every connectio
   assert.ok(website.includes("DELETE FROM website_submissions") && website.includes("AND role=?"));
   assert.ok(website.includes("DELETE FROM website_forms") && website.includes("AND role=?"));
   assert.match(website, /organization_workspaces SET data_json=.*AND role=\?\) RETURNING version/);
+});
+
+
+test("redacted CRM relationships are restored from canonical records during visible-domain mutations", () => {
+  const current = {
+    clients: [{ id: 1, name: "Private client" }],
+    projects: [{ id: 3, name: "Project", client: "Private client", clientId: 1 }],
+    savedProposals: [{ id: 5, client: "Private client", clientId: 1, leadId: 9, projectId: 3 }],
+    proposal: { client: "Private client", leadId: "9" },
+  };
+  const merged = mergeWorkspaceMutation(current, {
+    projects: [{ id: 3, name: "Updated project", client: "Restricted client" }, { id: 4, name: "New project", client: "New customer", clientId: 77 }],
+    savedProposals: [{ id: 5, client: "Updated proposal", leadId: null }, { id: 6, client: "New proposal", clientId: 88, leadId: 99, projectId: 77 }],
+    proposal: { client: "Updated draft", leadId: "" },
+  }, { canReadCrm: false, canReadDelivery: false });
+
+  assert.deepEqual(merged.projects, [
+    { id: 3, name: "Updated project", client: "Private client", clientId: 1 },
+    { id: 4, name: "New project", client: "New customer" },
+  ]);
+  assert.deepEqual(merged.savedProposals, [
+    { id: 5, client: "Updated proposal", clientId: 1, leadId: 9, projectId: 3 },
+    { id: 6, client: "New proposal", leadId: null },
+  ]);
+  assert.deepEqual(merged.proposal, { client: "Updated draft", leadId: "9" });
+  assert.deepEqual(current.projects, [{ id: 3, name: "Project", client: "Private client", clientId: 1 }]);
+});
+
+test("workspace mutation endpoint preserves redacted CRM references using current canonical records", () => {
+  const route = readFileSync(new URL("../src/routes/api/workspace.mutations.ts", import.meta.url), "utf8");
+  assert.match(route, /canReadCrm: hasOrganizationCapability\(membership\.role, "crm\.read"\)/);
+  assert.match(route, /mergeWorkspaceMutation\(currentData, changes as WorkspaceMutationChanges/);
 });
