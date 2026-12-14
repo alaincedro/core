@@ -9,7 +9,7 @@
 
 CORE will expose one product capability named **Pages**. Pages is the unified online-presence system for people, businesses, teams and organizations.
 
-Pages replaces Websites as a separate top-level product category. It does **not** remove website functionality, the website editor, hosted website rendering, custom domains, Website Connect, hosted forms, WordPress integration or external website integrations.
+Pages replaces Websites as a separate top-level product category. The current repository contains Website Connect (external-site enquiry intake), hosted enquiry forms, a WordPress adapter and Storefront routes. It does **not** currently contain a general-purpose website editor, a published multi-page website renderer, a Page content model or custom-domain hosting/routing. Those are new Pages capabilities to build. Existing intake integrations and Storefront behavior must be preserved.
 
 The architecture is one shared Pages Engine with configurable page types and capabilities. Page types are presets and configuration, not separate applications, databases or editors.
 
@@ -233,14 +233,18 @@ Rules:
 
 This is a compatibility-first migration. Inventory actual code, routes, tables, integrations and production behavior before changing names or schemas.
 
-### Existing hosted websites and routes
+### Existing public page-like routes and Storefront
 
-- Identify current website-builder UI, website records, rendering routes, public assets, SEO metadata, publishing state and domain logic.
-- Keep existing route handlers operational while the new Pages interface is introduced.
-- Add an adapter from existing website records to the Page model or designate the existing website entity as the canonical Page record after careful schema review.
-- Preserve published URLs, page content, assets, metadata, redirects and publication status.
-- Do not create a second website/page table containing duplicate content.
-- Add compatibility redirects only after route collision and canonical URL tests pass.
+The repository inventory (CORE-PAGES-INV-001) found no general-purpose website-builder UI, website content records, published website renderer, Page/PageRoute/PageDomain tables, or custom-domain hosting/routing. Do not describe these as existing functionality or claim they have been migrated. They are new Pages capabilities.
+
+Preserve and consolidate the actual public routes:
+- `/$shop` is the preferred public Storefront route. It resolves the existing unique shop username and already provides product search/category filtering and order-request submission.
+- `/store?organizationId=...` is a legacy public Storefront route. Keep it working as a compatibility adapter; converge its rendering on the `/$shop` implementation and redirect to the username URL when one exists.
+- `/shops` is a searchable directory and remains a distinct discovery surface, not a duplicate Storefront.
+- `/api/storefront` supports both username and legacy organization-ID reads; retain the latter for compatibility while Pages becomes canonical.
+- `commerce_storefronts` currently owns shop username uniqueness. Promote this identity into the shared Page identity through an additive, backfilled migration; do not create a second independent slug registry.
+
+Do not invent a migration adapter for website content records that do not exist. Preserve product catalogue, order and file records in their current canonical Commerce/workspace stores.
 
 ### Website Connect
 
@@ -299,17 +303,17 @@ Do not rename or drop production tables in the first release. Do not remove the 
 
 - Add Pages navigation and an All Pages view.
 - Introduce Create Page with Business, Personal, Store, Portfolio, Booking, Landing and Organization presets.
-- Connect the existing website editor to the shared Pages Engine rather than building another editor.
+- Build the first shared Pages editor and renderer; there is no existing general-purpose website editor to connect. Reuse the existing Storefront presentation as the first page-type experience, then expand it into registered sections.
 - Support draft save, preview and publishing through the existing safe publication path.
 - Add capability-aware section selection.
 
-**Exit:** existing website users can manage their current site through Pages without losing settings or content; new users can create a basic page.
+**Exit:** existing Storefront owners retain their shop identity, catalogue and order workflow through Pages; new users can create and publish a basic CORE-hosted Page. External websites remain connected through Website Connect.
 
 ### Phase 3 — Public page runtime and URLs
 
 - Implement username and nested-route resolution.
 - Add reserved username protection, atomic uniqueness and redirect history.
-- Preserve old routes and custom domains.
+- Preserve existing Storefront routes and external-site intake contracts. Custom-domain hosting is a new capability; the current Website Connect DNS TXT check verifies an external website for form intake only and does not route or host that domain on CORE.
 - Add canonical metadata, SEO, 404/unpublished states and cache invalidation.
 - Introduce custom-domain management only to the level supported by verified DNS/TLS infrastructure.
 
@@ -393,8 +397,9 @@ Do not include these in the first Pages foundation:
 ### Final platform-wide manual acceptance
 
 Per the Founder’s instruction, defer manual browser acceptance until CORE is fully built. At that final phase verify:
-- existing website owner can find and edit their migrated page;
-- existing public URL, custom domain, assets and SEO metadata remain intact;
+- existing Storefront owner can find and manage their shop Page;
+- `/username`, `/store?organizationId=...` compatibility, product catalogue and order requests continue to work;
+- external website form origins, API credentials, WordPress submissions and inbox history remain intact;
 - page types and mixed capabilities work on desktop and mobile;
 - publish, unpublish, preview and rollback behave correctly;
 - unauthorized users cannot edit or preview another workspace's page;
@@ -409,8 +414,8 @@ Do not claim manual acceptance is complete before this phase.
 Pages is ready to replace Websites in the product navigation only when:
 
 1. There is one canonical Pages/website content source of truth.
-2. The existing website editor and published sites are preserved.
-3. All existing website routes and custom domains continue to resolve.
+2. Existing Storefront routes and public shop behavior are preserved through the shared Pages runtime.
+3. Website Connect, hosted enquiry forms, WordPress and external website integrations remain compatible. Custom-domain hosting is implemented and verified as a new capability before it is marked complete.
 4. Website Connect and external CMS integrations remain compatible.
 5. Page ownership and organization isolation are enforced server-side.
 6. Business, Personal, Store, Portfolio, Booking, Landing and Organization presets use the shared engine.
@@ -421,9 +426,9 @@ Pages is ready to replace Websites in the product navigation only when:
 
 ## 14. Immediate next engineering task
 
-**CORE-PAGES-INV-001 — Existing website capability inventory**
+**CORE-PAGES-INV-001 — Existing website and Storefront capability inventory**
 
-Inspect the live repository and production branch to produce a concrete file/route/schema inventory:
+Completed against the `main` branch on 14 December 2026. The detailed file/route/schema inventory and Keep/Adapt/Merge/Retire decisions are recorded in `docs/product/CORE_PAGES_IMPLEMENTATION_INVENTORY.md`. The inventory covers:
 - website and public-page UI routes
 - public renderer and route resolution
 - website/page tables and migrations
@@ -432,7 +437,7 @@ Inspect the live repository and production branch to produce a concrete file/rou
 - custom-domain and publishing logic
 - tests and deployment bindings
 
-Classify each item as **Keep**, **Adapt**, **Merge**, **Rename** or **Retire later**. Do not implement schema changes or delete existing code until this inventory is reviewed against the live code and open pull requests.
+Items are classified as **Keep**, **Adapt**, **Merge**, **Rename** or **Retire later** in the inventory document. Phase 1 can now be designed against the real baseline. Do not drop production tables or remove compatibility routes until the replacement is deployed, backfilled, verified and rollback-safe.
 
 This inventory is the required gate before Phase 1 implementation.
 
@@ -591,7 +596,7 @@ The immediate task remains **CORE-PAGES-INV-001**, now explicitly including stor
 - storefront product rendering, search, categories and order-request flow;
 - `/shops` directory and reserved route;
 - legacy `/store?organizationId=...` and public order-request compatibility;
-- current website editor, hosted page renderer and publishing;
+- current Storefront renderer and public route behavior;
 - custom-domain capabilities and actual Cloudflare bindings;
 - Website Connect, Website Inbox and WordPress adapter;
 - CRM/Commerce/Finance canonical entity relationships.
