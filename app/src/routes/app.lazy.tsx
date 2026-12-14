@@ -1067,6 +1067,9 @@ function Workspace() {
   const projectCostWithBuffer = pricing.projectCostWithBuffer;
   const quote = pricing.suggestedQuote;
   const canReadDelivery = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Projects");
+  const canReadCrm = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Leads");
+  const canReadProposals = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Proposals");
+  const canReadHistory = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("History");
   const canReadFinance = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Expenses");
   const financeBaseline = workspaceBaselineRef.current || {};
   const financeProjectRecords = projectFinancials;
@@ -3132,6 +3135,286 @@ function Workspace() {
                 </div>
                 {websiteConnectError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{websiteConnectError}</p>}
                 <p className="text-xs leading-5 text-[#62635F]">Website Connect preserves the original enquiry and lets your team add it to Leads when it is ready for follow-up. Adding a lead does not automatically create a client or mark the enquiry as a sale.</p>
+              </div>
+            )}
+            {section === "History" && canReadHistory && (() => {
+              type HistoryItem = { id: string; kind: string; title: string; detail: string; date?: string; dateLabel: string; person: string; searchable: string };
+              const normalized = historySearch.trim().toLowerCase();
+              const items: HistoryItem[] = [
+                ...leads.map((lead) => ({ id: `lead-${lead.id}`, kind: "Lead", title: lead.name || lead.company || "Unnamed enquiry", detail: `${lead.company || "Individual"} · ${lead.email || "No email"} · ${lead.status} stage · Source: ${lead.source}`, date: lead.nextFollowUp || undefined, dateLabel: lead.nextFollowUp ? "Next follow-up" : "Follow-up not scheduled", person: lead.name, searchable: `${lead.name} ${lead.company} ${lead.email}` })),
+                ...clients.map((client) => ({ id: `client-${client.id}`, kind: "Client", title: client.name, detail: `${client.company || "Individual"} · ${client.email || "No email"} · Client record`, date: undefined, dateLabel: "Date not recorded", person: client.name, searchable: `${client.name} ${client.company} ${client.email}` })),
+                ...savedProposals.map((record) => ({ id: `proposal-${record.id}`, kind: "Proposal", title: record.project, detail: `${record.clientCompany || record.client} · ${money(record.amount, record.currency)} · ${record.status}`, date: record.acceptedAt || record.sentAt || record.createdAt, dateLabel: record.acceptedAt ? "Accepted" : record.sentAt ? "Marked sent" : "Created", person: record.contactName || record.client, searchable: `${record.project} ${record.client} ${record.contactName} ${record.clientCompany} ${record.clientEmail}` })),
+                ...projects.map((project) => ({ id: `project-${project.id}`, kind: "Project", title: project.name, detail: `${project.client} · ${project.status} · ${canReadFinance ? money(getProjectValue(project), currency) + " project value" : "Financial details restricted"}`, date: project.due || undefined, dateLabel: project.due ? "Delivery due" : "Date not recorded", person: project.client, searchable: `${project.name} ${project.client}` })),
+                ...tasks.map((task) => ({ id: `task-${task.id}`, kind: "Task", title: task.title, detail: `${task.projectId ? projects.find((project) => project.id === task.projectId)?.name || "Project" : "General task"} · ${task.done ? "Completed" : "Open"}`, date: task.due || undefined, dateLabel: task.due ? "Due date" : "Date not recorded", person: task.projectId ? projects.find((project) => project.id === task.projectId)?.client || "" : "", searchable: `${task.title} ${projects.find((project) => project.id === task.projectId)?.name || ""} ${projects.find((project) => project.id === task.projectId)?.client || ""}` })),
+                ...(canReadFinance ? paymentRecords.map((payment) => { const project = projects.find((item) => item.id === payment.projectId); return { id: `payment-${payment.id}`, kind: "Payment", title: `${money(payment.amount, currency)} received`, detail: `${project?.client || "Client not linked"} · ${project?.name || "Project not linked"} · ${payment.method}${payment.note ? ` · ${payment.note}` : ""}`, date: payment.date, dateLabel: "Payment recorded", person: project?.client || "", searchable: `${project?.client || ""} ${project?.name || ""} ${payment.method} ${payment.note}` }; }) : []),
+                ...scopeChanges.map((change) => { const project = projects.find((item) => item.id === change.projectId); return { id: `change-${change.id}`, kind: "Scope change", title: change.title, detail: `${project?.client || "Client not linked"} · ${project?.name || "Project not linked"} · ${change.status}${canReadFinance ? " · " + money(change.fee, currency) : ""}`, date: change.approvedAt || change.createdAt, dateLabel: change.approvedAt ? "Approved" : "Created", person: project?.client || "", searchable: `${change.title} ${change.description} ${project?.client || ""} ${project?.name || ""}` }; }),
+              ].filter((item) => !normalized || `${item.kind} ${item.title} ${item.detail} ${item.searchable}`.toLowerCase().includes(normalized)).sort((a, b) => (Date.parse(b.date || "") || 0) - (Date.parse(a.date || "") || 0));
+              return <div className="space-y-5">
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">CUSTOMER CONTEXT</p><h2 className="mt-2 text-2xl font-semibold tracking-tight">One history across the work.</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-[#62635F]">Find a person or company to see the connected leads, proposals, projects, tasks, payments and scope changes in this workspace.</p></div><div className="text-xs text-[#62635F]">{items.length} records</div></div>
+                <div className={panelClass}><label className="block text-xs font-semibold text-[#62635F]">Search customer, company, project or record<input className={`${inputClass} mt-2`} type="search" maxLength={200} placeholder="Start typing a name, email or company…" value={historySearch} onChange={(event) => setHistorySearch(event.target.value)} /></label></div>
+                <div className={panelClass}><div className="mb-4 flex items-center justify-between gap-3"><h3 className="text-sm font-semibold">Customer history</h3><span className="text-xs text-[#62635F]">{items.length} matching records</span></div>
+                  <div className="divide-y divide-[#E7ECF3]">{items.map((item) => <article key={item.id} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-[#E6F4EF] px-2.5 py-1 text-[10px] font-semibold text-[#059669]">{item.kind}</span><h4 className="text-sm font-semibold text-[#090A0C]">{item.title}</h4></div><p className="mt-1 text-xs leading-5 text-[#62635F]">{item.detail}{item.kind === "Lead" ? ` · Owner: ${leads.find((lead) => `lead-${lead.id}` === item.id)?.assigneeEmail || "Unassigned"}` : item.kind === "Task" ? ` · Assigned to: ${tasks.find((task) => `task-${task.id}` === item.id)?.assigneeEmail || "Unassigned"}` : ""}</p></div><div className="shrink-0 text-left sm:text-right"><p className="text-xs font-medium text-[#090A0C]">{item.date ? new Date(`${item.date.slice(0, 10)}T12:00:00`).toLocaleDateString() : "—"}</p><p className="mt-1 text-[10px] text-[#62635F]">{item.dateLabel}</p></div></article>)}{!items.length && <p className="py-8 text-center text-sm text-[#62635F]">{historySearch ? "No records match that search." : "Your customer history will appear here as you add leads, proposals, projects and payments."}</p>}</div>
+                </div>
+                <p className="text-[11px] leading-5 text-[#62635F]">History is assembled from records currently saved in this workspace. Core does not invent missing dates or imply that a proposal was emailed or signed.</p>
+              </div>;
+            })()}
+            {section === "Leads" && canReadCrm && (
+              <div className="space-y-5">
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                  {(["New", "Qualified", "Proposal", "Won", "Lost"] as const).map((stage) => (
+                    <div key={stage} className={panelClass}>
+                      <div className="text-xs text-[#62635F]">{stage}</div>
+                      <div className="mt-2 text-2xl font-semibold">{leads.filter((lead) => lead.status === stage).length}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
+                  <div className={panelClass}>
+                    <h2 className="text-xl font-semibold">Capture an enquiry</h2>
+                    <p className="mt-2 text-xs leading-5 text-[#62635F]">Record the opportunity once. Move it through the pipeline, then convert it into a client when the work is real.</p>
+                    <div className="mt-5 space-y-3">
+                      <label className="block fos-type-label text-[#62635F]">Contact name
+                        <input className={`${inputClass} mt-2`} maxLength={200} autoComplete="name" placeholder="Name or contact person" value={newLead.name} onChange={(e) => setNewLead((current) => ({ ...current, name: e.target.value }))} />
+                      </label>
+                      <label className="block fos-type-label text-[#62635F]">Company · optional
+                        <input className={`${inputClass} mt-2`} maxLength={200} autoComplete="organization" placeholder="Business or organization" value={newLead.company} onChange={(e) => setNewLead((current) => ({ ...current, company: e.target.value }))} />
+                      </label>
+                      <label className="block fos-type-label text-[#62635F]">Email · optional
+                        <input className={`${inputClass} mt-2`} maxLength={254} type="email" autoComplete="email" placeholder="name@example.com" value={newLead.email} onChange={(e) => setNewLead((current) => ({ ...current, email: e.target.value }))} />
+                      </label>
+                      <label className="block fos-type-label text-[#62635F]">Lead source
+                        <select className={`${inputClass} mt-2`} value={newLead.source} onChange={(e) => setNewLead((current) => ({ ...current, source: e.target.value }))}>
+                          {["Website", "Referral", "Social media", "Outbound", "Event", "Other"].map((source) => <option key={source}>{source}</option>)}
+                        </select>
+                      </label>
+                      <label className="block fos-type-label text-[#62635F]">Potential value · optional ({currency})
+                        <input className={`${inputClass} mt-2`} type="number" min="0" step="0.01" placeholder="0" value={newLead.value} onChange={(e) => setNewLead((current) => ({ ...current, value: e.target.value }))} />
+                      </label>
+                      <label className="block fos-type-label text-[#62635F]">Next follow-up · optional
+                        <input className={`${inputClass} mt-2`} type="date" value={newLead.nextFollowUp} onChange={(e) => setNewLead((current) => ({ ...current, nextFollowUp: e.target.value }))} />
+                      </label>
+                      <label className="block fos-type-label text-[#62635F]">Next action · optional
+                        <input className={`${inputClass} mt-2`} maxLength={500} placeholder="e.g. Arrange a discovery call" value={newLead.nextAction} onChange={(e) => setNewLead((current) => ({ ...current, nextAction: e.target.value }))} />
+                      </label>
+                      <button onClick={() => {
+                        if (!newLead.name.trim()) { setNotice("Add a contact name before saving this enquiry."); return; }
+                        const value = Number(newLead.value || 0);
+                        if (!Number.isFinite(value) || value < 0) { setNotice("Enter a valid potential value."); return; }
+                        setLeads((items) => [{ id: Date.now(), name: newLead.name.trim(), email: newLead.email.trim(), company: newLead.company.trim(), source: newLead.source, value, nextFollowUp: newLead.nextFollowUp, nextAction: newLead.nextAction.trim(), createdAt: new Date().toISOString(), status: "New" }, ...items]);
+                        setNewLead({ name: "", email: "", company: "", source: "Website", value: "", nextFollowUp: "", nextAction: "" });
+                        setNotice("Enquiry added to your lead pipeline.");
+                      }} className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold">Save enquiry</button>
+                    </div>
+                  </div>
+                  <div className={panelClass}>
+                    <div className="flex items-center justify-between gap-3">
+                      <h2 className="text-xl font-semibold">Lead pipeline</h2>
+                      <span className="text-xs text-[#62635F]">{leads.length} opportunities</span>
+                    </div>
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                      <div className="inline-flex rounded-lg border border-[#E2E1DC] bg-[#F8F8F6] p-1" role="group" aria-label="Lead view">
+                        <button type="button" aria-pressed={leadView === "table"} onClick={() => setLeadView("table")} className={`rounded-md px-3 py-2 text-xs font-semibold ${leadView === "table" ? "bg-white text-[#047857] shadow-sm" : "text-[#62635F]"}`}>Table</button>
+                        <button type="button" aria-pressed={leadView === "cards"} onClick={() => setLeadView("cards")} className={`rounded-md px-3 py-2 text-xs font-semibold ${leadView === "cards" ? "bg-white text-[#047857] shadow-sm" : "text-[#62635F]"}`}>Cards</button>
+                        <button type="button" aria-pressed={leadView === "board"} onClick={() => setLeadView("board")} className={`rounded-md px-3 py-2 text-xs font-semibold ${leadView === "board" ? "bg-white text-[#047857] shadow-sm" : "text-[#62635F]"}`}>Board</button>
+                      </div>
+                      <span className="text-[11px] text-[#62635F]">Table for detailed records, Cards for individual actions, or Board to manage stages and follow-ups.</span>
+                    </div>
+                    {leadView === "table" ? (
+                      <DataTable
+                        ariaLabel="Lead pipeline records"
+                        preferenceKey={"lead-pipeline-" + account?.id + "-" + activeOrganizationId}
+                        exportFilename="leads.csv"
+                        searchPlaceholder="Search name, company, email, owner or stage…"
+                        emptyMessage={leads.length ? "No leads match your search." : "No enquiries yet. Add your first lead to start tracking opportunities and follow-ups."}
+                        getRowKey={(row) => row.id}
+                        rows={leads.map((lead) => ({
+                          id: lead.id,
+                          name: lead.name,
+                          company: lead.company || "—",
+                          email: lead.email || "—",
+                          source: lead.source,
+                          value: lead.value,
+                          followUp: lead.nextFollowUp || "—",
+                          nextAction: lead.nextAction || "—",
+                          lastContacted: lead.lastContactedAt ? new Date(lead.lastContactedAt).toLocaleDateString() : "Not recorded",
+                          owner: lead.assigneeEmail || "Unassigned",
+                          stage: lead.status,
+                        }))}
+                        columns={[
+                          { key: "name", label: "Contact", getValue: (row) => row.name },
+                          { key: "company", label: "Company", getValue: (row) => row.company },
+                          { key: "email", label: "Email", getValue: (row) => row.email },
+                          { key: "source", label: "Source", getValue: (row) => row.source },
+                          { key: "value", label: `Potential value (${currency})`, getValue: (row) => row.value, render: (row) => row.value > 0 ? money(row.value, currency) : "Not estimated" },
+                          { key: "followUp", label: "Next follow-up", getValue: (row) => row.followUp },
+                          { key: "nextAction", label: "Next action", getValue: (row) => row.nextAction },
+                          { key: "lastContacted", label: "Last contacted", getValue: (row) => row.lastContacted },
+                          { key: "owner", label: "Owner", getValue: (row) => row.owner },
+                          { key: "stage", label: "Stage", getValue: (row) => row.stage, render: (row) => <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${row.stage === "Won" ? "border-[#B7DCC6] bg-[#F0F8F3] text-[#176B4A]" : row.stage === "Lost" ? "border-[#E2E1DC] bg-[#F5F5F3] text-[#62635F]" : row.stage === "Proposal" ? "border-[#D8D3F0] bg-[#F5F3FC] text-[#5B4A91]" : row.stage === "Qualified" ? "border-[#E9D8B5] bg-[#FBF7EF] text-[#8A641D]" : "border-[#D8E3F2] bg-[#F3F7FC] text-[#3F5F88]"}`}>{row.stage}</span> },
+                        ]}
+                      />
+                    ) : leadView === "board" ? <Suspense fallback={<p className="rounded-lg bg-[#F8F8F6] p-4 text-xs text-[#62635F]">Loading lead pipeline…</p>}><LazyLeadPipelineBoard
+                      leads={leads}
+                      members={(members.some((member) => member.email === account?.email) ? members : [...members, ...(account ? [{ userId: account.id, email: account.email, role: activeOrganization?.role || "member", joinedAt: "" } as OrganizationMember] : [])]).map(({userId,email})=>({userId,email}))}
+                      currency={currency}
+                      today={localDateKey()}
+                      formatMoney={(amount,code)=>money(amount,code as Currency)}
+                      onStageChange={(id,status)=>setLeads(items=>items.map(item=>item.id===id?{...item,status}:item))}
+                      onOwnerChange={(id,email)=>setLeads(items=>items.map(item=>item.id===id?{...item,assigneeEmail:email||undefined}:item))}
+                      onFollowUpChange={(id,date)=>setLeads(items=>items.map(item=>item.id===id?{...item,nextFollowUp:date}:item))}
+                      onNextActionChange={(id,nextAction)=>setLeads(items=>items.map(item=>item.id===id?{...item,nextAction}:item))}
+                      onMarkContacted={(id)=>{setLeads(items=>items.map(item=>item.id===id?{...item,lastContactedAt:new Date().toISOString()}:item));setNotice("Last contact updated. Set the next follow-up date and action when needed.");}}
+                    /></Suspense> : <div className="mt-5 space-y-3">
+                      {leads.length ? leads.map((lead) => (
+                        <article key={lead.id} className="rounded-xl border border-[#E2E1DC] p-4">
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <h3 className="text-sm font-semibold">{lead.name}</h3>
+                              <p className="mt-1 text-xs text-[#62635F]">{lead.company || "No company"}{lead.email ? ` · ${lead.email}` : ""} · {lead.source}</p>
+                              <p className="mt-2 text-xs text-[#62635F]">{lead.value > 0 ? `Potential ${money(lead.value, currency)}` : "Value not estimated"}{lead.nextFollowUp ? ` · Follow up ${lead.nextFollowUp}` : ""}{lead.assigneeEmail ? ` · Owner: ${lead.assigneeEmail}` : " · Unassigned"}</p>
+                              {lead.phone && <p className="mt-1 text-xs text-[#62635F]">Phone: {lead.phone}</p>}
+                              {lead.sourceMessage && <p className="mt-3 max-w-3xl whitespace-pre-wrap rounded-lg bg-[#F5F7FB] p-3 text-xs leading-5 text-[#475569]">Original enquiry: {lead.sourceMessage}</p>}
+                            </div>
+                            <select aria-label={`Owner for ${lead.name}`} className="fos-field max-w-48 text-xs" value={lead.assigneeEmail || ""} onChange={(e) => setLeads((items) => items.map((item) => item.id === lead.id ? { ...item, assigneeEmail: e.target.value || undefined } : item))}><option value="">Unassigned</option>{(members.some((member) => member.email === account?.email) ? members : [...members, ...(account ? [{ userId: account.id, email: account.email, role: activeOrganization?.role || "member", joinedAt: "" } as OrganizationMember] : [])]).map((member) => <option key={member.userId} value={member.email}>{member.email}</option>)}</select>
+                            <select aria-label={`Stage for ${lead.name}`} className="fos-field max-w-36 text-xs" value={lead.status} onChange={(e) => setLeads((items) => items.map((item) => item.id === lead.id ? { ...item, status: e.target.value as Lead["status"] } : item))}>
+                              {(["New", "Qualified", "Proposal", "Won", "Lost"] as const).map((stage) => <option key={stage}>{stage}</option>)}
+                            </select>
+                          </div>
+                          <div className="mt-4 flex flex-wrap gap-3">
+                            <button onClick={() => {
+                              setProposal((current) => ({ ...current, documentType: "proposal", client: lead.company || lead.name, clientEmail: lead.email, project: "", deliverables: "", timeline: "", amount: lead.value > 0 ? String(lead.value) : "", terms: "", leadId: String(lead.id), clientId: lead.clientId ? String(lead.clientId) : "" }));
+                              setSection("Proposals");
+                              setNotice("Lead details added to a new proposal draft. Complete the scope and investment, then save it.");
+                            }} className="rounded-lg bg-[#E6F4EF] px-3 py-2 text-xs font-semibold text-[#047857]">Prepare proposal</button>
+                            {lead.status !== "Lost" && <button onClick={() => {
+                              const existing = clients.find((client) =>
+                                (lead.email && client.email.trim().toLowerCase() === lead.email.trim().toLowerCase()) ||
+                                (client.name.trim().toLowerCase() === lead.name.trim().toLowerCase() && client.company.trim().toLowerCase() === lead.company.trim().toLowerCase()),
+                              );
+                              const resolved = existing || { id: Math.max(Date.now(), ...clients.map((client) => client.id + 1)), name: lead.name, email: lead.email, company: lead.company };
+                              if (!existing) setClients((items) => [...items, resolved]);
+                              setLeads((items) => items.map((item) => item.id === lead.id ? { ...item, clientId: resolved.id, status: "Won" } : item));
+                              setNotice("Lead marked as won and linked to its client record. Existing matching clients are not duplicated.");
+                            }} className="rounded-lg bg-[#E6F4EF] px-3 py-2 text-xs font-semibold text-[#047857]">Convert to client</button>}
+                            <button onClick={() => { setLeads((items) => items.filter((item) => item.id !== lead.id)); setSavedProposals((items) => items.map((record) => record.leadId === lead.id ? { ...record, leadId: null } : record)); }} className="rounded-lg px-3 py-2 text-xs text-[#62635F] hover:text-red-700">Remove</button>
+                          </div>
+                        </article>
+                      )) : <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">No enquiries yet. Add your first lead to start tracking opportunities and follow-ups.</p>}
+                    </div>}
+                  </div>
+                </div>
+              </div>
+            )}
+            {section === "Clients" && canReadCrm && (
+              <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
+                <div className={panelClass}>
+                  <h2 className="text-xl font-semibold">Add a client</h2>
+                  <p className="mt-2 text-xs text-[#62635F]">Keep your contact list organized.</p>
+                  <div className="mt-5 space-y-3">
+                    <label className="block fos-type-label text-[#62635F]">Client name
+                      <input
+                        className={`${inputClass} mt-2`}
+                        placeholder="e.g. Alex Morgan"
+                        maxLength={200}
+                        autoComplete="name"
+                        value={newClient.name}
+                        onChange={(e) => setNewClient((v) => ({ ...v, name: e.target.value }))}
+                      />
+                    </label>
+                    <label className="block fos-type-label text-[#62635F]">Company · optional
+                      <input
+                        className={`${inputClass} mt-2`}
+                        placeholder="Company or organization"
+                        maxLength={200}
+                        autoComplete="organization"
+                        value={newClient.company}
+                        onChange={(e) => setNewClient((v) => ({ ...v, company: e.target.value }))}
+                      />
+                    </label>
+                    <label className="block fos-type-label text-[#62635F]">Email · optional
+                      <input
+                        className={`${inputClass} mt-2`}
+                        placeholder="name@example.com"
+                        maxLength={254}
+                        type="email"
+                        autoComplete="email"
+                        value={newClient.email}
+                        onChange={(e) => setNewClient((v) => ({ ...v, email: e.target.value }))}
+                      />
+                    </label>
+                    <label className="block fos-type-label text-[#62635F]">Phone · optional
+                      <input className={inputClass + " mt-2"} placeholder="Phone number" maxLength={40} autoComplete="tel" value={newClient.phone} onChange={(e) => setNewClient((v) => ({ ...v, phone: e.target.value }))} />
+                    </label>
+                    <button
+                      onClick={addClient}
+                      className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold"
+                    >
+                      Save client
+                    </button>
+                  </div>
+                </div>
+                <div className={panelClass}>
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xl font-semibold">Client directory</h2>
+                    <span className="text-xs text-[#62635F]">{clients.length} contacts</span>
+                  </div>
+                  <input className={inputClass + " mt-4"} aria-label="Search clients" placeholder="Search name, company, email or phone…" value={clientSearch} onChange={(event) => setClientSearch(event.target.value)} />
+                  <div className="mt-4 space-y-3">
+                    {clients.filter((client) => [client.name, client.company, client.email, client.phone || ""].some((value) => value.toLowerCase().includes(clientSearch.toLowerCase()))).length ? (
+                      clients.filter((client) => [client.name, client.company, client.email, client.phone || ""].some((value) => value.toLowerCase().includes(clientSearch.toLowerCase()))).map((c) => {
+                        const clientProjects = projects.filter((project) => project.clientId === c.id || (!project.clientId && (project.client.toLowerCase() === (c.company || c.name).toLowerCase() || project.client.toLowerCase() === c.name.toLowerCase())));
+                        const projectIds = new Set(clientProjects.map((project) => project.id));
+                        const clientProposals = savedProposals.filter((record) => record.clientId === c.id || (!record.clientId && ((c.email && record.clientEmail.toLowerCase() === c.email.toLowerCase()) || (c.company && record.clientCompany.toLowerCase() === c.company.toLowerCase()) || record.client.toLowerCase() === c.name.toLowerCase())));
+                        const activity = [
+                          ...leads.filter((lead) => lead.clientId === c.id || (!lead.clientId && ((c.email && lead.email.toLowerCase() === c.email.toLowerCase()) || (c.company && lead.company.toLowerCase() === c.company.toLowerCase())))).map((lead) => ({ id: "lead-" + lead.id, kind: "Lead", title: lead.name + " · " + lead.status, date: lead.nextFollowUp, detail: "Follow-up" })),
+                          ...clientProposals.map((record) => ({ id: "proposal-" + record.id, kind: "Proposal", title: record.project + " · " + record.status, date: record.createdAt.slice(0, 10), detail: money(record.amount, record.currency) })),
+                          ...clientProjects.map((project) => ({ id: "project-" + project.id, kind: "Project", title: project.name + " · " + project.status, date: project.due, detail: money(Math.max(0, getProjectValue(project) - project.paid), currency) + " outstanding" })),
+                          ...tasks.filter((task) => task.projectId !== null && projectIds.has(task.projectId)).map((task) => ({ id: "task-" + task.id, kind: "Task", title: task.title + (task.done ? " · Completed" : " · Open"), date: task.due, detail: task.assigneeEmail || "Unassigned" })),
+                          ...clientProjects.flatMap((project) => (project.milestones || []).map((milestone) => ({ id: "milestone-" + project.id + "-" + milestone.id, kind: "Milestone", title: milestone.title + (milestone.done ? " · Completed" : " · Upcoming"), date: milestone.due, detail: project.name }))),
+                          ...timeEntries.filter((entry) => projectIds.has(entry.projectId)).map((entry) => ({ id: "time-" + entry.id, kind: "Time", title: entry.description || "Time logged", date: entry.startedAt.slice(0, 10), detail: projects.find((project) => project.id === entry.projectId)?.name || "Project" })),
+                          ...scopeChanges.filter((change) => projectIds.has(change.projectId)).map((change) => ({ id: "scope-" + change.id, kind: "Scope change", title: change.title + " · " + change.status, date: change.createdAt.slice(0, 10), detail: money(change.fee, currency) })),
+                          ...paymentRecords.filter((payment) => projectIds.has(payment.projectId)).map((payment) => ({ id: "payment-" + payment.id, kind: "Payment", title: money(payment.amount, currency) + " received", date: payment.date, detail: projects.find((project) => project.id === payment.projectId)?.name || "Project" })),
+                          ...commerceOrders.filter((order) => order.client_id === c.id).map((order) => ({ id: "order-" + order.id, kind: "Commerce order", title: order.product_name + " · " + order.payment_status, date: order.created_at.slice(0, 10), detail: money(order.amount, order.currency as Currency) + " · " + order.fulfillment_status })),
+                        ].filter((item) => item.date).sort((a, b) => b.date.localeCompare(a.date));
+                        const exactDuplicate = clients.find((other) => other.id > c.id && other.name.trim().toLowerCase() === c.name.trim().toLowerCase() && other.company.trim().toLowerCase() === c.company.trim().toLowerCase());
+                        const selected = selectedClientId === c.id;
+                        return <article key={c.id} className={"rounded-xl border p-4 " + (selected ? "border-[#059669] bg-[#F8F8F6]" : "border-[#E2E1DC] bg-[#F8F8F6]")}>
+                          <div className="flex items-start justify-between gap-3">
+                            <button type="button" onClick={() => setSelectedClientId(selected ? null : c.id)} aria-expanded={selected} className="min-w-0 text-left">
+                              <span className="block text-sm font-semibold">{c.name}</span>
+                              <span className="mt-1 block text-xs text-[#62635F]">{c.company || "No company"} · {c.email || "No email"}{c.phone ? " · " + c.phone : ""}</span>
+                              <span className="mt-2 block text-[11px] font-semibold text-[#059669]">{selected ? "Close profile ↑" : "Open customer profile →"}</span>
+                            </button>
+                            <div className="flex shrink-0 items-center gap-3">
+                              {exactDuplicate && <button onClick={() => mergeClientDuplicates(c.id, exactDuplicate.id)} className="text-[11px] font-semibold text-[#059669]">Merge duplicate</button>}
+                              <button onClick={() => { if (confirm("Remove " + c.name + " from the client directory? Related records will keep their saved names but lose this client link.")) { setClients((v) => v.filter((x) => x.id !== c.id)); setLeads((items) => items.map((lead) => lead.clientId === c.id ? { ...lead, clientId: undefined } : lead)); setSavedProposals((items) => items.map((record) => record.clientId === c.id ? { ...record, clientId: undefined } : record)); setProjects((items) => items.map((project) => project.clientId === c.id ? { ...project, clientId: undefined } : project)); } }} aria-label={"Remove client " + c.name} className="text-xs text-[#62635F] hover:text-red-700">Remove</button>
+                            </div>
+                          </div>
+                          {selected && <div className="mt-5 border-t border-[#E2E1DC] pt-4">
+                            <div className="grid gap-3 sm:grid-cols-2">
+                              <label className="block text-xs text-[#62635F]">Phone
+                                <input className={inputClass + " mt-2"} maxLength={40} value={c.phone || ""} onChange={(event) => updateClientDetails(c.id, { phone: event.target.value })} />
+                              </label>
+                              <div className="rounded-xl bg-white p-3"><p className="text-[10px] font-bold uppercase tracking-[.12em] text-[#62635F]">Relationship summary</p><p className="mt-2 text-sm font-semibold">{clientProjects.length} projects · {clientProposals.length} proposals</p><p className="mt-1 text-xs text-[#62635F]">{activity.length} dated activity records</p><button type="button" onClick={() => startProposalForClient(c)} className="mt-3 w-full rounded-lg bg-[#E6F4EF] px-3 py-2.5 text-xs font-semibold text-[#047857]">Create proposal for this client</button></div>
+                              <label className="block text-xs text-[#62635F] sm:col-span-2">Customer notes
+                                <textarea className={inputClass + " mt-2 min-h-24"} maxLength={10000} value={c.notes || ""} placeholder="Record preferences, meeting notes, important context or next steps…" onChange={(event) => updateClientDetails(c.id, { notes: event.target.value })} />
+                              </label>
+                            </div>
+                            <div className="mt-5">
+                              <div className="flex items-center justify-between gap-3"><h3 className="text-sm font-semibold">Customer activity</h3><button onClick={() => { setHistorySearch(c.name); setSection("History"); }} className="text-xs font-semibold text-[#059669]">Open full history ↗</button></div>
+                              <div className="mt-3 space-y-2">
+                                {activity.slice(0, 8).map((item) => <div key={item.id} className="flex items-start justify-between gap-3 rounded-lg bg-white px-3 py-2.5"><div className="min-w-0"><p className="text-xs font-semibold">{item.title}</p><p className="mt-1 text-[11px] text-[#62635F]">{item.kind} · {item.detail}</p></div><span className="shrink-0 text-[10px] text-[#62635F]">{item.date}</span></div>)}
+                                {!activity.length && <p className="rounded-lg bg-white p-3 text-xs text-[#62635F]">No dated activity is linked to this customer yet. Add a lead, proposal or project to build their history.</p>}
+                              </div>
+                            </div>
+                          </div>}
+                        </article>;
+                      })
+                    ) : (
+                      <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">{clients.length ? "No clients match this search." : "Your client list is empty. Add a client to keep their details ready for projects and proposals."}</p>
+                    )}
+                  </div>
+                </div>
               </div>
             )}
             {section === "Projects" && canReadDelivery && (
