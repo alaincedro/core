@@ -140,3 +140,13 @@ test("full workspace projection normalizes Finance fields and keeps a rehydrated
   assert.equal("value" in (result.data.projects as Record<string, unknown>[])[0], true);
   assert.equal("fee" in (result.data.scopeChanges as Record<string, unknown>[])[0], true);
 });
+
+
+test("workspace projection keeps normalized Finance collections in the returned snapshot", () => {
+  const result = projectOrganizationWorkspace(canonical(), () => true);
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.ok(Array.isArray(result.data.projectFinancials));
+  assert.ok(Array.isArray(result.data.scopeChangeFinancials));
+  assert.ok(Array.isArray(result.data.timeEntryCosts));
+});
