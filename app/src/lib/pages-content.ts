@@ -11,6 +11,19 @@ export type PageSection =
 
 export type PageContent = { schemaVersion:1; sections:PageSection[] };
 
+export function hasPublishablePageContent(content: PageContent): boolean {
+  return content.sections.some(section => {
+    switch (section.type) {
+      case "hero": return Boolean(section.title || section.subtitle);
+      case "text": return Boolean(section.heading || section.body);
+      case "services": return Boolean(section.heading || section.items.some(item => item.title || item.description));
+      case "contact": return Boolean(section.heading || section.email || section.phone || section.location);
+      case "faq": return Boolean(section.heading || section.items.some(item => item.question || item.answer));
+      case "cta": return Boolean(section.heading || section.body);
+    }
+  });
+}
+
 const text = (value:unknown,limit:number) =>
   typeof value === "string" ? value.trim().slice(0,limit) : "";
 const safeUrl = (value:unknown):string => {
