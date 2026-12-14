@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { withSignedInUser, withSameOriginUser, consumeRateLimit, db, getOrganizationMembership, json, readJson, readOrganizationRequest, sha256 } from "@/lib/accounts.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 import { hasOrganizationCapability } from "@/lib/organization-capabilities";
+import { normalizeWorkspaceFinancials } from "@/lib/workspace-financial-normalization";
 
 type FormRow = {
   id: string; public_id: string; organization_id: string; name: string;
@@ -146,7 +147,7 @@ export const Route = createFileRoute("/api/website/connect")({
               try {
                 const parsed = JSON.parse(workspace.data_json) as unknown;
                 if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid workspace");
-                data = parsed as Record<string, unknown>;
+                data = normalizeWorkspaceFinancials(parsed as Record<string, unknown>);
               } catch { return json({ error: "Workspace data could not be read. No changes were made." }, 500); }
               const leads = Array.isArray(data.leads) ? data.leads as Record<string, unknown>[] : [];
               const existingLead = leads.find((lead) => lead && lead.sourceSubmissionId === submissionId);
