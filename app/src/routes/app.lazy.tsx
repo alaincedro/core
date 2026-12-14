@@ -596,7 +596,7 @@ function Workspace() {
     if (!accessChecked || !activeOrganizationId) return;
     try {
       setLocalDataValid(true);
-      setWorkspaceAccess({ available: false, complete: false });
+      setWorkspaceAccess(null);
       setClients([]);
       setSelectedClientId(null);
       setLeads([]);
@@ -734,7 +734,7 @@ function Workspace() {
       try {
         if (!account || !active) return;
         workspaceBaselineRef.current = null;
-        setWorkspaceAccess({ available: false, complete: false });
+        setWorkspaceAccess(null);
         setCloudReady(false);
         setCloudResolved(false);
         // Authentication was already verified by checkAccess(). Reuse that
@@ -1610,14 +1610,14 @@ function Workspace() {
     link.click();
     URL.revokeObjectURL(url);
     setBackupExported(true);
-    setNotice(workspaceAccess.complete
+    setNotice(workspaceAccess === true
       ? "Complete workspace backup downloaded. Keep it somewhere private and secure."
       : "Accessible-view export downloaded. Restricted data is omitted; this file cannot restore a workspace.");
   }
 
   async function keepDeviceWorkspace() {
     if (!cloudConflict || !backupExported || !localDataValid || !account) return;
-    if (!workspaceAccess.complete) {
+    if (workspaceAccess !== true) {
       setCloudStatus("A partial view cannot replace a full workspace.");
       return;
     }
