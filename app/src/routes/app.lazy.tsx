@@ -756,16 +756,17 @@ function Workspace() {
     let checking = false;
     const organizationId = activeOrganizationId;
     const session = workspaceSessionRef.current;
+    const isCurrent = () => active && session === workspaceSessionRef.current && organizationId === activeOrganizationId;
     const revalidate = async () => {
       if (checking || document.visibilityState === "hidden") return;
       checking = true;
       try {
         const response = await fetch("/api/workspace?organizationId=" + encodeURIComponent(organizationId), { cache: "no-store" });
-        if (!active || session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
+        if (!isCurrent()) return;
         if (response.status === 401 || response.status === 403) {
           clearWorkspaceView();
           setCloudReady(false);
-          setCloudStatus("Organization access changed. Workspace data hidden.");
+          setCloudStatus("Access revoked. Workspace hidden.");
           return;
         }
         if (!response.ok) return;
@@ -777,7 +778,7 @@ function Workspace() {
         if (currentSignature !== null && nextSignature !== currentSignature) {
           clearWorkspaceView();
           setCloudReady(false);
-          setCloudStatus("Access changed. Refreshing workspace permissions…");
+          setCloudStatus("Access changed. Refreshing permissions…");
           setConnectionRetryNonce((value) => value + 1);
         }
       } catch {
