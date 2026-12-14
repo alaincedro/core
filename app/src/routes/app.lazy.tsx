@@ -16,7 +16,6 @@ import { buildWorkspaceSectionUrl, getWorkspaceSection, resolveWorkspaceSection 
 import { buildMyDayActions, countOverdueLeadFollowUps, getMyDayQueueTarget } from "@/lib/my-day";
 import { toCsv } from "@/lib/csv-export";
 import { calculateQuotationTotals } from "@/lib/quotations";
-import { buildFinanceOnlyProjectSummaries } from "@/lib/finance-only-workspace-summary";
 import { buildQuotationInvoiceHtml } from "@/lib/quotation-invoice";
 
 export const Route = createLazyFileRoute("/app")({ component: Workspace });
@@ -1091,11 +1090,13 @@ function Workspace() {
   const financeTimeCostSummaries = Array.isArray(financeBaseline.timeEntryCostSummaries)
     ? financeBaseline.timeEntryCostSummaries as Array<{ projectId: number; costAmount: number }>
     : [];
-  const financeOnlyProjectSummaries = canReadFinance ? buildFinanceOnlyProjectSummaries(
-    financeProjectRecords,
-    financeApprovedScopeFeeTotals,
-    financeTimeCostSummaries,
-  ) : [];
+  const financeOnlyProjectSummaries = canReadFinance ? financeProjectRecords.map((record) => {
+    const approvedScopeChangeFees = financeApprovedScopeFeeTotals
+      .filter((item) => item.projectId === record.id)
+      .reduce((total, item) => total + item.feeTotal, 0);
+    const value = record.value + approvedScopeChangeFees;
+    return { id: record.id, baseValue: record.value, approvedScopeChangeFees, value, paid: record.paid, outstanding: Math.max(0, value - record.paid), paymentDue: record.paymentDue || "" };
+  }) : [];
   const getProjectValue = (project: Project) =>
     (Number.isFinite(project.value) ? project.value : 0) +
     scopeChanges
@@ -3210,7 +3211,9 @@ function Workspace() {
                   <LazyFinanceOnlyProjectLedger
                     title="Finance-only project overview"
                     description="Your role can access financial records but not Delivery details. Project references are shown without names or client information."
-                    projects={financeOnlyProjectSummaries}
+                    projectFinancials={financeProjectRecords}
+                    approvedScopeChangeFeeTotals={financeApprovedScopeFeeTotals}
+                    timeEntryCostSummaries={financeTimeCostSummaries}
                     paymentRecords={paymentRecords}
                     currency={currency}
                     onRecordPayment={recordFinancePayment}
