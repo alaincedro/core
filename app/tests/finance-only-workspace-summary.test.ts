@@ -5,14 +5,7 @@ import { buildFinanceOnlyProjectSummaries } from "../src/lib/finance-only-worksp
 test("Finance-only summaries include approved fees and derived labour costs without Delivery details", () => {
   const result = buildFinanceOnlyProjectSummaries(
     [{ id: 2, value: 1000, paid: 300, paymentDue: "2026-12-31" }],
-    [
-      { id: 6, projectId: 2, fee: 100 },
-      { id: 7, projectId: 2, fee: 250 },
-    ],
-    [
-      { id: 6, approved: true },
-      { id: 7, approved: false },
-    ],
+    [{ projectId: 2, feeTotal: 100 }],
     [
       { projectId: 2, costAmount: 120 },
       { projectId: 2, costAmount: 60 },
@@ -38,8 +31,7 @@ test("Finance-only summaries include approved fees and derived labour costs with
 test("Finance-only summaries do not invent projects or expose unapproved scope fees", () => {
   const result = buildFinanceOnlyProjectSummaries(
     [{ id: 9, value: 500, paid: 500 }],
-    [{ id: 10, projectId: 9, fee: 300 }],
-    [{ id: 10, approved: false }],
+    [],
     [],
   );
   assert.deepEqual(result, [{
