@@ -39,7 +39,7 @@ export const Route = createFileRoute("/api/pages")({
             const organizationId = params.get("organizationId") || "";
             if (!validOrganizationId(organizationId)) return json({ error: "Choose a valid workspace." }, 400);
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership) return json({ error: "You do not have access to this workspace." }, 403);
+            if (!membership || !hasOrganizationCapability(membership.role, "pages.read")) return json({ error: "You do not have permission to view Pages in this workspace." }, 403);
             const result = await db().prepare(
               "SELECT p.id,p.name,p.slug,p.page_type,p.status,p.is_discoverable,p.version,p.created_at,p.updated_at,COALESCE(r.content_json,'{}') AS content_json,COALESCE(r.seo_title,'') AS seo_title,COALESCE(r.seo_description,'') AS seo_description FROM pages p LEFT JOIN page_routes r ON r.page_id=p.id AND r.is_home=1 WHERE p.organization_id=? ORDER BY p.updated_at DESC LIMIT 100",
             ).bind(organizationId).all<PageRow>();
