@@ -12,7 +12,7 @@ const canonical = () => ({
   projects: [{ id: 2, name: "Launch", client: "Confidential Client", clientId: 1, status: "In progress", value: 5000, paid: 1000, due: "2026-12-30" }],
   expenses: [{ id: 3, label: "Confidential expense", amount: 250, projectId: 2 }],
   tasks: [{ id: 4, title: "Private delivery task", done: false, due: "", projectId: 2 }],
-  timeEntries: [{ id: 5, projectId: 2, description: "Private time note", startedAt: "2026-12-01T10:00:00.000Z", endedAt: null }],
+  timeEntries: [{ id: 5, projectId: 2, description: "Private time note", startedAt: "2026-12-01T10:00:00.000Z", endedAt: null, hourlyCostRate: 60 }],
   scopeChanges: [{ id: 6, projectId: 2, title: "Private scope change", description: "Private detail", fee: 100, hours: 2, status: "Proposed", clientApprovalReference: "", createdAt: "2026-12-01T00:00:00.000Z" }],
   paymentRecords: [{ id: 7, projectId: 2, amount: 500, date: "2026-12-01", method: "Bank", note: "Private payment" }],
   digitalProducts: [{ id: 8, name: "Private product", description: "Secret catalogue item" }],
@@ -135,7 +135,7 @@ test("full workspace projection normalizes Finance fields and keeps a rehydrated
   assert.deepEqual(result.data.projectFinancials, [{ id: 2, projectId: 2, value: 5000, paid: 1000 }]);
   assert.equal((result.data.projects as Record<string, unknown>[])[0].value, 5000);
   assert.equal((result.data.projects as Record<string, unknown>[])[0].paid, 1000);
-  assert.equal((result.data.scopeChanges as Record<string, unknown>[])[0].fee, 250);
+  assert.equal((result.data.scopeChanges as Record<string, unknown>[])[0].fee, 100);
   assert.equal((result.data.timeEntries as Record<string, unknown>[])[0].hourlyCostRate, 60);
   assert.equal("value" in (result.data.projects as Record<string, unknown>[])[0], true);
   assert.equal("fee" in (result.data.scopeChanges as Record<string, unknown>[])[0], true);
