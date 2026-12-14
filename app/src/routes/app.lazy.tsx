@@ -1569,7 +1569,7 @@ function Workspace() {
         clientApprovalReference: "",
         createdAt: new Date().toISOString(),
         approvedAt: null,
-      },
+      } as ScopeChange,
     ]);
     setScopeChangeInput({ projectId: "", title: "", description: "", fee: "", hours: "" });
     setNotice(
