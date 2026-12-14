@@ -1,3 +1,26 @@
+## Verified continuation update — 14 December 2026, 13:44 UTC
+
+- **PR #220:** merged at `8546eefcaf303e8e63b0b6db00bc2990ef7b925a`; Organization Map architecture and Q-015 discovery are now on main.
+- **Full route inventory:** reviewed all 54 `app/src/routes/api/*.ts` modules. The authorization inventory now separates human organization members, public customer actions, integration/service credentials, account/billing actions and Black platform-owner operations.
+- **Capability compatibility layer:** branch `security/organization-capability-foundation` adds `app/src/lib/organization-capabilities.ts`, with typed capability IDs, owner/admin/member compatibility mapping, member hierarchy helper, and deny-by-default behavior for unknown roles. Future network-link/grant capabilities are denied for all roles until they are actually implemented.
+- **Initial route adoption:** centralized checks now cover commerce file read/write/delete, proposal share create/revoke, customer payment connection read/activation/credential management, shop management/unpublish, website connection management, and custom-domain management. Existing owner/admin/member outcomes are intentionally preserved; this is not yet granular authorization.
+- **Automated coverage:** `app/tests/organization-capabilities.test.ts` checks compatibility rules, owner/admin hierarchy, fail-closed behavior, and route adoption. CI must validate this branch before merge.
+- **Still blocking My Access:** organization workspace PUT remains a whole-document write for any member. Module-level authorization is impossible to guarantee until workspace mutations are separated and enforced per module/resource.
+- **Next action:** complete migration of the remaining routes to the central catalog, add allow/deny parity tests for every route, then plan the staged workspace data/mutation decomposition. Do not add role/team/resource-grant UI until enforcement and audit coverage are real.
+- **Manual acceptance:** continue automated checks only; full manual browser/accessibility testing remains deferred until CORE is fully built.
+
+## Verified continuation update — 14 December 2026, 13:42 UTC
+
+- **PR #217:** merged; production deployment and endpoint verification passed. Management Overview overdue lead follow-up visibility is released.
+- **PR #218:** merged at `c1f42c43edf2481a5be352fee4c4f03a7d9eefe4`. Q-014 test-fixture standard is on main; implementation is still pending.
+- **PR #220:** merged at `8546eefcaf303e8e63b0b6db00bc2990ef7b925a`. It carries the Organization Map architecture, Q-015 roadmap entry and initial authorization inventory. PR #219 was superseded after the Q-014 merge.
+- **Q-015 discovery update:** all 54 API route modules were reviewed and grouped by principal and trust boundary. The authorization inventory now includes a typed capability vocabulary, existing owner/admin/member compatibility rules, public/customer/service/Black principal separation, and rollout constraints.
+- **Critical verified gap:** `PUT /api/workspace` lets any organization member replace the entire `organization_workspaces.data_json` snapshot. Optimistic version checks prevent stale writes, not module-level unauthorized writes. Granular My Access and module-level permissions cannot honestly ship until writes are scoped/decomposed.
+- **Other high-priority gaps:** proposal-share create/revoke and commerce file read/upload/delete are membership-only. These need explicit capabilities and audit coverage. Customer checkout, public published pages, public proposal tokens, website form/API intake and provider webhooks are separate public/service principals; do not mix them with staff roles. Black control-room access remains isolated.
+- **Next engineering action:** implement a centralized typed capability catalog and compatibility adapter that preserves current owner/admin/member behavior, then add allow/deny parity tests. Migrate routes incrementally, with the shared workspace snapshot as the blocker for true module-level restriction.
+- **Safety boundary:** an organization relationship never grants data access. Future links require dual acceptance and separate narrow, revocable, auditable resource grants.
+- **Manual acceptance:** continue automated typecheck, tests, migration safety and production build checks. Defer full browser/accessibility acceptance until CORE is fully built.
+
 ## Verified continuation update — 14 December 2026, 13:40 UTC
 
 - **PR #217:** merged; production deployment and endpoint verification passed. The Management Overview overdue lead follow-up improvement is released.

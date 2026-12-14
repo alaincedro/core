@@ -8,6 +8,7 @@ import {
   readJson,
 } from "@/lib/accounts.server";
 import { bindings } from "@/lib/bindings.server";
+import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 import { decryptCustomerPaymentSecret, encryptCustomerPaymentSecret } from "@/lib/customer-payment-secrets.server";
 
 type PaymentConnectionEnv = {
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/api/customer-payment-connections")({
               return json({ error: "Choose a valid workspace." }, 400);
             }
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || !["owner", "admin"].includes(membership.role)) {
+            if (!hasOrganizationCapability(membership?.role, "payments.connections.read")) {
               return json({ error: "You do not have permission to view payment settings." }, 403);
             }
             const connection = await db().prepare(
@@ -65,7 +66,7 @@ export const Route = createFileRoute("/api/customer-payment-connections")({
               return json({ error: "Choose a valid sandbox activation request." }, 400);
             }
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || membership.role !== "owner") {
+            if (!hasOrganizationCapability(membership?.role, "payments.activate")) {
               return json({ error: "Only the workspace owner can activate sandbox payments." }, 403);
             }
             const encryptionKey = bindings().PAYMENT_CREDENTIALS_ENCRYPTION_KEY;
@@ -121,7 +122,7 @@ export const Route = createFileRoute("/api/customer-payment-connections")({
             }
 
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || membership.role !== "owner") {
+            if (!hasOrganizationCapability(membership?.role, "payments.connections.manage")) {
               return json({ error: "Only the workspace owner can change payment credentials." }, 403);
             }
 
@@ -181,7 +182,7 @@ export const Route = createFileRoute("/api/customer-payment-connections")({
               return json({ error: "Choose a valid workspace." }, 400);
             }
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || membership.role !== "owner") {
+            if (!hasOrganizationCapability(membership?.role, "payments.connections.manage")) {
               return json({ error: "Only the workspace owner can remove payment credentials." }, 403);
             }
 

@@ -1,7 +1,7 @@
 # CORE — Organization and Authorization Inventory
 
-**Status:** First-pass source audit, 14 December 2026  
-**Baseline:** `main` after Q-014 documentation merge, commit `c1f42c43edf2481a5be352fee4c4f03a7d9eefe4`  
+**Status:** Complete first-pass route-module inventory and capability compatibility design, 14 December 2026  
+**Baseline:** `main` after Q-014 and Organization Map documentation merges, commit `8546eefcaf303e8e63b0b6db00bc2990ef7b925a`  
 **Purpose:** Establish what CORE currently models and enforces before introducing the Organization Map or new permission semantics.
 
 ## Executive finding
@@ -81,7 +81,102 @@ This matrix records the behavior visible in the reviewed handlers. It is not a s
 - Keep organization relationship and data-sharing authorization separate. A relationship alone must never grant data access.
 - Add denial, membership-change, cross-tenant and stale-version tests before introducing new access semantics.
 
-## 6. Next engineering sequence
+
+## 6. Complete API route-module inventory
+
+A source pass covered all **54** files under `app/src/routes/api/` on the baseline commit above. The route audit has been translated into the typed compatibility catalog and an initial migration slice; the remaining handlers still require centralization and parity coverage. This is a route-module inventory, not proof that every possible branch or downstream data access has been penetration-tested.
+
+| Domain | Route modules | Authorization class / notes |
+|---|---|---|
+| Account and identity (12) | `auth.accept-account-invitation`, `auth.consume-link`, `auth.delete`, `auth.demo-login`, `auth.login`, `auth.logout`, `auth.magic-link`, `auth.me`, `auth.password-reset-request`, `auth.password-reset`, `auth.register`, `auth.verify-email` | Account/session/token lifecycle; same-origin, verified email, expiry and rate limits vary by operation. Not organization capabilities. |
+| Billing (5) | `billing.checkout`, `billing.config`, `billing.portal`, `billing.status`, `billing.webhook` | User subscription and provider integration; authenticated account actions or signed provider webhook. Keep separate from organization customer-payment capabilities. |
+| Black control room (8) | `black.audit`, `black.consume-link`, `black.directory`, `black.logout`, `black.magic-link`, `black.overview`, `black.releases`, `black.verify-email` | Separate platform-owner principal/session. Never inherit ordinary organization membership or expose these capabilities in customer-facing My Access. |
+| Commerce files (1) | `commerce.files` | Organization-member access currently protects read/upload/delete; shared product file mutation needs a named capability. |
+| Customer payment connections (4) | `customer-payment-connections`, `customer-payments.checkout`, `customer-payments.status`, `customer-payments.webhook` | Organization configuration uses owner/admin read and owner-only sensitive activation/configuration; checkout/status/webhook are customer/provider flows, not ordinary staff permissions. |
+| Guided Setup (1) | `guided-setup` | Platform scope uses Black owner; personal scope is per user and organization membership. Treat setup progress as personal, not a team-wide permission grant. |
+| Organizations (4) | `organizations`, `organizations.members`, `organizations.invitations`, `organizations.invitations.accept` | Membership listing and organization creation; owner/admin member and invitation management; invitation acceptance is email-bound and token-authorized. |
+| Pages (5) | `pages`, `pages.domains`, `pages.history`, `pages.public`, `pages.publish` | Member page read; owner/admin page changes, publication history/restore, publishing and custom-domain management; published page delivery is public. |
+| Proposals (2) | `proposals.public`, `proposals.share` | Internal share listing/creation/revocation is membership-gated; public response uses expiring share token. Share creation/revocation is consequential and requires explicit capability and audit semantics. |
+| Storefront (4) | `storefront`, `storefront.orders`, `storefront.search`, `storefront.shop` | Public catalog/search and checkout; organization members read orders; owner/admin order management; owner/admin shop configuration and owner-only unpublish. |
+| System (1) | `system.status` | Public operational/configuration status only; must not leak secrets or privileged account details. |
+| Website intake (5) | `website.connect`, `website.credentials`, `website.form`, `website.submit`, `website.v1.submissions` | Owner/admin connection and key management; public form; public submission and bearer-key API intake. External API keys are service principals scoped to a form/organization. |
+| Workspace (2) | `workspace`, `workspace.export` | Organization and personal workspace read/write; organization snapshot is currently whole-document writable by any member. Export is account-personal. |
+
+### Route-level classification rules
+
+- **Human organization member:** authenticate the user, resolve the organization from a validated request field, and verify current membership for every operation. Never trust a client-provided role or cached UI state.
+- **Elevated organization action:** additionally require the named capability at the server/data boundary. Owner/admin checks currently exist in several handlers but are distributed and inconsistent.
+- **Public customer action:** use a deliberately scoped public identifier, expiring token, verified publication, or checkout order reference. Do not treat public access as membership.
+- **Integration/service action:** authenticate the API key or provider signature, scope it to the specific organization/form/order, enforce revocation and rate limits, and never reuse a human session.
+- **Platform-owner action:** use the separate Black session and configured owner principal. Never derive Black authority from an organization role.
+- **Account/billing action:** scope to the signed-in account or signed provider webhook. Organization membership does not grant authority over another user's subscription.
+
+## 7. Proposed centralized capability contract
+
+Use a typed capability vocabulary, not ad hoc role checks in every route. The following is the first compatibility catalog; capability names describe server actions and can later be assigned to teams or scoped grants without changing UI labels.
+
+| Capability family | Initial capability identifiers | Existing compatibility rule |
+|---|---|---|
+| Organization | `organization.read`, `organization.update` | All current members read; owner/admin manage organization settings where those APIs exist. |
+| Membership | `members.read`, `members.manage`, `invitations.manage` | All current members read the roster; owner/admin manage members/invitations; only owner grants admin or removes/demotes admins. |
+| Workspace | `workspace.read`, `workspace.write` | Preserve current all-member behavior during compatibility phase. Do not pretend this isolates modules; granular module capabilities remain unavailable until the snapshot is decomposed. |
+| CRM and delivery | `crm.read`, `crm.write`, `delivery.read`, `delivery.write` | Current shared-snapshot behavior is all-member. Any future narrowing requires explicit migration and owner-visible impact review. |
+| Proposals | `proposals.read`, `proposals.write`, `proposals.share.create`, `proposals.share.revoke` | Preserve current membership behavior initially; sharing and revocation must become explicit auditable actions before differentiated access is exposed. |
+| Pages and domains | `pages.read`, `pages.manage`, `pages.publish`, `domains.manage` | All members read pages; owner/admin manage pages, publish, restore history and configure custom domains. |
+| Commerce | `commerce.read`, `commerce.files.read`, `commerce.files.write`, `commerce.files.delete`, `orders.read`, `orders.manage`, `shop.manage`, `shop.unpublish` | Product file operations currently permit any member; preserve until the new contract is approved and migration is safe. Orders read for members; order management and shop management owner/admin; unpublish owner-only. |
+| Website connections | `website.connections.read`, `website.connections.manage`, `website.credentials.manage` | Members can inspect forms/submissions; owner/admin manage connections and credentials. Secrets remain hidden from non-admins. |
+| Customer payments | `payments.connections.read`, `payments.connections.manage`, `payments.activate` | Owner/admin read/manage where current route allows; owner-only activation and sensitive configuration. Public customer checkout and signed provider callbacks remain separate principals. |
+| Audit | `audit.read` | Black platform audit is separate; organization-level audit should be added before granting this capability to any organization role. |
+| Organization network (future) | `network.links.read`, `network.links.manage`, `network.grants.manage` | No current implementation. Both organizations must accept a link; a link alone grants no data access. Grants are separate, narrow, revocable and auditable. |
+
+### Evaluation contract
+
+A future authorization decision must be evaluated against:
+- **Subject:** authenticated user or explicitly scoped service principal.
+- **Action:** stable capability identifier.
+- **Resource:** typed resource and resource ID, not merely a UI route.
+- **Tenant:** organization ID, checked against current membership or a separately granted relationship.
+- **Scope:** organization-wide, unit/team, project, record or field; absent scope must never silently widen access.
+- **Context:** operation-specific constraints such as owner-only activation, publication state, token expiry, invitation email, or account status.
+
+Decision result should be a structured allow/deny with a stable reason code for server logs and the My Access explanation. Deny by default, fail closed, re-check at mutation time, and avoid exposing resource existence across tenants.
+
+### Compatibility and rollout rules
+
+1. First centralize the names and semantics of existing permissions without changing current allow/deny outcomes.
+2. Build parity tests for owner/admin/member across every organization route in the inventory.
+3. Add capability assignments only after compatibility is proven; no implicit grant from organization relationships, audience visibility, job title or team membership.
+4. Keep a temporary compatibility adapter for existing role checks, with a removal deadline and route coverage tracking.
+5. Split `organization_workspaces.data_json` into module-owned, validated mutations before enabling module-level restrictions. A member cannot be safely denied one module while retaining whole-document write access.
+6. Use atomic server-side checks in the same transaction/statement where a mutation is performed when practical, to reduce membership-change and time-of-check/time-of-use races.
+7. Log sensitive grants, denials, role changes, invitation actions, share create/revoke, payment configuration, publication, domain and file operations. Never log tokens, secrets or customer content.
+8. Provide an accessible, searchable tree/list as the primary Organization Map; graph is a secondary exploration view, not the only navigation or permission explanation.
+
+## 8. Initial implementation checkpoint
+
+A typed compatibility catalog now exists at `app/src/lib/organization-capabilities.ts`. It defines stable capability IDs, maps the currently shipped owner/admin/member behavior, and denies unknown roles/capabilities. Unimplemented organization-network capabilities are denied for every role. This is deliberately a compatibility adapter, not a capability-assignment database or a claim of record-level isolation.
+
+The first migration slice now consumes the shared catalog in:
+- `commerce.files`: separate read, write and delete capability checks (current roles remain unchanged).
+- `proposals.share`: separate create and revoke checks (current roles remain unchanged).
+- `customer-payment-connections`: read, activation and credential-management checks.
+- `storefront.shop`: shop management and owner-only unpublish checks.
+- `website.connect`: read/manage capability distinction.
+- `pages-domains.server`: custom-domain management check.
+
+Automated tests cover role compatibility, owner/admin hierarchy, unknown-role fail-closed behavior, unimplemented network denial, and route adoption. This is the first incremental slice; other organization routes still contain direct role/membership checks and must migrate with parity tests.
+
+## 9. Confirmed route-specific priority issues
+
+- **P0 architecture blocker:** whole-workspace organization PUT has membership-only authorization and replaces all module data. Capability UI and module restrictions must wait for scoped writes.
+- **P1:** proposal-share create and revoke are membership-only. Both actions should be separate capabilities with audit events; creation may trigger outbound email.
+- **P1:** commerce file GET/POST/DELETE are membership-only. Define read, replace and delete separately because published digital products depend on these files.
+- **P1:** guided setup is correctly scoped to personal user progress or separate Black platform progress; it should not become a shared permission control.
+- **P1:** public storefront, published pages, proposal links, website forms, external API keys, customer checkout and provider webhooks must remain distinct from human organization permissions.
+- **P2:** organization audit coverage and a complete resource inventory need expansion before introducing cross-organization resource grants.
+
+
+## 10. Next engineering sequence
 
 1. Complete the route inventory, including the page-domain authorization helper, all workspace snapshot mutation paths, and any routes not listed above.
 2. Create the canonical capability catalog and an owner/admin/member compatibility matrix for every current operation.
@@ -91,6 +186,6 @@ This matrix records the behavior visible in the reviewed handlers. It is not a s
 6. Build My Access and the Organization Map from the server's effective-access projection.
 7. Add dual-consent organization relationships, then narrowly scoped, revocable resource grants.
 
-## 7. Scope and evidence limits
+## 11. Scope and evidence limits
 
-This is a source-code review of selected main-branch handlers and migrations on 14 December 2026. It does not establish that every production route, database migration, deployed binding or live account has been tested. Full route enumeration, automated authorization tests, and final browser acceptance remain outstanding. Manual browser acceptance stays deferred until the full CORE build is complete, as directed.
+This is a source-code review of all 54 API route modules and selected shared helpers/migrations on the stated baseline. It does not establish that every conditional branch, database migration, deployed binding or live account has been tested. Route-level parity tests, downstream data-access review, migration verification and final browser acceptance remain outstanding. Manual browser acceptance stays deferred until the full CORE build is complete, as directed.
