@@ -47,12 +47,12 @@ export const Route = createFileRoute("/api/storefront/shop")({
               ).bind(slug, pageId, organizationId),
             ] : [
               database.prepare(
-                "INSERT INTO pages (id,organization_id,created_by,name,slug,page_type,status,is_discoverable,content_json,theme_json,settings_json,schema_version,version,published_at) SELECT ?,o.id,?,o.name,?,'store','published',1,'{"schemaVersion":1,"sections":[]}','{}','{}',1,1,datetime('now') FROM organizations o WHERE o.id=?",
+                "INSERT INTO pages (id,organization_id,created_by,name,slug,page_type,status,is_discoverable,content_json,theme_json,settings_json,schema_version,version,published_at) SELECT ?,o.id,?,o.name,?,'store','published',1,'{}','{}','{}',1,1,datetime('now') FROM organizations o WHERE o.id=?",
               ).bind(pageId, user.id, slug, organizationId),
             ];
             statements.push(
               database.prepare(
-                "INSERT OR IGNORE INTO page_routes (id,page_id,path,title,content_json,is_home,is_published) SELECT ?,p.id,'/',p.name,'{"schemaVersion":1,"sections":[]}',1,1 FROM pages p WHERE p.id=?",
+                "INSERT OR IGNORE INTO page_routes (id,page_id,path,title,content_json,is_home,is_published) SELECT ?,p.id,'/',p.name,'{}',1,1 FROM pages p WHERE p.id=?",
               ).bind(routeId, pageId),
               database.prepare(
                 "UPDATE page_routes SET is_published=1,updated_at=datetime('now') WHERE page_id=? AND is_home=1",
