@@ -4382,7 +4382,7 @@ function Workspace() {
                                   </div>
                                 </div>
                               )}
-                              {change.status === "Declined" && (
+                              {canReadFinance && change.status === "Declined" && (
                                 <button
                                   onClick={() =>
                                     setScopeChanges((items) =>
