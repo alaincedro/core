@@ -69,7 +69,7 @@ export async function authorizePageDomainRequest(
   bodyLimit = 4_000,
 ): Promise<
   | { response: Response }
-  | { organizationId: string; pageId: string; values: Record<string, unknown> }
+  | { organizationId: string; pageId: string; values: Record<string, unknown>; membershipRole: string }
 > {
   if (!(await consumeRateLimit(request, rateLimitKey, rateLimit))) {
     return { response: json({ error: "Too many requests. Try again later." }, 429) };
@@ -96,10 +96,10 @@ export async function authorizePageDomainRequest(
     return { response: json({ error: "Choose a valid Page domain." }, 400) };
   }
   const membership = await getOrganizationMembership(organizationId, user.id);
-  if (!hasOrganizationCapability(membership?.role, "domains.manage")) {
+  if (!membership || !hasOrganizationCapability(membership.role, "domains.manage")) {
     return { response: json({ error: "Only workspace owners and admins can manage Page domains." }, 403) };
   }
-  return { organizationId, pageId, values };
+  return { organizationId, pageId, values, membershipRole: membership.role };
 }
 
 function normalizeCnameTarget(value: string | undefined): string | null {
