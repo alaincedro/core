@@ -34,7 +34,8 @@ test("workspace GET preserves the existing session cookie parser", () => {
 
 
 test("workspace GET uses the same subscription-backed plan as authenticated account routes", () => {
-  assert.ok(workspaceRoute.includes('import { EFFECTIVE_PLAN_SQL, findWorkspaceCapacityViolation } from "@/lib/plan-entitlements";'));
+  assert.ok(workspaceRoute.includes('import { EFFECTIVE_PLAN_SQL } from "@/lib/plan-entitlements";'));
+  assert.ok(workspaceRoute.includes('import { getWorkspaceCapacityCheck, workspaceCapacityError } from "@/lib/organization-workspace-capacity.server";'));
   assert.equal((getHandler.match(/\$\{EFFECTIVE_PLAN_SQL\} AS plan/g) || []).length, 2);
   assert.doesNotMatch(getHandler, /u\.id AS user_id, u\.email, u\.plan,/);
   assert.match(getHandler, /u\.plan!='demo'/);
@@ -51,4 +52,12 @@ test("organization autosave sends only changed workspace keys through the mutati
   assert.doesNotMatch(autosave, /fetch\("\/api\/workspace"/);
   assert.match(app, /workspaceBaselineRef\.current = cloud\.data/);
   assert.match(app, /workspaceBaselineRef\.current = \{ \.\.\.baseline, \.\.\.changes \}/);
+});
+
+test("full organization workspace replacement uses explicit restore for migration and conflict recovery", () => {
+  const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.match(app, /fetch\("\/api\/workspace\/restore", \{\s*method: "POST"/);
+  assert.match(app, /restoreReason: "device-migration"/);
+  assert.match(app, /restoreReason: "conflict-resolution"/);
+  assert.doesNotMatch(app, /fetch\("\/api\/workspace", \{\s*method: "PUT"/);
 });
