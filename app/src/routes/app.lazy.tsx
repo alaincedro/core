@@ -1071,15 +1071,17 @@ function Workspace() {
   const projectCostWithBuffer = pricing.projectCostWithBuffer;
   const quote = pricing.suggestedQuote;
   const canReadDelivery = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Projects");
+  const canWriteCapability = (capability: string) => allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes(capability);
+  const canWriteDelivery = canWriteCapability("delivery.write");
   const canReadCrm = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Leads");
-  const canWriteCrm = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("crm.write");
-  const canManageOrders = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("orders.manage");
+  const canWriteCrm = canWriteCapability("crm.write");
+  const canManageOrders = canWriteCapability("orders.manage");
   const canReadProposals = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Proposals");
   const canReadHistory = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("History");
   const canReadFinance = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Expenses");
-  const canWriteFinance = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("finance.write");
-  const canWriteWorkspacePreferences = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("workspace.preferences.write");
-  const canWriteProposals = allowedWorkspaceCapabilities === null ? !account : allowedWorkspaceCapabilities.includes("proposals.write");
+  const canWriteFinance = canWriteCapability("finance.write");
+  const canWriteWorkspacePreferences = canWriteCapability("workspace.preferences.write");
+  const canWriteProposals = canWriteCapability("proposals.write");
   const financeBaseline = workspaceBaselineRef.current || {};
   const financeProjectRecords = projectFinancials;
   const financeApprovedScopeFeeTotals = Array.isArray(financeBaseline.approvedScopeChangeFeeTotals)
@@ -1512,6 +1514,7 @@ function Workspace() {
     setNotice("Expense recorded. Project-linked costs will appear in profitability reports.");
   }
   function startTimer() {
+    if (!canWriteDelivery) return;
     if (!timeInput.projectId) {
       setNotice("Choose a project before starting a timer.");
       return;
@@ -1534,7 +1537,7 @@ function Workspace() {
     setNotice("Timer started.");
   }
   function stopTimer() {
-    if (!activeTimer) return;
+    if (!canWriteDelivery || !activeTimer) return;
     setTimeEntries((entries) =>
       entries.map((entry) =>
         entry.id === activeTimer.id ? { ...entry, endedAt: new Date().toISOString() } : entry,
@@ -3946,6 +3949,7 @@ function Workspace() {
                           {` · ${activeTimer.description}`}
                         </div>
                         <button
+                          disabled={!canWriteDelivery}
                           onClick={stopTimer}
                           className="fos-primary-button mt-4 w-full rounded-xl px-4 py-3 text-sm"
                         >
@@ -3953,7 +3957,7 @@ function Workspace() {
                         </button>
                       </div>
                     ) : (
-                      <div className="mt-6 space-y-3">
+                      <fieldset disabled={!canWriteDelivery} className="mt-6 space-y-3">
                         <label className="block text-xs text-[#62635F]">
                           Project
                           <select
@@ -3995,7 +3999,7 @@ function Workspace() {
                             Create a project before tracking time.
                           </p>
                         )}
-                      </div>
+                      </fieldset>
                     )}
                   </div>
                   <div className={panelClass}>
@@ -4134,6 +4138,7 @@ function Workspace() {
                               </span>
                               {entry.endedAt && (
                                 <button
+                                  disabled={!canWriteDelivery}
                                   onClick={() =>
                                     setTimeEntries((entries) =>
                                       entries.filter((item) => item.id !== entry.id),
