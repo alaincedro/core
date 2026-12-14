@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { hasOrganizationCapability } from "@/lib/organization-capabilities";
+import { projectOrganizationWorkspace } from "@/lib/organization-workspace-projection";
 import { currentBlackUser, currentUser, db, json, readJson, sameOrigin } from "@/lib/accounts.server";
 
 const EVENT_TYPES = new Set([
@@ -225,6 +226,18 @@ export const Route = createFileRoute("/api/guided-setup")({
             const parsed: unknown = JSON.parse(workspace.data_json);
             if (validObject(parsed)) workspaceData = parsed;
           }
+          const projection = projectOrganizationWorkspace(
+            workspaceData,
+            (capability) => hasOrganizationCapability(membership.role, capability),
+          );
+          if (!projection.ok) {
+            return json({
+              error: "This combination of Delivery and Finance access cannot yet be provided safely.",
+              code: projection.code,
+              requiredCapabilities: projection.requiredCapabilities,
+            }, 403);
+          }
+          const visibleWorkspaceData = projection.data;
           const events = await database.prepare(
             "SELECT event_type AS eventType,recommendation_key AS recommendationKey,progress_version AS progressVersion,created_at AS createdAt FROM guided_setup_events WHERE scope='personal' AND actor_user_id=? AND organization_id=? ORDER BY created_at DESC,id DESC LIMIT 10",
           ).bind(user.id, organizationId).all<{ eventType: string; recommendationKey: string | null; progressVersion: number; createdAt: string }>();
@@ -232,7 +245,7 @@ export const Route = createFileRoute("/api/guided-setup")({
             scope,
             progress: row ? { ...row, state: JSON.parse(row.state) } : null,
             assessment: {
-              clients: recordCount(workspaceData, "clients"),
+              clients: recordCount(visibleWorkspaceData, "clients"),
               leads: recordCount(workspaceData, "leads"),
               projects: recordCount(workspaceData, "projects"),
               tasks: recordCount(workspaceData, "tasks"),
