@@ -640,7 +640,11 @@ function Workspace() {
       setProposal({ documentType: "proposal", client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", clientId: "", lineItems: [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: "0", taxPercent: "0", validUntil: "", quoteNumber: "" });
       const workspaceKey = workspaceStorageKey();
       const legacyPersonalKey = `core-workspace-v2:${account?.id || ""}`;
-      const raw = localStorage.getItem(workspaceKey)
+      // Signed-in organization data must not be rendered from a stale local
+      // snapshot before the server revalidates the member's current access.
+      // connectCloud() may restore a local copy only after a fresh response
+      // confirms complete workspace access and no cloud snapshot exists.
+      const raw = account ? null : localStorage.getItem(workspaceKey)
         ?? (activeOrganization?.isPersonal ? localStorage.getItem(legacyPersonalKey) : null);
       if (raw) {
         const data = JSON.parse(raw);
