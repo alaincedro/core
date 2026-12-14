@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { db, getOrganizationMembership, json, readJson, withSameOriginUser, withSignedInUser } from "@/lib/accounts.server";
 
-const reserved = new Set(["api", "app", "account", "black", "about", "product", "products", "pricing", "pay", "payment-return", "store", "resources", "solutions", "robots.txt", "sitemap.xml"]);
+const reserved = new Set(["api", "app", "account", "black", "about", "product", "products", "pricing", "pay", "payment-return", "store", "shops", "resources", "solutions", "robots.txt", "sitemap.xml"]);
 const validSlug = (value: string) => /^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])?$/.test(value) && !reserved.has(value);
 
 export const Route = createFileRoute("/api/storefront/shop")({
