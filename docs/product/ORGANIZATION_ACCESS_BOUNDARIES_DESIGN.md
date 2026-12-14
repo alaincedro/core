@@ -224,3 +224,41 @@ Public storefront and checkout endpoints, public website submissions, provider w
 - These changes preserve current role behavior because the current valid roles already possess those capabilities. They prepare the routes for future profile-aware policy; they do not yet filter the shared snapshot.
 
 The largest remaining boundary is still `GET /api/workspace` and the local UI surfaces derived from its full response. This is the first projection implementation target.
+
+
+## 12. First server-side projection slice — implementation under review
+
+The first Q-016 application slice is being implemented on branch `feat/organization-workspace-read-projection`.
+
+### Delivered in this slice
+
+- Added explicit read capabilities: `crm.read`, `proposals.read`, `delivery.read`, `finance.read`, `commerce.catalog.read` and `workspace.preferences.read`.
+- Preserved existing owner/admin/member behavior: all three current roles retain every new read capability. No current member loses access as a side effect.
+- Added a server-owned allowlist projection for organization workspace GET responses. Personal workspace reads remain unchanged.
+- The projection does not spread the canonical object. Only explicitly classified workspace keys are returned; future unclassified top-level keys are excluded until reviewed and assigned a read policy.
+- When CRM is not readable, CRM collections are omitted and project client labels/IDs are redacted. CRM record IDs are removed from proposal references; proposal content itself remains part of the separately authorized Proposals domain.
+- Commerce catalogue and workspace preferences can be independently omitted.
+- The canonical D1 snapshot is not mutated. Projection records are cloned before redaction; no redacted data is written back.
+- Workspace mutations now require both the relevant write capability and the corresponding read capability for each changed key.
+- Full snapshot restore now requires `workspace.restore` and every workspace-domain read capability. A restricted projection cannot be submitted as a full restore.
+
+### Explicit dependency: Delivery and Finance
+
+The canonical project record currently embeds financial values (`value` and `paid`), while Finance records reference project IDs and project-linked calculations. A Delivery-only projection would therefore expose financial data; a Finance-only projection would either reveal hidden project relationships or require unsafe placeholder behavior.
+
+For this first slice, the server fails closed with `WORKSPACE_READ_DEPENDENCY` if exactly one of `delivery.read` and `finance.read` is granted. Both domains must be readable together, or both omitted. This is a deliberate temporary restriction, not the final product model. A later schema/read-model refactor must separate project delivery facts from financial facts before independent Delivery/Finance profiles can be activated.
+
+### Not yet complete — profile activation remains prohibited
+
+This slice does not implement access-profile storage or assignment. Existing roles currently receive all read capabilities, so the production response remains compatible while the projection contract is exercised by unit tests.
+
+Before custom profiles can be enabled, complete:
+- Import and local-recovery paths must not reintroduce hidden domains from a user-supplied or stale full backup.
+- Export UI must clearly identify a partial accessible-view export and must not describe it as a complete workspace backup.
+- Guided Setup counts, global search, My Day, notifications and derived dashboard counts must be proven to use only the authorized projection.
+- Direct APIs, search endpoints, CSV/bulk selection, organization map metadata and every record picker must pass read-capability parity tests.
+- Resolve the Delivery/Finance data-model coupling.
+- Add profile-aware effective capability resolution and atomic mutation-time checks for all route families.
+- Perform two-account browser acceptance and tenant-isolation tests before rollout.
+
+Do not mark Q-016 complete or enable custom profiles after this slice alone.
