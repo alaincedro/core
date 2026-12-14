@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const shared = readFileSync(new URL("../src/components/public-storefront.tsx", import.meta.url), "utf8");
+const publicPage = readFileSync(new URL("../src/components/public-page.tsx", import.meta.url), "utf8");
 const usernameRoute = readFileSync(new URL("../src/routes/$shop.tsx", import.meta.url), "utf8");
 const legacyRoute = readFileSync(new URL("../src/routes/store.tsx", import.meta.url), "utf8");
 const publicApi = readFileSync(new URL("../src/routes/api/storefront.ts", import.meta.url), "utf8");
