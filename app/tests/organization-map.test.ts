@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { buildOrganizationMapTools } from "../src/lib/organization-map.ts";
+import { buildOrganizationMapTools, buildOrganizationWorkflows } from "../src/lib/organization-map.ts";
 
 test("Organization Map reflects the current owner, admin and member compatibility policy", () => {
   const owner = buildOrganizationMapTools("owner");
@@ -74,4 +74,45 @@ test("Organization Map can switch to another organization without merging its wo
   assert.ok(component.includes("These remain separate organizations"));
   assert.ok(app.includes("onSwitchOrganization={switchOrganization}"));
   assert.ok(app.includes("function switchOrganization(organizationId: string)"));
+});
+
+
+test("TEST/DEMO role scenarios receive deterministic work paths without granting extra access", () => {
+  const scenarios = [
+    { label: "TEST/DEMO Owner account", role: "owner" },
+    { label: "TEST/DEMO Admin account", role: "admin" },
+    { label: "TEST/DEMO Member account", role: "member" },
+  ] as const;
+  const get = (role: string, id: string) => {
+    const workflow = buildOrganizationWorkflows(role).find((item) => item.id === id);
+    assert.ok(workflow, `Missing workflow ${id}`);
+    return workflow;
+  };
+
+  for (const scenario of scenarios) {
+    assert.ok(scenario.label.startsWith("TEST/DEMO"));
+    assert.ok(buildOrganizationWorkflows(scenario.role).length >= 5);
+    assert.ok(buildOrganizationWorkflows(scenario.role).every((workflow) => workflow.steps.length > 0));
+  }
+
+  assert.equal(get("owner", "publish-page").access, "available");
+  assert.equal(get("owner", "configure-payments").access, "available");
+  assert.equal(get("admin", "manage-team").access, "limited");
+  assert.equal(get("member", "client-to-project").access, "available");
+  assert.equal(get("member", "website-enquiry").access, "limited");
+  assert.equal(get("member", "publish-page").access, "request");
+  assert.equal(get("member", "configure-payments").canStart, false);
+  assert.ok(get("member", "website-enquiry").steps.some((step) => !step.allowed));
+});
+
+test("unknown role cannot start any Organization Map work path", () => {
+  const workflows = buildOrganizationWorkflows("unknown-role");
+  assert.ok(workflows.length > 0);
+  assert.ok(workflows.every((workflow) => workflow.access === "request" && !workflow.canStart));
+  assert.ok(workflows.every((workflow) => workflow.steps.every((step) => !step.allowed)));
+});
+
+test("Organization Map API returns role-filtered workflows", () => {
+  const route = readFileSync(new URL("../src/routes/api/organization-map.ts", import.meta.url), "utf8");
+  assert.ok(route.includes("buildOrganizationWorkflows(role)"));
 });
