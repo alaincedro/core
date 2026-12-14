@@ -98,6 +98,8 @@ test("Finance-only projection exposes financial collections without Delivery or 
   capabilities.delete("delivery.read");
   capabilities.delete("crm.read");
   capabilities.delete("proposals.read");
+  capabilities.delete("workspace.preferences.read");
+  capabilities.delete("finance.read");
   const result = projectOrganizationWorkspace(canonical(), decide(capabilities));
   assert.equal(result.ok, true);
   if (!result.ok) return;
@@ -116,6 +118,7 @@ test("Finance-only projection exposes financial collections without Delivery or 
   assert.equal("description" in scopeFinance, false);
   assert.equal("description" in timeCost, false);
   assert.equal("rateInputs" in result.data, true);
+  assert.equal(result.data.currency, "USD");
   const serialized = JSON.stringify(result.data);
   for (const privateValue of ["Launch", "Confidential Client", "Private time note", "Private scope change", "Private Co"]) {
     assert.equal(serialized.includes(privateValue), false, privateValue);
