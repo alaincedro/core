@@ -4644,15 +4644,6 @@ function Workspace() {
                     />
                   </Suspense>
                 </div>}
-                {!canReadDelivery && <div className="mt-5">
-                  <Suspense fallback={<div className={panelClass}>Loading Finance records…</div>}>
-                    <LazyFinanceOnlyProjectLedger
-                      projects={financeOnlyProjectSummaries}
-                      paymentRecords={paymentRecords}
-                      currency={currency}
-                    />
-                  </Suspense>
-                </div>}
                 <div className="mt-5 grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                   <div className={panelClass}>
                     <h2 className="text-xl font-semibold">Record a cost</h2>
@@ -4678,11 +4669,9 @@ function Workspace() {
                         }
                       >
                         <option value="">Business overhead / unassigned</option>
-                        {projects.map((project) => (
-                          <option key={project.id} value={project.id}>
-                            {project.name}
-                          </option>
-                        ))}
+                        {canReadDelivery
+                          ? projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)
+                          : financeOnlyProjectSummaries.map((project) => <option key={project.id} value={project.id}>Restricted project #{project.id}</option>)}
                       </select>
                       </label>
                       <label className="block fos-type-label text-[#62635F]">Amount ({currency})
