@@ -756,13 +756,12 @@ function Workspace() {
     let checking = false;
     const organizationId = activeOrganizationId;
     const session = workspaceSessionRef.current;
-    const isCurrent = () => active && session === workspaceSessionRef.current && organizationId === activeOrganizationId;
     const revalidate = async () => {
       if (checking || document.visibilityState === "hidden") return;
       checking = true;
       try {
         const response = await fetch("/api/workspace?organizationId=" + encodeURIComponent(organizationId), { cache: "no-store" });
-        if (!isCurrent()) return;
+        if (!active || session !== workspaceSessionRef.current) return;
         if (response.status === 401 || response.status === 403) {
           clearWorkspaceView();
           setCloudReady(false);
@@ -771,7 +770,7 @@ function Workspace() {
         }
         if (!response.ok) return;
         const latest = await response.json();
-        if (!active || session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
+        if (!active || session !== workspaceSessionRef.current) return;
         if (!validWorkspaceReadProjection(latest.data)) return;
         const nextSignature = workspaceAccessSignature(latest.access || {});
         const currentSignature = workspaceAccessSignatureRef.current;
