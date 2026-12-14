@@ -98,7 +98,7 @@ export const Route = createFileRoute("/api/storefront/orders")({
             if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) || !/^ord_[a-f0-9-]{36}$/.test(orderId) || (!paymentStatus && !fulfillmentStatus && !linkCustomer)) return json({ error: "Choose a valid order update." }, 400);
             if (linkCustomer) {
               const membership = await getOrganizationMembership(organizationId, user.id);
-              if (!membership || !hasOrganizationCapability(membership.role, "orders.manage") || !hasOrganizationCapability(membership.role, "crm.write")) return json({ error: "You need order-management and CRM access to link an order to a client." }, 403);
+              if (!membership || !hasOrganizationCapability(membership.role, "orders.manage") || !hasOrganizationCapability(membership.role, "crm.read") || !hasOrganizationCapability(membership.role, "crm.write")) return json({ error: "You need order-management and CRM read/write access to link an order to a client." }, 403);
               const database = db();
               const order = await database.prepare(
                 "SELECT customer_name,customer_email,client_id FROM commerce_orders WHERE id=? AND organization_id=?",
