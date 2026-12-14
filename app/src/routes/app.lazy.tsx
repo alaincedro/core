@@ -373,7 +373,7 @@ function Workspace() {
       if (!response.ok || !validWorkspaceReadProjection(latest.data)) throw new Error("The updated workspace could not be refreshed.");
       if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
       workspaceAccessRef.current = latest.access?.complete === true;
-      setWorkspaceCapabilities(Array.isArray(latest.access?.readableCapabilities) ? latest.access.readableCapabilities : []);
+      setWorkspaceCapabilities(Array.isArray(latest.access?.capabilities) ? latest.access.readableCapabilities : []);
       workspaceBaselineRef.current = latest.data as Record<string, unknown>;
       cloudVersionRef.current = Number.isSafeInteger(latest.version) ? latest.version : cloudVersionRef.current;
       setCloudReady(true);
@@ -780,7 +780,7 @@ function Workspace() {
         const cloud = await cloudResponse.json();
         if (active) {
           workspaceAccessRef.current = cloud.access?.complete === true;
-          setWorkspaceCapabilities(Array.isArray(cloud.access?.readableCapabilities) ? cloud.access.readableCapabilities : []);
+          setWorkspaceCapabilities(Array.isArray(cloud.access?.capabilities) ? cloud.access.readableCapabilities : []);
         }
         if (cloud.updatedAt && cloud.data && typeof cloud.data === "object") {
           if (!validWorkspaceReadProjection(cloud.data)) {
