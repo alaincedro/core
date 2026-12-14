@@ -4131,7 +4131,7 @@ function Workspace() {
                               <span className="text-xs font-semibold">
                                 {entry.endedAt ? formatDuration(entrySeconds(entry)) : "Running"}
                               </span>
-                              {entry.endedAt && (
+                              {entry.endedAt && canReadFinance && (
                                 <button
                                   onClick={() =>
                                     setTimeEntries((entries) =>
