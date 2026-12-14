@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { currentUser, db, getOrganizationMembership, json, readJson, sameOrigin } from "@/lib/accounts.server";
+import { db, getOrganizationMembership, json } from "@/lib/accounts.server";
+import { readOrganizationWorkspaceWriteBody, requireOrganizationWorkspaceWriter } from "@/lib/organization-workspace-access.server";
+import { getWorkspaceCapacityCheck, workspaceCapacityError } from "@/lib/organization-workspace-capacity.server";
 import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 import {
   mergeWorkspaceMutation,
@@ -12,15 +14,18 @@ export const Route = createFileRoute("/api/workspace/mutations")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        if (!sameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
         try {
-          const user = await currentUser(request);
-          if (!user) return json({ error: "Sign in required." }, 401);
+          const access = await requireOrganizationWorkspaceWriter(request);
+          if (access instanceof Response) return access;
+          const { user } = access;
 
-          const body = await readJson(request, 500_000);
-          if (!body || Object.keys(body).some((key) => !["organizationId", "expectedVersion", "changes"].includes(key))) {
-            return json({ error: "Choose valid workspace changes." }, 400);
-          }
+          const bodyOrResponse = await readOrganizationWorkspaceWriteBody(
+            request,
+            ["organizationId", "expectedVersion", "changes"],
+            "Choose valid workspace changes.",
+          );
+          if (bodyOrResponse instanceof Response) return bodyOrResponse;
+          const body = bodyOrResponse;
 
           const organizationId = typeof body.organizationId === "string" ? body.organizationId : "";
           const expectedVersion = body.expectedVersion;
@@ -70,6 +75,10 @@ export const Route = createFileRoute("/api/workspace/mutations")({
           if (!validWorkspaceData(merged)) {
             return json({ error: "Workspace changes are invalid or break existing record relationships." }, 400);
           }
+          const capacityError = workspaceCapacityError(
+            await getWorkspaceCapacityCheck(database, user, organizationId, currentData, merged),
+          );
+          if (capacityError) return capacityError;
           const serialized = JSON.stringify(merged);
           if (serialized.length > 450_000) {
             return json({ error: "Workspace is too large to save." }, 413);

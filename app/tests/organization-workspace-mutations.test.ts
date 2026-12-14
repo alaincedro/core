@@ -35,6 +35,7 @@ test("module capability compatibility preserves existing workspace member access
     "finance.write",
     "commerce.catalog.write",
     "workspace.preferences.write",
+    "workspace.restore",
   ] as const) {
     assert.equal(hasOrganizationCapability("owner", capability), true, capability);
     assert.equal(hasOrganizationCapability("admin", capability), true, capability);
@@ -108,6 +109,27 @@ test("legacy and direct snapshot writers recheck the actor's current membership 
   assert.match(legacyWorkspace, /stillMember\.role !== organizationRole/);
   assert.match(website, /AND role=\?\) RETURNING version/);
   assert.match(proposalShare, /AND role=\?\)"/);
+});
+
+test("explicit workspace restore is versioned, role-bound and separated from ordinary autosave", () => {
+  const restore = readFileSync(new URL("../src/routes/api/workspace.restore.ts", import.meta.url), "utf8");
+  const legacy = readFileSync(new URL("../src/routes/api/workspace.ts", import.meta.url), "utf8");
+  assert.match(restore, /hasOrganizationCapability\(membership\?\.role, "workspace\.restore"\)/);
+  assert.match(restore, /restoreReason === "device-migration"/);
+  assert.match(restore, /restoreReason === "conflict-resolution"/);
+  assert.match(restore, /AND role=\?\) RETURNING version,updated_at/);
+  assert.match(legacy, /WORKSPACE_RESTORE_REQUIRED/);
+});
+
+test("all workspace write paths share the same owner-plan capacity policy", () => {
+  const mutation = readFileSync(new URL("../src/routes/api/workspace.mutations.ts", import.meta.url), "utf8");
+  const restore = readFileSync(new URL("../src/routes/api/workspace.restore.ts", import.meta.url), "utf8");
+  const legacy = readFileSync(new URL("../src/routes/api/workspace.ts", import.meta.url), "utf8");
+  const capacity = readFileSync(new URL("../src/lib/organization-workspace-capacity.server.ts", import.meta.url), "utf8");
+  assert.match(mutation, /getWorkspaceCapacityCheck\(database, user, organizationId, currentData, merged\)/);
+  assert.match(restore, /getWorkspaceCapacityCheck\(database, user, organizationId, previousData, data\)/);
+  assert.match(legacy, /getWorkspaceCapacityCheck\(database, user, organizationId, previousData, data\)/);
+  assert.match(capacity, /findWorkspaceCapacityViolation\(previousData, nextData, workspacePlan\)/);
 });
 
 test("commerce order mutations recheck the actor's current organization role atomically", () => {
