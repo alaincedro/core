@@ -1085,17 +1085,15 @@ function Workspace() {
   const canReadFinance = allowedWorkspaceSections === null ? !account : allowedWorkspaceSections.includes("Expenses");
   const financeBaseline = workspaceBaselineRef.current || {};
   const financeProjectRecords = projectFinancials;
-  const financeScopeRecords = scopeChangeFinancials;
-  const financeApprovalStates = Array.isArray(financeBaseline.scopeChangeApprovalStates)
-    ? financeBaseline.scopeChangeApprovalStates as Array<{ id: number; approved: boolean }>
+  const financeApprovedScopeFeeTotals = Array.isArray(financeBaseline.approvedScopeChangeFeeTotals)
+    ? financeBaseline.approvedScopeChangeFeeTotals as Array<{ projectId: number; feeTotal: number }>
     : [];
   const financeTimeCostSummaries = Array.isArray(financeBaseline.timeEntryCostSummaries)
     ? financeBaseline.timeEntryCostSummaries as Array<{ projectId: number; costAmount: number }>
     : [];
   const financeOnlyProjectSummaries = canReadFinance ? buildFinanceOnlyProjectSummaries(
     financeProjectRecords,
-    financeScopeRecords,
-    financeApprovalStates,
+    financeApprovedScopeFeeTotals,
     financeTimeCostSummaries,
   ) : [];
   const getProjectValue = (project: Project) =>
