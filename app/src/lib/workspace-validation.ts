@@ -368,7 +368,7 @@ export function validWorkspaceReadProjection(value: unknown): value is Record<st
   if (!isRecord(value) || !Array.isArray(value.clients) || !Array.isArray(value.projects) || !Array.isArray(value.expenses)) return false;
   const optionalCollections = [
     "savedProposals", "tasks", "timeEntries", "scopeChanges", "paymentRecords", "digitalProducts",
-    "projectFinancials", "scopeChangeFinancials", "timeEntryCosts", "scopeChangeApprovalStates", "timeEntryCostSummaries",
+    "projectFinancials", "scopeChangeFinancials", "timeEntryCosts", "scopeChangeApprovalStates", "approvedScopeChangeFeeTotals", "timeEntryCostSummaries",
     "notificationReadIds", "mutedNotificationCategories",
   ];
   if (!optionalCollections.every((key) => value[key] === undefined || Array.isArray(value[key]))) return false;
@@ -384,6 +384,10 @@ export function validWorkspaceReadProjection(value: unknown): value is Record<st
   )) return false;
   if (Array.isArray(value.scopeChangeApprovalStates) && !value.scopeChangeApprovalStates.every((item) =>
     isRecord(item) && typeof item.id === "number" && Number.isSafeInteger(item.id) && typeof item.approved === "boolean"
+  )) return false;
+  if (Array.isArray(value.approvedScopeChangeFeeTotals) && !value.approvedScopeChangeFeeTotals.every((item) =>
+    isRecord(item) && typeof item.projectId === "number" && Number.isSafeInteger(item.projectId) &&
+    typeof item.feeTotal === "number" && Number.isFinite(item.feeTotal) && item.feeTotal >= 0
   )) return false;
   if (Array.isArray(value.timeEntryCostSummaries) && !value.timeEntryCostSummaries.every((item) =>
     isRecord(item) && typeof item.projectId === "number" && Number.isSafeInteger(item.projectId) &&
