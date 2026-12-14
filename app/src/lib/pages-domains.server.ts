@@ -135,6 +135,50 @@ export function getPagesCloudflareConfig() {
   return { ...credentials, cnameTarget };
 }
 
+function parseCloudflareHostnameState(value: unknown): CloudflareHostnameState | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const row = value as Record<string, unknown>;
+  if (typeof row.id !== "string" || row.id.length < 1 || row.id.length > 128 ||
+    typeof row.hostname !== "string" || row.hostname.length > 253 ||
+    typeof row.status !== "string" || row.status.length > 80) return null;
+  let ssl: CloudflareHostnameState["ssl"];
+  if (row.ssl !== undefined && row.ssl !== null) {
+    if (typeof row.ssl !== "object" || Array.isArray(row.ssl)) return null;
+    const sslRow = row.ssl as Record<string, unknown>;
+    if (sslRow.status !== undefined && typeof sslRow.status !== "string") return null;
+    const records = Array.isArray(sslRow.validation_records)
+      ? sslRow.validation_records.flatMap(record => {
+          if (!record || typeof record !== "object" || Array.isArray(record)) return [];
+          const item = record as Record<string, unknown>;
+          if (typeof item.txt_name !== "string" || typeof item.txt_value !== "string" ||
+            item.txt_name.length > 255 || item.txt_value.length > 500) return [];
+          return [{ txt_name: item.txt_name, txt_value: item.txt_value }];
+        }).slice(0, 4)
+      : [];
+    ssl = {
+      status: typeof sslRow.status === "string" ? sslRow.status.slice(0, 80) : undefined,
+      validation_records: records,
+    };
+  }
+  let ownership_verification: CloudflareHostnameState["ownership_verification"];
+  if (row.ownership_verification !== undefined && row.ownership_verification !== null) {
+    if (typeof row.ownership_verification !== "object" || Array.isArray(row.ownership_verification)) return null;
+    const ownership = row.ownership_verification as Record<string, unknown>;
+    ownership_verification = {
+      name: typeof ownership.name === "string" ? ownership.name.slice(0, 255) : undefined,
+      type: typeof ownership.type === "string" ? ownership.type.slice(0, 16) : undefined,
+      value: typeof ownership.value === "string" ? ownership.value.slice(0, 500) : undefined,
+    };
+  }
+  return {
+    id: row.id,
+    hostname: row.hostname.toLowerCase(),
+    status: row.status.slice(0, 80),
+    ssl,
+    ownership_verification,
+  };
+}
+
 async function cloudflareRequest<T>(
   config: { apiToken: string; zoneId: string },
   path: string,
@@ -164,7 +208,7 @@ export async function createCloudflareHostname(
   hostname: string,
   pageId: string,
 ): Promise<CloudflareHostnameState> {
-  const created = await cloudflareRequest<CloudflareHostnameState>(config, "", {
+  const createdRaw = await cloudflareRequest<unknown>(config, "", {
     method: "POST",
     body: JSON.stringify({
       hostname,
@@ -177,9 +221,13 @@ export async function createCloudflareHostname(
       },
     }),
   });
-  if (!created.id) throw new Error("Cloudflare did not return a hostname identifier.");
+  const created = parseCloudflareHostnameState(createdRaw);
+  if (!created) throw new Error("Cloudflare returned an invalid hostname record.");
   try {
-    return await cloudflareRequest<CloudflareHostnameState>(config, "/" + encodeURIComponent(created.id));
+    const refreshed = parseCloudflareHostnameState(
+      await cloudflareRequest<unknown>(config, "/" + encodeURIComponent(created.id)),
+    );
+    return refreshed || created;
   } catch {
     return created;
   }
@@ -189,7 +237,11 @@ export async function refreshCloudflareHostname(
   config: { apiToken: string; zoneId: string },
   cloudflareHostnameId: string,
 ): Promise<CloudflareHostnameState> {
-  return cloudflareRequest<CloudflareHostnameState>(config, "/" + encodeURIComponent(cloudflareHostnameId));
+  const result = parseCloudflareHostnameState(
+    await cloudflareRequest<unknown>(config, "/" + encodeURIComponent(cloudflareHostnameId)),
+  );
+  if (!result) throw new Error("Cloudflare returned an invalid hostname record.");
+  return result;
 }
 
 export async function deleteCloudflareHostname(
