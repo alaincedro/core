@@ -218,7 +218,8 @@ test("partial workspace projections are not cached and Delivery screens are capa
   assert.ok(app.includes("allowedWorkspaceSections.includes(candidate)"));
   assert.ok(app.includes("Partial projections are never written to the offline recovery cache"));
   assert.ok(app.includes("if (account && workspaceAccessRef.current !== true)"));
-  assert.ok(app.includes("account && allowedWorkspaceSections === null"));
+  assert.ok(app.includes("account && activeOrganizationId && allowedWorkspaceSections === null"));
+  assert.ok(app.includes("projectFinancials,\n        scopeChangeFinancials,\n        timeEntryCosts,"));
   assert.ok(app.includes("Verifying workspace access"));
   assert.ok(app.includes("No organization access"));
   const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
