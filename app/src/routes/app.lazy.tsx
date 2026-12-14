@@ -33,6 +33,10 @@ const LazyLeadPipelineBoard = lazy(() => import("@/components/lead-pipeline-boar
 
 type WorkspaceIconName = "home" | "clients" | "projects" | "tasks" | "money" | "documents" | "more" | "commerce" | "pages";
 
+function workspaceAccessSignature(access: { complete?: boolean; availableSections?: string[]; capabilities?: string[] }) {
+  return JSON.stringify([access.complete === true, [...(access.availableSections || [])].sort(), [...(access.capabilities || [])].sort()]);
+}
+
 function WorkspaceIcon({ name }: { name: WorkspaceIconName }) {
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
@@ -375,11 +379,7 @@ function Workspace() {
       if (!response.ok || !validWorkspaceReadProjection(latest.data)) throw new Error("The updated workspace could not be refreshed.");
       if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
       workspaceAccessRef.current = latest.access?.complete === true;
-      workspaceAccessSignatureRef.current = JSON.stringify({
-        complete: latest.access?.complete === true,
-        sections: Array.isArray(latest.access?.availableSections) ? [...latest.access.availableSections].sort() : [],
-        capabilities: Array.isArray(latest.access?.capabilities) ? [...latest.access.capabilities].sort() : [],
-      });
+      workspaceAccessSignatureRef.current = workspaceAccessSignature(latest.access || {});
       setAllowedWorkspaceSections(Array.isArray(latest.access?.availableSections) ? latest.access.availableSections : []);
       setAllowedWorkspaceCapabilities(Array.isArray(latest.access?.capabilities) ? latest.access.capabilities : []);
       workspaceBaselineRef.current = latest.data as Record<string, unknown>;
@@ -772,11 +772,7 @@ function Workspace() {
         const latest = await response.json();
         if (!active || session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
         if (!validWorkspaceReadProjection(latest.data)) return;
-        const nextSignature = JSON.stringify({
-          complete: latest.access?.complete === true,
-          sections: Array.isArray(latest.access?.availableSections) ? [...latest.access.availableSections].sort() : [],
-          capabilities: Array.isArray(latest.access?.capabilities) ? [...latest.access.capabilities].sort() : [],
-        });
+        const nextSignature = workspaceAccessSignature(latest.access || {});
         const currentSignature = workspaceAccessSignatureRef.current;
         if (currentSignature !== null && nextSignature !== currentSignature) {
           clearWorkspaceView();
@@ -860,11 +856,7 @@ function Workspace() {
         const cloud = await cloudResponse.json();
         if (active) {
           workspaceAccessRef.current = cloud.access?.complete === true;
-          workspaceAccessSignatureRef.current = JSON.stringify({
-            complete: cloud.access?.complete === true,
-            sections: Array.isArray(cloud.access?.availableSections) ? [...cloud.access.availableSections].sort() : [],
-            capabilities: Array.isArray(cloud.access?.capabilities) ? [...cloud.access.capabilities].sort() : [],
-          });
+          workspaceAccessSignatureRef.current = workspaceAccessSignature(cloud.access || {});
           setAllowedWorkspaceSections(Array.isArray(cloud.access?.availableSections) ? cloud.access.availableSections : []);
           setAllowedWorkspaceCapabilities(Array.isArray(cloud.access?.capabilities) ? cloud.access.capabilities : []);
         }
