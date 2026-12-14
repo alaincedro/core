@@ -3092,7 +3092,7 @@ function Workspace() {
                 <p className="text-xs leading-5 text-[#62635F]">Website Connect preserves the original enquiry and lets your team add it to Leads when it is ready for follow-up. Adding a lead does not automatically create a client or mark the enquiry as a sale.</p>
               </div>
             )}
-            {section === "Pricing" && (
+            {section === "Pricing" && canReadFinance && (
               <div className="grid gap-5 xl:grid-cols-[1fr_.85fr]">
                 <div className={panelClass}>
                   <div className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">
