@@ -28,6 +28,7 @@ type AppEnv = {
   CLOUDFLARE_API_TOKEN?: string;
   CLOUDFLARE_ZONE_ID?: string;
   PAGES_CNAME_TARGET?: string;
+  PAGES_SAAS_READY?: string;
 };
 
 export function bindings(): AppEnv {
