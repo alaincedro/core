@@ -1,4 +1,4 @@
-import { db } from "@/lib/accounts.server";
+import { consumeRateLimit, db, getOrganizationMembership, json, readJson } from "@/lib/accounts.server";
 import { bindings } from "@/lib/bindings.server";
 import { parsePageContent, type PageContent } from "@/lib/pages-content";
 import { normalizeCustomHostname } from "@/lib/pages-domains";
@@ -56,6 +56,50 @@ export type CustomDomainPage =
       };
     };
 
+
+
+export async function authorizePageDomainRequest(
+  request: Request,
+  user: { id: string },
+  source: "query" | "body",
+  allowedKeys: readonly string[],
+  rateLimitKey: string,
+  rateLimit: number,
+  bodyLimit = 4_000,
+): Promise<
+  | { response: Response }
+  | { organizationId: string; pageId: string; values: Record<string, unknown> }
+> {
+  if (!(await consumeRateLimit(request, rateLimitKey, rateLimit))) {
+    return { response: json({ error: "Too many requests. Try again later." }, 429) };
+  }
+  let values: Record<string, unknown>;
+  if (source === "query") {
+    const params = new URL(request.url).searchParams;
+    if (params.size !== allowedKeys.length || allowedKeys.some(key => !params.has(key))) {
+      return { response: json({ error: "Choose a valid Page domain." }, 400) };
+    }
+    values = Object.fromEntries(params.entries());
+  } else {
+    const body = await readJson(request, bodyLimit);
+    if (!body || typeof body !== "object" || Array.isArray(body) ||
+      Object.keys(body).some(key => !allowedKeys.includes(key))) {
+      return { response: json({ error: "Choose a valid Page domain." }, 400) };
+    }
+    values = body;
+  }
+  const organizationId = typeof values.organizationId === "string" ? values.organizationId : "";
+  const pageId = typeof values.pageId === "string" ? values.pageId : "";
+  if (!/^org_[a-zA-Z0-9]{8,80}$/.test(organizationId) ||
+    !/^page_[a-f0-9-]{32,36}$/i.test(pageId)) {
+    return { response: json({ error: "Choose a valid Page domain." }, 400) };
+  }
+  const membership = await getOrganizationMembership(organizationId, user.id);
+  if (!membership || !["owner", "admin"].includes(membership.role)) {
+    return { response: json({ error: "Only workspace owners and admins can manage Page domains." }, 403) };
+  }
+  return { organizationId, pageId, values };
+}
 
 function normalizeCnameTarget(value: string | undefined): string | null {
   if (!value) return null;
