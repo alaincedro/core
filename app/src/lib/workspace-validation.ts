@@ -341,13 +341,13 @@ export function validWorkspaceData(data: Record<string, unknown>) {
   ) return false;
 
   for (const project of projects as WorkspaceProject[]) {
-    const financial = (projectFinancials as Record<string, unknown>[]).find((item) => item.projectId === project.id);
+    const financial = (projectFinancials as Record<string, unknown>[]).find((item) => item.id === project.id);
     const value = typeof financial?.value === "number" ? financial.value : project.value;
     const paid = typeof financial?.paid === "number" ? financial.paid : project.paid;
     const approvedFees = (scopeChanges as ScopeChange[])
       .filter((change) => change.projectId === project.id && change.status === "Approved")
       .reduce((total, change) => {
-        const finance = (scopeChangeFinancials as Record<string, unknown>[]).find((item) => item.scopeChangeId === (change as Record<string, unknown>).id);
+        const finance = (scopeChangeFinancials as Record<string, unknown>[]).find((item) => item.id === (change as Record<string, unknown>).id);
         return total + (typeof finance?.fee === "number" ? finance.fee : change.fee ?? 0);
       }, 0);
     if (typeof paid === "number" && typeof value === "number" && paid > value + approvedFees) return false;
