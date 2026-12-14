@@ -12,6 +12,7 @@ test("workspace read projections reject malformed optional Finance collections",
   assert.equal(validWorkspaceReadProjection({ ...valid, timeEntryCostSummaries: "invalid" }), false);
   assert.equal(validWorkspaceReadProjection({ ...valid, projectFinancials: [{ id: 1, value: "bad", paid: 0 }] }), false);
   assert.equal(validWorkspaceReadProjection({ ...valid, scopeChangeApprovalStates: [{ id: 1, approved: "yes" }] }), false);
+  assert.equal(validWorkspaceReadProjection({ ...valid, approvedScopeChangeFeeTotals: [{ projectId: 2, feeTotal: -1 }] }), false);
   assert.equal(validWorkspaceReadProjection({ ...valid, timeEntryCostSummaries: [{ projectId: 2, costAmount: -1 }] }), false);
 });
 
