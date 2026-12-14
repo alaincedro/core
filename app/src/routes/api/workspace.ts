@@ -5,7 +5,7 @@ import { getWorkspaceCapacityCheck, workspaceCapacityError } from "@/lib/organiz
 import { validWorkspaceData } from "@/lib/workspace-validation";
 import { hasFullOrganizationWorkspaceReadAccess, hasOrganizationCapability, ORGANIZATION_WORKSPACE_READ_CAPABILITIES } from "@/lib/organization-capabilities";
 import { projectOrganizationWorkspace } from "@/lib/organization-workspace-projection";
-import { normalizeWorkspaceFinancials } from "@/lib/workspace-financial-normalization";
+import { normalizeWorkspaceFinancials, validNormalizedWorkspaceFinancials } from "@/lib/workspace-financial-normalization";
 
 export const Route = createFileRoute("/api/workspace")({
   server: {
@@ -87,7 +87,7 @@ export const Route = createFileRoute("/api/workspace")({
             return json({ error: "Invalid workspace data." }, 400);
           }
           const data = normalizeWorkspaceFinancials(body.data as Record<string, unknown>);
-          if (!validWorkspaceData(data)) {
+          if (!validWorkspaceData(data) || !validNormalizedWorkspaceFinancials(data)) {
             return json(
               { error: "Workspace records are invalid or exceed supported limits." },
               400,
