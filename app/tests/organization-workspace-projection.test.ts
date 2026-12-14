@@ -99,7 +99,6 @@ test("Finance-only projection exposes financial collections without Delivery or 
   capabilities.delete("crm.read");
   capabilities.delete("proposals.read");
   capabilities.delete("workspace.preferences.read");
-  capabilities.delete("finance.read");
   const result = projectOrganizationWorkspace(canonical(), decide(capabilities));
   assert.equal(result.ok, true);
   if (!result.ok) return;
@@ -144,6 +143,7 @@ test("Commerce and workspace preferences are independently projected", () => {
   const capabilities = new Set(allCapabilities);
   capabilities.delete("commerce.catalog.read");
   capabilities.delete("workspace.preferences.read");
+  capabilities.delete("finance.read");
   const result = projectOrganizationWorkspace(canonical(), decide(capabilities));
   assert.equal(result.ok, true);
   if (!result.ok) return;
