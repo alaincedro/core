@@ -28,16 +28,19 @@ Provider secrets and webhook hashes are encrypted before persistence by `custome
 
 ## Connection settings API
 
-`/api/customer-payment-connections` lets workspace owners store or replace sandbox credentials and lets owners/admins view only the non-secret connection status. Writes require same-origin authentication, owner membership, a configured Worker encryption secret, and a Flutterwave test secret key beginning `FLWSECK_TEST-`. Both provider values are encrypted before they reach D1. The API never returns plaintext credentials, accepts no live environment, and always saves the connection as disabled. Removing a connection is owner-only and is blocked while payment attempts are pending. A UI and explicit sandbox-only activation control are still outstanding.
+`/api/customer-payment-connections` lets workspace owners store or replace sandbox credentials and lets owners/admins view only the non-secret connection status. Writes require same-origin authentication, owner membership, a configured Worker encryption secret, and a Flutterwave test secret key beginning `FLWSECK_TEST-`. Both provider values are encrypted before they reach D1. The API never returns plaintext credentials or accepts a live environment. Connections are saved disabled; a separate owner-only `activate-sandbox` action can enable only the stored test key. Removing a connection is owner-only and is blocked while payment attempts are pending.
 
-## Required next implementation steps
+## Sandbox payment lifecycle
 
-1. Add a settings UI for owner-managed sandbox credentials and explicit sandbox-only activation, with the disabled state prominent.
-2. Add public checkout initiation that loads the order from D1, uses the stored amount/currency/customer details, and stores a unique payment attempt before returning a hosted checkout URL.
-3. Add a public webhook endpoint that validates the provider secret hash, records event IDs idempotently, fetches transaction details from Flutterwave, and confirms payment only when the server-side verification matches the stored attempt exactly.
-4. Add a return page that displays a pending/confirmed state based on server data; never trust query-string status or browser callbacks.
-5. Add order/payment timeline UI, refund/reversal handling and reconciliation exports.
-6. Add a second provider adapter only when a real customer requirement justifies it; do not fork the order lifecycle by provider.
+- `POST /api/customer-payments/checkout` accepts only a workspace and order ID, reads customer and amount details from the server-side order, stores a unique pending attempt, and returns only a verified-host allowlisted Flutterwave hosted-checkout URL. It refuses orders already paid, invalid totals, inactive connections, and live keys.
+- `POST /api/customer-payments/webhook` reads a bounded raw payload, locates the attempt by its random transaction reference, validates the workspace-specific `verif-hash`, records event identity idempotently, verifies the transaction with Flutterwave's API, and confirms the order only on exact reference, amount, currency and successful-status match.
+- `GET /api/customer-payments/status` returns status from CORE's database; the browser redirect is never treated as payment evidence.
+- `/payment-return` displays only the server-backed status. A unique partial index prevents concurrent pending checkout sessions for the same order.
+- Manual payment recording remains available. The connected sandbox lifecycle does not alter Paddle's CORE Pro subscription flow.
+
+## Remaining product work
+
+The backend sandbox lifecycle is implemented. A polished workspace settings panel and payment timeline inside Commerce, plus reversal/refund workflows and reconciliation exports, remain separate product work. Live payment processing is intentionally not part of this deployment.
 
 ## Activation boundary
 
