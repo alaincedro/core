@@ -10,7 +10,9 @@ const publicApi = readFileSync(new URL("../src/routes/api/storefront.ts", import
 const orderApi = readFileSync(new URL("../src/routes/api/storefront.orders.ts", import.meta.url), "utf8");
 
 test("username and legacy storefront routes use one shared renderer", () => {
-  assert.match(usernameRoute, /PublicStorefront shop=\{shop\}/);
+  assert.match(usernameRoute, /PublicPage slug=\\{shop\\}/);
+  assert.match(publicPage, /PublicStorefront shop=\\{slug\\}/);
+  assert.match(publicPage, /PageContentRenderer/);
   assert.match(legacyRoute, /PublicStorefront organizationId=\{organizationId\}/);
   assert.doesNotMatch(legacyRoute, /products\.map|<article/);
   assert.match(shared, /Product categories/);
