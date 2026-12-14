@@ -27,7 +27,6 @@ export function normalizeWorkspaceFinancials(input: Record<string, unknown>): Re
   const projectFinancials = records(input.projectFinancials).map((item) => ({ ...item }));
   const scopeChangeFinancials = records(input.scopeChangeFinancials).map((item) => ({ ...item }));
   const timeEntryCosts = records(input.timeEntryCosts).map((item) => ({ ...item }));
-  const legacy = input.workspaceSchemaVersion !== 2;
 
   const normalizedProjects = projects.map((project) => {
     const projectId = project.id;
@@ -39,8 +38,6 @@ export function normalizeWorkspaceFinancials(input: Record<string, unknown>): Re
         ...(has(project, "paid") ? { paid: project.paid } : {}),
         ...(has(project, "paymentDue") ? { paymentDue: project.paymentDue } : {}),
       });
-    } else if (legacy && !projectFinancials.some((item) => item.projectId === projectId)) {
-      projectFinancials.push({ id: projectId, projectId, value: 0, paid: 0, paymentDue: "" });
     }
     const { value: _value, paid: _paid, paymentDue: _paymentDue, ...delivery } = project;
     return delivery;
@@ -55,8 +52,6 @@ export function normalizeWorkspaceFinancials(input: Record<string, unknown>): Re
         projectId: change.projectId,
         fee: change.fee,
       });
-    } else if (legacy && !scopeChangeFinancials.some((item) => item.scopeChangeId === scopeChangeId)) {
-      scopeChangeFinancials.push({ id: scopeChangeId, scopeChangeId, projectId: change.projectId, fee: 0 });
     }
     const { fee: _fee, ...delivery } = change;
     return delivery;
