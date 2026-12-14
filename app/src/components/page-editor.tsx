@@ -29,6 +29,7 @@ export function PageEditor({pageName,pageSlug,initialContent,initialSeoTitle,ini
   const [seoDescription,setSeoDescription]=useState(initialSeoDescription);
   const [addingType,setAddingType]=useState<PageSectionType>("hero");
   const [preview,setPreview]=useState(false);
+  const [previewDevice,setPreviewDevice]=useState<"desktop"|"tablet"|"mobile">("desktop");
   const [localError,setLocalError]=useState("");
   const content=useMemo(()=>parsePageContent({schemaVersion:1,sections})||emptyContent,[sections]);
   const field="mt-1 w-full rounded-xl border border-[#DCE4DA] bg-white px-3 py-2.5 text-sm text-[#17231D] outline-none focus:border-[#52735A]";
@@ -62,7 +63,9 @@ export function PageEditor({pageName,pageSlug,initialContent,initialSeoTitle,ini
         <div className="flex items-center gap-2"><button type="button" onClick={()=>setPreview(value=>!value)} className="rounded-xl border border-[#DCE4DA] px-3 py-2 text-xs font-semibold text-[#315C3A]">{preview?"Edit sections":"Preview"}</button><button type="button" onClick={onClose} className="rounded-xl px-3 py-2 text-xs font-semibold text-[#69736A]">Close</button></div>
       </header>
       {preview?<div className="flex-1 overflow-y-auto px-5 py-8 sm:px-10"><div className="mx-auto max-w-5xl space-y-5"><div className="rounded-2xl border border-dashed border-[#C9D4C6] bg-white p-4 text-center text-xs text-[#788478]">Private preview · only workspace members can see this draft</div><PageContentRenderer content={content}/></div></div>:
-      <div className="flex-1 overflow-y-auto p-5 sm:p-7">
+      <div className="flex-1 min-h-0 overflow-hidden">
+        <div className="grid h-full lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.85fr)]">
+        <div className="min-h-0 overflow-y-auto p-5 sm:p-7">
         <div className="mx-auto max-w-4xl">
           <div className="flex flex-col gap-3 rounded-2xl border border-[#E2E8DF] bg-white p-4 sm:flex-row sm:items-end">
             <label className={label+" flex-1"}>Add a section<select className={field} value={addingType} onChange={event=>setAddingType(event.target.value as PageSectionType)}>{SECTION_TYPES.map(type=><option key={type} value={type}>{SECTION_LABELS[type]}</option>)}</select></label>
@@ -94,6 +97,25 @@ export function PageEditor({pageName,pageSlug,initialContent,initialSeoTitle,ini
             </article>)}
           </div>
           {localError&&<p role="alert" className="mt-4 text-sm text-[#A0443E]">{localError}</p>}
+        </div>
+        </div>
+        <aside className="hidden min-h-0 overflow-y-auto border-l border-[#E4E8E0] bg-white p-4 lg:block" aria-label="Live Page preview">
+          <div className="sticky top-0 z-10 bg-white pb-4">
+            <div className="flex items-center justify-between gap-3">
+              <div><p className="text-[10px] font-semibold uppercase tracking-[.16em] text-[#66806B]">LIVE PREVIEW</p><p className="mt-1 text-xs text-[#788478]">Updates as you edit</p></div>
+              <span className="rounded-full bg-[#EEF2EA] px-2.5 py-1 text-[10px] font-semibold text-[#526C57]">Private draft</span>
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-[#F1F3EF] p-1" role="group" aria-label="Preview size">
+              <button type="button" aria-pressed={previewDevice==="desktop"} onClick={()=>setPreviewDevice("desktop")} className={"rounded-lg px-2 py-2 text-[11px] font-semibold "+(previewDevice==="desktop"?"bg-white text-[#17231D] shadow-sm":"text-[#788478]")}>Desktop</button>
+              <button type="button" aria-pressed={previewDevice==="tablet"} onClick={()=>setPreviewDevice("tablet")} className={"rounded-lg px-2 py-2 text-[11px] font-semibold "+(previewDevice==="tablet"?"bg-white text-[#17231D] shadow-sm":"text-[#788478]")}>Tablet</button>
+              <button type="button" aria-pressed={previewDevice==="mobile"} onClick={()=>setPreviewDevice("mobile")} className={"rounded-lg px-2 py-2 text-[11px] font-semibold "+(previewDevice==="mobile"?"bg-white text-[#17231D] shadow-sm":"text-[#788478]")}>Mobile</button>
+            </div>
+          </div>
+          <div className="overflow-x-auto pb-2"><div className="rounded-xl border border-[#DCE4DA] bg-[#F7F8F5] p-2 shadow-sm" style={{width:previewDevice==="mobile"?"390px":previewDevice==="tablet"?"768px":"1024px"}}>
+            <div className="mb-2 flex items-center gap-1.5 rounded-md bg-white px-2 py-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#D8DDD5]"/><span className="h-1.5 w-1.5 rounded-full bg-[#D8DDD5]"/><span className="h-1.5 w-1.5 rounded-full bg-[#D8DDD5]"/><span className="ml-2 truncate text-[9px] text-[#8A9188]">core.crt.rw/{pageSlug}</span></div>
+            <div className="max-h-[calc(92dvh-220px)] overflow-y-auto rounded-lg bg-[#F7F8F5]"><div className="p-2"><PageContentRenderer content={content}/></div></div>
+          </div></div>
+        </aside>
         </div>
       </div>}
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E8E0] bg-white px-5 py-4 sm:px-7">
