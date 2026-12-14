@@ -40,7 +40,7 @@ test("Pages workspace owns Page creation and Store Page address controls", () =>
   assert.match(pagesUi, /Create a new Page/);
   assert.match(pagesUi, /Publish Store Page/);
   assert.match(pagesUi, /Open integrations/);
-  assert.match(pagesUi, /content editor and publishing controls are the next Pages implementation stage/);
+  assert.match(pagesUi, /Public publishing is the next Pages implementation stage/);
   assert.match(storefrontShopApi, /INSERT INTO pages/);
 });
 
