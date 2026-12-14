@@ -17,7 +17,7 @@ import {
 import { validWorkspaceData } from "@/lib/workspace-validation";
 import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 import { calculateQuotationTotals } from "@/lib/quotations";
-import { normalizeWorkspaceFinancials } from "@/lib/workspace-financial-normalization";
+import { normalizeWorkspaceFinancials, validNormalizedWorkspaceFinancials } from "@/lib/workspace-financial-normalization";
 
 type SharedProposalRow = {
   proposal_id: number;
@@ -197,7 +197,7 @@ export const Route = createFileRoute("/api/proposals/share")({
                     sentAt = new Date().toISOString();
                     latestProposal.status = "Sent";
                     latestProposal.sentAt = sentAt;
-                    if (!validWorkspaceData(latestData)) throw new Error("Normalized proposal workspace is invalid");
+                    if (!validWorkspaceData(latestData) || !validNormalizedWorkspaceFinancials(latestData)) throw new Error("Normalized proposal workspace is invalid");
                     const saved = await database.prepare(
                       "UPDATE organization_workspaces SET data_json=?,updated_at=datetime('now'),version=version+1 WHERE organization_id=? AND version=? AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_id=? AND role=?)",
                     ).bind(JSON.stringify(latestData), organizationId, latest.version, organizationId, user.id, membership?.role ?? "").run();
