@@ -210,9 +210,18 @@ jobs:
           headers_file="$(mktemp)"
           trap 'rm -f "$headers_file"' EXIT
           curl --retry 5 --retry-all-errors --retry-delay 3 -fsS -D "$headers_file" -o /dev/null "$base/account"
-          grep -qi '^strict-transport-security:' "$headers_file"
-          grep -qi '^content-security-policy:' "$headers_file"
-          grep -qi '^x-content-type-options: nosniff' "$headers_file"
+          echo "Observed production security headers:"
+          grep -iE '^(strict-transport-security|content-security-policy|x-content-type-options):' "$headers_file" || true
+          for required_header in strict-transport-security content-security-policy x-content-type-options; do
+            if ! grep -qi "^$required_header:" "$headers_file"; then
+              echo "::error::Production /account response is missing the $required_header header."
+              exit 1
+            fi
+          done
+          if ! grep -qi '^x-content-type-options: nosniff' "$headers_file"; then
+            echo "::error::Production /account response has an invalid X-Content-Type-Options value."
+            exit 1
+          fi
           form_code="$(curl --retry 5 --retry-all-errors --retry-delay 3 -sS -o /dev/null -w '%{http_code}' "$base/api/website/form?formId=invalid")"
           if [ "$form_code" != "400" ]; then
             echo "::error::Website form lookup returned unexpected HTTP $form_code"
