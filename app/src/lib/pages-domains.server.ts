@@ -62,7 +62,7 @@ function normalizeCnameTarget(value: string | undefined): string | null {
   if (!candidate || candidate.length > 253 || /[\\s/@?#:*\\\\]/.test(candidate)) return null;
   try {
     const hostname = new URL("https://" + candidate).hostname.toLowerCase();
-    if (hostname !== candidate || hostname === "crt.rw" || !hostname.endsWith(".crt.rw") ||
+    if (hostname !== candidate || hostname === "crt.rw" || hostname === "core.crt.rw" || !hostname.endsWith(".crt.rw") ||
       hostname.includes(":") || /^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(hostname)) return null;
     return hostname;
   } catch {
@@ -93,6 +93,7 @@ async function cloudflareRequest<T>(
 ): Promise<T> {
   const response = await fetch(CLOUDFLARE_API + "/zones/" + config.zoneId + "/custom_hostnames" + path, {
     ...init,
+    signal: init.signal || AbortSignal.timeout(10_000),
     headers: {
       Authorization: "Bearer " + config.apiToken,
       "Content-Type": "application/json",
@@ -148,9 +149,10 @@ export async function deleteCloudflareHostname(
 ): Promise<void> {
   const response = await fetch(CLOUDFLARE_API + "/zones/" + config.zoneId + "/custom_hostnames/" + encodeURIComponent(cloudflareHostnameId), {
     method: "DELETE",
+    signal: AbortSignal.timeout(10_000),
     headers: { Authorization: "Bearer " + config.apiToken },
   });
-  if (response.status === 404) return;
+  if (response.status === 404 || response.status === 204) return;
   const payload = await response.json() as { success?: boolean };
   if (!response.ok || payload.success !== true) throw new Error("Cloudflare hostname removal failed.");
 }
@@ -163,6 +165,7 @@ export function getCloudflareHostnameState(state: CloudflareHostnameState) {
     ? state.ssl.validation_records
         .filter(record => typeof record.txt_name === "string" && typeof record.txt_value === "string")
         .map(record => ({ txt_name: record.txt_name.slice(0, 255), txt_value: record.txt_value.slice(0, 500) }))
+        .slice(0, 4)
     : [];
   const failed = ["blocked", "deleted", "pending_blocked", "test_blocked", "test_failed"].includes(cloudflareStatus) || ["timed_out", "validation_timed_out"].includes(sslStatus);
   return {
