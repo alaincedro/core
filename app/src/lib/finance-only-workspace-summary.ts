@@ -24,6 +24,8 @@ export type TimeEntryCostSummary = {
 
 export type FinanceOnlyProjectSummary = {
   id: number;
+  baseValue: number;
+  approvedScopeChangeFees: number;
   value: number;
   paid: number;
   outstanding: number;
@@ -49,6 +51,8 @@ export function buildFinanceOnlyProjectSummaries(
     const value = record.value + approvedFees;
     return {
       id: record.id,
+      baseValue: record.value,
+      approvedScopeChangeFees: approvedFees,
       value,
       paid: record.paid,
       outstanding: Math.max(0, value - record.paid),
