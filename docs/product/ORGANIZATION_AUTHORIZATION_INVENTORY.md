@@ -1,6 +1,6 @@
 # CORE — Organization and Authorization Inventory
 
-**Status:** First-pass source audit, 14 December 2026  
+**Status:** Complete first-pass route-module inventory and capability compatibility design, 14 December 2026  
 **Baseline:** `main` after Q-014 and Organization Map documentation merges, commit `8546eefcaf303e8e63b0b6db00bc2990ef7b925a`  
 **Purpose:** Establish what CORE currently models and enforces before introducing the Organization Map or new permission semantics.
 
@@ -84,7 +84,7 @@ This matrix records the behavior visible in the reviewed handlers. It is not a s
 
 ## 6. Complete API route-module inventory
 
-A source pass covered all **54** files under `app/src/routes/api/` on the baseline commit above. This is a route-module inventory, not proof that every possible branch or downstream data access has been penetration-tested.
+A source pass covered all **54** files under `app/src/routes/api/` on the baseline commit above. The route audit has been translated into the typed compatibility catalog and an initial migration slice; the remaining handlers still require centralization and parity coverage. This is a route-module inventory, not proof that every possible branch or downstream data access has been penetration-tested.
 
 | Domain | Route modules | Authorization class / notes |
 |---|---|---|
@@ -152,7 +152,21 @@ Decision result should be a structured allow/deny with a stable reason code for 
 7. Log sensitive grants, denials, role changes, invitation actions, share create/revoke, payment configuration, publication, domain and file operations. Never log tokens, secrets or customer content.
 8. Provide an accessible, searchable tree/list as the primary Organization Map; graph is a secondary exploration view, not the only navigation or permission explanation.
 
-## 8. Confirmed route-specific priority issues
+## 8. Initial implementation checkpoint
+
+A typed compatibility catalog now exists at `app/src/lib/organization-capabilities.ts`. It defines stable capability IDs, maps the currently shipped owner/admin/member behavior, and denies unknown roles/capabilities. Unimplemented organization-network capabilities are denied for every role. This is deliberately a compatibility adapter, not a capability-assignment database or a claim of record-level isolation.
+
+The first migration slice now consumes the shared catalog in:
+- `commerce.files`: separate read, write and delete capability checks (current roles remain unchanged).
+- `proposals.share`: separate create and revoke checks (current roles remain unchanged).
+- `customer-payment-connections`: read, activation and credential-management checks.
+- `storefront.shop`: shop management and owner-only unpublish checks.
+- `website.connect`: read/manage capability distinction.
+- `pages-domains.server`: custom-domain management check.
+
+Automated tests cover role compatibility, owner/admin hierarchy, unknown-role fail-closed behavior, unimplemented network denial, and route adoption. This is the first incremental slice; other organization routes still contain direct role/membership checks and must migrate with parity tests.
+
+## 9. Confirmed route-specific priority issues
 
 - **P0 architecture blocker:** whole-workspace organization PUT has membership-only authorization and replaces all module data. Capability UI and module restrictions must wait for scoped writes.
 - **P1:** proposal-share create and revoke are membership-only. Both actions should be separate capabilities with audit events; creation may trigger outbound email.
@@ -162,7 +176,7 @@ Decision result should be a structured allow/deny with a stable reason code for 
 - **P2:** organization audit coverage and a complete resource inventory need expansion before introducing cross-organization resource grants.
 
 
-## 9. Next engineering sequence
+## 10. Next engineering sequence
 
 1. Complete the route inventory, including the page-domain authorization helper, all workspace snapshot mutation paths, and any routes not listed above.
 2. Create the canonical capability catalog and an owner/admin/member compatibility matrix for every current operation.
@@ -172,6 +186,6 @@ Decision result should be a structured allow/deny with a stable reason code for 
 6. Build My Access and the Organization Map from the server's effective-access projection.
 7. Add dual-consent organization relationships, then narrowly scoped, revocable resource grants.
 
-## 10. Scope and evidence limits
+## 11. Scope and evidence limits
 
 This is a source-code review of all 54 API route modules and selected shared helpers/migrations on the stated baseline. It does not establish that every conditional branch, database migration, deployed binding or live account has been tested. Route-level parity tests, downstream data-access review, migration verification and final browser acceptance remain outstanding. Manual browser acceptance stays deferred until the full CORE build is complete, as directed.
