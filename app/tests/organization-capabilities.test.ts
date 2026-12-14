@@ -320,3 +320,27 @@ test("all direct organization workspace writers normalize legacy financial field
   assert.ok(website.includes('hasOrganizationCapability(role.role, "crm.write")'));
   assert.ok(personalWorkspace.includes("normalizeWorkspaceFinancials(body.data as Record<string, unknown>)"));
 });
+
+
+test("organization read endpoints enforce capability checks before protected record queries", () => {
+  const assertReadGateBeforeQuery = (path: string, capability: string, query: string) => {
+    const code = readFileSync(new URL(path, import.meta.url), "utf8");
+    const getStart = code.indexOf("GET: async");
+    const capabilityCheck = code.indexOf('"' + capability + '"', getStart);
+    const protectedQuery = code.indexOf(query, getStart);
+    assert.ok(getStart >= 0, path + " has a GET handler");
+    assert.ok(capabilityCheck > getStart, path + " checks " + capability);
+    assert.ok(protectedQuery > capabilityCheck, path + " checks access before its protected query");
+  };
+
+  assertReadGateBeforeQuery("../src/routes/api/commerce.files.ts", "commerce.files.read", "SELECT id,object_key,file_name");
+  assertReadGateBeforeQuery("../src/routes/api/proposals.share.ts", "proposals.read", "SELECT proposal_id,expires_at");
+  assertReadGateBeforeQuery("../src/routes/api/storefront.orders.ts", "orders.read", "SELECT id,product_id");
+  assertReadGateBeforeQuery("../src/routes/api/customer-payment-connections.ts", "payments.connections.read", "SELECT provider,environment,status");
+  assertReadGateBeforeQuery("../src/routes/api/organizations.members.ts", "members.read", "SELECT m.user_id,u.email");
+  assertReadGateBeforeQuery("../src/routes/api/organizations.invitations.ts", "invitations.manage", "SELECT id,email,role");
+  assertReadGateBeforeQuery("../src/routes/api/pages.ts", "pages.read", "SELECT p.id,p.name");
+  assertReadGateBeforeQuery("../src/routes/api/website.connect.ts", "website.connections.read", "SELECT id,public_id,organization_id");
+  assertReadGateBeforeQuery("../src/routes/api/organization-map.ts", "organization.read", "SELECT id,name,organization_type");
+  assertReadGateBeforeQuery("../src/routes/api/guided-setup.ts", "workspace.read", "SELECT data_json FROM organization_workspaces");
+});
