@@ -11,7 +11,7 @@
 
 @theme {
   --spacing: 0.25rem;
-  --font-sans: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 @theme inline {
@@ -65,7 +65,7 @@
   --core-emerald-signal: #059669;
   --core-emerald-hover: #047857;
   --core-emerald-subtle: rgba(5,150,105,.12);
-  --core-font-sans: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --core-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --core-font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
 
   --core-color-canvas: #F8F8F6;
@@ -123,9 +123,9 @@
   --core-line-height-normal: 1.5;
   --core-line-height-relaxed: 1.65;
 
-  --hf-type-family-grotesk-base: "Archivo";
-  --hf-type-family-primary-base: "Archivo";
-  --hf-type-family-secondary-base: "Archivo";
+  --hf-type-family-grotesk-base: "Inter";
+  --hf-type-family-primary-base: "Inter";
+  --hf-type-family-secondary-base: "Inter";
   --hf-type-family-mono-base: "JetBrains Mono";
   --radius: 0.75rem;
   --fos-bg: var(--core-warm-alabaster);
