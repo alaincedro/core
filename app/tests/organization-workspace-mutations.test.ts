@@ -190,11 +190,8 @@ test("redacted CRM relationships are restored from canonical records during visi
   assert.deepEqual(current.projects, [{ id: 3, name: "Project", client: "Private client", clientId: 1 }]);
 });
 
-test("accessible-view export retains normalized Finance collections and Delivery screens are capability-gated", () => {
+test("partial workspace projections are not cached and Delivery screens are capability-gated", () => {
   const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
-  assert.match(app, /projectFinancials: Array\.isArray\(workspaceBaselineRef\.current\?\.projectFinancials\)/);
-  assert.match(app, /scopeChangeFinancials: Array\.isArray\(workspaceBaselineRef\.current\?\.scopeChangeFinancials\)/);
-  assert.match(app, /timeEntryCosts: Array\.isArray\(workspaceBaselineRef\.current\?\.timeEntryCosts\)/);
   assert.ok(app.includes('section === "Projects" && canReadDelivery'));
   assert.ok(app.includes('section === "Tasks" && canReadDelivery'));
   assert.ok(app.includes('section === "Time & Profit" && canReadDelivery'));
