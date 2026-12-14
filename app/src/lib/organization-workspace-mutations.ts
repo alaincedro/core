@@ -64,3 +64,36 @@ export function diffWorkspaceMutation(
   }
   return changes;
 }
+
+
+/** Read access is required as well as write access for every changed domain. */
+const WORKSPACE_MUTATION_READ_CAPABILITIES = {
+  clients: "crm.read",
+  leads: "crm.read",
+  savedProposals: "proposals.read",
+  projects: "delivery.read",
+  tasks: "delivery.read",
+  scopeChanges: "delivery.read",
+  expenses: "finance.read",
+  timeEntries: "finance.read",
+  paymentRecords: "finance.read",
+  digitalProducts: "commerce.catalog.read",
+  notificationReadIds: "workspace.preferences.read",
+  mutedNotificationCategories: "workspace.preferences.read",
+  currency: "workspace.preferences.read",
+  rateInputs: "finance.read",
+  proposal: "proposals.read",
+} as const satisfies Record<WorkspaceMutationKey, OrganizationCapability>;
+
+export function resolveWorkspaceMutationReadCapabilities(
+  changes: unknown,
+): OrganizationCapability[] | null {
+  if (!resolveWorkspaceMutationCapabilities(changes) || !changes || typeof changes !== "object" || Array.isArray(changes)) {
+    return null;
+  }
+  return [...new Set(
+    Object.keys(changes).map((key) =>
+      WORKSPACE_MUTATION_READ_CAPABILITIES[key as WorkspaceMutationKey],
+    ),
+  )];
+}
