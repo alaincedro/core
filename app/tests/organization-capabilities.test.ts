@@ -254,8 +254,8 @@ test("organization workspace response describes completeness and the app refuses
   const workspace = read("../src/routes/api/workspace.ts");
   const app = read("../src/routes/app.lazy.tsx");
   assert.ok(workspace.includes("hasFullOrganizationWorkspaceReadAccess(viewerRole)"));
-  assert.ok(workspace.includes("readableCapabilities: ORGANIZATION_WORKSPACE_READ_CAPABILITIES.filter"));
-  assert.ok(workspace.includes("capabilities: [...new Set(ORGANIZATION_CAPABILITIES.filter"));
+  assert.ok(workspace.includes("const readableCapabilities = ORGANIZATION_WORKSPACE_READ_CAPABILITIES.filter"));
+  assert.ok(workspace.includes("const capabilities = [...new Set(ORGANIZATION_CAPABILITIES.filter"));
   assert.ok(workspace.includes("availableSections: getAvailableWorkspaceSections(capabilities, complete)"));
   assert.ok(workspace.includes('hasOrganizationCapability("owner", capability)'));
   assert.ok(app.includes("validWorkspaceReadProjection(cloud.data)"));
@@ -269,7 +269,7 @@ test("organization workspace response describes completeness and the app refuses
 test("organization workspace API exposes projection completeness for safe export and restore decisions", () => {
   const workspace = readFileSync(new URL("../src/routes/api/workspace.ts", import.meta.url), "utf8");
   assert.ok(workspace.includes("hasFullOrganizationWorkspaceReadAccess(viewerRole)"));
-  assert.ok(workspace.includes("readableCapabilities: ORGANIZATION_WORKSPACE_READ_CAPABILITIES.filter"));
+  assert.ok(workspace.includes("const readableCapabilities = ORGANIZATION_WORKSPACE_READ_CAPABILITIES.filter"));
   assert.ok(workspace.includes("version: row.version ?? null, access"));
 });
 
