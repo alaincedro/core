@@ -168,7 +168,7 @@ export const Route = createFileRoute("/api/pages")({
               ).bind(auditId, organizationId, pageId, user.id, pageId, organizationId, nextVersion),
             ];
             if (page.page_type === "store") statements.push(
-              db().prepare("DELETE FROM commerce_storefronts WHERE organization_id=?").bind(organizationId),
+              db().prepare("DELETE FROM commerce_storefronts WHERE organization_id=? AND EXISTS (SELECT 1 FROM pages WHERE id=? AND organization_id=? AND status='archived' AND version=?)").bind(organizationId, pageId, organizationId, nextVersion),
             );
             const results = await db().batch(statements);
             if (!(results[0]?.meta?.changes)) return json({ error: "The Page changed before it could be archived. Refresh and try again." }, 409);
