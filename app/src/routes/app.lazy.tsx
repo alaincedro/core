@@ -1557,6 +1557,7 @@ function Workspace() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not save this device's copy.");
       cloudVersionRef.current = result.version;
+      workspaceBaselineRef.current = { clients, leads, savedProposals, projects, expenses, tasks, timeEntries, scopeChanges, paymentRecords, digitalProducts, notificationReadIds, mutedNotificationCategories, currency, rateInputs, proposal };
       setCloudConflict(false);
       setCloudReady(true);
       setCloudStatus("Cloud workspace connected · This device's copy is now saved.");
