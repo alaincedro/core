@@ -75,8 +75,8 @@ test("an open organization workspace periodically revalidates access and hides s
   const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
   assert.match(app, /workspaceAccessSignatureRef = useRef<string \| null>\(null\)/);
   assert.match(app, /setInterval\(\(\) => \{ void revalidate\(\); \}, 30_000\)/);
-  assert.match(app, /addEventListener\("focus", onFocus\)/);
-  assert.match(app, /addEventListener\("visibilitychange", onVisibility\)/);
+  assert.match(app, /addEventListener\("focus", onResume\)/);
+  assert.match(app, /addEventListener\("visibilitychange", onResume\)/);
   assert.match(app, /response.status === 401 \|\| response.status === 403/);
   assert.match(app, /clearWorkspaceView\(\);\s*setCloudReady\(false\);\s*setCloudStatus\("Organization access changed/);
   assert.match(app, /nextSignature !== currentSignature/);
