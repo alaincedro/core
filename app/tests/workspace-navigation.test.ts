@@ -86,7 +86,7 @@ test("workspace sections follow domain read capabilities and full-access restore
   assert.equal(isWorkspaceSectionAvailable("Guides", financeOnly), true);
   assert.equal(isWorkspaceSectionAvailable("Data Management", financeOnly, false), false);
   assert.equal(isWorkspaceSectionAvailable("Data Management", financeOnly, true), true);
-  assert.deepEqual(getAvailableWorkspaceSections(financeOnly).filter((section) => ["Projects", "Tasks", "Expenses", "Pricing"].includes(section)), ["Pricing", "Expenses", "Time & Profit"]);
+  assert.deepEqual(getAvailableWorkspaceSections(financeOnly).filter((section) => ["Projects", "Tasks", "Expenses", "Pricing", "Time & Profit"].includes(section)), ["Time & Profit", "Pricing", "Expenses"]);
 });
 
 test("mixed workspace sections remain available only when at least one represented domain is readable", () => {
