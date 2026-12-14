@@ -30,18 +30,22 @@ const groups: NavigationGroup[] = [
     { label: "Guided Setup", target: "Guided Setup", description: "Personal onboarding and saved setup recommendations" },
     { label: "Setup & Guides", target: "Guides", description: "Tutorials and how-to help" },
     { label: "Data management", target: "Data Management", description: "Edit, select and remove workspace records" },
+    { label: "Organization Map", target: "Organization Map", description: "Structure, tools, systems and access" },
     { label: "More tools", target: "More", description: "Additional workspace utilities" },
   ]},
 ];
 
-export function WorkspaceMegaMenu({ section, onNavigate }: { section: string; onNavigate: (target: string) => void }) {
-  const activeGroup = groups.find((group) => group.items.some((item) => item.target === section))?.title ?? "Overview";
+export function WorkspaceMegaMenu({ section, onNavigate, allowedSections }: { section: string; onNavigate: (target: string) => void; allowedSections?: readonly string[] }) {
+  const visibleGroups = groups
+    .map((group) => ({ ...group, items: allowedSections ? group.items.filter((item) => allowedSections.includes(item.target)) : group.items }))
+    .filter((group) => group.items.length > 0);
+  const activeGroup = visibleGroups.find((group) => group.items.some((item) => item.target === section))?.title ?? visibleGroups[0]?.title ?? "Overview";
   const [openGroup, setOpenGroup] = useState(activeGroup);
   useEffect(() => setOpenGroup(activeGroup), [activeGroup]);
   return (
     <nav aria-label="Workspace navigation" className="min-h-0 flex-1 overflow-y-auto pr-1">
       <div className="space-y-2">
-        {groups.map((group, index) => {
+        {visibleGroups.map((group, index) => {
           const expanded = openGroup === group.title;
           const active = group.items.some((item) => item.target === section);
           return (
