@@ -3,6 +3,7 @@ import { PageContentRenderer } from "@/components/page-content-renderer";
 import { PublicStorefront } from "@/components/public-storefront";
 import type { PageContent } from "@/lib/pages-content";
 import { BrandLogo } from "@/components/brand-logo";
+import type { CustomDomainPage } from "@/lib/pages-domains.server";
 
 type PublicPageData = {
   name: string;
@@ -15,6 +16,39 @@ type PublicPageData = {
 type PublicPageResponse =
   | { kind: "store" }
   | { kind: "page"; page: PublicPageData };
+
+
+export function CustomDomainPageView({ result }: { result: Exclude<CustomDomainPage, null> }) {
+  useEffect(() => {
+    if (result.kind === "page") {
+      document.title = result.page.seoTitle || result.page.name;
+      const descriptionText = result.page.seoDescription || result.page.name;
+      let description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+      if (!description) {
+        description = document.createElement("meta");
+        description.name = "description";
+        document.head.appendChild(description);
+      }
+      description.content = descriptionText;
+    } else if (result.kind === "store") {
+      document.title = result.name;
+    }
+  }, [result]);
+
+  if (result.kind === "store") return <PublicStorefront shop={result.slug}/>;
+  if (result.kind === "pending") return <main className="grid min-h-dvh place-items-center bg-[#F7F7F4] px-5 text-center text-[#17231D]">
+    <section className="max-w-md"><p className="text-xs font-semibold uppercase tracking-[.18em] text-[#66806B]">CORE PAGES</p><h1 className="mt-4 text-3xl font-semibold tracking-tight">Your domain is being connected.</h1><p className="mt-3 text-sm leading-6 text-[#73766F]">Domain ownership and its secure connection are still being verified. Check back shortly.</p></section>
+  </main>;
+  if (result.kind === "unavailable") return <main className="grid min-h-dvh place-items-center bg-[#F7F7F4] px-5 text-center text-[#17231D]">
+    <section className="max-w-md"><h1 className="text-3xl font-semibold tracking-tight">This Page is not available.</h1><p className="mt-3 text-sm leading-6 text-[#73766F]">The owner may have unpublished this Page or disconnected its domain.</p></section>
+  </main>;
+  return <main className="min-h-dvh bg-[#F7F7F4] text-[#17231D]">
+    <div className="mx-auto max-w-7xl space-y-6 px-5 py-8 sm:px-8 sm:py-12">
+      <PageContentRenderer content={result.page.content}/>
+      <footer className="border-t border-[#E8E8E2] py-7 text-center text-xs text-[#858C83]">Powered by CORE</footer>
+    </div>
+  </main>;
+}
 
 export function PublicPage({ slug }: { slug: string }) {
   const [result, setResult] = useState<PublicPageResponse | null>(null);
