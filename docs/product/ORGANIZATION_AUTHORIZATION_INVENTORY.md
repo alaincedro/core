@@ -310,3 +310,19 @@ Until Q-016 is complete, preserve the current role compatibility matrix and desc
 - Latest application code commit remains `847b0cd619f1dc1c826335c3458d3d24f9385655`; the newer main head is documentation-only.
 - The next engineering task remains the server-side projection for `GET /api/workspace`, followed by search, notifications, exports and restore/recovery parity.
 - The only external release blocker is still the authorized repository owner configuring the `RESEND_API_KEY` GitHub Actions repository secret. Never request the value in chat or commit it.
+
+
+## 22. Q-016 first projection slice — implementation under review
+
+The current application branch `feat/organization-workspace-read-projection` introduces the first server-owned organization workspace read projection.
+
+- New domain read capabilities: `crm.read`, `proposals.read`, `delivery.read`, `finance.read`, `commerce.catalog.read`, `workspace.preferences.read`.
+- Current owner/admin/member compatibility remains unchanged; all current roles retain all six read capabilities.
+- Organization `GET /api/workspace` uses an explicit allowlist projection; personal workspace reads are unchanged.
+- Unknown top-level workspace keys are not returned by the organization projection until explicitly classified.
+- CRM records are omitted when CRM read is absent; denormalized project client names/IDs and proposal CRM references are redacted.
+- Delivery and Finance are currently a coupled read boundary because project records embed financial values and Finance records reference projects. A mismatched grant fails closed with `WORKSPACE_READ_DEPENDENCY`.
+- Workspace changed-key mutations require the corresponding read and write capabilities.
+- Full restore requires `workspace.restore` plus every workspace-domain read capability, preventing a partial projection from replacing hidden canonical domains.
+
+This is a first implementation slice, not profile activation. Imports, local recovery, export labeling, derived UI parity, all direct read surfaces and the Delivery/Finance model split remain release gates. See section 12 of `ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`.
