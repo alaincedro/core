@@ -365,3 +365,14 @@ Next engineering task: implement the normalized financial data adapter and canon
 - No production data, permissions or credentials changed. Production deployment remains blocked by the required `RESEND_API_KEY` preflight; do not bypass it or share the secret in chat.
 - **Next task:** finish the direct read-route and write-control parity audit. Verify every organization-scoped read and mutation family against the typed capability catalog, add missing allow/deny regression tests, and preserve the separation of human-member, public/customer, integration/service and Black principals. Keep custom access profiles disabled.
 
+
+
+## Verified continuation update — 15 December 2026
+
+- **PR #280** merged: Finance-only users with `finance.read` can search payment records without receiving Delivery project names; restricted results use generic project references and route to Expenses. Overdue payment reminders follow the same Finance-safe projection.
+- **PR #281** merged: My Day uses the Finance projection for Finance-only overdue-payment and balance actions, without duplicating Delivery-visible actions.
+- **PR #283** merged: signed-in workspace hydration no longer displays an old private local snapshot before fresh server authorization. Offline reloads may therefore wait for server confirmation rather than exposing stale access.
+- **PR #279** was closed as superseded by #280.
+- **PR #284** — Revalidate organization access during active sessions — remains open. Public website validation passed; Core CI currently fails only the lazy workspace-route performance budget (85.6 KiB gzip against 85.5 KiB). A small bundle-trimming revision is being validated. Do not merge until Core CI and public validation both pass.
+- **Human action:** the repository owner must add the `RESEND_API_KEY` GitHub Actions repository secret. Until configured, production deployment preflight blocks migrations and Worker deployment. Never put the key in source control or chat.
+- **PR #187** is an outdated documentation snapshot and must not be merged as-is. This reconciliation branch preserves current main documentation and records only verified updates.
