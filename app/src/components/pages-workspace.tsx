@@ -13,6 +13,7 @@ type PageRecord = {
   version:number;
   created_at?:string;
   updated_at?:string;
+  content_json:string;
 };
 type PagesWorkspaceProps = {
   organizationId:string;
@@ -213,6 +214,6 @@ export function PagesWorkspace({organizationId,organizationName,canManage,onOpen
       <div><h3 className="font-semibold">Connect an existing website</h3><p className="mt-1 text-sm text-[#62635F]">Bring external website enquiries, WordPress forms and other integrations into your CORE workspace.</p></div>
       <button type="button" onClick={onOpenIntegrations} className="shrink-0 rounded-xl border border-[#DCE4DA] px-4 py-3 text-sm font-semibold text-[#315C3A]">Open integrations</button>
     </section>
-    {editingPageId&&(()=>{const page=pages.find(item=>item.id===editingPageId);return page?<Suspense fallback={<div className="fixed inset-0 z-[70] grid place-items-center bg-black/40 text-sm text-white">Opening editor…</div>}><LazyPageEditor key={page.id} pageName={page.name} initialContent={page.content_json||"{\\"schemaVersion\\":1,\\"sections\\":[]}"} saving={editorSaving} onSave={content=>void savePageContent(page,content)} onClose={()=>setEditingPageId(null)}/></Suspense>:null;})()}
+    {editingPageId&&(()=>{const page=pages.find(item=>item.id===editingPageId);return page?<Suspense fallback={<div className="fixed inset-0 z-[70] grid place-items-center bg-black/40 text-sm text-white">Opening editor…</div>}><LazyPageEditor key={page.id} pageName={page.name} initialContent={page.content_json || '{"schemaVersion":1,"sections":[]}' } saving={editorSaving} onSave={content=>void savePageContent(page,content)} onClose={()=>setEditingPageId(null)}/></Suspense>:null;})()}
   </div>;
 }
