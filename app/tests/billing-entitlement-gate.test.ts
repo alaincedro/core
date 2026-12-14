@@ -107,8 +107,8 @@ test("workspace writes enforce server-side capacity before saving", () => {
   assert.match(capacity, /findWorkspaceCapacityViolation\(previousData, nextData, workspacePlan\)/);
   assert.match(capacity, /o\.created_by AS owner_user_id/);
   assert.match(capacity, /workspacePlan = ownerPlan\?\.plan \|\| "free"/);
-  assert.match(workspace, /PLAN_CAPACITY_LIMIT/);
-  assert.match(workspace, /Existing records remain available/);
+  assert.match(capacity, /PLAN_CAPACITY_LIMIT/);
+  assert.match(capacity, /Existing records remain available/);
 });
 
 
