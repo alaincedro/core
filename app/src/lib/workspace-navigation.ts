@@ -67,7 +67,7 @@ const SECTION_READ_REQUIREMENTS: Partial<Record<WorkspaceSection, readonly strin
 
 export function isWorkspaceSectionAvailable(
   value: string,
-  readableCapabilities: readonly string[],
+  capabilities: readonly string[],
   fullWorkspaceAccess = false,
 ): boolean {
   const section = resolveWorkspaceSection(value);
@@ -75,14 +75,14 @@ export function isWorkspaceSectionAvailable(
   if (section === "Data Management") return fullWorkspaceAccess;
   const requirements = SECTION_READ_REQUIREMENTS[section];
   if (!requirements) return true;
-  return requirements.some((capability) => readableCapabilities.includes(capability));
+  return requirements.some((capability) => capabilities.includes(capability));
 }
 
 export function getAvailableWorkspaceSections(
-  readableCapabilities: readonly string[],
+  capabilities: readonly string[],
   fullWorkspaceAccess = false,
 ): WorkspaceSection[] {
   return WORKSPACE_SECTIONS.filter((section) =>
-    isWorkspaceSectionAvailable(section, readableCapabilities, fullWorkspaceAccess),
+    isWorkspaceSectionAvailable(section, capabilities, fullWorkspaceAccess),
   );
 }
