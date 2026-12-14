@@ -109,7 +109,7 @@ export const Route = createFileRoute("/api/pages/publish")({
               return json({ error: "Choose a valid Page to unpublish." }, 400);
             }
             const membership = await getOrganizationMembership(organizationId, user.id);
-            if (!membership || !["owner", "admin"].includes(membership.role)) {
+            if (!membership || !hasOrganizationCapability(membership.role, "pages.publish")) {
               return json({ error: "Only workspace owners and admins can unpublish Pages." }, 403);
             }
             const page = await db().prepare(
