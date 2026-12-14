@@ -13,6 +13,7 @@ export const WORKSPACE_SECTIONS = [
   "Pages",
   "More",
   "Guides",
+  "Guided Setup",
   "Data Management",
   "Scope Control",
   "Expenses",
