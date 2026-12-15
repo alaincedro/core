@@ -232,9 +232,14 @@ html { scroll-behavior: auto; font-family: var(--core-font-sans); }
   box-shadow: none;
 }
 .workspace-sidebar nav button { letter-spacing: -.015em; }
+.workspace-primary-nav-shell { min-height:2.5rem; }
 .workspace-primary-nav { scrollbar-width: none; }
 .workspace-primary-nav::-webkit-scrollbar { display: none; }
 .workspace-primary-nav button:focus-visible { outline-offset: 2px; }
+.workspace-mega-menu-panel { animation: workspace-menu-enter 140ms ease-out; transform-origin: top left; }
+.workspace-mega-menu-panel button:focus-visible { outline:2px solid var(--core-color-focus-ring); outline-offset:2px; }
+@keyframes workspace-menu-enter { from { opacity:0; transform:translateY(-4px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media(prefers-reduced-motion:reduce) { .workspace-mega-menu-panel { animation:none; } }
 .workspace-sidebar nav button:focus-visible {
   outline-offset: 2px;
 }
