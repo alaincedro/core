@@ -40,29 +40,29 @@ export function WorkspaceGuideCenter({ organizationId, canSetup, onNavigate }: {
   return (
     <div className="space-y-8">
       <header className="overflow-hidden rounded-3xl border border-[#DDE8DF] bg-[linear-gradient(125deg,#F2F8F3_0%,#FFFFFF_58%,#F5F7F2_100%)] p-6 sm:p-9">
-        <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#047857]">CORE LEARNING CENTRE</p>
+        <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[var(--core-color-accent-hover)]">CORE LEARNING CENTRE</p>
         <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">Get set up. Learn the workflow. Keep moving.</h2>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-[#59645C]">One place for your onboarding, practical walkthroughs and answers. Come back whenever you need help with a feature.</p>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--core-color-text-secondary)]">One place for your onboarding, practical walkthroughs and answers. Come back whenever you need help with a feature.</p>
         <div className="mt-5 max-w-xl">
           <label htmlFor="core-guide-search" className="sr-only">Search help guides</label>
-          <input id="core-guide-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search guides, tasks or features…" className="w-full rounded-xl border border-[#D8E3D9] bg-white px-4 py-3 text-sm outline-none transition focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/15" />
+          <input id="core-guide-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search guides, tasks or features…" className="w-full rounded-xl border border-[#D8E3D9] bg-white px-4 py-3 text-sm outline-none transition focus:border-[var(--core-color-accent)] focus:ring-2 focus:ring-[var(--core-color-accent)]/15" />
         </div>
       </header>
       <section aria-labelledby="guided-setup-heading" className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div><p className="text-[11px] font-bold uppercase tracking-[.16em] text-[#047857]">START HERE</p><h3 id="guided-setup-heading" className="mt-1 text-xl font-semibold">Guided Setup</h3><p className="mt-1 text-sm text-[#68736B]">A structured setup journey that you can revisit and update at any time.</p></div>
-          {canSetup && organizationId && <span className="rounded-full bg-[#EAF4ED] px-3 py-1.5 text-[11px] font-semibold text-[#176B4A]">Saved to this workspace</span>}
+          <div><p className="text-[11px] font-bold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">START HERE</p><h3 id="guided-setup-heading" className="mt-1 text-xl font-semibold">Guided Setup</h3><p className="mt-1 text-sm text-[var(--core-color-text-secondary)]">A structured setup journey that you can revisit and update at any time.</p></div>
+          {canSetup && organizationId && <span className="rounded-full bg-[#EAF4ED] px-3 py-1.5 text-[11px] font-semibold text-[var(--core-color-accent-hover)]">Saved to this workspace</span>}
         </div>
-        {canSetup && organizationId ? <GuidedSetupPanel scope="personal" organizationId={organizationId} onNavigate={onNavigate} /> : <p className="rounded-xl border border-[#E2E1DC] bg-white p-4 text-sm text-[#62635F]">{canSetup ? "Choose a workspace to begin setup." : "Sign in to a verified workspace account to complete and save your Guided Setup."}</p>}
+        {canSetup && organizationId ? <GuidedSetupPanel scope="personal" organizationId={organizationId} onNavigate={onNavigate} /> : <p className="rounded-xl border border-[var(--core-color-border-default)] bg-white p-4 text-sm text-[var(--core-color-text-secondary)]">{canSetup ? "Choose a workspace to begin setup." : "Sign in to a verified workspace account to complete and save your Guided Setup."}</p>}
       </section>
       <section aria-labelledby="guides-heading" className="space-y-5">
-        <div><p className="text-[11px] font-bold uppercase tracking-[.16em] text-[#047857]">HELP WHEN YOU NEED IT</p><h3 id="guides-heading" className="mt-1 text-xl font-semibold">How-to guides</h3><p className="mt-1 text-sm text-[#68736B]">Task-focused instructions for the workspace's main workflows, with direct links to each feature.</p></div>
+        <div><p className="text-[11px] font-bold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">HELP WHEN YOU NEED IT</p><h3 id="guides-heading" className="mt-1 text-xl font-semibold">How-to guides</h3><p className="mt-1 text-sm text-[var(--core-color-text-secondary)]">Task-focused instructions for the workspace's main workflows, with direct links to each feature.</p></div>
         {categories.map((category) => {
           const items = filtered.filter((guide) => guide.category === category);
           if (!items.length) return null;
-          return <section key={category} className="space-y-3"><h4 className="text-sm font-semibold text-[#47534A]">{category}</h4><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{items.map((guide) => <article key={guide.title} className="flex flex-col rounded-2xl border border-[#E2E1DC] bg-white p-5"><div className="text-sm font-semibold">{guide.title}</div><p className="mt-2 text-xs leading-5 text-[#68736B]">{guide.description}</p><ol className="mt-3 list-decimal space-y-1 pl-4 text-[11px] leading-5 text-[#566159]">{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol>{guide.href ? <a href={guide.href} className="mt-4 self-start text-xs font-semibold text-[#047857] hover:underline">Open account ↗</a> : <button type="button" onClick={() => guide.target && onNavigate(guide.target)} className="mt-4 self-start text-xs font-semibold text-[#047857] hover:underline">Open feature ↗</button>}</article>)}</div></section>;
+          return <section key={category} className="space-y-3"><h4 className="text-sm font-semibold text-[#47534A]">{category}</h4><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{items.map((guide) => <article key={guide.title} className="flex flex-col rounded-2xl border border-[var(--core-color-border-default)] bg-white p-5"><div className="text-sm font-semibold">{guide.title}</div><p className="mt-2 text-xs leading-5 text-[var(--core-color-text-secondary)]">{guide.description}</p><ol className="mt-3 list-decimal space-y-1 pl-4 text-[11px] leading-5 text-[#566159]">{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol>{guide.href ? <a href={guide.href} className="mt-4 self-start text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Open account ↗</a> : <button type="button" onClick={() => guide.target && onNavigate(guide.target)} className="mt-4 self-start text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Open feature ↗</button>}</article>)}</div></section>;
         })}
-        {filtered.length === 0 && <p className="rounded-xl border border-dashed border-[#D8E3D9] bg-white p-6 text-center text-sm text-[#68736B]">No guides match that search. Try a feature name such as projects, proposals, website forms or billing.</p>}
+        {filtered.length === 0 && <p className="rounded-xl border border-dashed border-[#D8E3D9] bg-white p-6 text-center text-sm text-[var(--core-color-text-secondary)]">No guides match that search. Try a feature name such as projects, proposals, website forms or billing.</p>}
       </section>
     </div>
   );
