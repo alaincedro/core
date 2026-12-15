@@ -2831,7 +2831,7 @@ function Workspace() {
                       {[
                         { label: canReadDelivery ? "Active projects" : "Financial records", value: String(canReadDelivery ? active.length : financeProjectRecords.length), target: canReadDelivery ? "Projects" : "Expenses" },
                         ...(canReadDelivery ? [{ label: "Open tasks", value: String(openTasks.length), target: "Tasks" }] : []),
-                        ...((canReadDelivery || canReadCrm) ? [{ label: "Needs attention", value: String(proposedChanges.length + overdueTasks.length + paymentOverdue.length + leadsDueCount), target: getMyDayQueueTarget(actions) || "Tasks" }] : []),
+                        ...((canReadDelivery || canReadCrm) ? [{ label: "Needs attention", value: String(actions.length), target: getMyDayQueueTarget(actions) || "Tasks" }] : []),
                         ...(canReadDelivery && canReadFinance ? [{ label: "Outstanding", value: money(totalOutstanding, currency), target: "Projects" }] : []),
                       ].map((item) => (
                         <button key={item.label} onClick={() => setSection(item.target)} className="fos-card p-5 text-left transition hover:border-[#059669]/40">
