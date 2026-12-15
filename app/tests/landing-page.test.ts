@@ -45,7 +45,7 @@ test("Core landing page provides responsive product discovery and clear capabili
   assert.match(header, /aria-label="Main navigation"/);
   assert.match(header, /aria-label="Mobile main navigation"/);
   assert.ok(navigation.includes('href: "/resources"'));
-  assert.match(landing, /Does Core process card payments\?/);
+  assert.match(landing, /Does CORE process card payments\?/);
   assert.match(landing, /It does not certify tax invoices/);
 });
 
