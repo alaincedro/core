@@ -3371,7 +3371,7 @@ function Workspace() {
                       <span className="text-[11px] text-[#62635F]">Table for detailed records, Cards for individual actions, or Board to manage stages and follow-ups.</span>
                     </div>
                     {leadView === "table" ? (
-                      <Suspense fallback={<p className="rounded-lg bg-[#F8F8F6] p-4 text-xs text-[#62635F]">Loading lead table…</p>}><LazyLeadPipelineTable leads={leads} preferenceKey={"lead-pipeline-" + account?.id + "-" + activeOrganizationId} currency={currency} formatMoney={money} /></Suspense>
+                      <Suspense fallback={<p className="rounded-lg bg-[#F8F8F6] p-4 text-xs text-[#62635F]">Loading lead table…</p>}><LazyLeadPipelineTable leads={leads} preferenceKey={"lead-pipeline-" + account?.id + "-" + activeOrganizationId} currency={currency} formatMoney={(amount, code) => money(amount, code as Currency)} /></Suspense>
                     ) : leadView === "board" ? <Suspense fallback={<p className="rounded-lg bg-[#F8F8F6] p-4 text-xs text-[#62635F]">Loading lead pipeline…</p>}><LazyLeadPipelineBoard
                       leads={leads}
                       members={(members.some((member) => member.email === account?.email) ? members : [...members, ...(account ? [{ userId: account.id, email: account.email, role: activeOrganization?.role || "member", joinedAt: "" } as OrganizationMember] : [])]).map(({userId,email})=>({userId,email}))}
