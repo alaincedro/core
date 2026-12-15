@@ -7,7 +7,7 @@ export const Route = createFileRoute("/resources")({
   head: () => ({
     meta: [
       { title: "Resources — Core" },
-      { name: "description", content: "Practical guidance for pricing client work, writing clear proposals and managing project cash flow." },
+      { name: "description", content: "Practical guidance for planning work, setting clear expectations, managing projects and understanding business cash flow." },
     ],
     links: [{ rel: "canonical", href: "https://core.crt.rw/resources" }],
   }),
@@ -72,8 +72,8 @@ function Resources() {
         <div className="mx-auto max-w-7xl">
           <div className="max-w-3xl">
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">The Core field notes</p>
-            <h1 className="mt-5 font-serif text-4xl font-medium leading-[1.06] tracking-[-.055em] sm:text-6xl">Better client work starts with a clearer system.</h1>
-            <p className="mt-6 max-w-2xl text-base leading-8 text-[var(--core-color-text-secondary)] sm:text-lg">Practical guidance for independent creative professionals who want to price with confidence, agree on the work and keep delivery and cash flow under control.</p>
+            <h1 className="mt-5 font-serif text-4xl font-medium leading-[1.06] tracking-[-.055em] sm:text-6xl">Better work starts with a clearer system.</h1>
+            <p className="mt-6 max-w-2xl text-base leading-8 text-[var(--core-color-text-secondary)] sm:text-lg">Practical guidance for individuals and organizations that want to plan clearly, agree on responsibilities, manage delivery and keep business records organized.</p>
           </div>
           <div className="mt-10 flex flex-wrap gap-2">
             {guides.map((guide) => <a key={guide.id} href={`#${guide.id}`} className="inline-flex min-h-10 items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-canvas)] px-4 text-xs font-semibold text-[var(--core-color-text-secondary)] transition hover:border-[var(--core-color-accent)] hover:text-[var(--core-color-accent-hover)]">{guide.number} · {guide.category.toLowerCase()}</a>)}
