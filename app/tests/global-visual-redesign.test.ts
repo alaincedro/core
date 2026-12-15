@@ -15,7 +15,7 @@ test("CORE light and dark themes use one balanced semantic palette", () => {
   ]) assert.ok(css.includes(token), `Missing semantic palette token: ${token}`);
   assert.match(css, /\[data-theme="default-dark"\]\s*\{/);
   assert.match(css, /--core-color-canvas: #101713/);
-  assert.match(css, /--core-color-accent: #176B4A/);
+  assert.match(css, /--core-color-accent: var\\(--core-emerald-signal\\)/);
   assert.match(css, /--core-color-accent: #65C995/);
   assert.match(css, /--core-menu-shadow/);
   assert.match(css, /data-radix-dropdown-menu-content/);
