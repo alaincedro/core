@@ -190,3 +190,14 @@ test("workspace navigation is organized around the main business areas and their
   assert.match(menu, /selectedMenuGroup\.summary/);
   assert.match(menu, /Organize navigation around the outcomes a business manages/);
 });
+
+
+test("global workspace search expands inline and renders results in the page flow, never a modal", () => {
+  const route = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.match(route, /globalSearchOpen ? <div className="flex h-10 w-\[min\(34rem,42vw\)\]/);
+  assert.match(route, /ref={globalSearchInputRef}/);
+  assert.match(route, /aria-label="Workspace search results"/);
+  assert.match(route, /setGlobalSearchOpen\(true\)/);
+  assert.doesNotMatch(route, /role="dialog" aria-modal="true" aria-label="Search workspace"/);
+  assert.doesNotMatch(route, /fixed inset-0 z-\[80\].*Search workspace/);
+});
