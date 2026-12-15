@@ -3530,16 +3530,12 @@ function Workspace() {
                         company: client.company || "—",
                         email: client.email || "—",
                         phone: client.phone || "—",
-                        projects: projects.filter((project) => project.clientId === client.id || (!project.clientId && (project.client.toLowerCase() === (client.company || client.name).toLowerCase() || project.client.toLowerCase() === client.name.toLowerCase()))).length,
-                        proposals: savedProposals.filter((proposal) => proposal.clientId === client.id || (!proposal.clientId && ((client.email && proposal.clientEmail.toLowerCase() === client.email.toLowerCase()) || (client.company && proposal.clientCompany.toLowerCase() === client.company.toLowerCase()) || proposal.client.toLowerCase() === client.name.toLowerCase()))).length,
                       }))}
                       columns={[
                         { key: "name", label: "Client", getValue: (row) => row.name },
                         { key: "company", label: "Company", getValue: (row) => row.company },
                         { key: "email", label: "Email", getValue: (row) => row.email },
                         { key: "phone", label: "Phone", getValue: (row) => row.phone },
-                        { key: "projects", label: "Projects", getValue: (row) => row.projects },
-                        { key: "proposals", label: "Proposals", getValue: (row) => row.proposals },
                         { key: "actions", label: "Profile", getValue: () => "Open", sortable: false, searchable: false, render: (row) => <button type="button" onClick={() => { setSelectedClientId(row.id); setClientView("cards"); }} className="rounded-lg border border-[#D7E9E0] bg-[#F0F8F3] px-3 py-1.5 text-xs font-semibold text-[#176B4A]">Open profile</button> },
                       ]}
                     />
