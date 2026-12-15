@@ -12,10 +12,10 @@ export const productLinks: MarketingLink[] = [
 ];
 
 export const solutionLinks: MarketingLink[] = [
-  { label: "Creative professionals", href: "/solutions/creative-professionals", description: "A clearer way to run independent client work." },
-  { label: "Creative studios", href: "/solutions/creative-studios", description: "Coordinate clients, delivery and operations." },
-  { label: "Service teams", href: "/solutions/service-teams", description: "Bring project-based work into one system." },
-  { label: "All solutions", href: "/solutions", description: "Explore who CORE is designed to support." },
+  { label: "Individuals", href: "/solutions/creative-professionals", description: "Organize your work, commitments and priorities." },
+  { label: "Growing teams", href: "/solutions/creative-studios", description: "Coordinate people, projects and shared responsibilities." },
+  { label: "Organizations", href: "/solutions/service-teams", description: "Connect structure, access and operations." },
+  { label: "All solutions", href: "/solutions", description: "Explore how different people and organizations use CORE." },
 ];
 
 export const primaryLinks: MarketingLink[] = [
