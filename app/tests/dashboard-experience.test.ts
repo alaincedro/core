@@ -8,7 +8,7 @@ test("My Day keeps daily priorities central and onboarding compact", () => {
   assert.match(route, /What needs your attention/);
   assert.match(route, /Getting started progress/);
   assert.match(route, /Move something forward\./);
-  assert.match(route, /Personalize workspace/);
+  assert.match(route, /Open Personal Onboarding/);
   assert.match(route, /getMyDayQueueTarget\(actions\)/);
   assert.match(route, /value: String\(actions\.length\)/);
   assert.doesNotMatch(route, /A HEALTHY DAILY LOOP/);
