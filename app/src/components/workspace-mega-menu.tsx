@@ -122,7 +122,7 @@ export function WorkspacePrimaryNav({ section, onNavigate, allowedSections }: {
               type="button"
               onMouseEnter={() => setOpenGroup(group.title)}
               onFocus={() => setOpenGroup(group.title)}
-              onClick={() => setOpenGroup((current) => current === group.title ? null : group.title)}
+              onClick={() => setOpenGroup(group.title)}
               aria-current={selected ? "page" : undefined}
               aria-haspopup="true"
               aria-expanded={expanded}
