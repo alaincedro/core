@@ -430,14 +430,23 @@ The app clears in-memory workspace records when the server returns 401/403, does
 - **Design:** `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`, section 13.
 
 
-## Verified continuation update — 15 December 2026
+## Verified continuation update — 15 December 2026 (latest)
 
-- **PR #280** merged: Finance-only search and overdue-payment reminders now use the Finance projection, generic restricted project references and the Expenses destination.
-- **PR #281** merged: My Day Finance-only actions use Finance-safe records and do not duplicate actions already visible through Delivery access.
-- **PR #283** merged: signed-in workspace reloads no longer hydrate an old private local snapshot before fresh server authorization. Offline reload may wait for the server to confirm access; this avoids exposing stale private data after access changes.
-- **PR #279** closed as superseded by #280.
-- **PR #284** remains open: active-session permission revalidation is implemented and regression-tested. Public website validation passed; the latest completed Core CI displayed the lazy workspace route at 85.5 KiB gzip versus the 85.5 KiB limit but failed on the unrounded byte count. A further size reduction is awaiting CI. Do not merge until both required checks pass.
-- **Production blocker:** deployment preflight still requires the authorized owner to add `RESEND_API_KEY` under GitHub repository Settings → Secrets and variables → Actions. Never share the key in chat or commit it.
-- **Documentation:** PR #187 is stale relative to current main and must not be merged as-is. This branch reconciles the current work queue, roadmap and handoff without replacing newer main content.
+- **PR #280** merged: Finance-only search and overdue-payment reminders use Finance-safe records, generic restricted project references and the Expenses destination.
+- **PR #281** merged: My Day Finance-only actions use Finance-safe records without duplicating actions already available through Delivery.
+- **PR #283** merged: signed-in workspace reloads wait for fresh server authorization before displaying private organization data; stale private local snapshots are not hydrated first.
+- **PR #285** merged: roadmap and handoff reconciliation.
+- **PR #286** merged: active organization sessions revalidate permissions every 30 seconds and when the tab regains focus/visibility. The watcher is lazy-loaded so the existing client performance budget remains enforced. Core CI and public-website validation passed.
+- **PR #287** merged: competitor intelligence research structure and numbering cleaned up on current main. Core CI, production build and performance-budget checks passed. The research remains preliminary; 15–20 customer interviews and 5 observed workflows are still outstanding.
+- **PR #279, #170 and #187** closed as superseded. **PR #284** is superseded by #286; do not resume its stale branch.
+- **Current main:** `c00403392d7a61e2cdfb43e4f4108068da526f11`.
 
-**Next engineering action:** finish PR #284's performance-budget check, then complete the documentation reconciliation and continue the next small verified work item. Preserve the strict performance budget and server-first authorization behavior.
+## Next active task — Q-016 organization access/security parity
+
+- **Status:** `IN_PROGRESS` — next engineering work item selected; no new branch or PR started yet.
+- **Objective:** finish the remaining server-side direct read-route and derived-surface authorization audit against the typed capability catalog, then address the smallest verified gap with focused allow/deny tests.
+- **Acceptance:** unauthorized organization members cannot read restricted records through direct endpoints, search, notifications, reminders, selectors or alternate projections; authorized owner/admin/member behavior remains compatible; no UI-only authorization; no custom access profiles enabled prematurely.
+- **Still open:** offline/recovery cache policy, restore/import safeguards, full derived-read parity, complete write-control parity and real two-account browser acceptance.
+- **Production blocker:** protected deployment still requires the authorized repository owner to add `RESEND_API_KEY` under GitHub repository Settings → Secrets and variables → Actions. Never share the key in chat or commit it.
+
+**Next engineering action:** inspect the current route inventory and typed capability catalog, identify one small unprotected read surface, implement the smallest safe correction, add regression coverage, and validate with Core CI. Do not relax performance budgets or claim production deployment without verified endpoint checks.
