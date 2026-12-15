@@ -2401,7 +2401,7 @@ function Workspace() {
       <div className="flex min-h-dvh">
         <aside className={`workspace-sidebar sticky top-0 hidden h-dvh shrink-0 border-r border-[#E2E1DC] py-5 transition-[width,padding] duration-200 motion-reduce:transition-none lg:flex lg:flex-col ${sidebarCollapsed ? "w-[76px] px-3" : "w-[264px] px-4"}`}>
           <a href="/app" className={`mb-5 flex items-center transition-opacity hover:opacity-80 ${sidebarCollapsed ? "justify-center" : "px-3"}`} aria-label="Go to workspace home">
-            <BrandLogo markSize={sidebarCollapsed ? 34 : 38} />
+            <BrandLogo compact={sidebarCollapsed} markSize={sidebarCollapsed ? 34 : 38} />
           </a>
           <button type="button" onClick={() => setSidebarCollapsed((collapsed) => !collapsed)} aria-label={sidebarCollapsed ? "Expand workspace navigation" : "Collapse workspace navigation"} aria-expanded={!sidebarCollapsed} title={`${sidebarCollapsed ? "Expand" : "Collapse"} navigation · ⌘\\`} className={`mb-4 flex h-9 items-center rounded-lg text-xs font-medium text-[#69746C] transition hover:bg-white hover:text-[#17211B] ${sidebarCollapsed ? "mx-auto w-10 justify-center" : "w-full justify-between px-3"}`}>
             {!sidebarCollapsed && <span>Workspace</span>}
