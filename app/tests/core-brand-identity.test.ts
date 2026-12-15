@@ -45,7 +45,7 @@ test("application metadata and installed app use the approved Core V5 identity",
   const metadata = read("src/app-meta.json");
   const manifest = read("public/site.webmanifest");
   assert.ok(metadata.includes("Everything runs from the Core."));
-  assert.ok(manifest.includes("#F8F8F6"));
+  assert.ok(manifest.includes("#F7F8F6"));
   assert.ok(manifest.includes("/core-app-icon.svg"));
   assert.ok(read("public/favicon.svg").includes("#176B4A"));
   assert.ok(read("public/core-cover.svg").includes("Everything runs"));
