@@ -208,10 +208,10 @@
   }
   input, select, textarea {
     color: var(--fos-ink);
-    background-color: #FFFFFF;
+    background-color: var(--core-color-control-bg);
     accent-color: var(--fos-brand);
   }
-  input::placeholder, textarea::placeholder { color: #65758B; }
+  input::placeholder, textarea::placeholder { color: var(--core-color-text-muted); }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       scroll-behavior: auto !important;
@@ -224,7 +224,7 @@
 
 html { scroll-behavior: auto; font-family: var(--core-font-sans); }
 /* Keep browser scroll restoration immediate on reload; anchor navigation remains native. */
-::selection { background: rgba(5,150,105,.18); color: #090A0C; }
+::selection { background: var(--core-color-accent-subtle); color: var(--core-color-text-primary); }
 
 /* Product-wide interaction and surface language. */
 .workspace-sidebar {
@@ -255,8 +255,8 @@ input, select, textarea {
 }
 input:focus, select:focus, textarea:focus {
   outline: none;
-  border-color: #059669;
-  box-shadow: 0 0 0 4px rgba(5,150,105,.10);
+  border-color: var(--core-color-focus-ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb,var(--core-color-focus-ring) 18%,transparent);
 }
 button, a { -webkit-tap-highlight-color: transparent; }
 button:disabled { cursor: not-allowed; }
