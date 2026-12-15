@@ -2437,9 +2437,9 @@ function Workspace() {
           </div>
         </div>
       )}
-      <header className="sticky top-0 z-20 flex flex-col gap-3 border-b border-[var(--core-color-border-default)] bg-white/95 px-5 py-3 backdrop-blur-xl sm:px-8 lg:px-10">
+      <header className="core-workspace-header sticky top-0 z-20 flex flex-col gap-3 border-b border-[var(--core-color-border-default)] bg-white/95 px-5 py-3 backdrop-blur-xl sm:px-8 lg:px-10">
             <Suspense fallback={null}><LazyWorkspacePrimaryNav section={section} onNavigate={setSection} allowedSections={allowedWorkspaceSections ?? undefined} /></Suspense>
-            <div className="flex min-w-0 items-center justify-between gap-4">
+            <div className="core-workspace-header__context flex min-w-0 items-center justify-between gap-4">
             <div className="min-w-0">
               <a href="/app" className="mb-1 inline-flex lg:hidden" aria-label="Go to workspace home"><BrandLogo markSize={27} /></a>
               <h1 className="fos-type-section">{visibleNav.find((item) => item.target === section)?.label ?? section}</h1>
