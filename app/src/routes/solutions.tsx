@@ -6,7 +6,7 @@ export const Route = createFileRoute("/solutions")({
   head: () => ({
     meta: [
       { title: "Who Core is for — Core" },
-      { name: "description", content: "A connected client-work system for independent photographers, videographers, designers and creative service professionals." },
+      { name: "description", content: "CORE supports individuals, growing teams, departments and organizations that need to connect people, projects and everyday operations." },
     ],
     links: [{ rel: "canonical", href: "https://core.crt.rw/solutions" }],
   }),
@@ -16,21 +16,21 @@ export const Route = createFileRoute("/solutions")({
 const useCases = [
   {
     number: "01",
-    title: "Photography and video",
-    description: "Keep new enquiries, shoot briefs, quotations, production milestones, delivery dates, revisions and project costs connected.",
-    flow: "Enquiry → Quote → Production → Delivery",
+    title: "Individuals and independent professionals",
+    description: "Organize personal work, customer relationships, commitments, projects and daily priorities without needing a full team structure.",
+    flow: "Your work → Clear priorities → Progress",
   },
   {
     number: "02",
-    title: "Design and creative services",
-    description: "Move from a client brief to a clear proposal, track approved scope changes, organize focused work and understand the time behind each project.",
-    flow: "Brief → Proposal → Design work → Handover",
+    title: "Growing teams",
+    description: "Coordinate shared projects, tasks, deadlines, handovers and responsibilities as more people contribute to the same work.",
+    flow: "People → Responsibilities → Delivery",
   },
   {
     number: "03",
-    title: "Independent studios",
-    description: "Bring client relationships, project responsibilities, delivery priorities and business records into one operating view as the studio grows.",
-    flow: "Clients → Agreements → Team delivery → Review",
+    title: "Departments and business units",
+    description: "Give each group a clearer view of its work while keeping relevant records and responsibilities connected across the organization.",
+    flow: "Teams → Shared processes → Visibility",
   },
 ];
 
@@ -42,8 +42,8 @@ function Solutions() {
       <section className="bg-[var(--core-color-surface)] px-5 pb-16 pt-16 sm:px-8 lg:px-10 lg:pb-24 lg:pt-24">
         <div className="mx-auto max-w-7xl">
           <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Who Core is for</p>
-          <h1 className="mt-5 max-w-4xl font-serif text-4xl font-medium leading-[1.04] tracking-[-.06em] sm:text-6xl">Built around the reality of independent client work.</h1>
-          <p className="mt-7 max-w-2xl text-base leading-8 text-[var(--core-color-text-secondary)] sm:text-lg">Core is designed first for creative professionals who manage direct client relationships and project-based work. It gives the business side of that work a clearer home.</p>
+          <h1 className="mt-5 max-w-4xl font-serif text-4xl font-medium leading-[1.04] tracking-[-.06em] sm:text-6xl">Built for the way people and organizations work.</h1>
+          <p className="mt-7 max-w-2xl text-base leading-8 text-[var(--core-color-text-secondary)] sm:text-lg">From an individual managing several priorities to an organization coordinating teams and departments, CORE helps bring the moving parts of work into one connected place.</p>
         </div>
       </section>
 
@@ -85,7 +85,7 @@ function Solutions() {
       <section className="px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
-            <h2 className="text-3xl font-semibold tracking-[-.05em] sm:text-4xl">Make the next client action easier to see.</h2>
+            <h2 className="text-3xl font-semibold tracking-[-.05em] sm:text-4xl">Make the next step easier to see.</h2>
             <p className="mt-4 text-sm leading-7 text-[var(--core-color-text-secondary)]">Explore the available plans or create a workspace to see the capabilities currently released.</p>
           </div>
           <div className="flex flex-wrap gap-3">
