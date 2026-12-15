@@ -102,6 +102,19 @@ test("mixed workspace sections remain available only when at least one represent
   assert.equal(isWorkspaceSectionAvailable("Commerce", ["finance.read"]), false);
 });
 
+test("workspace navigation supports a compact icon rail without changing permission filtering", () => {
+  const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
+  const route = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.match(menu, /collapsed = false/);
+  assert.match(menu, /aria-label={collapsed \? item\.label : undefined}/);
+  assert.match(menu, /title={collapsed \? item\.label : item\.description}/);
+  assert.match(menu, /allowedSections \? group\.items\.filter/);
+  assert.match(route, /core:workspace-sidebar-collapsed/);
+  assert.match(route, /setSidebarCollapsed\(\(collapsed\) => !collapsed\)/);
+  assert.match(route, /collapsed={sidebarCollapsed}/);
+  assert.match(route, /event\.key === "\\\\"/);
+});
+
 test("workspace navigation menu filters inaccessible destinations", () => {
   const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
   assert.match(menu, /allowedSections/);
