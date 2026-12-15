@@ -1,9 +1,10 @@
+import type { Currency } from "@/lib/currencies";
 import { DataTable } from "@/components/data-table";
 
 type LeadRow = { id: number; name: string; company: string; email: string; source: string; value: number; followUp: string; nextAction: string; lastContacted: string; owner: string; stage: string };
 type Lead = { id: number; name: string; email: string; company: string; source: string; value: number; nextFollowUp: string; nextAction?: string; lastContactedAt?: string; assigneeEmail?: string; status: string };
 
-export function LeadPipelineTable({ leads, preferenceKey, currency, formatMoney }: { leads: Lead[]; preferenceKey: string; currency: string; formatMoney: (amount: number, currency: string) => string }) {
+export function LeadPipelineTable({ leads, preferenceKey, currency, formatMoney }: { leads: Lead[]; preferenceKey: string; currency: Currency; formatMoney: (amount: number, currency: Currency) => string }) {
   const rows: LeadRow[] = leads.map((lead) => ({
     id: lead.id,
     name: lead.name,
