@@ -23,6 +23,7 @@ type ProjectInput = {
   due: string;
   milestones?: { id: number; title: string; due: string; done: boolean }[];
   value: number;
+  paid: number;
 };
 
 type TaskInput = { projectId: number | null; done: boolean };
