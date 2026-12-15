@@ -2612,6 +2612,7 @@ function Workspace() {
               const proposalValue = proposalPipeline.reduce((sum, proposal) => sum + Math.max(0, proposal.amount || 0), 0);
               const activeProjects = projects.filter((project) => project.status !== "Completed");
               const openTasks = tasks.filter((task) => !task.done);
+              const overdueTasks = openTasks.filter((task) => task.due && task.due < today);
               const overdueProjects = activeProjects.filter((project) => project.due && project.due < today);
               const overdueLeadFollowUps = countOverdueLeadFollowUps(leads, today);
               const outstanding = Math.max(0, totalValue - collected);
