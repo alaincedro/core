@@ -211,10 +211,19 @@ html { scroll-behavior: auto; font-family: var(--core-font-sans); }
 
 /* Product-wide interaction and surface language. */
 .workspace-sidebar {
-  background: #FFFFFF;
-  box-shadow: 10px 0 32px rgba(28, 48, 82, .035);
+  background: #F5F7F4;
+  box-shadow: none;
 }
 .workspace-sidebar nav button { letter-spacing: -.015em; }
+.workspace-sidebar nav button:focus-visible {
+  outline-offset: 2px;
+}
+.workspace-sidebar nav::-webkit-scrollbar { width: 6px; }
+.workspace-sidebar nav::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #D9E0D9;
+}
+.workspace-sidebar nav::-webkit-scrollbar-track { background: transparent; }
 .workspace-sidebar nav button:active,
 .mobile-workspace-nav button:active { transform: scale(.98); }
 .mobile-workspace-nav { box-shadow: 0 -8px 28px rgba(28, 48, 82, .06); }
