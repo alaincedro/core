@@ -70,9 +70,9 @@ export function ProjectTrackerTable({
 
   return (
     <>
-      <div className="mb-4 inline-flex rounded-lg border border-[#E2E1DC] bg-white p-1" role="group" aria-label="Project tracker view">
-        <button type="button" aria-pressed={view === "table"} onClick={() => setView("table")} className={"rounded-md px-3 py-2 text-xs font-semibold " + (view === "table" ? "bg-[#E6F4EF] text-[#047857]" : "text-[#62635F]")}>Table</button>
-        <button type="button" aria-pressed={view === "cards"} onClick={() => setView("cards")} className={"rounded-md px-3 py-2 text-xs font-semibold " + (view === "cards" ? "bg-[#E6F4EF] text-[#047857]" : "text-[#62635F]")}>Project cards</button>
+      <div className="mb-4 inline-flex rounded-lg border border-[var(--core-color-border-default)] bg-white p-1" role="group" aria-label="Project tracker view">
+        <button type="button" aria-pressed={view === "table"} onClick={() => setView("table")} className={"rounded-md px-3 py-2 text-xs font-semibold " + (view === "table" ? "bg-[var(--core-color-accent-subtle)] text-[var(--core-color-accent-hover)]" : "text-[var(--core-color-text-secondary)]")}>Table</button>
+        <button type="button" aria-pressed={view === "cards"} onClick={() => setView("cards")} className={"rounded-md px-3 py-2 text-xs font-semibold " + (view === "cards" ? "bg-[var(--core-color-accent-subtle)] text-[var(--core-color-accent-hover)]" : "text-[var(--core-color-text-secondary)]")}>Project cards</button>
       </div>
       {view === "table" ? (
         <DataTable
@@ -91,7 +91,7 @@ export function ProjectTrackerTable({
             { key: "tasks", label: "Tasks", getValue: (row) => row.tasksDone + "/" + row.tasksTotal + " complete" },
             { key: "milestones", label: "Milestones", getValue: (row) => row.milestonesDone + "/" + row.milestonesTotal + " complete" },
             ...(canReadFinance ? [{ key: "value", label: "Project value", getValue: (row: ProjectRow) => money(row.value) }] : []),
-            { key: "actions", label: "Details", getValue: () => "Open", sortable: false, searchable: false, render: () => <button type="button" onClick={() => setView("cards")} className="rounded-lg border border-[#D7E9E0] bg-[#F0F8F3] px-3 py-1.5 text-xs font-semibold text-[#176B4A]">Open project cards</button> },
+            { key: "actions", label: "Details", getValue: () => "Open", sortable: false, searchable: false, render: () => <button type="button" onClick={() => setView("cards")} className="rounded-lg border border-[var(--core-color-border-subtle)] bg-[var(--core-color-accent-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--core-color-accent-hover)]">Open project cards</button> },
           ]}
         />
       ) : children}
