@@ -23,10 +23,10 @@ test("DataTable keeps search, result counts, row density and horizontal overflow
 });
 
 test("Lead Pipeline table distinguishes empty workspaces and stages visually", () => {
-  const workspace = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
-  assert.match(workspace, /No enquiries yet\. Add your first lead/);
-  assert.match(workspace, /row\.stage === "Won"/);
-  assert.match(workspace, /row\.stage === "Lost"/);
+  const leadTable = readFileSync(new URL("../src/components/lead-pipeline-table.tsx", import.meta.url), "utf8");
+  assert.match(leadTable, /No enquiries yet\. Add your first lead/);
+  assert.match(leadTable, /row\.stage === "Won"/);
+  assert.match(leadTable, /row\.stage === "Lost"/);
 });
 
 test("table model filters records case-insensitively across searchable columns", async () => {
