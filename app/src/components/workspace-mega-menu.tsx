@@ -79,7 +79,7 @@ export function WorkspacePrimaryNav({ section, onNavigate, allowedSections }: {
   const activeGroup = groupForSection(section);
 
   return (
-    <nav aria-label="Primary workspace areas" className="hidden min-w-0 items-center gap-1 overflow-x-auto lg:flex">
+    <nav aria-label="Primary workspace areas" className="workspace-primary-nav hidden min-w-0 items-center gap-1 overflow-x-auto lg:flex">
       {visibleGroups.map((group) => {
         const selected = group.title === activeGroup;
         const firstDestination = group.items.find((item) => item.target === section) ?? group.items[0];
