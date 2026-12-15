@@ -63,9 +63,9 @@ test("workspace navigation exposes a dedicated setup and guides destination", ()
   assert.match(route, /<LazyPagesWorkspace/);
   assert.match(route, /section === "Data Management"/);
   assert.match(menu, /Data management/);
-  assert.match(menu, /Customers & Sales/);
+  assert.match(menu, /title: "Customers"/);
   assert.match(menu, /Management overview/);
-  assert.match(menu, /Projects & Delivery/);
+  assert.match(menu, /title: "Projects"/);
   assert.match(guideCenter, /Guided Setup/);
   assert.match(guideCenter, /How-to guides/);
   assert.match(guideCenter, /Manage your CORE plan/);
@@ -114,6 +114,26 @@ test("workspace navigation supports a compact icon rail without changing permiss
   assert.match(route, /collapsed={sidebarCollapsed}/);
   assert.match(route, /BrandLogo compact={sidebarCollapsed}/);
   assert.match(route, /event\.key === "\\\\"/);
+});
+
+test("workspace navigation uses top-level areas with a contextual side submenu", () => {
+  const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
+  const route = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.match(menu, /export function WorkspacePrimaryNav/);
+  assert.match(menu, /aria-label="Primary workspace areas"/);
+  assert.match(menu, /aria-current={selected \? "page" : undefined}/);
+  assert.match(menu, /export function WorkspaceMegaMenu/);
+  assert.match(menu, /aria-label={\x60\$\{selectedGroup\.title\} submenu\x60}/);
+  assert.match(menu, /const selectedGroup = visibleGroups\.find/);
+  assert.match(menu, /title: "Finance"/);
+  assert.match(menu, /title: "Commerce"/);
+  assert.match(menu, /title: "Websites"/);
+  assert.match(menu, /title: "Organization"/);
+  assert.match(menu, /title: "Tools"/);
+  assert.match(route, /<LazyWorkspacePrimaryNav section={section}/);
+  assert.match(route, /<LazyWorkspaceMegaMenu section={section}/);
+  assert.match(route, /allowedSections={allowedWorkspaceSections \?\? undefined}/);
+  assert.match(route, /mobile-workspace-nav fixed inset-x-0 bottom-0/);
 });
 
 test("workspace navigation menu filters inaccessible destinations", () => {

@@ -20,6 +20,7 @@ import { buildQuotationInvoiceHtml } from "@/lib/quotation-invoice";
 export const Route = createLazyFileRoute("/app")({ component: Workspace });
 
 const LazyWorkspaceMegaMenu = lazy(() => import("@/components/workspace-mega-menu").then((module) => ({ default: module.WorkspaceMegaMenu })));
+const LazyWorkspacePrimaryNav = lazy(() => import("@/components/workspace-mega-menu").then((module) => ({ default: module.WorkspacePrimaryNav })));
 const LazyFinanceOnlyProjectLedger = lazy(() => import("@/components/finance-only-project-ledger").then((module) => ({ default: module.FinanceOnlyProjectLedger })));
 const LazyWorkspaceDataManager = lazy(() => import("@/components/workspace-data-manager").then((module) => ({ default: module.WorkspaceDataManager })));
 const LazyWorkspaceGuideCenter = lazy(() => import("@/components/workspace-guide-center").then((module) => ({ default: module.WorkspaceGuideCenter })));
@@ -2436,7 +2437,9 @@ function Workspace() {
           </div>
         </div>
       )}
-      <header className="sticky top-0 z-20 flex min-h-[76px] items-center justify-between border-b border-[#E2E1DC] bg-white/90 px-5 backdrop-blur-xl sm:px-8 lg:px-10">
+      <header className="sticky top-0 z-20 flex flex-col gap-3 border-b border-[#E2E1DC] bg-white/95 px-5 py-3 backdrop-blur-xl sm:px-8 lg:px-10">
+            <Suspense fallback={null}><LazyWorkspacePrimaryNav section={section} onNavigate={setSection} allowedSections={allowedWorkspaceSections ?? undefined} /></Suspense>
+            <div className="flex min-w-0 items-center justify-between gap-4">
             <div className="min-w-0">
               <a href="/app" className="mb-1 inline-flex lg:hidden" aria-label="Go to workspace home"><BrandLogo markSize={27} /></a>
               <h1 className="fos-type-section">{visibleNav.find((item) => item.target === section)?.label ?? section}</h1>
@@ -2505,6 +2508,7 @@ function Workspace() {
                 <span className="sm:hidden">New</span>
               </button>}
               {accountServices && <a href="/account" aria-label="Account settings" className="grid h-10 w-10 place-items-center rounded-xl border border-[#E2E1DC] bg-white text-xs font-semibold text-[#62635F] hover:bg-[#F8F8F6]">{account ? account.email.slice(0,1).toUpperCase() : "A"}</a>}
+            </div>
             </div>
           </header>
           {organizationModalOpen && (
