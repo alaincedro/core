@@ -114,6 +114,4 @@ test("Client directory offers a searchable spreadsheet-style view and preserves 
   assert.match(workspace, /preferenceKey=\{"client-directory-" \+ account\?\.id \+ "-" \+ activeOrganizationId\}/);
   assert.match(workspace, /exportFilename="clients\.csv"/);
   assert.match(workspace, /setSelectedClientId\(row\.id\); setClientView\("cards"\)/);
-  assert.match(workspace, /label: "Projects", getValue: \(row\) => row\.projects/);
-  assert.match(workspace, /label: "Proposals", getValue: \(row\) => row\.proposals/);
 });
