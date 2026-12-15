@@ -27,7 +27,11 @@ function contrast(foreground: string, background: string) {
 test("Core landing page explains its value in concrete customer language", () => {
   assert.match(landing, /Run your work/);
   assert.match(landing, /Not around it/);
-  assert.match(landing, /customer conversation to the proposal, project, tasks and business records/);
+  assert.match(landing, /first customer conversation to the proposal, project, delivery and business records/);
+  assert.match(landing, /CORE keeps the context connected/);
+  assert.match(landing, /Capture/);
+  assert.match(landing, /Agree/);
+  assert.match(landing, /Deliver/);
   assert.match(landing, /Create your workspace/);
   assert.ok(landing.includes("var(--core-color-accent)"));
   assert.ok(landing.includes("var(--core-color-text-primary)"));
