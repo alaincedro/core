@@ -55,7 +55,7 @@ const iconPaths: Record<string, string> = {
   more: "M5 12h.01M12 12h.01M19 12h.01",
 };
 
-function NavigationIcon({ name, active }: { name: string; active: boolean }) {
+function NavigationIcon({ name }: { name: string }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
       <path d={iconPaths[name] ?? iconPaths.more} />
@@ -94,7 +94,7 @@ export function WorkspaceMegaMenu({ section, onNavigate, allowedSections, collap
                       ? `group relative grid h-10 w-10 place-items-center rounded-xl transition ${selected ? "bg-[#E7F3EC] text-[#176B4A] shadow-[inset_0_0_0_1px_#D5E8DC]" : "text-[#66716A] hover:bg-white hover:text-[#17211B]"}`
                       : `group flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${selected ? "bg-[#E7F3EC] text-[#176B4A] shadow-[inset_0_0_0_1px_#D5E8DC]" : "text-[#56615A] hover:bg-white hover:text-[#17211B]"}`}
                   >
-                    <NavigationIcon name={item.icon} active={selected} />
+                    <NavigationIcon name={item.icon} />
                     {!collapsed && <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{item.label}</span>}
                     {!collapsed && selected && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#18865A]" />}
                   </button>
