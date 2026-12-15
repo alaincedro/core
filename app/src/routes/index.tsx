@@ -112,7 +112,7 @@ function MarketingHome() {
             <h1 className="mt-8 text-5xl font-semibold leading-[1.02] tracking-[-.065em] sm:text-6xl lg:text-[5.35rem]">Bring the moving parts of work <span className="text-[#6BE0B2]">together.</span></h1>
             <p className="mt-7 max-w-xl text-base leading-8 text-white/70 sm:text-lg">CORE connects people, customers, projects and everyday operations—so everyone can understand what is happening, who owns what and what comes next.</p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
-              <a href={accountActionHref} className="inline-flex items-center gap-2 rounded-full bg-[#69DDB0] px-7 py-4 text-sm font-bold text-[#06251B] shadow-[0_10px_36px_rgba(66,210,157,.18)] transition hover:-translate-y-0.5 hover:bg-[#8AE9C4]">{accountActionLabel} <span aria-hidden="true">↗</span></a>
+              <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full bg-[#69DDB0] px-7 py-4 text-sm font-bold text-[#06251B] shadow-[0_10px_36px_rgba(66,210,157,.18)] transition hover:-translate-y-0.5 hover:bg-[#8AE9C4]">{accountActionLabel} <span aria-hidden="true">↗</span></a>
               <a href="#platform" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-7 py-4 text-sm font-semibold text-white transition hover:bg-white/10">Explore CORE <span aria-hidden="true">↓</span></a>
             </div>
             <p className="mt-6 text-xs text-white/45">For individuals, growing teams and organizations.</p>
