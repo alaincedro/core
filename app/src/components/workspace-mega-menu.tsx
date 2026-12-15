@@ -1,47 +1,48 @@
 import { useEffect, useRef, useState } from "react";
 
 type NavigationItem = { label: string; target: string; description: string; icon: string };
-type NavigationGroup = { title: string; items: NavigationItem[] };
+type NavigationGroup = { title: string; summary: string; items: NavigationItem[] };
 
+// Organize navigation around the outcomes a business manages, not the history
+// of how individual CORE features were added.
 const groups: NavigationGroup[] = [
-  { title: "Overview", items: [
+  { title: "Home", summary: "See what needs attention and understand the health of your workspace.", items: [
     { label: "My Day", target: "Today", description: "Priorities, reminders and next actions", icon: "home" },
     { label: "Management overview", target: "Overview", description: "Pipeline, delivery and financial visibility", icon: "overview" },
-    { label: "Activity", target: "History", description: "Recent workspace activity", icon: "activity" },
+    { label: "Activity", target: "History", description: "Recent workspace activity and decisions", icon: "activity" },
   ]},
-  { title: "Customers", items: [
-    { label: "Leads", target: "Leads", description: "Track prospects and follow-ups", icon: "lead" },
-    { label: "Clients", target: "Clients", description: "Manage customer relationships", icon: "clients" },
-    { label: "Proposals & quotations", target: "Proposals", description: "Create and share client documents", icon: "document" },
+  { title: "Sales & Customers", summary: "Build relationships, manage opportunities and turn conversations into paid work.", items: [
+    { label: "Leads", target: "Leads", description: "Track prospects, opportunities and follow-ups", icon: "lead" },
+    { label: "Clients", target: "Clients", description: "Manage customer relationships and records", icon: "clients" },
+    { label: "Proposals & quotations", target: "Proposals", description: "Prepare offers and track client decisions", icon: "document" },
   ]},
-  { title: "Projects", items: [
+  { title: "Work & Delivery", summary: "Plan commitments, coordinate people and deliver work with control.", items: [
     { label: "Projects", target: "Projects", description: "Budgets, milestones and delivery", icon: "project" },
     { label: "Tasks", target: "Tasks", description: "Assignments, priorities and due dates", icon: "tasks" },
-    { label: "Scope control", target: "Scope Control", description: "Manage changes and approvals", icon: "scope" },
+    { label: "Scope control", target: "Scope Control", description: "Manage changes, approvals and added work", icon: "scope" },
   ]},
-  { title: "Finance", items: [
+  { title: "Finance", summary: "Understand the money behind your work, from pricing to costs and profitability.", items: [
     { label: "Time & profitability", target: "Time & Profit", description: "Track effort, costs and contribution", icon: "time" },
     { label: "Expenses", target: "Expenses", description: "Record business and project costs", icon: "expense" },
-    { label: "Pricing", target: "Pricing", description: "Set rates and estimate work", icon: "pricing" },
+    { label: "Pricing", target: "Pricing", description: "Set rates and estimate sustainable prices", icon: "pricing" },
   ]},
-  { title: "Commerce", items: [
+  { title: "Commerce", summary: "Sell products and manage the customer journey from order to fulfilment.", items: [
     { label: "Commerce overview", target: "Commerce", description: "Products, orders, payments and fulfilment", icon: "commerce" },
   ]},
-  { title: "Websites", items: [
+  { title: "Web & Marketing", summary: "Manage your public presence and connect incoming enquiries to your business.", items: [
     { label: "Pages & storefront", target: "Pages", description: "Manage public pages and online storefronts", icon: "website" },
     { label: "Website Connect", target: "Website Connect", description: "Connect websites and bring enquiries into CORE", icon: "website" },
   ]},
-  { title: "Organization", items: [
+  { title: "Organization", summary: "Understand your people, structure, responsibilities and business records.", items: [
     { label: "Organization Map", target: "Organization Map", description: "Structure, teams, tools and access", icon: "organization" },
     { label: "Data management", target: "Data Management", description: "View and manage organization records", icon: "data" },
   ]},
-  { title: "Tools", items: [
+  { title: "Workspace", summary: "Configure CORE, discover available capabilities and get help when you need it.", items: [
     { label: "Guided Setup", target: "Guided Setup", description: "Personal onboarding and recommendations", icon: "setup" },
-    { label: "Setup & Guides", target: "Guides", description: "Tutorials and how-to help", icon: "guides" },
+    { label: "Setup & Guides", target: "Guides", description: "Tutorials and practical how-to help", icon: "guides" },
     { label: "More tools", target: "More", description: "Additional workspace utilities", icon: "more" },
   ]},
 ];
-
 const iconPaths: Record<string, string> = {
   home: "M3.5 10 12 3l8.5 7M5.5 9v11h13V9M9.5 20v-6h5v6",
   overview: "M4 19V10m5 9V5m5 14v-7m5 7V3",
@@ -73,7 +74,7 @@ function NavigationIcon({ name }: { name: string }) {
 }
 
 function groupForSection(section: string) {
-  return groups.find((group) => group.items.some((item) => item.target === section || (item.target === "Time & Profit" && section === "Pricing")))?.title ?? "Overview";
+  return groups.find((group) => group.items.some((item) => item.target === section || (item.target === "Time & Profit" && section === "Pricing")))?.title ?? "Home";
 }
 
 export function WorkspacePrimaryNav({ section, onNavigate, allowedSections }: {
@@ -146,7 +147,7 @@ export function WorkspacePrimaryNav({ section, onNavigate, allowedSections }: {
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[.14em] text-[var(--core-color-text-muted)]">Explore workspace</p>
               <h2 className="mt-1 text-base font-semibold tracking-tight text-[var(--core-color-text-primary)]">{selectedMenuGroup.title}</h2>
-              <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">Choose a destination to continue working.</p>
+              <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{selectedMenuGroup.summary}</p>
             </div>
             <button type="button" onClick={() => setOpenGroup(null)} aria-label="Close navigation menu" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-lg text-[var(--core-color-text-muted)] transition hover:bg-[var(--core-color-surface-muted)] hover:text-[var(--core-color-text-primary)]">×</button>
           </div>
