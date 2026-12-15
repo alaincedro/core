@@ -161,90 +161,70 @@ function MarketingHome() {
 
       <section id="platform" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto max-w-7xl">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div className="max-w-2xl">
-              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">The work behind a healthy client business</p>
-              <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">From first conversation<br />to work well delivered.</h2>
-            </div>
-            <p className="max-w-md text-sm leading-7 text-[var(--core-color-text-secondary)]">
-              Keep the original agreement, approved changes, delivery progress, time and costs close together—so you can understand the work and make the next decision with context.
-            </p>
+          <div className="max-w-3xl">
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#14734F]">One workspace. Connected capabilities.</p>
+            <h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-[-.05em] sm:text-5xl">The work, the people and the context belong together.</h2>
+            <p className="mt-5 max-w-2xl text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">CORE gives individuals and organizations a shared foundation for managing work without forcing every team into the same process.</p>
           </div>
-          <div className="mt-12 grid gap-0 border-t border-[var(--core-color-border-default)] sm:grid-cols-2 lg:grid-cols-3">
-            {platformAreas.map((area) => (
-              <article id={`platform-area-${area.number}`} key={area.number} className="group border-b border-[var(--core-color-border-default)] bg-transparent p-6 transition-colors hover:bg-[var(--core-color-canvas)] sm:p-7">
-                <div className="flex items-center justify-between">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--core-color-surface-muted)] text-[var(--core-color-text-primary)]"><AreaGlyph number={area.number} /></span>
-                  <span className="text-[9px] font-bold tracking-[.15em] text-[var(--core-color-text-secondary)]">{area.eyebrow}</span>
-                </div>
-                <h3 className="mt-7 text-lg font-semibold tracking-[-.025em]">{area.name}</h3>
-                <p className="mt-3 min-h-[5.5rem] text-sm leading-6 text-[var(--core-color-text-secondary)]">{area.description}</p>
-                <div className="mt-5 border-t border-[#F0F0EC] pt-4">
-                  <p className="text-xs font-semibold leading-5 text-[#090A0C]">{area.outcome}</p>
-                </div>
-              </article>
-            ))}
+          <div className="mt-12 grid gap-0 border-y border-[var(--core-color-border-default)] sm:grid-cols-2 lg:grid-cols-3">
+            {platformAreas.map((area) => <article key={area.number} className="border-b border-r border-[var(--core-color-border-default)] p-6 transition-colors hover:bg-[#F4F8F4] sm:p-7">
+              <div className="flex items-center justify-between"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#EAF4ED] text-[#14734F]"><AreaGlyph number={area.number} /></span><span className="text-[9px] font-bold tracking-[.15em] text-[#14734F]">{area.eyebrow}</span></div>
+              <h3 className="mt-7 text-lg font-semibold tracking-[-.025em]">{area.name}</h3>
+              <p className="mt-3 min-h-[5rem] text-sm leading-6 text-[var(--core-color-text-secondary)]">{area.description}</p>
+              <div className="mt-5 border-t border-[#E6ECE7] pt-4"><p className="text-xs font-semibold leading-5">{area.outcome}</p></div>
+            </article>)}
           </div>
         </div>
       </section>
 
-      <section id="workflow" className="scroll-mt-24 bg-[var(--core-color-canvas)] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+      <section id="workflow" className="scroll-mt-24 bg-[#F0F5F1] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto max-w-7xl">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">The client-work loop</p>
-            <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">Capture. Agree. Deliver. Get paid.</h2>
-            <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">Move from a new enquiry to a clear agreement, deliver against the agreed scope, and keep the money trail visible.</p>
+          <div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
+            <div><p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#14734F]">A simple way to move work</p><h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-[-.05em] sm:text-5xl">Start anywhere.<br/>Keep everything connected.</h2></div>
+            <p className="max-w-xl text-sm leading-7 text-[#65736A] sm:text-base">Some work begins with a customer. Other work starts as an internal project, a team responsibility or an operational task. CORE helps keep the important context together as it moves.</p>
           </div>
-          <div className="mt-14 grid gap-0 border-y border-[var(--core-color-border-default)] md:grid-cols-2 lg:grid-cols-4">
-            {workflow.map((item, index) => (
-              <article key={item.number} className="relative border-r border-[var(--core-color-border-default)] p-6 sm:p-7">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold tracking-[.16em] text-[var(--core-color-accent-hover)]">{item.number}</span>
-                  <span className="rounded-full bg-[var(--core-color-surface-muted)] px-2.5 py-1 text-[9px] font-bold tracking-[.1em] text-[var(--core-color-text-secondary)]">{item.label}</span>
-                </div>
-                <h3 className="mt-8 text-lg font-semibold">{item.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">{item.description}</p>
-                {index < workflow.length - 1 && <span className="absolute -right-2.5 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 place-items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] text-[10px] text-[var(--core-color-accent-hover)] lg:grid">→</span>}
-              </article>
-            ))}
+          <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {workflow.map((item) => <article key={item.number} className="rounded-2xl border border-[#DCE6DE] bg-white p-6 sm:p-7">
+              <div className="flex items-center justify-between"><span className="text-xs font-bold tracking-[.16em] text-[#14734F]">{item.number}</span><span className="rounded-full bg-[#EFF5F0] px-2.5 py-1 text-[9px] font-bold tracking-[.1em] text-[#647169]">{item.label}</span></div>
+              <h3 className="mt-8 text-lg font-semibold">{item.title}</h3><p className="mt-3 text-sm leading-6 text-[#69756D]">{item.description}</p>
+            </article>)}
           </div>
-          <p className="mt-6 text-center text-xs text-[var(--core-color-text-secondary)]">Use the areas you need. Your organization does not have to follow a fixed sequence.</p>
+          <p className="mt-6 text-center text-xs text-[#69756D]">Use the areas you need. Your organization does not have to follow a fixed sequence.</p>
         </div>
       </section>
 
       <section id="who-its-for" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.8fr_1.2fr]">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Designed for independent client work</p>
-            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">A clearer way to run<br />your creative business.</h2>
-            <p className="mt-6 max-w-md text-sm leading-7 text-[var(--core-color-text-secondary)]">
-              For photographers, videographers, designers and other independent creative professionals, Core brings the commercial and delivery side of client work into one daily workspace.
-            </p>
-            <a href={accountActionHref} className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[var(--core-color-accent-hover)] transition hover:gap-3">{registrationEnabled ? "Build your workspace" : "Sign in to Core"} <span aria-hidden="true">→</span></a>
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#14734F]">For the way work actually happens</p>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Start with your work. Grow into your organization.</h2>
+            <p className="mt-6 max-w-md text-sm leading-7 text-[var(--core-color-text-secondary)]">CORE can support a single person managing projects or a team coordinating responsibilities across an organization. Start with the tools you need and expand as the work grows.</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            {audiences.map((item, index) => (
-              <article id={`audience-${index + 1}`} key={item.title} className="scroll-mt-24 border-t border-[var(--core-color-border-default)] p-6 sm:p-7">
-                <span className="text-[10px] font-bold tracking-[.16em] text-[var(--core-color-accent-hover)]">0{index + 1}</span>
-                <h3 className="mt-5 text-lg font-semibold">{item.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">{item.description}</p>
-              </article>
-            ))}
+            {audiences.map((item,index)=><article key={item.title} className="rounded-2xl border border-[var(--core-color-border-default)] bg-white p-6 sm:p-7">
+              <span className="text-[10px] font-bold tracking-[.16em] text-[#14734F]">0{index+1}</span><h3 className="mt-5 text-lg font-semibold">{item.title}</h3><p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">{item.description}</p>
+            </article>)}
           </div>
         </div>
       </section>
 
-      <section className="bg-[var(--core-obsidian-void)] px-5 py-16 text-[var(--core-color-text-inverse)] sm:px-8 lg:px-10 lg:py-20">
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 lg:flex-row lg:items-center">
-          <div className="max-w-2xl">
-            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#059669]">A clearer operating picture</p>
-            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.04em] sm:text-4xl">Less switching between tools.<br />More visibility across the work.</h2>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-white/70">Bring your customer records, agreements, delivery and business tracking into one workspace that can grow with the way you work.</p>
+      <section id="organization" className="scroll-mt-24 bg-[#071C17] px-5 py-20 text-white sm:px-8 lg:px-10 lg:py-24">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1fr_1fr] lg:items-center">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#6BE0B2]">Organization clarity</p>
+            <h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-[-.05em] sm:text-5xl">Everyone should know where they fit—and what they can do.</h2>
+            <p className="mt-6 max-w-xl text-sm leading-7 text-white/70 sm:text-base">CORE connects people, responsibilities, tools and access in one organization view. Employees can understand what their role allows and where additional authorization is needed.</p>
+            <a href={accountActionHref} className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[#6BE0B2] transition hover:gap-3">{registrationEnabled ? "Explore your workspace" : "Sign in to CORE"} <span aria-hidden="true">→</span></a>
           </div>
-          <a href={accountActionHref} className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-[var(--core-color-surface)] px-7 py-4 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:-translate-y-0.5 hover:bg-[#F0F0EC]">{registrationEnabled ? "Get started with Core" : "Sign in to Core"} <span aria-hidden="true">↗</span></a>
+          <div className="rounded-[1.5rem] border border-white/15 bg-white/[.06] p-5 sm:p-8">
+            <div className="flex items-center justify-between"><p className="text-xs font-semibold">Organization at a glance</p><span className="rounded-full bg-white/10 px-3 py-1 text-[9px] font-semibold text-[#A9E9CB]">Illustrative</span></div>
+            <div className="mx-auto mt-7 max-w-xs rounded-xl border border-[#4A8D70] bg-[#103B2D] p-4 text-center"><p className="text-[10px] font-bold uppercase tracking-[.13em] text-[#8CE2B8]">Organization</p><p className="mt-1 text-sm font-semibold">Shared workspace</p></div>
+            <div className="mx-auto h-8 w-px bg-[#4A8D70]" />
+            <div className="grid grid-cols-3 gap-2">{["People","Responsibilities","Tools"].map((item,index)=><div key={item} className="rounded-xl border border-white/15 bg-white/[.05] px-2 py-4 text-center"><span className="mx-auto grid h-7 w-7 place-items-center rounded-full bg-[#174D39] text-[10px] font-bold text-[#A9E9CB]">0{index+1}</span><p className="mt-2 text-[9px] font-semibold sm:text-[10px]">{item}</p></div>)}</div>
+            <p className="mt-5 text-center text-[10px] leading-5 text-white/45">A clearer map of how work and access fit together.</p>
+          </div>
         </div>
       </section>
-
 
       <PricingPlans accountHref={accountActionHref} registrationEnabled={registrationEnabled} sectionId="pricing" compact monthlyPlanEnabled={Boolean(status.monthlyPlanEnabled)} yearlyPlanEnabled={Boolean(status.yearlyPlanEnabled)} proMonthlyPrice={status.proMonthlyPrice} proYearlyPrice={status.proYearlyPrice} />
 
