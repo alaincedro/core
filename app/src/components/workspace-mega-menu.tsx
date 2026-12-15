@@ -111,7 +111,7 @@ export function WorkspacePrimaryNav({ section, onNavigate, allowedSections }: {
   };
 
   return (
-    <div ref={shellRef} className="workspace-primary-nav-shell relative hidden min-w-0 lg:block">
+    <div ref={shellRef} className="workspace-primary-nav-shell relative hidden min-w-0 lg:block" onMouseLeave={() => setOpenGroup(null)}>
       <nav aria-label="Primary workspace areas" className="workspace-primary-nav flex min-w-0 items-center gap-1 overflow-x-auto">
         {visibleGroups.map((group) => {
           const selected = group.title === activeGroup;
@@ -120,7 +120,9 @@ export function WorkspacePrimaryNav({ section, onNavigate, allowedSections }: {
             <button
               key={group.title}
               type="button"
-              onClick={() => setOpenGroup((current) => current === group.title ? null : group.title)}
+              onMouseEnter={() => setOpenGroup(group.title)}
+              onFocus={() => setOpenGroup(group.title)}
+              onClick={() => setOpenGroup(group.title)}
               aria-current={selected ? "page" : undefined}
               aria-haspopup="true"
               aria-expanded={expanded}
@@ -138,7 +140,7 @@ export function WorkspacePrimaryNav({ section, onNavigate, allowedSections }: {
         <section
           id="workspace-mega-menu-panel"
           aria-label={`${selectedMenuGroup.title} navigation`}
-          className="workspace-mega-menu-panel absolute left-0 top-[calc(100%+0.65rem)] z-[60] w-[min(880px,calc(100vw-3rem))] rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface-raised)] p-5 shadow-[var(--core-menu-shadow)]"
+          className="workspace-mega-menu-panel absolute left-0 top-full z-[60] w-[min(880px,calc(100vw-3rem))] rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface-raised)] p-5 shadow-[var(--core-menu-shadow)]"
         >
           <div className="mb-4 flex items-start justify-between gap-4">
             <div>

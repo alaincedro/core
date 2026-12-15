@@ -155,7 +155,7 @@ test("primary workspace areas open an accessible permission-filtered mega menu i
   assert.match(menu, /aria-haspopup="true"/);
   assert.match(menu, /aria-expanded=\{expanded\}/);
   assert.match(menu, /workspace-mega-menu-panel/);
-  assert.match(menu, /setOpenGroup\(\(current\) => current === group\.title \? null : group\.title\)/);
+  assert.match(menu, /onClick=\{\(\) => setOpenGroup\(group\.title\)\}/);
   assert.match(menu, /event\.key === "Escape"/);
   assert.match(menu, /document\.addEventListener\("pointerdown"/);
   assert.match(menu, /allowedSections \? group\.items\.filter/);
@@ -168,4 +168,13 @@ test("mega menu styling respects reduced-motion preferences and keyboard focus",
   assert.match(styles, /\.workspace-mega-menu-panel/);
   assert.match(styles, /prefers-reduced-motion:reduce\).*workspace-mega-menu-panel/);
   assert.match(styles, /workspace-mega-menu-panel button:focus-visible/);
+});
+
+
+test("workspace mega menu opens on hover, switches between areas, and closes when pointer leaves", () => {
+  const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
+  assert.match(menu, /onMouseEnter=\{\(\) => setOpenGroup\(group\.title\)\}/);
+  assert.match(menu, /onMouseLeave=\{\(\) => setOpenGroup\(null\)\}/);
+  assert.match(menu, /onFocus=\{\(\) => setOpenGroup\(group\.title\)\}/);
+  assert.match(menu, /top-full/);
 });

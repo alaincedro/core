@@ -233,6 +233,7 @@ html { scroll-behavior: auto; font-family: var(--core-font-sans); }
 }
 .workspace-sidebar nav button { letter-spacing: -.015em; }
 .workspace-primary-nav-shell { min-height:2.5rem; }
+.workspace-mega-menu-panel { margin-top:0; }
 .workspace-primary-nav { scrollbar-width: none; }
 .workspace-primary-nav::-webkit-scrollbar { display: none; }
 .workspace-primary-nav button:focus-visible { outline-offset: 2px; }
