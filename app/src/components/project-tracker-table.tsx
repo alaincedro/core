@@ -59,7 +59,7 @@ export function ProjectTrackerTable({
       tasksDone: projectTasks.filter((task) => task.done).length,
       milestonesTotal: milestones.length,
       milestonesDone: milestones.filter((milestone) => milestone.done).length,
-      value: getProjectValue(project),
+      value: canReadFinance ? getProjectValue(project) : 0,
     };
   });
   const money = (value: number) => new Intl.NumberFormat(undefined, {
