@@ -5,8 +5,8 @@ import { MarketingHeader } from "@/components/marketing-header";
 export const Route = createFileRoute("/product")({
   head: () => ({
     meta: [
-      { title: "The Core product — Client work, connected" },
-      { name: "description", content: "See how Core connects enquiries, clients, quotes, project delivery, time, costs and payment records." },
+      { title: "The CORE platform — Work, connected" },
+      { name: "description", content: "Explore how CORE connects people, customers, projects, teams, responsibilities and business operations." },
     ],
     links: [{ rel: "canonical", href: "https://core.crt.rw/product" }],
   }),
@@ -14,10 +14,10 @@ export const Route = createFileRoute("/product")({
 });
 
 const stages = [
-  ["01", "Capture the enquiry", "Keep the prospect, brief, opportunity and next follow-up together. Start with a clear record instead of scattered notes."],
-  ["02", "Agree on the work", "Build a proposal or itemized quotation around the deliverables, scope, price and expectations the client can review."],
-  ["03", "Deliver against the agreement", "Turn accepted work into a project. Organize tasks, milestones, timelines, time and approved scope changes."],
-  ["04", "Understand the project money", "Keep project value, expenses, time and manually recorded payments visible so the business context stays close to delivery."],
+  ["01", "Bring information together", "Keep people, customers, requests, records and ongoing work organized in one connected workspace."],
+  ["02", "Make plans and responsibilities clear", "Turn requests and priorities into proposals, projects, tasks and assigned responsibilities."],
+  ["03", "Coordinate work across the organization", "Connect teams, milestones, timelines, decisions and the tools people need to move work forward."],
+  ["04", "Understand what is happening", "Keep activity, time, costs and recorded payments close to the work so people can make informed decisions."],
 ];
 
 function Product() {
@@ -29,11 +29,11 @@ function Product() {
         <div className="mx-auto grid max-w-7xl items-end gap-12 lg:grid-cols-[1fr_.75fr]">
           <div className="max-w-3xl">
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">The Core product</p>
-            <h1 className="mt-5 font-serif text-4xl font-medium leading-[1.04] tracking-[-.06em] sm:text-6xl">Your client work, from first enquiry to final delivery.</h1>
+            <h1 className="mt-5 font-serif text-4xl font-medium leading-[1.04] tracking-[-.06em] sm:text-6xl">One connected place to understand and move work forward.</h1>
           </div>
           <div className="max-w-xl pb-1">
-            <p className="text-base leading-8 text-[var(--core-color-text-secondary)]">Core connects the commercial and delivery work behind an independent creative business. Keep the client, agreement, project and money records close—then start each day knowing what needs attention.</p>
-            <a href="/solutions" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[var(--core-color-accent-hover)] hover:gap-3">See who Core is designed for <span>↗</span></a>
+            <p className="text-base leading-8 text-[var(--core-color-text-secondary)]">CORE brings the everyday parts of work into a shared system: people, customers, projects, responsibilities, organization access and business records. Use the capabilities that fit how you work, whether independently or across a team.</p>
+            <a href="/solutions" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[var(--core-color-accent-hover)] hover:gap-3">Explore who CORE supports <span>↗</span></a>
           </div>
         </div>
       </section>
@@ -43,7 +43,7 @@ function Product() {
           <div className="max-w-2xl">
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">One connected loop</p>
             <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.05em] sm:text-5xl">The context moves with the work.</h2>
-            <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)]">A client conversation should not disappear when a quote is sent. An approved change should not get lost when delivery starts. Core is designed to keep each stage connected.</p>
+            <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)]">A responsibility should stay connected to its owner. A decision should stay connected to the work it changes. CORE is designed to make those relationships easier to follow.</p>
           </div>
           <div className="mt-12 grid gap-0 border-y border-[var(--core-color-border-default)] md:grid-cols-2">
             {stages.map(([number, title, description], index) => (
@@ -81,11 +81,11 @@ function Product() {
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Explore the experience</p>
-            <h2 className="mt-4 text-3xl font-semibold tracking-[-.05em] sm:text-4xl">A system for the work behind the work.</h2>
+            <h2 className="mt-4 text-3xl font-semibold tracking-[-.05em] sm:text-4xl">A clearer view of how work fits together.</h2>
             <p className="mt-4 text-sm leading-7 text-[var(--core-color-text-secondary)]">Read practical field notes, see how the plans are structured, or create a workspace and explore the capabilities available today.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <a href="/resources" className="inline-flex min-h-11 items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-5 text-sm font-semibold hover:border-[var(--core-color-accent)]">Read the field notes</a>
+            <a href="/resources" className="inline-flex min-h-11 items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-5 text-sm font-semibold hover:border-[var(--core-color-accent)]">Read resources</a>
             <a href="/pricing" className="core-cta-button inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold">View plans <span className="ml-2">↗</span></a>
           </div>
         </div>
