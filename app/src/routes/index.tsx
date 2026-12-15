@@ -31,9 +31,9 @@ export const Route = createFileRoute("/")({
       links: [{ rel: "canonical", href: "https://core.crt.rw/" }],
       meta: [
         { title: "Core — Everything runs from the Core." },
-        { name: "description", content: "The unified revenue and operations workspace for client relationships, proposals, projects, delivery and daily business visibility." },
+        { name: "description", content: "A connected workspace for individuals, teams and organizations to manage customers, projects, responsibilities and everyday operations." },
         { property: "og:title", content: "Core — Everything runs from the Core." },
-        { property: "og:description", content: "Everything runs from the Core. Connect the work, revenue and operations that keep your business moving." },
+        { property: "og:description", content: "Bring people, projects, responsibilities and business operations into one connected workspace." },
         { property: "og:type", content: "website" },
       ],
     };
@@ -42,54 +42,34 @@ export const Route = createFileRoute("/")({
 });
 
 const platformAreas = [
-  { number: "01", name: "Enquiries and follow-ups", eyebrow: "CAPTURE", description: "Keep prospective clients, enquiries, opportunity details and the next follow-up together.", outcome: "Know who to contact and what should happen next." },
-  { number: "02", name: "Clients and relationships", eyebrow: "CONNECT", description: "Keep client details and the history of work, conversations and decisions in one place.", outcome: "Carry context from one engagement to the next." },
-  { number: "03", name: "Quotes and proposals", eyebrow: "AGREE", description: "Prepare itemized quotations and proposals with clear deliverables, scope and pricing.", outcome: "Make the agreement clear before work begins." },
-  { number: "04", name: "Projects and delivery", eyebrow: "DELIVER", description: "Organize milestones, tasks, timelines, priorities and approved scope changes.", outcome: "Keep delivery aligned with what was agreed." },
-  { number: "05", name: "Time, costs and money", eyebrow: "UNDERSTAND", description: "Track time, project costs, expenses and manually recorded payments.", outcome: "See the business context behind each project." },
-  { number: "06", name: "My Day", eyebrow: "MOVE FORWARD", description: "Bring overdue work, upcoming deadlines, follow-ups and outstanding balances into one daily view.", outcome: "Start with the next useful action, not another dashboard." },
+  { number: "01", name: "Customers and relationships", eyebrow: "CONNECT", description: "Keep leads, clients, conversations, proposals and decisions connected.", outcome: "Carry context from the first conversation forward." },
+  { number: "02", name: "Projects and delivery", eyebrow: "DELIVER", description: "Turn agreed work into projects, assigned tasks, milestones and visible progress.", outcome: "Make ownership and next steps clear." },
+  { number: "03", name: "People and organization", eyebrow: "COORDINATE", description: "Give teams a shared view of structure, responsibilities, tools and access.", outcome: "Help everyone understand where they fit." },
+  { number: "04", name: "Business visibility", eyebrow: "UNDERSTAND", description: "Keep time, costs, expenses and recorded payments close to the work they relate to.", outcome: "See the context behind the work." },
+  { number: "05", name: "Daily priorities", eyebrow: "FOCUS", description: "Bring follow-ups, deadlines and work needing attention into one daily view.", outcome: "Know what deserves attention next." },
+  { number: "06", name: "Connected records", eyebrow: "KEEP CONTEXT", description: "Keep activity, decisions and records connected across the workspace.", outcome: "Reduce the gaps between tools and teams." },
 ];
 
 const workflow = [
-  { number: "01", title: "Capture the enquiry", description: "Record the prospect, understand the opportunity and set a clear next follow-up.", label: "CAPTURE" },
-  { number: "02", title: "Agree on the work", description: "Prepare a quote or proposal with clear deliverables, scope, price and expectations.", label: "AGREE" },
-  { number: "03", title: "Deliver with control", description: "Coordinate tasks, milestones, time, costs and approved changes against the agreement.", label: "DELIVER" },
-  { number: "04", title: "Keep the money visible", description: "Review project value, expenses, recorded payments and balances that need follow-up.", label: "COLLECT" },
+  { number: "01", title: "Bring the work in", description: "Capture an enquiry, create a project or organize work already underway.", label: "START" },
+  { number: "02", title: "Make ownership clear", description: "Connect people, responsibilities, timelines and the agreed scope.", label: "ORGANIZE" },
+  { number: "03", title: "Move it forward", description: "Use tasks, milestones and My Day to see progress and decide what needs attention.", label: "DELIVER" },
+  { number: "04", title: "Keep the context", description: "Retain the records, decisions, costs and activity that help everyone stay informed.", label: "UNDERSTAND" },
 ];
 
 const audiences = [
-  { title: "Photographers and videographers", description: "Manage enquiries, quotes, shoot plans, delivery milestones, revisions and project finances." },
-  { title: "Designers and creative freelancers", description: "Keep briefs, proposals, scope changes, tasks, time and client follow-ups connected." },
-  { title: "Independent creative studios", description: "Bring client work, delivery responsibilities and business records into one shared operating view." },
-  { title: "Project-based service teams", description: "Use the same connected workflow for client relationships, agreements and delivery." },
+  { title: "Individuals", description: "Bring your own projects, clients, tasks and daily priorities into one organized workspace." },
+  { title: "Growing teams", description: "Coordinate shared work, responsibilities, project delivery and team activity." },
+  { title: "Organizations", description: "Connect people, departments, tools and access around the way the organization operates." },
+  { title: "Project-based businesses", description: "Keep customer commitments, proposals, delivery and business records connected." },
 ];
 
 const faqs = [
-  {
-    question: "Who is Core designed for first?",
-    answer:
-      "Core is designed first for independent creative service professionals who manage direct client work, with a flexible foundation that can support broader service teams over time.",
-  },
-  {
-    question: "What can I manage in Core?",
-    answer:
-      "Core brings customer records, proposals and quotations, projects, tasks, team workspaces and business financial records into one connected environment.",
-  },
-  {
-    question: "Can I start on my own?",
-    answer:
-      "Yes. Start with a private workspace. Shared organization workspaces are available for teams that need to work together.",
-  },
-  {
-    question: "Does Core process card payments?",
-    answer:
-      "Not currently. Core lets you record payments and expenses for business visibility; it is not a card-payment processor.",
-  },
-  {
-    question: "Does a quotation from Core certify a tax invoice?",
-    answer:
-      "No. Quotation calculations use the tax rate entered by the user. They do not certify a tax invoice or replace your applicable accounting and tax requirements.",
-  },
+  { question: "Who can use CORE?", answer: "CORE is designed for individuals, teams and organizations that need a clearer way to manage work. Start with a personal workspace and add an organization when you need shared work and responsibilities." },
+  { question: "What can I manage in CORE?", answer: "Depending on your workspace and access, CORE supports customer and lead records, proposals and quotations, projects, tasks, milestones, organization structure, team access, time, expenses and recorded payment information." },
+  { question: "Can I use CORE on my own or with a team?", answer: "Both. Start with the workspace that fits how you work today. Organization workspaces help teams coordinate shared work, tools and access." },
+  { question: "Does CORE process card payments?", answer: "Not currently. CORE can store payment records for business visibility, but it is not a card-payment processor." },
+  { question: "Does CORE replace accounting or tax software?", answer: "No. CORE helps organize operational and financial records. It does not certify tax invoices or replace accounting, tax or legal advice." },
 ];
 
 function AreaGlyph({ number }: { number: string }) {
@@ -120,70 +100,45 @@ function MarketingHome() {
     <main className="min-h-dvh overflow-hidden bg-[var(--core-color-surface)] text-[var(--core-color-text-primary)]">
       <MarketingHeader activePath="/" />
 
-      <section className="relative isolate overflow-hidden bg-[var(--core-obsidian-void)] text-[var(--core-color-text-inverse)]">
-        <div className="mx-auto max-w-7xl px-5 pb-14 pt-20 sm:px-8 sm:pb-20 sm:pt-28 lg:px-10 lg:pt-32">
-          <div className="grid gap-12 lg:grid-cols-[1.15fr_.85fr] lg:items-end">
-            <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-[.2em] text-white/65">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--core-color-accent)]" /> The workspace for client work
-              </p>
-              <h1 className="mt-8 max-w-4xl font-sans text-5xl font-semibold leading-[1.02] tracking-[-.06em] sm:text-7xl lg:text-[6rem]">
-                Run your work.<br /><span className="text-[var(--core-color-accent)]">Not around it.</span>
-              </h1>
-              <p className="mt-8 max-w-2xl text-base leading-8 text-white/70 sm:text-lg">
-                From the first customer conversation to the proposal, project, delivery and business records, CORE keeps the context connected—so your next step is clear.
-              </p>
-              <div className="mt-9 flex flex-wrap items-center gap-3">
-                <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">
-                  {accountActionLabel} <span aria-hidden="true">↗</span>
-                </a>
-                <a href="#workflow" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-7 py-4 text-sm font-semibold text-white transition hover:bg-white/10">
-                  Explore the workflow <span aria-hidden="true">↓</span>
-                </a>
-              </div>
-              <p className="mt-6 text-xs text-white/45">Start focused. Expand when your work does.</p>
+      <section className="relative isolate overflow-hidden bg-[#071C17] text-white">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="absolute -right-40 -top-48 h-[32rem] w-[32rem] rounded-full bg-[#0D7654]/30 blur-3xl" />
+          <div className="absolute -bottom-64 left-[18%] h-[34rem] w-[34rem] rounded-full bg-[#0A4938]/50 blur-3xl" />
+          <div className="absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,.035)_1px,transparent_1px),linear-gradient(rgba(255,255,255,.035)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:linear-gradient(to_bottom,black,transparent_88%)]" />
+        </div>
+        <div className="relative mx-auto grid max-w-7xl gap-14 px-5 pb-20 pt-20 sm:px-8 sm:pb-24 sm:pt-28 lg:grid-cols-[1.02fr_.98fr] lg:items-center lg:px-10 lg:pb-28 lg:pt-32">
+          <div className="max-w-2xl">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.04] px-4 py-2 text-[10px] font-semibold uppercase tracking-[.2em] text-white/70"><span className="h-1.5 w-1.5 rounded-full bg-[#53D6A4]" /> A connected workspace for work</p>
+            <h1 className="mt-8 text-5xl font-semibold leading-[1.02] tracking-[-.065em] sm:text-6xl lg:text-[5.35rem]">Bring the moving parts of work <span className="text-[#6BE0B2]">together.</span></h1>
+            <p className="mt-7 max-w-xl text-base leading-8 text-white/70 sm:text-lg">CORE connects people, customers, projects and everyday operations—so everyone can understand what is happening, who owns what and what comes next.</p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full bg-[#69DDB0] px-7 py-4 text-sm font-bold text-[#06251B] shadow-[0_10px_36px_rgba(66,210,157,.18)] transition hover:-translate-y-0.5 hover:bg-[#8AE9C4]">{accountActionLabel} <span aria-hidden="true">↗</span></a>
+              <a href="#platform" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-7 py-4 text-sm font-semibold text-white transition hover:bg-white/10">Explore CORE <span aria-hidden="true">↓</span></a>
             </div>
-            <div className="border-t border-white/15 pt-6 lg:border-l lg:border-t-0 lg:pl-9 lg:pt-0">
-              <p className="text-[10px] font-bold uppercase tracking-[.2em] text-white/45">One connected flow</p>
-              <div className="mt-6 space-y-5">
-                {[
-                  ["01", "Capture", "Enquiries and client context"],
-                  ["02", "Agree", "Quotes, proposals and scope"],
-                  ["03", "Deliver", "Projects, tasks and milestones"],
-                  ["04", "Understand", "Time, costs and payment records"],
-                ].map(([number, title, detail]) => <div key={number} className="flex items-start gap-4">
-                  <span className="pt-0.5 text-[10px] font-semibold tracking-[.12em] text-[var(--core-color-accent)]">{number}</span>
-                  <div><p className="text-sm font-semibold text-white">{title}</p><p className="mt-1 text-xs leading-5 text-white/55">{detail}</p></div>
-                </div>)}
-              </div>
-              <p className="mt-7 max-w-xs text-xs leading-6 text-white/40">Each part keeps its history and context connected, without forcing every team into the same process.</p>
-            </div>
+            <p className="mt-6 text-xs text-white/45">For individuals, growing teams and organizations.</p>
           </div>
-
-          <div className="mx-auto mt-16 max-w-6xl text-left sm:mt-20">
-            <div className="overflow-hidden rounded-[1.35rem] border border-white/15 bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)] shadow-[0_36px_110px_rgba(0,0,0,.38)] sm:rounded-[1.8rem]">
-              <div className="flex items-center justify-between border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-5 py-4 sm:px-7">
-                <div className="flex items-center gap-3"><BrandLogo compact markSize={30} /><div><p className="text-xs font-semibold">My Day</p><p className="mt-0.5 text-[10px] text-[var(--core-color-text-secondary)]">Illustrative workspace preview</p></div></div>
-                <span className="rounded-full border border-[var(--core-color-border-default)] px-3 py-1.5 text-[10px] font-medium text-[var(--core-color-text-secondary)]">Your work, in one view</span>
+          <div className="relative mx-auto w-full max-w-[620px]">
+            <div className="absolute -inset-5 rounded-[2rem] bg-[#36B98A]/10 blur-2xl" />
+            <div className="relative overflow-hidden rounded-[1.5rem] border border-white/15 bg-[#F7F9F7] text-[#17221C] shadow-[0_36px_110px_rgba(0,0,0,.38)] sm:rounded-[1.8rem]">
+              <div className="flex items-center justify-between border-b border-[#E4EAE5] bg-white px-5 py-4 sm:px-6">
+                <div className="flex items-center gap-3"><BrandLogo compact markSize={30} /><div><p className="text-xs font-semibold">Your workspace</p><p className="mt-0.5 text-[10px] text-[#748078]">A connected view of the work</p></div></div>
+                <span className="rounded-full border border-[#DCE8E0] bg-[#F4FAF6] px-3 py-1.5 text-[10px] font-semibold text-[#14734F]">Overview</span>
               </div>
-              <div className="grid md:grid-cols-[190px_1fr]">
-                <aside className="hidden border-r border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-5 md:block">
-                  <p className="mb-4 text-[9px] font-bold uppercase tracking-[.16em] text-[var(--core-color-text-secondary)]">Workspace</p>
-                  {["My Day", "Enquiries", "Clients", "Proposals", "Projects", "Tasks", "Time & Profit"].map((item, index) => <div key={item} className={`mb-1 flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs ${index === 0 ? "bg-[var(--core-color-surface-muted)] font-semibold text-[var(--core-color-text-primary)]" : "text-[var(--core-color-text-secondary)]"}`}><span className="h-1.5 w-1.5 rounded-full bg-current opacity-50" />{item}</div>)}
+              <div className="grid grid-cols-[116px_1fr] sm:grid-cols-[148px_1fr]">
+                <aside className="border-r border-[#E4EAE5] bg-[#F0F4F0] p-3 sm:p-4"><p className="mb-3 px-2 text-[8px] font-bold uppercase tracking-[.16em] text-[#87928A]">Workspace</p>
+                  {["My Day","Customers","Projects","Tasks","Organization","Reports"].map((item,index)=><div key={item} className={`mb-1 flex items-center gap-2 rounded-lg px-2 py-2.5 text-[9px] sm:text-[10px] ${index===0?"bg-white font-semibold text-[#176B4C] shadow-sm":"text-[#647169]"}`}><span className={`h-1.5 w-1.5 rounded-full ${index===0?"bg-[#159765]":"bg-[#A9B4AC]"}`} />{item}</div>)}
                 </aside>
-                <div className="min-w-0 p-5 sm:p-8">
-                  <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[.15em] text-[var(--core-color-text-secondary)]">Workspace overview</p><h2 className="mt-2 text-2xl font-semibold tracking-[-.04em] sm:text-3xl">A clearer place to start.</h2></div><span className="text-xs text-[var(--core-color-text-secondary)]">My Day</span></div>
-                  <div className="mt-7 grid gap-3 sm:grid-cols-3">
-                    {[["Client follow-ups","Next conversations"],["Active projects","Delivery in progress"],["Payment records","Balances to review"]].map(([title,detail])=><div key={title} className="rounded-xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-4"><p className="text-xs font-semibold">{title}</p><p className="mt-2 text-[11px] text-[var(--core-color-text-secondary)]">{detail}</p></div>)}
+                <div className="min-w-0 p-4 sm:p-6">
+                  <div className="flex items-start justify-between gap-2"><div><p className="text-[9px] font-bold uppercase tracking-[.15em] text-[#89948C]">Your work, today</p><h2 className="mt-2 text-lg font-semibold tracking-[-.04em] sm:text-2xl">See the whole picture.</h2></div><span className="rounded-lg bg-[#E8F4ED] px-2 py-1 text-[8px] font-semibold text-[#16724F]">My Day</span></div>
+                  <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">{[["Client work","Connected"],["Team activity","Visible"],["Next steps","Clear"]].map(([label,value])=><div key={label} className="rounded-xl border border-[#E4EAE5] bg-white p-3"><p className="text-[8px] text-[#829087] sm:text-[9px]">{label}</p><p className="mt-2 text-xs font-semibold text-[#25332A] sm:text-sm">{value}</p></div>)}</div>
+                  <div className="mt-3 rounded-xl border border-[#E4EAE5] bg-white p-3 sm:p-4"><div className="flex items-center justify-between"><p className="text-[10px] font-semibold sm:text-xs">Work moving forward</p><span className="text-[8px] text-[#87928A]">Connected workflow</span></div>
+                    <div className="mt-4 space-y-3">{[["Customer enquiry","Client context captured"],["Proposal","Scope and expectations"],["Project","Tasks and milestones"],["Business records","Time, costs and payments"]].map(([title,detail],index)=><div key={title} className="flex items-center gap-3"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#E1F4EA] text-[9px] font-bold text-[#16724F]">{index+1}</span><div className="min-w-0 flex-1"><p className="text-[9px] font-semibold text-[#344139] sm:text-[10px]">{title}</p><p className="mt-0.5 text-[8px] text-[#89948C] sm:text-[9px]">{detail}</p></div><span className="h-px w-5 bg-[#DDE8E0] sm:w-8" /></div>)}</div>
                   </div>
-                  <div className="mt-5 grid gap-4 lg:grid-cols-[1.25fr_.75fr]">
-                    <div className="rounded-xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-4"><div className="flex items-center justify-between"><h3 className="text-xs font-semibold">What needs attention</h3><span className="text-[10px] text-[var(--core-color-text-secondary)]">Today</span></div>{["Follow up on a new enquiry","Review a project proposal","Confirm the next delivery milestone"].map((item,index)=><div key={item} className="flex items-center gap-3 border-t border-[var(--core-color-border-default)] py-3 first:mt-3"><span className="grid h-6 w-6 place-items-center rounded-full bg-[var(--core-color-surface-muted)] text-[10px] font-semibold">{index+1}</span><span className="text-xs text-[var(--core-color-text-secondary)]">{item}</span><span className="ml-auto text-[10px] text-[var(--core-color-text-secondary)]">Next</span></div>)}</div>
-                    <div className="rounded-xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-4"><h3 className="text-xs font-semibold">One connected workflow</h3><div className="mt-4 space-y-3">{["Enquiry","Agreement","Project","Recorded payment"].map((item,index)=><div key={item} className="flex items-center gap-3"><span className="grid h-7 w-7 place-items-center rounded-full border border-[var(--core-color-border-default)] text-[10px] font-semibold">{index+1}</span><span className="text-xs text-[var(--core-color-text-secondary)]">{item}</span></div>)}</div></div>
-                  </div>
+                  <div className="mt-3 flex items-center justify-between rounded-xl bg-[#EAF4ED] px-3 py-3"><div><p className="text-[9px] font-semibold text-[#225A40]">One place for the next step</p><p className="mt-0.5 text-[8px] text-[#688071]">People · Work · Context</p></div><span className="grid h-7 w-7 place-items-center rounded-full bg-white text-sm text-[#16724F]">↗</span></div>
                 </div>
               </div>
             </div>
-            <p className="mt-4 text-center text-[10px] text-white/40">Illustrative interface. Available features depend on your workspace and plan.</p>
+            <p className="mt-4 text-center text-[10px] text-white/45">Illustrative product view. Available features depend on workspace access and plan.</p>
           </div>
         </div>
       </section>
@@ -206,90 +161,70 @@ function MarketingHome() {
 
       <section id="platform" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto max-w-7xl">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div className="max-w-2xl">
-              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">The work behind a healthy client business</p>
-              <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">From first conversation<br />to work well delivered.</h2>
-            </div>
-            <p className="max-w-md text-sm leading-7 text-[var(--core-color-text-secondary)]">
-              Keep the original agreement, approved changes, delivery progress, time and costs close together—so you can understand the work and make the next decision with context.
-            </p>
+          <div className="max-w-3xl">
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#14734F]">One workspace. Connected capabilities.</p>
+            <h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-[-.05em] sm:text-5xl">The work, the people and the context belong together.</h2>
+            <p className="mt-5 max-w-2xl text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">CORE gives individuals and organizations a shared foundation for managing work without forcing every team into the same process.</p>
           </div>
-          <div className="mt-12 grid gap-0 border-t border-[var(--core-color-border-default)] sm:grid-cols-2 lg:grid-cols-3">
-            {platformAreas.map((area) => (
-              <article id={`platform-area-${area.number}`} key={area.number} className="group border-b border-[var(--core-color-border-default)] bg-transparent p-6 transition-colors hover:bg-[var(--core-color-canvas)] sm:p-7">
-                <div className="flex items-center justify-between">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--core-color-surface-muted)] text-[var(--core-color-text-primary)]"><AreaGlyph number={area.number} /></span>
-                  <span className="text-[9px] font-bold tracking-[.15em] text-[var(--core-color-text-secondary)]">{area.eyebrow}</span>
-                </div>
-                <h3 className="mt-7 text-lg font-semibold tracking-[-.025em]">{area.name}</h3>
-                <p className="mt-3 min-h-[5.5rem] text-sm leading-6 text-[var(--core-color-text-secondary)]">{area.description}</p>
-                <div className="mt-5 border-t border-[#F0F0EC] pt-4">
-                  <p className="text-xs font-semibold leading-5 text-[#090A0C]">{area.outcome}</p>
-                </div>
-              </article>
-            ))}
+          <div className="mt-12 grid gap-0 border-y border-[var(--core-color-border-default)] sm:grid-cols-2 lg:grid-cols-3">
+            {platformAreas.map((area) => <article key={area.number} className="border-b border-r border-[var(--core-color-border-default)] p-6 transition-colors hover:bg-[#F4F8F4] sm:p-7">
+              <div className="flex items-center justify-between"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#EAF4ED] text-[#14734F]"><AreaGlyph number={area.number} /></span><span className="text-[9px] font-bold tracking-[.15em] text-[#14734F]">{area.eyebrow}</span></div>
+              <h3 className="mt-7 text-lg font-semibold tracking-[-.025em]">{area.name}</h3>
+              <p className="mt-3 min-h-[5rem] text-sm leading-6 text-[var(--core-color-text-secondary)]">{area.description}</p>
+              <div className="mt-5 border-t border-[#E6ECE7] pt-4"><p className="text-xs font-semibold leading-5">{area.outcome}</p></div>
+            </article>)}
           </div>
         </div>
       </section>
 
-      <section id="workflow" className="scroll-mt-24 bg-[var(--core-color-canvas)] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+      <section id="workflow" className="scroll-mt-24 bg-[#F0F5F1] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto max-w-7xl">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">The client-work loop</p>
-            <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">Capture. Agree. Deliver. Get paid.</h2>
-            <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">Move from a new enquiry to a clear agreement, deliver against the agreed scope, and keep the money trail visible.</p>
+          <div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
+            <div><p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#14734F]">A simple way to move work</p><h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-[-.05em] sm:text-5xl">Start anywhere.<br/>Keep everything connected.</h2></div>
+            <p className="max-w-xl text-sm leading-7 text-[#65736A] sm:text-base">Some work begins with a customer. Other work starts as an internal project, a team responsibility or an operational task. CORE helps keep the important context together as it moves.</p>
           </div>
-          <div className="mt-14 grid gap-0 border-y border-[var(--core-color-border-default)] md:grid-cols-2 lg:grid-cols-4">
-            {workflow.map((item, index) => (
-              <article key={item.number} className="relative border-r border-[var(--core-color-border-default)] p-6 sm:p-7">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold tracking-[.16em] text-[var(--core-color-accent-hover)]">{item.number}</span>
-                  <span className="rounded-full bg-[var(--core-color-surface-muted)] px-2.5 py-1 text-[9px] font-bold tracking-[.1em] text-[var(--core-color-text-secondary)]">{item.label}</span>
-                </div>
-                <h3 className="mt-8 text-lg font-semibold">{item.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">{item.description}</p>
-                {index < workflow.length - 1 && <span className="absolute -right-2.5 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 place-items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] text-[10px] text-[var(--core-color-accent-hover)] lg:grid">→</span>}
-              </article>
-            ))}
+          <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {workflow.map((item) => <article key={item.number} className="rounded-2xl border border-[#DCE6DE] bg-white p-6 sm:p-7">
+              <div className="flex items-center justify-between"><span className="text-xs font-bold tracking-[.16em] text-[#14734F]">{item.number}</span><span className="rounded-full bg-[#EFF5F0] px-2.5 py-1 text-[9px] font-bold tracking-[.1em] text-[#647169]">{item.label}</span></div>
+              <h3 className="mt-8 text-lg font-semibold">{item.title}</h3><p className="mt-3 text-sm leading-6 text-[#69756D]">{item.description}</p>
+            </article>)}
           </div>
-          <p className="mt-6 text-center text-xs text-[var(--core-color-text-secondary)]">Use the areas you need. Your organization does not have to follow a fixed sequence.</p>
+          <p className="mt-6 text-center text-xs text-[#69756D]">Use the areas you need. Your organization does not have to follow a fixed sequence.</p>
         </div>
       </section>
 
       <section id="who-its-for" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.8fr_1.2fr]">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Designed for independent client work</p>
-            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">A clearer way to run<br />your creative business.</h2>
-            <p className="mt-6 max-w-md text-sm leading-7 text-[var(--core-color-text-secondary)]">
-              For photographers, videographers, designers and other independent creative professionals, Core brings the commercial and delivery side of client work into one daily workspace.
-            </p>
-            <a href={accountActionHref} className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[var(--core-color-accent-hover)] transition hover:gap-3">{registrationEnabled ? "Build your workspace" : "Sign in to Core"} <span aria-hidden="true">→</span></a>
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#14734F]">For the way work actually happens</p>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Start with your work. Grow into your organization.</h2>
+            <p className="mt-6 max-w-md text-sm leading-7 text-[var(--core-color-text-secondary)]">CORE can support a single person managing projects or a team coordinating responsibilities across an organization. Start with the tools you need and expand as the work grows.</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            {audiences.map((item, index) => (
-              <article id={`audience-${index + 1}`} key={item.title} className="scroll-mt-24 border-t border-[var(--core-color-border-default)] p-6 sm:p-7">
-                <span className="text-[10px] font-bold tracking-[.16em] text-[var(--core-color-accent-hover)]">0{index + 1}</span>
-                <h3 className="mt-5 text-lg font-semibold">{item.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">{item.description}</p>
-              </article>
-            ))}
+            {audiences.map((item,index)=><article key={item.title} className="rounded-2xl border border-[var(--core-color-border-default)] bg-white p-6 sm:p-7">
+              <span className="text-[10px] font-bold tracking-[.16em] text-[#14734F]">0{index+1}</span><h3 className="mt-5 text-lg font-semibold">{item.title}</h3><p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">{item.description}</p>
+            </article>)}
           </div>
         </div>
       </section>
 
-      <section className="bg-[var(--core-obsidian-void)] px-5 py-16 text-[var(--core-color-text-inverse)] sm:px-8 lg:px-10 lg:py-20">
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 lg:flex-row lg:items-center">
-          <div className="max-w-2xl">
-            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#059669]">A clearer operating picture</p>
-            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.04em] sm:text-4xl">Less switching between tools.<br />More visibility across the work.</h2>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-white/70">Bring your customer records, agreements, delivery and business tracking into one workspace that can grow with the way you work.</p>
+      <section id="organization" className="scroll-mt-24 bg-[#071C17] px-5 py-20 text-white sm:px-8 lg:px-10 lg:py-24">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1fr_1fr] lg:items-center">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#6BE0B2]">Organization clarity</p>
+            <h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-[-.05em] sm:text-5xl">Everyone should know where they fit—and what they can do.</h2>
+            <p className="mt-6 max-w-xl text-sm leading-7 text-white/70 sm:text-base">CORE connects people, responsibilities, tools and access in one organization view. Employees can understand what their role allows and where additional authorization is needed.</p>
+            <a href={accountActionHref} className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[#6BE0B2] transition hover:gap-3">{registrationEnabled ? "Explore your workspace" : "Sign in to CORE"} <span aria-hidden="true">→</span></a>
           </div>
-          <a href={accountActionHref} className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-[var(--core-color-surface)] px-7 py-4 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:-translate-y-0.5 hover:bg-[#F0F0EC]">{registrationEnabled ? "Get started with Core" : "Sign in to Core"} <span aria-hidden="true">↗</span></a>
+          <div className="rounded-[1.5rem] border border-white/15 bg-white/[.06] p-5 sm:p-8">
+            <div className="flex items-center justify-between"><p className="text-xs font-semibold">Organization at a glance</p><span className="rounded-full bg-white/10 px-3 py-1 text-[9px] font-semibold text-[#A9E9CB]">Illustrative</span></div>
+            <div className="mx-auto mt-7 max-w-xs rounded-xl border border-[#4A8D70] bg-[#103B2D] p-4 text-center"><p className="text-[10px] font-bold uppercase tracking-[.13em] text-[#8CE2B8]">Organization</p><p className="mt-1 text-sm font-semibold">Shared workspace</p></div>
+            <div className="mx-auto h-8 w-px bg-[#4A8D70]" />
+            <div className="grid grid-cols-3 gap-2">{["People","Responsibilities","Tools"].map((item,index)=><div key={item} className="rounded-xl border border-white/15 bg-white/[.05] px-2 py-4 text-center"><span className="mx-auto grid h-7 w-7 place-items-center rounded-full bg-[#174D39] text-[10px] font-bold text-[#A9E9CB]">0{index+1}</span><p className="mt-2 text-[9px] font-semibold sm:text-[10px]">{item}</p></div>)}</div>
+            <p className="mt-5 text-center text-[10px] leading-5 text-white/45">A clearer map of how work and access fit together.</p>
+          </div>
         </div>
       </section>
-
 
       <PricingPlans accountHref={accountActionHref} registrationEnabled={registrationEnabled} sectionId="pricing" compact monthlyPlanEnabled={Boolean(status.monthlyPlanEnabled)} yearlyPlanEnabled={Boolean(status.yearlyPlanEnabled)} proMonthlyPrice={status.proMonthlyPrice} proYearlyPrice={status.proYearlyPrice} />
 
