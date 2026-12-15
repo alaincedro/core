@@ -202,3 +202,14 @@ test("Learn CORE is a prominent permanent sidebar destination, including in coll
   assert.doesNotMatch(menu, /target: "Guides"/);
   assert.match(menu, /target: "Guided Setup"/);
 });
+
+
+test("Learn CORE guides support resumable, locally saved walkthrough progress", () => {
+  const guideCenter = readFileSync(new URL("../src/components/workspace-guide-center.tsx", import.meta.url), "utf8");
+  assert.match(guideCenter, /core-learning-progress-v1/);
+  assert.match(guideCenter, /Resume walkthrough/);
+  assert.match(guideCenter, /Work through each step/);
+  assert.match(guideCenter, /aria-expanded=\{isExpanded\}/);
+  assert.match(guideCenter, /Mark step .* complete/);
+  assert.match(guideCenter, /Walkthrough completed/);
+});
