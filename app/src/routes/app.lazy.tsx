@@ -157,7 +157,6 @@ function Workspace() {
 
   const [clients, setClients] = useState<Client[]>([]);
   const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
-  const [clientView, setClientView] = useState<"table" | "cards">("table");
   const [clientSearch, setClientSearch] = useState("");
   const [leadView, setLeadView] = useState<"table" | "cards" | "board">("table");
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -3479,15 +3478,11 @@ function Workspace() {
                       <h2 className="text-xl font-semibold">Client directory</h2>
                       <span className="mt-1 block text-xs text-[#62635F]">{clients.length} contacts</span>
                     </div>
-                    <div className="inline-flex rounded-lg border border-[#E2E1DC] bg-white p-1" role="group" aria-label="Client directory view">
-                      <button type="button" aria-pressed={clientView === "table"} onClick={() => setClientView("table")} className={`rounded-md px-3 py-2 text-xs font-semibold ${clientView === "table" ? "bg-[#E6F4EF] text-[#047857]" : "text-[#62635F]"}`}>Table</button>
-                      <button type="button" aria-pressed={clientView === "cards"} onClick={() => setClientView("cards")} className={`rounded-md px-3 py-2 text-xs font-semibold ${clientView === "cards" ? "bg-[#E6F4EF] text-[#047857]" : "text-[#62635F]"}`}>Cards</button>
-                    </div>
                   </div>
-                  {clientView === "cards" && <input className={inputClass + " mt-4"} aria-label="Search clients" placeholder="Search name, company, email or phone…" value={clientSearch} onChange={(event) => setClientSearch(event.target.value)} />}
-                  {clientView === "table" ? (
-                    <Suspense fallback={<p className="rounded-lg bg-[#F8F8F6] p-4 text-xs text-[#62635F]">Loading client table…</p>}><LazyClientDirectoryTable clients={clients} preferenceKey={"client-directory-" + account?.id + "-" + activeOrganizationId} onOpenProfile={(id) => { setSelectedClientId(id); setClientView("cards"); }} /></Suspense>
-                  ) : <div className="mt-4 space-y-3">
+                  <Suspense fallback={<p className="rounded-lg bg-[#F8F8F6] p-4 text-xs text-[#62635F]">Loading client directory…</p>}>
+                    <LazyClientDirectoryTable clients={clients} preferenceKey={"client-directory-" + account?.id + "-" + activeOrganizationId} onOpenProfile={(id) => setSelectedClientId(id)}>
+                      <input className={inputClass + " mb-4"} aria-label="Search clients" placeholder="Search name, company, email or phone…" value={clientSearch} onChange={(event) => setClientSearch(event.target.value)} />
+                      <div className="space-y-3">
                     {clients.filter((client) => [client.name, client.company, client.email, client.phone || ""].some((value) => value.toLowerCase().includes(clientSearch.toLowerCase()))).length ? (
                       clients.filter((client) => [client.name, client.company, client.email, client.phone || ""].some((value) => value.toLowerCase().includes(clientSearch.toLowerCase()))).map((c) => {
                         const clientProjects = projects.filter((project) => project.clientId === c.id || (!project.clientId && (project.client.toLowerCase() === (c.company || c.name).toLowerCase() || project.client.toLowerCase() === c.name.toLowerCase())));
@@ -3541,7 +3536,9 @@ function Workspace() {
                     ) : (
                       <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">{clients.length ? "No clients match this search." : "Your client list is empty. Add a client to keep their details ready for projects and proposals."}</p>
                     )}
-                  </div>}
+                      </div>
+                    </LazyClientDirectoryTable>
+                  </Suspense>
                 </div>
               </div>
             )}
