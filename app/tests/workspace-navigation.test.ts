@@ -63,9 +63,9 @@ test("workspace navigation exposes a dedicated setup and guides destination", ()
   assert.match(route, /<LazyPagesWorkspace/);
   assert.match(route, /section === "Data Management"/);
   assert.match(menu, /Data management/);
-  assert.match(menu, /Customers & Sales/);
+  assert.match(menu, /title: "Customers"/);
   assert.match(menu, /Management overview/);
-  assert.match(menu, /Projects & Delivery/);
+  assert.match(menu, /title: "Projects"/);
   assert.match(guideCenter, /Guided Setup/);
   assert.match(guideCenter, /How-to guides/);
   assert.match(guideCenter, /Manage your CORE plan/);
