@@ -2790,7 +2790,6 @@ function Workspace() {
                       <p className="mt-2 max-w-2xl text-sm leading-6 text-[#62635F]">See what needs attention, what is moving and where to focus next.</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      {account && account.plan !== "demo" && activeOrganizationId && <button onClick={() => setSection("Guides")} className="fos-secondary-button rounded-full px-4 py-2.5 text-xs font-semibold">Personalize workspace</button>}
                       <button onClick={() => setSection("Overview")} className="fos-secondary-button rounded-full px-4 py-2.5 text-xs font-semibold">Management overview ↗</button>
                       <div className="rounded-full border border-[#E2E1DC] bg-white px-4 py-2 text-xs text-[#62635F]">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</div>
                     </div>
@@ -2837,6 +2836,18 @@ function Workspace() {
                     );
                   })()}
 
+                  {account && account.plan !== "demo" && activeOrganizationId && (
+                    <section aria-label="Workspace setup and recommendations" className="flex flex-col gap-3 rounded-xl border border-[#DCE9E1] bg-[#F7FAF8] p-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-semibold uppercase tracking-[.14em] text-[#287653]">WORKSPACE SETUP</p>
+                        <h3 className="mt-1 text-sm font-semibold text-[#17211B]">Make CORE work around your business.</h3>
+                        <p className="mt-1 max-w-2xl text-xs leading-5 text-[#62635F]">Review your setup and get recommendations based on your role, priorities and existing workspace.</p>
+                      </div>
+                      <button type="button" onClick={() => setSection("Guides")} className="shrink-0 rounded-lg bg-[#087A52] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#066744] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A52]">
+                        Open Personal Onboarding
+                      </button>
+                    </section>
+                  )}
                   {hasRecords && (
                     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                       {[
