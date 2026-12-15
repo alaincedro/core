@@ -92,7 +92,8 @@ test("DataTable exports the current filtered rows and visible columns through th
   assert.match(component, /download = exportFilename/);
   assert.match(component, /disabled=\{!filteredRows\.length\}/);
   const workspace = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
-  assert.match(workspace, /exportFilename="leads\.csv"/);
+  const leadTable = readFileSync(new URL("../src/components/lead-pipeline-table.tsx", import.meta.url), "utf8");
+  assert.match(leadTable, /exportFilename="leads\.csv"/);
 });
 
 test("DataTable paginates large result sets and resets to the first page after search or sorting", () => {
