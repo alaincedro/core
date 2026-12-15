@@ -1,4 +1,5 @@
 /* Core light-first design system. */
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap");
 @layer reset, theme, base, components, utilities;
 
 @import "tailwindcss" source(none);
@@ -11,7 +12,7 @@
 
 @theme {
   --spacing: 0.25rem;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 @theme inline {
@@ -65,8 +66,8 @@
   --core-emerald-signal: #059669;
   --core-emerald-hover: #047857;
   --core-emerald-subtle: rgba(5,150,105,.12);
-  --core-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --core-font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  --core-font-sans: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --core-font-mono: var(--core-font-sans);
 
   --core-color-canvas: #F8F8F6;
   --core-color-surface: #FFFFFF;
@@ -112,21 +113,26 @@
   --core-shadow-sm: 0 1px 2px rgba(9,10,12,.06);
   --core-shadow-md: 0 4px 12px rgba(9,10,12,.08);
   --core-shadow-lg: 0 12px 32px rgba(9,10,12,.12);
-  --core-font-size-caption: 0.75rem;
-  --core-font-size-label: 0.8125rem;
-  --core-font-size-body: 0.9375rem;
-  --core-font-size-body-lg: 1rem;
-  --core-font-size-title: 1.125rem;
-  --core-font-size-heading: 1.375rem;
-  --core-font-size-display: clamp(2.25rem, 4.5vw, 3rem);
-  --core-line-height-tight: 1.2;
+  --core-font-size-meta: 0.6875rem;
+  --core-font-size-label: 0.75rem;
+  --core-font-size-nav: 0.875rem;
+  --core-font-size-support: 0.9375rem;
+  --core-font-size-body: 1rem;
+  --core-font-size-body-lg: 1.125rem;
+  --core-font-size-card: 1.125rem;
+  --core-font-size-subsection: clamp(1.375rem, 2vw, 1.5rem);
+  --core-font-size-section: clamp(1.75rem, 2.6vw, 2.25rem);
+  --core-font-size-page: clamp(2.25rem, 3.4vw, 3rem);
+  --core-font-size-display: clamp(2.625rem, 4.5vw, 4rem);
+  --core-line-height-display: 1.08;
+  --core-line-height-heading: 1.2;
   --core-line-height-normal: 1.5;
-  --core-line-height-relaxed: 1.65;
+  --core-line-height-relaxed: 1.6;
 
-  --hf-type-family-grotesk-base: "Inter";
-  --hf-type-family-primary-base: "Inter";
-  --hf-type-family-secondary-base: "Inter";
-  --hf-type-family-mono-base: "JetBrains Mono";
+  --hf-type-family-grotesk-base: "Archivo";
+  --hf-type-family-primary-base: "Archivo";
+  --hf-type-family-secondary-base: "Archivo";
+  --hf-type-family-mono-base: "Archivo";
   --radius: 0.75rem;
   --fos-bg: var(--core-warm-alabaster);
   --fos-surface: #FFFFFF;
@@ -137,17 +143,21 @@
   --fos-brand-hover: var(--core-emerald-hover);
   --fos-teal: var(--core-emerald-signal);
   --fos-lavender: var(--core-elevated-slate);
-  --fos-type-meta: 0.75rem;
-  --fos-type-label: 0.8125rem;
-  --fos-type-body: 0.9375rem;
-  --fos-type-body-large: 1rem;
-  --fos-type-card: 1.125rem;
-  --fos-type-section: 1.375rem;
-  --fos-type-page: clamp(1.75rem, 2.6vw, 2.25rem);
-  --fos-type-display: clamp(2.25rem, 4.5vw, 3rem);
-  --fos-leading-tight: 1.2;
-  --fos-leading-normal: 1.5;
-  --fos-leading-relaxed: 1.65;
+  --fos-type-meta: var(--core-font-size-meta);
+  --fos-type-label: var(--core-font-size-label);
+  --fos-type-nav: var(--core-font-size-nav);
+  --fos-type-support: var(--core-font-size-support);
+  --fos-type-body: var(--core-font-size-body);
+  --fos-type-body-large: var(--core-font-size-body-lg);
+  --fos-type-card: var(--core-font-size-card);
+  --fos-type-subsection: var(--core-font-size-subsection);
+  --fos-type-section: var(--core-font-size-section);
+  --fos-type-page: var(--core-font-size-page);
+  --fos-type-display: var(--core-font-size-display);
+  --fos-leading-display: var(--core-line-height-display);
+  --fos-leading-tight: var(--core-line-height-heading);
+  --fos-leading-normal: var(--core-line-height-normal);
+  --fos-leading-relaxed: var(--core-line-height-relaxed);
 
   --hf-color-background-primary: #F8F8F6;
   --hf-color-background-secondary: #FFFFFF;
@@ -313,14 +323,16 @@ button:disabled { cursor: not-allowed; }
 
 
 /* Semantic type scale: use these roles instead of one-off pixel sizes. */
-.fos-type-display { font-size: var(--fos-type-display); line-height: 1.08; letter-spacing: -.045em; font-weight: 650; }
-.fos-type-page { font-size: var(--fos-type-page); line-height: var(--fos-leading-tight); letter-spacing: -.035em; font-weight: 650; }
-.fos-type-section { font-size: var(--fos-type-section); line-height: 1.3; letter-spacing: -.025em; font-weight: 650; }
-.fos-type-card { font-size: var(--fos-type-card); line-height: 1.4; font-weight: 650; }
+.fos-type-display { font-size: var(--fos-type-display); line-height: var(--fos-leading-display); letter-spacing: -.04em; font-weight: 700; text-wrap: balance; }
+.fos-type-page { font-size: var(--fos-type-page); line-height: var(--fos-leading-tight); letter-spacing: -.035em; font-weight: 700; text-wrap: balance; }
+.fos-type-section { font-size: var(--fos-type-section); line-height: 1.2; letter-spacing: -.025em; font-weight: 650; text-wrap: balance; }
+.fos-type-subsection { font-size: var(--fos-type-subsection); line-height: 1.3; letter-spacing: -.02em; font-weight: 650; }
+.fos-type-card { font-size: var(--fos-type-card); line-height: 1.35; font-weight: 650; }
 .fos-type-body { font-size: var(--fos-type-body-large); line-height: var(--fos-leading-relaxed); }
-.fos-type-support { font-size: var(--fos-type-body); line-height: var(--fos-leading-normal); }
-.fos-type-label { font-size: var(--fos-type-label); line-height: 1.4; font-weight: 550; }
-.fos-type-meta { font-size: var(--fos-type-meta); line-height: 1.45; }
+.fos-type-support { font-size: var(--fos-type-support); line-height: var(--fos-leading-normal); }
+.fos-type-nav { font-size: var(--fos-type-nav); line-height: 1.4; font-weight: 550; }
+.fos-type-label { font-size: var(--fos-type-label); line-height: 1.4; font-weight: 600; }
+.fos-type-meta { font-size: var(--fos-type-meta); line-height: 1.45; font-variant-numeric: tabular-nums; }
 .fos-type-eyebrow { font-size: var(--fos-type-meta); line-height: 1.4; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 
 /* All form labels share one readable size, regardless of the surrounding utility classes. */
