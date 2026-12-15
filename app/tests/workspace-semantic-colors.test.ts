@@ -19,8 +19,13 @@ test("primary workspace surfaces use semantic CORE palette tokens", () => {
   for (const file of files) {
     let source = read(file);
     if (file === "src/routes/app.lazy.tsx") {
-      source = source.replace(/const content = `[^]*?`;\s*const printWindow/, "");
-      source = source.replace(/const html = `[^]*?`;\s*const url = URL\.createObjectURL\\(new Blob\\(\\[html\\]/, "");
+      const stripDocument = (value: string, start: string, end: string) => {
+        const startAt = value.indexOf(start);
+        const endAt = value.indexOf(end, startAt);
+        return startAt >= 0 && endAt >= 0 ? value.slice(0, startAt) + value.slice(endAt + end.length) : value;
+      };
+      source = stripDocument(source, "const content = `", "`;\n    const printWindow");
+      source = stripDocument(source, "const html = `", "`;\n    const url = URL.createObjectURL");
     }
     assert.doesNotMatch(source, legacyPalette, `${file} should use semantic design tokens`);
   }
