@@ -79,8 +79,8 @@
   --core-color-border-subtle: #EDF0EC;
   --core-color-border-default: #E1E7E1;
   --core-color-border-strong: #C6D0C7;
-  --core-color-accent: #176B4A;
-  --core-color-accent-hover: #11563C;
+  --core-color-accent: var(--core-emerald-signal);
+  --core-color-accent-hover: var(--core-emerald-hover);
   --core-color-accent-subtle: #EAF3ED;
   --core-color-control-bg: #FFFFFF;
   --core-color-control-bg-hover: #F6F8F6;
@@ -155,8 +155,8 @@
   --fos-surface-soft: #F0F3F0;
   --fos-ink: #18231C;
   --fos-muted: #536057;
-  --fos-brand: #176B4A;
-  --fos-brand-hover: #11563C;
+  --fos-brand: var(--core-emerald-signal);
+  --fos-brand-hover: var(--core-emerald-hover);
   --fos-teal: #176B4A;
   --fos-lavender: #1D2821;
   --fos-type-meta: var(--core-font-size-meta);
@@ -181,7 +181,7 @@
   --hf-color-overlay-hover: #EAF3ED;
   --hf-color-text-primary: #18231C;
   --hf-color-text-secondary: #536057;
-  --hf-color-button-brand: #176B4A;
+  --hf-color-button-brand: var(--core-emerald-signal);
   --hf-color-button-label-brand: #FFFFFF;
   --hf-color-border-focus: #176B4A;
   --hf-color-border-default: #E1E7E1;
