@@ -208,7 +208,7 @@ test("partial workspace projections are not cached and Delivery screens are capa
   assert.ok(app.includes("...(canReadFinance ? { value: Number(newProject.value)"));
   assert.ok(app.includes("...(canReadFinance ? { fee: Number(scopeChangeInput.fee) || 0 } : {})"));
   assert.ok(app.includes("canReadFinance && p.paymentDue"));
-  assert.ok(app.includes("canReadFinance && <div className=\"text-xs text-[#62635F]\">Received"));
+  assert.ok(app.includes("canReadFinance && <div className=\"text-xs text-[var(--core-color-text-secondary)]\">Received"));
   assert.ok(app.includes("entry.endedAt && canReadFinance"));
   assert.ok(app.includes('section === "Scope Control" && canReadDelivery'));
   assert.ok(app.includes('section === "History" && canReadHistory'));
