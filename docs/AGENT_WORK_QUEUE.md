@@ -23,7 +23,7 @@
 - **#177** Free/Pro entitlement readiness policy — merged; all currently shipped capabilities, including verified cloud sync, remain Free until a validated boundary is implemented. No plan quotas are approved.
 - **#179** Billing status/portal product boundary — merged and deployed; both endpoints select CORE Pro subscriptions only, and portal-session creation is rate-limited.
 - **#180** Atomic organization invitation permissions — merged; invitation create/revoke mutations recheck owner/admin authority inside the database statement. Core CI and public-site validation passed; production deployment `49075599078` was in progress at this checkpoint.
-- **#170** Phase 1 competitor intelligence — open, preliminary and non-blocking; do not mark complete.
+- **#170** Phase 1 competitor intelligence — closed as superseded; cleaned current-main research is merged in PR #287. Customer interviews and observed workflows remain outstanding; desk research is not customer validation.
 - **#164** Earlier Guided Setup attempt — superseded by merged PR #168.
 - **#117, #151, #154, #156, #153, #155, #157, #159** remain merged as previously recorded.
 - **#114, #115, #116, #118, #119, #152, #160, #161, #162** closed without merging; relevant work was superseded or rejected.
@@ -376,3 +376,14 @@ Next engineering task: implement the normalized financial data adapter and canon
 - **PR #284** — Revalidate organization access during active sessions — remains open. Public website validation passed; the latest completed Core CI measured the lazy workspace route at 85.5 KiB gzip against an 85.5 KiB limit but still failed on the unrounded byte count. A further size reduction is awaiting CI. Do not merge until Core CI and public validation both pass.
 - **Human action:** the repository owner must add the `RESEND_API_KEY` GitHub Actions repository secret. Until configured, production deployment preflight blocks migrations and Worker deployment. Never put the key in source control or chat.
 - **PR #187** is an outdated documentation snapshot and must not be merged as-is. This reconciliation branch preserves current main documentation and records only verified updates.
+
+
+## Verified continuation checkpoint — 15 December 2026 (latest)
+
+- **PR #285** roadmap and handoff reconciliation merged.
+- **PR #286** active-session permission revalidation merged after the lazy-loaded watcher brought the client bundle back within the existing performance budget. Core CI and public-website validation passed.
+- **PR #287** competitor intelligence document cleanup merged. Core CI, production build and performance-budget checks passed. Research remains preliminary; 15–20 customer interviews and 5 observed workflows are still required.
+- **PR #170** closed as superseded by #287. Do not reopen or merge the stale branch.
+- The old #284 performance-budget blocker is superseded by #286; do not treat #284 as active work.
+- **Next engineering priority:** continue Q-016 organization access/security parity: audit remaining direct read routes, derived surfaces and mutation controls against the typed capability catalog; preserve current owner/admin/member compatibility and keep custom profiles disabled until offline/recovery and two-account acceptance gates pass.
+- **Production blocker remains:** authorized repository owner must configure `RESEND_API_KEY` in GitHub Actions before protected production deployment can proceed. Never put the secret in chat or source control.
