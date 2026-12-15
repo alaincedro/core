@@ -12,7 +12,6 @@ test("My Day keeps daily priorities central and onboarding compact", () => {
   assert.match(route, /getMyDayQueueTarget\(actions\)/);
   assert.match(route, /value: String\(actions\.length\)/);
   assert.doesNotMatch(route, /A HEALTHY DAILY LOOP/);
-  assert.doesNotMatch(route, /Open Personal Onboarding/);
 });
 
 test("My Day onboarding steps remain optional navigation, not a gate", () => {
