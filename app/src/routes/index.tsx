@@ -146,7 +146,7 @@ function MarketingHome() {
               </div>
               <div className="grid grid-cols-[116px_1fr] sm:grid-cols-[148px_1fr]">
                 <aside className="border-r border-[#E4EAE5] bg-[#F0F4F0] p-3 sm:p-4"><p className="mb-3 px-2 text-[8px] font-bold uppercase tracking-[.16em] text-[#87928A]">Workspace</p>
-                  {["My Day","Customers","Projects","Tasks","Organization","Reports"].map((item,index)=><div key={item} className={\`mb-1 flex items-center gap-2 rounded-lg px-2 py-2.5 text-[9px] sm:text-[10px] \${index===0?"bg-white font-semibold text-[#176B4C] shadow-sm":"text-[#647169]"}\`}><span className={\`h-1.5 w-1.5 rounded-full \${index===0?"bg-[#159765]":"bg-[#A9B4AC]"}\`} />{item}</div>)}
+                  {["My Day","Customers","Projects","Tasks","Organization","Reports"].map((item,index)=><div key={item} className={`mb-1 flex items-center gap-2 rounded-lg px-2 py-2.5 text-[9px] sm:text-[10px] ${index===0?"bg-white font-semibold text-[#176B4C] shadow-sm":"text-[#647169]"}`}><span className={`h-1.5 w-1.5 rounded-full ${index===0?"bg-[#159765]":"bg-[#A9B4AC]"}`} />{item}</div>)}
                 </aside>
                 <div className="min-w-0 p-4 sm:p-6">
                   <div className="flex items-start justify-between gap-2"><div><p className="text-[9px] font-bold uppercase tracking-[.15em] text-[#89948C]">Your work, today</p><h2 className="mt-2 text-lg font-semibold tracking-[-.04em] sm:text-2xl">See the whole picture.</h2></div><span className="rounded-lg bg-[#E8F4ED] px-2 py-1 text-[8px] font-semibold text-[#16724F]">My Day</span></div>
