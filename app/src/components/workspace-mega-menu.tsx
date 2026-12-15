@@ -15,20 +15,21 @@ const groups: NavigationGroup[] = [
   { title: "Projects & Delivery", items: [
     { label: "Projects", target: "Projects", description: "Budgets, milestones and delivery", icon: "project" },
     { label: "Tasks", target: "Tasks", description: "Assignments, priorities and due dates", icon: "tasks" },
-    { label: "Time & profitability", target: "Time & Profit", description: "Track effort, costs and contribution", icon: "time" },
     { label: "Scope control", target: "Scope Control", description: "Manage changes and approvals", icon: "scope" },
   ]},
   { title: "Finance & Commerce", items: [
+    { label: "Time & profitability", target: "Time & Profit", description: "Track effort, costs and contribution", icon: "time" },
     { label: "Expenses", target: "Expenses", description: "Record business and project costs", icon: "expense" },
     { label: "Pricing", target: "Pricing", description: "Set rates and estimate work", icon: "pricing" },
     { label: "Commerce", target: "Commerce", description: "Products, orders and storefront", icon: "commerce" },
   ]},
   { title: "Workspace & Connections", items: [
+    { label: "Pages", target: "Pages", description: "Manage public pages and storefronts", icon: "website" },
     { label: "Website Connect", target: "Website Connect", description: "Bring website enquiries into CORE", icon: "website" },
+    { label: "Organization Map", target: "Organization Map", description: "Structure, tools, systems and access", icon: "organization" },
+    { label: "Data management", target: "Data Management", description: "Edit and manage workspace records", icon: "data" },
     { label: "Guided Setup", target: "Guided Setup", description: "Personal onboarding and recommendations", icon: "setup" },
     { label: "Setup & Guides", target: "Guides", description: "Tutorials and how-to help", icon: "guides" },
-    { label: "Data management", target: "Data Management", description: "Edit and manage workspace records", icon: "data" },
-    { label: "Organization Map", target: "Organization Map", description: "Structure, tools, systems and access", icon: "organization" },
     { label: "More tools", target: "More", description: "Additional workspace utilities", icon: "more" },
   ]},
 ];
