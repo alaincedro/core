@@ -428,3 +428,16 @@ The app clears in-memory workspace records when the server returns 401/403, does
 - **Approach:** idempotent legacy normalizer; preserve IDs and historical amounts; update client UI to separate Delivery/Finance keys; normalize old full backups during restore; versioned resumable backfill only after compatibility tests.
 - **Do not:** run a destructive D1 migration, delete legacy fields or remove the Delivery/Finance fail-closed dependency before all readers, writers, restore/import, exports, search and local recovery are verified.
 - **Design:** `docs/product/ORGANIZATION_ACCESS_BOUNDARIES_DESIGN.md`, section 13.
+
+
+## Verified continuation update — 15 December 2026
+
+- **PR #280** merged: Finance-only search and overdue-payment reminders now use the Finance projection, generic restricted project references and the Expenses destination.
+- **PR #281** merged: My Day Finance-only actions use Finance-safe records and do not duplicate actions already visible through Delivery access.
+- **PR #283** merged: signed-in workspace reloads no longer hydrate an old private local snapshot before fresh server authorization. Offline reload may wait for the server to confirm access; this avoids exposing stale private data after access changes.
+- **PR #279** closed as superseded by #280.
+- **PR #284** remains open: active-session permission revalidation is implemented and regression-tested. Public website validation passed; the latest completed Core CI displayed the lazy workspace route at 85.5 KiB gzip versus the 85.5 KiB limit but failed on the unrounded byte count. A further size reduction is awaiting CI. Do not merge until both required checks pass.
+- **Production blocker:** deployment preflight still requires the authorized owner to add `RESEND_API_KEY` under GitHub repository Settings → Secrets and variables → Actions. Never share the key in chat or commit it.
+- **Documentation:** PR #187 is stale relative to current main and must not be merged as-is. This branch reconciles the current work queue, roadmap and handoff without replacing newer main content.
+
+**Next engineering action:** finish PR #284's performance-budget check, then complete the documentation reconciliation and continue the next small verified work item. Preserve the strict performance budget and server-first authorization behavior.
