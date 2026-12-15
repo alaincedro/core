@@ -29,6 +29,7 @@ const LazyPagesWorkspace = lazy(() => import("@/components/pages-workspace").the
 const LazyOrganizationMap = lazy(() => import("@/components/organization-map").then((module) => ({ default: module.OrganizationMap })));
 const LazyWorkspaceMoreTools = lazy(() => import("@/components/workspace-more-tools").then((module) => ({ default: module.WorkspaceMoreTools })));
 const LazyLeadPipelineBoard = lazy(() => import("@/components/lead-pipeline-board").then((module) => ({ default: module.LeadPipelineBoard })));
+const LazyClientDirectoryTable = lazy(() => import("@/components/client-directory-table").then((module) => ({ default: module.ClientDirectoryTable })));
 
 
 type WorkspaceIconName = "home" | "clients" | "projects" | "tasks" | "money" | "documents" | "more" | "commerce" | "pages";
@@ -3517,28 +3518,7 @@ function Workspace() {
                   </div>
                   {clientView === "cards" && <input className={inputClass + " mt-4"} aria-label="Search clients" placeholder="Search name, company, email or phone…" value={clientSearch} onChange={(event) => setClientSearch(event.target.value)} />}
                   {clientView === "table" ? (
-                    <DataTable
-                      ariaLabel="Client directory records"
-                      preferenceKey={"client-directory-" + account?.id + "-" + activeOrganizationId}
-                      exportFilename="clients.csv"
-                      searchPlaceholder="Search name, company, email or phone…"
-                      emptyMessage={clients.length ? "No clients match your search." : "Your client list is empty. Add a client to keep their details ready for projects and proposals."}
-                      getRowKey={(row) => row.id}
-                      rows={clients.map((client) => ({
-                        id: client.id,
-                        name: client.name,
-                        company: client.company || "—",
-                        email: client.email || "—",
-                        phone: client.phone || "—",
-                      }))}
-                      columns={[
-                        { key: "name", label: "Client", getValue: (row) => row.name },
-                        { key: "company", label: "Company", getValue: (row) => row.company },
-                        { key: "email", label: "Email", getValue: (row) => row.email },
-                        { key: "phone", label: "Phone", getValue: (row) => row.phone },
-                        { key: "actions", label: "Profile", getValue: () => "Open", sortable: false, searchable: false, render: (row) => <button type="button" onClick={() => { setSelectedClientId(row.id); setClientView("cards"); }} className="rounded-lg border border-[#D7E9E0] bg-[#F0F8F3] px-3 py-1.5 text-xs font-semibold text-[#176B4A]">Open profile</button> },
-                      ]}
-                    />
+                    <Suspense fallback={<p className="rounded-lg bg-[#F8F8F6] p-4 text-xs text-[#62635F]">Loading client table…</p>}><LazyClientDirectoryTable clients={clients} preferenceKey={"client-directory-" + account?.id + "-" + activeOrganizationId} onOpenProfile={(id) => { setSelectedClientId(id); setClientView("cards"); }} /></Suspense>
                   ) : <div className="mt-4 space-y-3">
                     {clients.filter((client) => [client.name, client.company, client.email, client.phone || ""].some((value) => value.toLowerCase().includes(clientSearch.toLowerCase()))).length ? (
                       clients.filter((client) => [client.name, client.company, client.email, client.phone || ""].some((value) => value.toLowerCase().includes(clientSearch.toLowerCase()))).map((c) => {
