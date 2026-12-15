@@ -51,17 +51,17 @@ test("Core landing page provides responsive product discovery and clear capabili
 
 test("landing page accent text meets WCAG AA contrast on light and dark surfaces", () => {
   assert.ok(styles.includes("--core-color-accent-hover: var(--core-emerald-hover)"));
-  assert.ok(contrast("047857", "FFFFFF") >= 4.5);
-  assert.ok(contrast("047857", "E6F4EF") >= 4.5);
-  assert.ok(contrast("059669", "090A0C") >= 4.5);
+  assert.ok(contrast("11563C", "FFFFFF") >= 4.5);
+  assert.ok(contrast("11563C", "EAF3ED") >= 4.5);
+  assert.ok(contrast("65C995", "101713") >= 4.5);
 });
 
 test("landing page primary CTAs use high-contrast semantic button tokens", () => {
   assert.match(landing, /fos-primary-button core-cta-button/);
   assert.match(styles, /\.core-cta-button\s*\{[\s\S]*background:\s*var\(--core-color-accent-hover\)[\s\S]*color:\s*var\(--core-color-text-inverse\)/);
   assert.match(styles, /\.core-cta-button:hover\s*\{[\s\S]*background:\s*var\(--core-color-text-primary\)/);
-  assert.ok(contrast("047857", "FFFFFF") >= 4.5);
-  assert.ok(contrast("090A0C", "FFFFFF") >= 4.5);
+  assert.ok(contrast("11563C", "FFFFFF") >= 4.5);
+  assert.ok(contrast("18231C", "FFFFFF") >= 4.5);
 });
 
 test("landing page presents all proposed packages with truthful purchase gates", () => {
