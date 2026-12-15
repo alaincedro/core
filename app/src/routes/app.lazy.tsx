@@ -29,6 +29,7 @@ const LazyOrganizationMap = lazy(() => import("@/components/organization-map").t
 const LazyWorkspaceMoreTools = lazy(() => import("@/components/workspace-more-tools").then((module) => ({ default: module.WorkspaceMoreTools })));
 const LazyLeadPipelineBoard = lazy(() => import("@/components/lead-pipeline-board").then((module) => ({ default: module.LeadPipelineBoard })));
 const LazyClientDirectoryTable = lazy(() => import("@/components/client-directory-table").then((module) => ({ default: module.ClientDirectoryTable })));
+const LazyProjectTrackerTable = lazy(() => import("@/components/project-tracker-table").then((module) => ({ default: module.ProjectTrackerTable })));
 const LazyLeadPipelineTable = lazy(() => import("@/components/lead-pipeline-table").then((module) => ({ default: module.LeadPipelineTable })));
 
 
@@ -3636,7 +3637,15 @@ function Workspace() {
                     Update delivery status and record payments you receive. This tracker does not
                     process payments.
                   </p>
-                  <div className="mt-5 space-y-3">
+                  <Suspense fallback={<div className="mt-5 rounded-xl border border-[#E2E1DC] p-4 text-sm text-[#62635F]">Loading project tracker…</div>}>
+                    <LazyProjectTrackerTable
+                      projects={projects}
+                      tasks={tasks}
+                      currency={currency}
+                      canReadFinance={canReadFinance}
+                      getProjectValue={getProjectValue}
+                      preferenceKey={"project-tracker-" + account?.id + "-" + activeOrganizationId}
+                    >
                     {projects.length ? (
                       projects.map((p) => (
                         <div key={p.id} className="rounded-xl border border-[#E2E1DC] p-4">
@@ -3771,7 +3780,8 @@ function Workspace() {
                         payments.
                       </p>
                     )}
-                  </div>
+                    </LazyProjectTrackerTable>
+                  </Suspense>
                 </div>
               </div>
             )}
