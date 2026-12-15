@@ -215,6 +215,9 @@ html { scroll-behavior: auto; font-family: var(--core-font-sans); }
   box-shadow: none;
 }
 .workspace-sidebar nav button { letter-spacing: -.015em; }
+.workspace-primary-nav { scrollbar-width: none; }
+.workspace-primary-nav::-webkit-scrollbar { display: none; }
+.workspace-primary-nav button:focus-visible { outline-offset: 2px; }
 .workspace-sidebar nav button:focus-visible {
   outline-offset: 2px;
 }
