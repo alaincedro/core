@@ -2785,11 +2785,12 @@ function Workspace() {
                 <div className="space-y-6">
                   <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#059669]">YOUR BUSINESS COMMAND CENTER</p>
-                      <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Good work starts with clarity.</h2>
-                      <p className="mt-2 max-w-2xl text-sm leading-6 text-[#62635F]">Your priorities, commitments and money that needs attention—built from the records in this workspace.</p>
+                      <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#287653]">MY DAY</p>
+                      <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Your day, at a glance.</h2>
+                      <p className="mt-2 max-w-2xl text-sm leading-6 text-[#62635F]">See what needs attention, what is moving and where to focus next.</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
+                      {account && account.plan !== "demo" && activeOrganizationId && <button onClick={() => setSection("Guides")} className="fos-secondary-button rounded-full px-4 py-2.5 text-xs font-semibold">Personalize workspace</button>}
                       <button onClick={() => setSection("Overview")} className="fos-secondary-button rounded-full px-4 py-2.5 text-xs font-semibold">Management overview ↗</button>
                       <div className="rounded-full border border-[#E2E1DC] bg-white px-4 py-2 text-xs text-[#62635F]">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</div>
                     </div>
@@ -2806,49 +2807,36 @@ function Workspace() {
                     if (completed === steps.length) return null;
                     return (
                       <section aria-label="Getting started with Core" className="fos-card p-5 sm:p-6">
-                        <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div className="flex flex-wrap items-center justify-between gap-4">
                           <div>
-                            <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#059669]">GETTING STARTED</p>
-                            <h3 className="mt-2 text-xl font-semibold">Build your first connected workflow.</h3>
-                            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#62635F]">Start with the records you need. Core keeps the client, agreement, delivery and payment context connected as your work moves forward.</p>
+                            <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#287653]">GETTING STARTED</p>
+                            <h3 className="mt-1 text-lg font-semibold">Build your first connected workflow.</h3>
+                            <p className="mt-1 text-xs leading-5 text-[#62635F]">A short guide to connecting the essential parts of your work.</p>
                           </div>
-                          <div className="min-w-[112px] rounded-xl bg-[#F8F8F6] px-4 py-3 text-right">
-                            <p className="text-2xl font-semibold text-[#090A0C]">{completed}/{steps.length}</p>
-                            <p className="text-[11px] text-[#62635F]">steps complete</p>
+                          <div className="min-w-[104px] rounded-xl bg-[#F4F7F3] px-3 py-2 text-right">
+                            <p className="text-xl font-semibold tabular-nums text-[#17211B]">{completed}/{steps.length}</p>
+                            <p className="text-[10px] text-[#69746C]">complete</p>
                           </div>
                         </div>
-                        <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-[#F0F0EC]" role="progressbar" aria-label="Getting started progress" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={completed}>
-                          <div className="h-full rounded-full bg-[#059669] transition-all" style={{ width: (completed / steps.length * 100) + "%" }} />
+                        <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#EEF1ED]" role="progressbar" aria-label="Getting started progress" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={completed}>
+                          <div className="h-full rounded-full bg-[#18865A] transition-all" style={{ width: (completed / steps.length * 100) + "%" }} />
                         </div>
-                        <div className="mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
+                        <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
                           {steps.map((step, index) => (
-                            <div key={step.title} className={`rounded-xl border p-3 ${step.done ? "border-[#CDE4D7] bg-[#F5FAF6]" : "border-[#E2E1DC] bg-white"}`}>
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-[11px] font-bold tracking-[.12em] text-[#62635F]">0{index + 1}</span>
-                                <span className={`text-[11px] font-semibold ${step.done ? "text-[#287653]" : "text-[#62635F]"}`}>{step.done ? "Complete" : "Next step"}</span>
-                              </div>
-                              <p className="mt-3 text-sm font-semibold text-[#090A0C]">{step.title}</p>
-                              <p className="mt-1 min-h-[3.25rem] text-xs leading-5 text-[#62635F]">{step.description}</p>
-                              <button type="button" onClick={() => setSection(step.target)} className={`mt-3 text-xs font-semibold ${step.done ? "text-[#287653]" : "text-[#059669]"}`}>{step.done ? "Review" : step.action} ↗</button>
-                            </div>
+                            <button key={step.title} type="button" title={step.description} onClick={() => setSection(step.target)} className={`flex min-w-0 items-center gap-3 rounded-xl border p-3 text-left transition hover:border-[#B9D8C4] hover:bg-[#FAFCFA] ${step.done ? "border-[#D4E8DA] bg-[#F6FAF7]" : "border-[#E7EAE5] bg-white"}`}>
+                              <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${step.done ? "bg-[#DDF0E3] text-[#176B4A]" : "bg-[#F0F2EE] text-[#65716A]"}`}>{step.done ? "✓" : index + 1}</span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-xs font-semibold text-[#17211B]">{step.title}</span>
+                                <span className={`mt-1 block text-[10px] font-medium ${step.done ? "text-[#287653]" : "text-[#7A847C]"}`}>{step.done ? "Complete · Review" : step.action}</span>
+                              </span>
+                            </button>
                           ))}
                         </div>
-                        <p className="mt-4 text-[11px] leading-5 text-[#62635F]">These steps are a guide, not a restriction. You can use any part of Core in the order that suits your organization.</p>
+                        <p className="mt-3 text-[10px] leading-4 text-[#7A847C]">Follow these in any order. You can use the rest of CORE whenever you need it.</p>
                       </section>
                     );
                   })()}
-                  {account && account.plan !== "demo" && activeOrganizationId && (
-                    <section aria-label="Workspace setup and recommendations" className="flex flex-col gap-4 rounded-2xl border border-[#DCE9E1] bg-[#F7FAF8] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-                      <div className="max-w-2xl">
-                        <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#287653]">WORKSPACE SETUP</p>
-                        <h3 className="mt-2 text-lg font-semibold text-[#090A0C]">Make CORE work around your business.</h3>
-                        <p className="mt-1 text-sm leading-6 text-[#62635F]">Review your setup, answer a few focused questions and get recommendations based on your role, priorities and existing workspace.</p>
-                      </div>
-                      <button type="button" onClick={() => setSection("Guides")} className="shrink-0 rounded-full bg-[#087A52] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#066744] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A52]">
-                        Open Personal Onboarding
-                      </button>
-                    </section>
-                  )}
+
                   {hasRecords && (
                     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                       {[
@@ -2918,9 +2906,10 @@ function Workspace() {
                         <button onClick={() => setSection("Projects")} className="mt-4 text-xs font-semibold text-[#059669]">View all projects ↗</button>
                       </section>
                       <section className="fos-card p-5 sm:p-6">
-                        <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#059669]">A HEALTHY DAILY LOOP</p>
-                        <div className="mt-4 space-y-3 text-sm">
-                          {[{ label: "Qualify an opportunity", target: "Leads" }, { label: "Agree scope and price", target: "Proposals" }, { label: "Deliver through projects and tasks", target: "Projects" }, { label: "Track time, costs and payments", target: canReadDelivery ? "Time & Profit" : "Expenses" }].map((step, index) => <button key={step.label} onClick={() => setSection(step.target)} className="flex w-full items-center gap-3 text-left text-[#62635F] hover:text-[#090A0C]"><span className="grid h-6 w-6 place-items-center rounded-full bg-[#F0F0EC] text-xs font-bold text-[#059669]">{index + 1}</span>{step.label}<span className="ml-auto text-[#059669]">↗</span></button>)}
+                        <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#287653]">QUICK ACTIONS</p>
+                        <h3 className="mt-2 text-lg font-semibold text-[#17211B]">Move something forward.</h3>
+                        <div className="mt-4 grid grid-cols-2 gap-2">
+                          {[{ label: "Add a client", target: "Clients" }, { label: "Create a project", target: "Projects" }, { label: "Add a task", target: "Tasks" }, { label: "New proposal", target: "Proposals" }].map((action) => <button key={action.target} type="button" onClick={() => setSection(action.target)} className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-[#E7EAE5] bg-white px-3 py-2 text-left text-xs font-semibold text-[#445148] transition hover:border-[#B9D8C4] hover:bg-[#F8FBF8]"><span>{action.label}</span><span aria-hidden="true" className="text-[#18865A]">↗</span></button>)}
                         </div>
                       </section>
                     </div>
