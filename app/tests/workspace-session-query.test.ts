@@ -70,3 +70,13 @@ test("signed-in workspaces never hydrate a private local snapshot before server 
   assert.match(app, /if \(cloud\.access\?\.complete !== true\) \{/);
   assert.match(app, /Full restore requires all workspace areas/);
 });
+
+test("active organization access is revalidated and stale views are cleared after permission changes", () => {
+  const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  assert.match(app, /setInterval\(check, 30_000\)/);
+  assert.match(app, /addEventListener\("focus", check\)/);
+  assert.match(app, /addEventListener\("visibilitychange", check\)/);
+  assert.match(app, /response.status === 401 \|\| response.status === 403/);
+  assert.match(app, /accessSignatureRef\.current !== null && signature !== accessSignatureRef\.current/);
+  assert.match(app, /setConnectionRetryNonce\(\(value\) => value \+ 1\)/);
+});
