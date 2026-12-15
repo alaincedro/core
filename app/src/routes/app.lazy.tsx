@@ -745,37 +745,24 @@ function Workspace() {
 
   useEffect(() => {
     if (!ready || !accessChecked || !account || !activeOrganizationId || !cloudReady) return;
-    let active = true, checking = false;
+    let active = true;
+    let stop: (() => void) | undefined;
     const session = workspaceSessionRef.current;
-    const check = async () => {
-      if (checking || document.hidden) return;
-      checking = true;
-      try {
-        const response = await fetch("/api/workspace?organizationId=" + encodeURIComponent(activeOrganizationId), { cache: "no-store" });
-        if (!active || session !== workspaceSessionRef.current) return;
-        if (response.status === 401 || response.status === 403) {
-          clearWorkspaceView(); setCloudReady(false); setCloudStatus("Access revoked."); return;
-        }
-        if (!response.ok) return;
-        const latest = await response.json();
-        if (!active || session !== workspaceSessionRef.current || !validWorkspaceReadProjection(latest.data)) return;
-        const signature = JSON.stringify([latest.access?.complete, latest.access?.availableSections, latest.access?.capabilities]);
-        if (accessSignatureRef.current !== null && signature !== accessSignatureRef.current) {
+    void import("../lib/workspace-access-watch").then(({ watchWorkspaceAccess }) => {
+      if (!active) return;
+      stop = watchWorkspaceAccess({
+        organizationId: activeOrganizationId,
+        session,
+        isCurrent: () => session === workspaceSessionRef.current,
+        getSignature: () => accessSignatureRef.current,
+        onRevoked: () => { clearWorkspaceView(); setCloudReady(false); setCloudStatus("Access revoked."); },
+        onChanged: () => {
           clearWorkspaceView(); setCloudReady(false); setCloudStatus("Access changed. Reloading…");
           setConnectionRetryNonce((value) => value + 1);
-        }
-      } catch {
-        // Keep the current view during transient network failures.
-      } finally { checking = false; }
-    };
-    const interval = window.setInterval(check, 30_000);
-    window.addEventListener("focus", check);
-    document.addEventListener("visibilitychange", check);
-    return () => {
-      active = false; window.clearInterval(interval);
-      window.removeEventListener("focus", check);
-      document.removeEventListener("visibilitychange", check);
-    };
+        },
+      });
+    }).catch(() => {});
+    return () => { active = false; stop?.(); };
   }, [ready, accessChecked, account?.id, activeOrganizationId, cloudReady]);
 
   useEffect(() => {
