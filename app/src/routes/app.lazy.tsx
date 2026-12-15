@@ -2385,11 +2385,11 @@ function Workspace() {
 
   if (!accessChecked || !ready || !cloudResolved || authError) {
     return (
-      <main className="grid min-h-dvh place-items-center bg-[#F8F8F6] px-5 text-[#090A0C]">
+      <main className="grid min-h-dvh place-items-center bg-[var(--core-color-canvas)] px-5 text-[var(--core-color-text-primary)]">
         <section className="fos-card w-full max-w-md rounded-3xl p-7 text-center">
           <BrandLogo markSize={38} />
           <h1 className="mt-6 text-xl font-semibold">{authError ? "Account verification unavailable" : !accessChecked ? "Checking your account…" : "Loading your private workspace…"}</h1>
-          <p className="mt-3 text-sm leading-6 text-[#62635F]">{authError || (!accessChecked ? "Your private workspace will open after we confirm your sign-in." : "We are securely loading your account records.")}</p>
+          <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">{authError || (!accessChecked ? "Your private workspace will open after we confirm your sign-in." : "We are securely loading your account records.")}</p>
           {authError && <a href="/account?next=/app" className="fos-primary-button mt-5 inline-flex rounded-full px-5 py-3 text-sm font-bold">Go to sign in</a>}
         </section>
       </main>
@@ -2397,83 +2397,83 @@ function Workspace() {
   }
 
   return (
-    <main className="min-h-dvh bg-[#F8F8F6] text-[#090A0C]">
-      <a href="#workspace-content" className="sr-only z-50 rounded-lg bg-white px-4 py-3 text-sm font-semibold text-[#090A0C] focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to workspace content</a>
+    <main className="min-h-dvh bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]">
+      <a href="#workspace-content" className="sr-only z-50 rounded-lg bg-white px-4 py-3 text-sm font-semibold text-[var(--core-color-text-primary)] focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to workspace content</a>
       <div className="flex min-h-dvh">
-        <aside className={`workspace-sidebar sticky top-0 hidden h-dvh shrink-0 border-r border-[#E2E1DC] py-5 transition-[width,padding] duration-200 motion-reduce:transition-none lg:flex lg:flex-col ${sidebarCollapsed ? "w-[76px] px-3" : "w-[264px] px-4"}`}>
+        <aside className={`workspace-sidebar sticky top-0 hidden h-dvh shrink-0 border-r border-[var(--core-color-border-default)] py-5 transition-[width,padding] duration-200 motion-reduce:transition-none lg:flex lg:flex-col ${sidebarCollapsed ? "w-[76px] px-3" : "w-[264px] px-4"}`}>
           <a href="/app" className={`mb-5 flex items-center transition-opacity hover:opacity-80 ${sidebarCollapsed ? "justify-center" : "px-3"}`} aria-label="Go to workspace home">
             <BrandLogo compact={sidebarCollapsed} markSize={sidebarCollapsed ? 34 : 38} />
           </a>
-          <button type="button" onClick={() => setSidebarCollapsed((collapsed) => !collapsed)} aria-label={sidebarCollapsed ? "Expand workspace navigation" : "Collapse workspace navigation"} aria-expanded={!sidebarCollapsed} title={`${sidebarCollapsed ? "Expand" : "Collapse"} navigation · ⌘\\`} className={`mb-4 flex h-9 items-center rounded-lg text-xs font-medium text-[#69746C] transition hover:bg-white hover:text-[#17211B] ${sidebarCollapsed ? "mx-auto w-10 justify-center" : "w-full justify-between px-3"}`}>
+          <button type="button" onClick={() => setSidebarCollapsed((collapsed) => !collapsed)} aria-label={sidebarCollapsed ? "Expand workspace navigation" : "Collapse workspace navigation"} aria-expanded={!sidebarCollapsed} title={`${sidebarCollapsed ? "Expand" : "Collapse"} navigation · ⌘\\`} className={`mb-4 flex h-9 items-center rounded-lg text-xs font-medium text-[#69746C] transition hover:bg-white hover:text-[var(--core-color-text-primary)] ${sidebarCollapsed ? "mx-auto w-10 justify-center" : "w-full justify-between px-3"}`}>
             {!sidebarCollapsed && <span>Workspace</span>}
             <svg aria-hidden="true" viewBox="0 0 20 20" className={`h-4 w-4 transition-transform ${sidebarCollapsed ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12.5 4.5 7 10l5.5 5.5M16 4.5v11" /></svg>
           </button>
           <Suspense fallback={<div className="h-10" />}><LazyWorkspaceMegaMenu section={section} onNavigate={setSection} allowedSections={allowedWorkspaceSections ?? undefined} collapsed={sidebarCollapsed} /></Suspense>
           <div className={`mt-auto border-t border-[#E4E8E2] pt-4 ${sidebarCollapsed ? "flex justify-center" : ""}`}>
             {sidebarCollapsed ? <a href="/account" aria-label="Account settings" title={account?.email || "Account settings"} className="grid h-10 w-10 place-items-center rounded-xl bg-white text-xs font-semibold text-[#526057] shadow-[0_1px_2px_rgba(0,0,0,.04)]">{account ? account.email.slice(0,1).toUpperCase() : "A"}</a> : <div className="rounded-xl bg-white/80 p-3">
-              <div className="text-xs font-semibold text-[#17211B]">Your account</div>
+              <div className="text-xs font-semibold text-[var(--core-color-text-primary)]">Your account</div>
               {account && <p className="mt-2 break-all text-xs leading-5 text-[#69746C]">{account.email}</p>}
-              {accountServices && <a href="/account" className="mt-3 inline-block text-xs font-semibold text-[#176B4A] hover:underline">Account settings ↗</a>}
+              {accountServices && <a href="/account" className="mt-3 inline-block text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Account settings ↗</a>}
             </div>}
           </div>
         </aside>
         <section className="min-w-0 flex-1">
           {account && activeOrganizationId && Array.isArray(allowedWorkspaceSections) && allowedWorkspaceSections.length === 0 && (
         <div className="fixed inset-0 z-[100] grid place-items-center bg-[#F7F8F5] p-6">
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E1DC] bg-white p-6 shadow-sm">
+          <div className="w-full max-w-md rounded-2xl border border-[var(--core-color-border-default)] bg-white p-6 shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#A15C2B]">WORKSPACE ACCESS</p>
-            <h1 className="mt-3 text-xl font-semibold text-[#18211B]">No organization access</h1>
-            <p className="mt-2 text-sm leading-6 text-[#62635F]">Your account does not currently have access to any areas in this organization. Ask an organization owner or administrator to review your membership.</p>
+            <h1 className="mt-3 text-xl font-semibold text-[var(--core-color-text-primary)]">No organization access</h1>
+            <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">Your account does not currently have access to any areas in this organization. Ask an organization owner or administrator to review your membership.</p>
           </div>
         </div>
       )}
       {account && activeOrganizationId && allowedWorkspaceSections === null && (
         <div className="fixed inset-0 z-[100] grid place-items-center bg-[#F7F8F5] p-6">
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E1DC] bg-white p-6 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#059669]">CORE ACCESS CHECK</p>
-            <h1 className="mt-3 text-xl font-semibold text-[#18211B]">Verifying workspace access</h1>
-            <p className="mt-2 text-sm leading-6 text-[#62635F]">CORE is checking your permissions for this organization before displaying saved workspace information.</p>
+          <div className="w-full max-w-md rounded-2xl border border-[var(--core-color-border-default)] bg-white p-6 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-[.14em] text-[var(--core-color-accent)]">CORE ACCESS CHECK</p>
+            <h1 className="mt-3 text-xl font-semibold text-[var(--core-color-text-primary)]">Verifying workspace access</h1>
+            <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">CORE is checking your permissions for this organization before displaying saved workspace information.</p>
             <p className="mt-4 text-xs text-[#818981]">{cloudStatus}</p>
           </div>
         </div>
       )}
-      <header className="sticky top-0 z-20 flex flex-col gap-3 border-b border-[#E2E1DC] bg-white/95 px-5 py-3 backdrop-blur-xl sm:px-8 lg:px-10">
+      <header className="sticky top-0 z-20 flex flex-col gap-3 border-b border-[var(--core-color-border-default)] bg-white/95 px-5 py-3 backdrop-blur-xl sm:px-8 lg:px-10">
             <Suspense fallback={null}><LazyWorkspacePrimaryNav section={section} onNavigate={setSection} allowedSections={allowedWorkspaceSections ?? undefined} /></Suspense>
             <div className="flex min-w-0 items-center justify-between gap-4">
             <div className="min-w-0">
               <a href="/app" className="mb-1 inline-flex lg:hidden" aria-label="Go to workspace home"><BrandLogo markSize={27} /></a>
               <h1 className="fos-type-section">{visibleNav.find((item) => item.target === section)?.label ?? section}</h1>
-              <p className="mt-0.5 hidden text-xs text-[#65758B] sm:block">{sectionDescriptions[section] || "A connected view of your business workspace."}</p>
+              <p className="mt-0.5 hidden text-xs text-[var(--core-color-text-muted)] sm:block">{sectionDescriptions[section] || "A connected view of your business workspace."}</p>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
-              <button type="button" onClick={() => { setGlobalSearchQuery(""); setGlobalSearchOpen(true); }} aria-label="Search workspace" className="flex h-10 items-center gap-2 rounded-xl border border-[#E2E1DC] bg-white px-3 text-xs font-semibold text-[#40516A] hover:bg-[#F8F8F6]"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><span className="hidden sm:inline">Search</span><kbd className="hidden rounded border border-[#E7ECF3] px-1.5 py-0.5 text-[10px] font-normal text-[#62635F] md:inline">⌘K</kbd></button>
-              <button onClick={() => { setOrganizationError(""); setOrganizationModalOpen(true); }} className="min-h-10 rounded-xl border border-[#E2E1DC] bg-white px-3 text-xs font-semibold text-[#40516A] hover:bg-[#F8F8F6]">{activeOrganization?.name || "Organizations"}{organizations.length > 1 ? " · " + organizations.length : ""}</button>
+              <button type="button" onClick={() => { setGlobalSearchQuery(""); setGlobalSearchOpen(true); }} aria-label="Search workspace" className="flex h-10 items-center gap-2 rounded-xl border border-[var(--core-color-border-default)] bg-white px-3 text-xs font-semibold text-[#40516A] hover:bg-[var(--core-color-canvas)]"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><span className="hidden sm:inline">Search</span><kbd className="hidden rounded border border-[#E7ECF3] px-1.5 py-0.5 text-[10px] font-normal text-[var(--core-color-text-secondary)] md:inline">⌘K</kbd></button>
+              <button onClick={() => { setOrganizationError(""); setOrganizationModalOpen(true); }} className="min-h-10 rounded-xl border border-[var(--core-color-border-default)] bg-white px-3 text-xs font-semibold text-[#40516A] hover:bg-[var(--core-color-canvas)]">{activeOrganization?.name || "Organizations"}{organizations.length > 1 ? " · " + organizations.length : ""}</button>
               <div className="relative">
-                <button type="button" onClick={() => setNotificationCenterOpen((open) => !open)} aria-label={"Notifications, " + unreadNotificationCount + " unread"} aria-expanded={notificationCenterOpen} className="relative grid h-10 w-10 place-items-center rounded-xl border border-[#E2E1DC] bg-white text-[#40516A] hover:bg-[#F8F8F6]">
+                <button type="button" onClick={() => setNotificationCenterOpen((open) => !open)} aria-label={"Notifications, " + unreadNotificationCount + " unread"} aria-expanded={notificationCenterOpen} className="relative grid h-10 w-10 place-items-center rounded-xl border border-[var(--core-color-border-default)] bg-white text-[#40516A] hover:bg-[var(--core-color-canvas)]">
                   <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
                   {unreadNotificationCount > 0 && <span className="absolute -right-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-[#B54747] px-1 text-[10px] font-bold text-white">{unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}</span>}
                 </button>
-                {notificationCenterOpen && <section role="dialog" aria-label="Notifications" className="absolute right-0 top-12 z-50 w-[min(92vw,390px)] rounded-2xl border border-[#E2E1DC] bg-white p-4 shadow-2xl">
-                  <div className="flex items-center justify-between gap-3"><div><h2 className="text-sm font-semibold">Notifications</h2><p className="mt-1 text-xs text-[#62635F]">{unreadNotificationCount} unread · {notificationItems.length} active</p></div><button type="button" onClick={() => setNotificationCenterOpen(false)} aria-label="Close notifications" className="h-8 w-8 rounded-lg border border-[#E2E1DC] text-[#62635F]">×</button></div>
-                  {unreadNotificationCount > 0 && <button type="button" onClick={() => setNotificationReadIds((current) => [...new Set([...current, ...notificationItems.map((item) => item.id)])].slice(-5000))} className="mt-3 text-xs font-semibold text-[#059669]">Mark all as read</button>}
+                {notificationCenterOpen && <section role="dialog" aria-label="Notifications" className="absolute right-0 top-12 z-50 w-[min(92vw,390px)] rounded-2xl border border-[var(--core-color-border-default)] bg-white p-4 shadow-2xl">
+                  <div className="flex items-center justify-between gap-3"><div><h2 className="text-sm font-semibold">Notifications</h2><p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{unreadNotificationCount} unread · {notificationItems.length} active</p></div><button type="button" onClick={() => setNotificationCenterOpen(false)} aria-label="Close notifications" className="h-8 w-8 rounded-lg border border-[var(--core-color-border-default)] text-[var(--core-color-text-secondary)]">×</button></div>
+                  {unreadNotificationCount > 0 && <button type="button" onClick={() => setNotificationReadIds((current) => [...new Set([...current, ...notificationItems.map((item) => item.id)])].slice(-5000))} className="mt-3 text-xs font-semibold text-[var(--core-color-accent)]">Mark all as read</button>}
                   <div className="mt-3 max-h-[52vh] space-y-2 overflow-y-auto">
                     {notificationItems.slice(0, 30).map((item) => {
                       const isRead = notificationReadIds.includes(item.id);
-                      return <button type="button" key={item.id} onClick={() => { setNotificationReadIds((current) => current.includes(item.id) ? current : [...current, item.id].slice(-5000)); setSection(item.target); setNotificationCenterOpen(false); }} className={"block w-full rounded-xl p-3 text-left transition " + (isRead ? "bg-[#F8F8F6]" : "bg-[#E6F4EF] hover:bg-[#E6F4EF]")}>
-                        <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-bold uppercase tracking-[.12em] text-[#059669]">{item.category}</span><span className="text-[10px] text-[#62635F]">{item.date || "Action needed"}</span></div>
-                        <p className="mt-1 text-xs font-semibold text-[#090A0C]">{item.title}</p><p className="mt-1 text-xs leading-5 text-[#62635F]">{item.detail}</p>
+                      return <button type="button" key={item.id} onClick={() => { setNotificationReadIds((current) => current.includes(item.id) ? current : [...current, item.id].slice(-5000)); setSection(item.target); setNotificationCenterOpen(false); }} className={"block w-full rounded-xl p-3 text-left transition " + (isRead ? "bg-[var(--core-color-canvas)]" : "bg-[var(--core-color-accent-subtle)] hover:bg-[var(--core-color-accent-subtle)]")}>
+                        <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-bold uppercase tracking-[.12em] text-[var(--core-color-accent)]">{item.category}</span><span className="text-[10px] text-[var(--core-color-text-secondary)]">{item.date || "Action needed"}</span></div>
+                        <p className="mt-1 text-xs font-semibold text-[var(--core-color-text-primary)]">{item.title}</p><p className="mt-1 text-xs leading-5 text-[var(--core-color-text-secondary)]">{item.detail}</p>
                       </button>;
                     })}
-                    {!notificationItems.length && <p className="rounded-xl bg-[#F8F8F6] p-4 text-xs leading-5 text-[#62635F]">You are all caught up. New reminders will appear here when saved records need attention.</p>}
+                    {!notificationItems.length && <p className="rounded-xl bg-[var(--core-color-canvas)] p-4 text-xs leading-5 text-[var(--core-color-text-secondary)]">You are all caught up. New reminders will appear here when saved records need attention.</p>}
                   </div>
                   <details className="mt-3 border-t border-[#E7ECF3] pt-3">
-                    <summary className="cursor-pointer text-xs font-semibold text-[#62635F]">Notification preferences</summary>
-                    <p className="mt-2 text-[11px] leading-5 text-[#62635F]">Choose which in-app reminders appear in this workspace.</p>
+                    <summary className="cursor-pointer text-xs font-semibold text-[var(--core-color-text-secondary)]">Notification preferences</summary>
+                    <p className="mt-2 text-[11px] leading-5 text-[var(--core-color-text-secondary)]">Choose which in-app reminders appear in this workspace.</p>
                     <div className="mt-2 grid grid-cols-2 gap-2">
                       {["Tasks", "Sales", "Projects", "Finance", "Proposals"].map((category) => <label key={category} className="flex items-center gap-2 text-xs text-[#40516A]"><input type="checkbox" checked={!mutedNotificationCategories.includes(category)} onChange={(event) => setMutedNotificationCategories((current) => event.target.checked ? current.filter((item) => item !== category) : [...new Set([...current, category])])} />{category}</label>)}
                     </div>
                   </details>
-                  <p className="mt-3 text-[10px] leading-4 text-[#62635F]">In-app reminders update while Core is open. Email and push notifications are not enabled.</p>
+                  <p className="mt-3 text-[10px] leading-4 text-[var(--core-color-text-secondary)]">In-app reminders update while Core is open. Email and push notifications are not enabled.</p>
                 </section>}
               </div>
               {section !== "More" && <button
@@ -2507,51 +2507,51 @@ function Workspace() {
                 } as Record<string, string>)[section] || "Create"}</span>
                 <span className="sm:hidden">New</span>
               </button>}
-              {accountServices && <a href="/account" aria-label="Account settings" className="grid h-10 w-10 place-items-center rounded-xl border border-[#E2E1DC] bg-white text-xs font-semibold text-[#62635F] hover:bg-[#F8F8F6]">{account ? account.email.slice(0,1).toUpperCase() : "A"}</a>}
+              {accountServices && <a href="/account" aria-label="Account settings" className="grid h-10 w-10 place-items-center rounded-xl border border-[var(--core-color-border-default)] bg-white text-xs font-semibold text-[var(--core-color-text-secondary)] hover:bg-[var(--core-color-canvas)]">{account ? account.email.slice(0,1).toUpperCase() : "A"}</a>}
             </div>
             </div>
           </header>
           {organizationModalOpen && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#14161B]/45 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setOrganizationModalOpen(false); }}>
               <section role="dialog" aria-modal="true" aria-labelledby="organization-dialog-title" className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
-                <div className="flex items-start justify-between gap-4"><div><h2 id="organization-dialog-title" className="text-lg font-semibold">Organizations</h2><p className="mt-1 text-xs text-[#65758B]">Separate spaces for the businesses and teams you manage.</p></div><button onClick={() => setOrganizationModalOpen(false)} className="h-9 w-9 rounded-lg border border-[#E2E1DC]" aria-label="Close">×</button></div>
-                <div className="mt-5 space-y-2">{organizations.map((org) => <button type="button" key={org.id} onClick={() => switchOrganization(org.id)} aria-pressed={activeOrganizationId === org.id} className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition ${activeOrganizationId === org.id ? "border-[#059669] bg-[#E6F4EF]" : "border-[#E4EAF2] hover:bg-[#F8F8F6]"}`}><div><p className="text-sm font-semibold">{org.name}</p><p className="mt-0.5 text-xs capitalize text-[#65758B]">{org.isPersonal ? "Personal workspace" : org.type.replace("-", " ")} · {org.role}</p></div><span className="flex items-center gap-2">{activeOrganizationId === org.id && <span className="text-[10px] font-semibold text-[#059669]">Active</span>}{org.isPersonal && <span className="rounded-full bg-[#E6F4EF] px-2.5 py-1 text-[10px] font-semibold text-[#059669]">Personal</span>}</span></button>)}</div>
+                <div className="flex items-start justify-between gap-4"><div><h2 id="organization-dialog-title" className="text-lg font-semibold">Organizations</h2><p className="mt-1 text-xs text-[var(--core-color-text-muted)]">Separate spaces for the businesses and teams you manage.</p></div><button onClick={() => setOrganizationModalOpen(false)} className="h-9 w-9 rounded-lg border border-[var(--core-color-border-default)]" aria-label="Close">×</button></div>
+                <div className="mt-5 space-y-2">{organizations.map((org) => <button type="button" key={org.id} onClick={() => switchOrganization(org.id)} aria-pressed={activeOrganizationId === org.id} className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition ${activeOrganizationId === org.id ? "border-[var(--core-color-accent)] bg-[var(--core-color-accent-subtle)]" : "border-[#E4EAF2] hover:bg-[var(--core-color-canvas)]"}`}><div><p className="text-sm font-semibold">{org.name}</p><p className="mt-0.5 text-xs capitalize text-[var(--core-color-text-muted)]">{org.isPersonal ? "Personal workspace" : org.type.replace("-", " ")} · {org.role}</p></div><span className="flex items-center gap-2">{activeOrganizationId === org.id && <span className="text-[10px] font-semibold text-[var(--core-color-accent)]">Active</span>}{org.isPersonal && <span className="rounded-full bg-[var(--core-color-accent-subtle)] px-2.5 py-1 text-[10px] font-semibold text-[var(--core-color-accent)]">Personal</span>}</span></button>)}</div>
                 {activeOrganization && !activeOrganization.isPersonal && (
                   <section className="mt-6 border-t border-[#E4EAF2] pt-5">
                     <h3 className="text-sm font-semibold">Team access</h3>
-                    <p className="mt-1 text-xs leading-5 text-[#65758B]">Members and their access to this organization.</p>
+                    <p className="mt-1 text-xs leading-5 text-[var(--core-color-text-muted)]">Members and their access to this organization.</p>
                     {memberError && <p role="alert" className="mt-3 text-xs text-[#B54747]">{memberError}</p>}
-                    {["owner", "admin"].includes(activeOrganization.role) && <div className="mt-4 flex flex-wrap items-center gap-2"><button type="button" onClick={() => { const eligible = members.filter((member) => member.role !== "owner" && (activeOrganization.role === "owner" || member.role === "member")); setSelectedMemberIds(selectedMemberIds.length === eligible.length ? [] : eligible.map((member) => member.userId)); }} disabled={!members.some((member) => member.role !== "owner" && (activeOrganization.role === "owner" || member.role === "member"))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Select all eligible</button><span className="text-xs text-[#65758B]">{selectedMemberIds.length} selected</span><button type="button" onClick={() => void bulkRemoveOrganizationMembers()} disabled={!selectedMemberIds.length || memberBusyId !== ""} className="ml-auto rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-40">Remove selected</button></div>}
+                    {["owner", "admin"].includes(activeOrganization.role) && <div className="mt-4 flex flex-wrap items-center gap-2"><button type="button" onClick={() => { const eligible = members.filter((member) => member.role !== "owner" && (activeOrganization.role === "owner" || member.role === "member")); setSelectedMemberIds(selectedMemberIds.length === eligible.length ? [] : eligible.map((member) => member.userId)); }} disabled={!members.some((member) => member.role !== "owner" && (activeOrganization.role === "owner" || member.role === "member"))} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Select all eligible</button><span className="text-xs text-[var(--core-color-text-muted)]">{selectedMemberIds.length} selected</span><button type="button" onClick={() => void bulkRemoveOrganizationMembers()} disabled={!selectedMemberIds.length || memberBusyId !== ""} className="ml-auto rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-40">Remove selected</button></div>}
                     <div className="mt-4 space-y-2">
                       {members.map((member) => (
                         <div key={member.userId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E4EAF2] px-3 py-3">
-                          <div className="flex min-w-0 items-center gap-3">{member.role !== "owner" && ["owner", "admin"].includes(activeOrganization.role) && (activeOrganization.role === "owner" || member.role === "member") && <input type="checkbox" aria-label={`Select team member ${member.email}`} checked={selectedMemberIds.includes(member.userId)} onChange={(event) => setSelectedMemberIds((current) => event.target.checked ? [...current, member.userId] : current.filter((id) => id !== member.userId))} />}<div className="min-w-0"><p className="truncate text-xs font-semibold">{member.email}</p><p className="mt-1 text-[11px] text-[#65758B]">Joined {new Date(member.joinedAt).toLocaleDateString()}</p></div></div>
+                          <div className="flex min-w-0 items-center gap-3">{member.role !== "owner" && ["owner", "admin"].includes(activeOrganization.role) && (activeOrganization.role === "owner" || member.role === "member") && <input type="checkbox" aria-label={`Select team member ${member.email}`} checked={selectedMemberIds.includes(member.userId)} onChange={(event) => setSelectedMemberIds((current) => event.target.checked ? [...current, member.userId] : current.filter((id) => id !== member.userId))} />}<div className="min-w-0"><p className="truncate text-xs font-semibold">{member.email}</p><p className="mt-1 text-[11px] text-[var(--core-color-text-muted)]">Joined {new Date(member.joinedAt).toLocaleDateString()}</p></div></div>
                           <div className="flex items-center gap-2">
-                            {member.role === "owner" ? <span className="rounded-full bg-[#E6F4EF] px-2.5 py-1 text-[10px] font-semibold text-[#059669]">Owner</span>
+                            {member.role === "owner" ? <span className="rounded-full bg-[var(--core-color-accent-subtle)] px-2.5 py-1 text-[10px] font-semibold text-[var(--core-color-accent)]">Owner</span>
                               : activeOrganization.role === "owner" ? (
                                 <select aria-label={`Role for ${member.email}`} value={member.role} disabled={memberBusyId === member.userId} onChange={(event) => void updateMemberRole(member, event.target.value as "admin" | "member")} className="fos-field min-h-8 py-1 text-xs">
                                   <option value="member">Member</option>
                                   {activeOrganization.role === "owner" && <option value="admin">Admin</option>}
                                 </select>
-                              ) : <span className="text-xs capitalize text-[#65758B]">{member.role}</span>}
+                              ) : <span className="text-xs capitalize text-[var(--core-color-text-muted)]">{member.role}</span>}
                             {["owner", "admin"].includes(activeOrganization.role) && member.role !== "owner" && (
                               <button type="button" disabled={memberBusyId === member.userId || (activeOrganization.role === "admin" && member.role !== "member")} onClick={() => void removeOrganizationMember(member)} className="text-xs font-semibold text-[#9F4545] disabled:opacity-40">Remove</button>
                             )}
                           </div>
                         </div>
                       ))}
-                      {!members.length && <p className="rounded-xl bg-[#F8F8F6] p-3 text-xs text-[#65758B]">No members are listed yet.</p>}
+                      {!members.length && <p className="rounded-xl bg-[var(--core-color-canvas)] p-3 text-xs text-[var(--core-color-text-muted)]">No members are listed yet.</p>}
                     </div>
                     {["owner", "admin"].includes(activeOrganization.role) && (
                       <div className="mt-5 border-t border-[#E4EAF2] pt-5">
                         <h4 className="text-sm font-semibold">Invite a team member</h4>
-                        <p className="mt-1 text-xs leading-5 text-[#65758B]">Invitations are tied to the invited email address and expire after seven days.</p>
+                        <p className="mt-1 text-xs leading-5 text-[var(--core-color-text-muted)]">Invitations are tied to the invited email address and expire after seven days.</p>
                         <form className="mt-4 space-y-3" onSubmit={(event) => { event.preventDefault(); void inviteMember(); }}>
-                          <label className="block text-xs font-medium text-[#62635F]">Email address
+                          <label className="block text-xs font-medium text-[var(--core-color-text-secondary)]">Email address
                             <input type="email" required value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)} maxLength={254} placeholder="name@company.com" className="fos-field mt-1 w-full" />
                           </label>
                           <div className="flex flex-wrap items-end gap-3">
-                            <label className="min-w-0 flex-1 text-xs font-medium text-[#62635F]">Role
+                            <label className="min-w-0 flex-1 text-xs font-medium text-[var(--core-color-text-secondary)]">Role
                               <select value={inviteRole} onChange={(event) => setInviteRole(event.target.value as "admin" | "member")} className="fos-field mt-1 w-full">
                                 <option value="member">Member</option>
                                 {activeOrganization.role === "owner" && <option value="admin">Admin</option>}
@@ -2564,19 +2564,19 @@ function Workspace() {
                         {inviteLink && (
                           <div className="mt-4 rounded-xl bg-[#F2F5FA] p-3">
                             <p className="text-xs font-semibold">{inviteEmailSent ? "Invitation email sent" : "Email could not be sent automatically"}</p>
-                            <p className="mt-1 text-xs text-[#65758B]">Share this single-use invitation link directly.</p>
+                            <p className="mt-1 text-xs text-[var(--core-color-text-muted)]">Share this single-use invitation link directly.</p>
                             <div className="mt-2 flex gap-2">
                               <input readOnly value={inviteLink} aria-label="Invitation link" className="fos-field min-w-0 flex-1 text-xs" />
-                              <button type="button" onClick={() => void inviteMemberCopyLink()} className="min-h-10 rounded-xl border border-[#E2E1DC] bg-white px-3 text-xs font-semibold">Copy</button>
+                              <button type="button" onClick={() => void inviteMemberCopyLink()} className="min-h-10 rounded-xl border border-[var(--core-color-border-default)] bg-white px-3 text-xs font-semibold">Copy</button>
                             </div>
                           </div>
                         )}
                         {invitations.length > 0 && (
                           <div className="mt-5 space-y-2">
-                            <p className="text-xs font-semibold text-[#62635F]">Pending invitations</p>
+                            <p className="text-xs font-semibold text-[var(--core-color-text-secondary)]">Pending invitations</p>
                             {invitations.map((invitation) => (
                               <div key={invitation.id} className="flex items-center justify-between gap-3 rounded-xl border border-[#E4EAF2] px-3 py-3">
-                                <div className="min-w-0"><p className="truncate text-xs font-semibold">{invitation.email}</p><p className="mt-1 text-[11px] capitalize text-[#65758B]">{invitation.role} · Expires {new Date(invitation.expires_at * 1000).toLocaleDateString()}</p></div>
+                                <div className="min-w-0"><p className="truncate text-xs font-semibold">{invitation.email}</p><p className="mt-1 text-[11px] capitalize text-[var(--core-color-text-muted)]">{invitation.role} · Expires {new Date(invitation.expires_at * 1000).toLocaleDateString()}</p></div>
                                 <button type="button" onClick={() => void revokeInvitation(invitation.id)} className="shrink-0 text-xs font-semibold text-[#9F4545]">Revoke</button>
                               </div>
                             ))}
@@ -2587,8 +2587,8 @@ function Workspace() {
                   </section>
                 )}
                 <div className="mt-6 border-t border-[#E4EAF2] pt-5"><h3 className="text-sm font-semibold">Create an organization</h3>
-                  <label className="mt-3 block text-xs font-medium text-[#62635F]">Name<input value={newOrganization.name} onChange={(event) => setNewOrganization((v) => ({ ...v, name: event.target.value }))} maxLength={80} placeholder="e.g. Acme Studio" className="fos-field mt-1 w-full" /></label>
-                  <div className="mt-3 grid grid-cols-2 gap-3"><label className="text-xs font-medium text-[#62635F]">Type<select value={newOrganization.type} onChange={(event) => setNewOrganization((v) => ({ ...v, type: event.target.value }))} className="fos-field mt-1 w-full"><option value="business">Business</option><option value="agency">Agency</option><option value="nonprofit">Nonprofit</option><option value="education">Education</option><option value="public-sector">Public sector</option><option value="team">Team</option></select></label><label className="text-xs font-medium text-[#62635F]">Industry<input value={newOrganization.industry} onChange={(event) => setNewOrganization((v) => ({ ...v, industry: event.target.value }))} maxLength={80} placeholder="Optional" className="fos-field mt-1 w-full" /></label></div>
+                  <label className="mt-3 block text-xs font-medium text-[var(--core-color-text-secondary)]">Name<input value={newOrganization.name} onChange={(event) => setNewOrganization((v) => ({ ...v, name: event.target.value }))} maxLength={80} placeholder="e.g. Acme Studio" className="fos-field mt-1 w-full" /></label>
+                  <div className="mt-3 grid grid-cols-2 gap-3"><label className="text-xs font-medium text-[var(--core-color-text-secondary)]">Type<select value={newOrganization.type} onChange={(event) => setNewOrganization((v) => ({ ...v, type: event.target.value }))} className="fos-field mt-1 w-full"><option value="business">Business</option><option value="agency">Agency</option><option value="nonprofit">Nonprofit</option><option value="education">Education</option><option value="public-sector">Public sector</option><option value="team">Team</option></select></label><label className="text-xs font-medium text-[var(--core-color-text-secondary)]">Industry<input value={newOrganization.industry} onChange={(event) => setNewOrganization((v) => ({ ...v, industry: event.target.value }))} maxLength={80} placeholder="Optional" className="fos-field mt-1 w-full" /></label></div>
                   {organizationError && <p role="alert" className="mt-3 text-xs text-[#B54747]">{organizationError}</p>}
                   <div className="mt-4 flex justify-end"><button onClick={() => void createOrganization()} disabled={organizationSaving || newOrganization.name.trim().length < 2} className="fos-primary-button min-h-10 rounded-xl px-4 text-xs disabled:opacity-50">{organizationSaving ? "Creating…" : "Create organization"}</button></div>
                 </div>
@@ -2608,7 +2608,7 @@ function Workspace() {
                 {!backupExported && <p className="mt-2 text-[11px] text-[#765B2D]">Download the device backup before loading the cloud version.</p>}
               </section>
             )}
-            <section role="status" aria-live="polite" className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${!networkOnline || syncFailed || localRecoveryFailed ? "border-[#E6C7A1] bg-[#FFF9ED] text-[#765B2D]" : cloudReady ? "border-[#CDE4D7] bg-[#F1F8F3] text-[#315E43]" : "border-[#E2E1DC] bg-white text-[#62635F]"}`}>
+            <section role="status" aria-live="polite" className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${!networkOnline || syncFailed || localRecoveryFailed ? "border-[#E6C7A1] bg-[#FFF9ED] text-[#765B2D]" : cloudReady ? "border-[#CDE4D7] bg-[#F1F8F3] text-[#315E43]" : "border-[var(--core-color-border-default)] bg-white text-[var(--core-color-text-secondary)]"}`}>
               <div className="min-w-0">
                 <p className="font-semibold">{!networkOnline ? "Offline" : syncFailed || localRecoveryFailed ? "Sync needs attention" : cloudReady ? "Cloud sync active" : "Connecting to cloud"}</p>
                 <p className="mt-1 leading-5">{cloudStatus}</p>
@@ -2617,22 +2617,22 @@ function Workspace() {
               <button type="button" onClick={() => { if (cloudReady) setSyncRetryNonce((value) => value + 1); else setConnectionRetryNonce((value) => value + 1); }} disabled={!networkOnline || cloudConflict} className="min-h-9 shrink-0 rounded-lg border border-current/25 bg-white/70 px-3 font-semibold disabled:cursor-not-allowed disabled:opacity-45">Retry sync</button>
             </section>
             {globalSearchOpen && <div className="fixed inset-0 z-[80] flex items-start justify-center bg-[#14161B]/35 px-4 pt-[12vh] backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) setGlobalSearchOpen(false); }}>
-              <section role="dialog" aria-modal="true" aria-label="Search workspace" className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[#E2E1DC] bg-white shadow-2xl">
+              <section role="dialog" aria-modal="true" aria-label="Search workspace" className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[var(--core-color-border-default)] bg-white shadow-2xl">
                 <div className="flex items-center gap-3 border-b border-[#E7ECF3] px-4">
                   <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
                   <input autoFocus value={globalSearchQuery} onChange={(event) => setGlobalSearchQuery(event.target.value.slice(0, 120))} placeholder="Search clients, leads, projects, tasks, proposals…" aria-label="Search all workspace records" className="h-14 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#9AA5B4]" />
-                  <button type="button" onClick={() => setGlobalSearchOpen(false)} className="rounded-lg border border-[#E2E1DC] px-2 py-1 text-[11px] text-[#62635F]">Esc</button>
+                  <button type="button" onClick={() => setGlobalSearchOpen(false)} className="rounded-lg border border-[var(--core-color-border-default)] px-2 py-1 text-[11px] text-[var(--core-color-text-secondary)]">Esc</button>
                 </div>
                 <div className="max-h-[55vh] overflow-y-auto p-2">
-                  {!searchTerm ? <p className="px-3 py-8 text-center text-sm text-[#62635F]">Search across customers, sales, projects, tasks and financial records.</p> : globalSearchResults.length ? globalSearchResults.map((item) => <button key={item.id} type="button" onClick={() => { if ("clientId" in item) setSelectedClientId(item.clientId); setSection(item.target); setGlobalSearchOpen(false); }} className="flex w-full items-center justify-between gap-4 rounded-xl px-3 py-3 text-left hover:bg-[#F8F8F6] focus:bg-[#F8F8F6]">
-                    <span className="min-w-0"><span className="block truncate text-sm font-semibold text-[#090A0C]">{item.title}</span><span className="mt-1 block truncate text-xs text-[#62635F]">{item.detail || "No additional details"}</span></span>
-                    <span className="shrink-0 rounded-full bg-[#F0F3F8] px-2 py-1 text-[10px] font-semibold text-[#62635F]">{item.target}</span>
-                  </button>) : <p className="px-3 py-8 text-center text-sm text-[#62635F]">No matching records found.</p>}
+                  {!searchTerm ? <p className="px-3 py-8 text-center text-sm text-[var(--core-color-text-secondary)]">Search across customers, sales, projects, tasks and financial records.</p> : globalSearchResults.length ? globalSearchResults.map((item) => <button key={item.id} type="button" onClick={() => { if ("clientId" in item) setSelectedClientId(item.clientId); setSection(item.target); setGlobalSearchOpen(false); }} className="flex w-full items-center justify-between gap-4 rounded-xl px-3 py-3 text-left hover:bg-[var(--core-color-canvas)] focus:bg-[var(--core-color-canvas)]">
+                    <span className="min-w-0"><span className="block truncate text-sm font-semibold text-[var(--core-color-text-primary)]">{item.title}</span><span className="mt-1 block truncate text-xs text-[var(--core-color-text-secondary)]">{item.detail || "No additional details"}</span></span>
+                    <span className="shrink-0 rounded-full bg-[#F0F3F8] px-2 py-1 text-[10px] font-semibold text-[var(--core-color-text-secondary)]">{item.target}</span>
+                  </button>) : <p className="px-3 py-8 text-center text-sm text-[var(--core-color-text-secondary)]">No matching records found.</p>}
                 </div>
-                <div className="border-t border-[#E7ECF3] px-4 py-2 text-[10px] text-[#62635F]">Search is limited to records in the currently selected workspace.</div>
+                <div className="border-t border-[#E7ECF3] px-4 py-2 text-[10px] text-[var(--core-color-text-secondary)]">Search is limited to records in the currently selected workspace.</div>
               </section>
             </div>}
-            {notice && <div role="status" aria-live="polite" className="mb-5 text-xs leading-5 text-[#62635F]">{notice}</div>}
+            {notice && <div role="status" aria-live="polite" className="mb-5 text-xs leading-5 text-[var(--core-color-text-secondary)]">{notice}</div>}
 
             {section === "Overview" && (() => {
               const today = localDateKey();
@@ -2671,23 +2671,23 @@ function Workspace() {
                 <div className="space-y-6">
                   <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#059669]">MANAGEMENT OVERVIEW</p>
+                      <p className="text-xs font-semibold uppercase tracking-[.18em] text-[var(--core-color-accent)]">MANAGEMENT OVERVIEW</p>
                       <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">See how the work is moving.</h2>
-                      <p className="mt-2 max-w-2xl text-sm leading-6 text-[#62635F]">A live summary of this workspace, calculated from its saved leads, proposals, projects, tasks and payment records.</p>
+                      <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--core-color-text-secondary)]">A live summary of this workspace, calculated from its saved leads, proposals, projects, tasks and payment records.</p>
                     </div>
                     <button onClick={() => setSection("Today")} className="fos-secondary-button rounded-full px-4 py-2.5 text-xs font-semibold">Back to My Day</button>
                   </div>
-                  <details className="rounded-2xl border border-[#E2E1DC] bg-white px-4 py-3">
+                  <details className="rounded-2xl border border-[var(--core-color-border-default)] bg-white px-4 py-3">
                     <summary className="cursor-pointer text-sm font-semibold text-[#40516A]">Export workspace reports · CSV</summary>
-                    <p className="mt-2 text-xs leading-5 text-[#62635F]">Download individual reports for use in spreadsheets. Exports include only records in the selected workspace and the current currency context.</p>
+                    <p className="mt-2 text-xs leading-5 text-[var(--core-color-text-secondary)]">Download individual reports for use in spreadsheets. Exports include only records in the selected workspace and the current currency context.</p>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <button type="button" onClick={() => downloadCsv("core-leads.csv", ["ID", "Name", "Email", "Company", "Source", "Value", "Currency", "Stage", "Next follow-up", "Next action", "Last contacted", "Owner"], leads.map((item) => [item.id, item.name, item.email, item.company, item.source, item.value, currency, item.status, item.nextFollowUp, item.nextAction || "", item.lastContactedAt || "", item.assigneeEmail || ""]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Leads · {leads.length}</button>
-                      <button type="button" onClick={() => downloadCsv("core-clients.csv", ["ID", "Name", "Company", "Email", "Phone", "Notes"], clients.map((item) => [item.id, item.name, item.company, item.email, item.phone || "", item.notes || ""]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Clients · {clients.length}</button>
-                      <button type="button" onClick={() => downloadCsv("core-projects.csv", ["ID", "Project", "Client", "Status", "Value", "Currency", "Paid", "Outstanding", "Delivery date", "Payment due", "Estimated hours"], projects.map((item) => [item.id, item.name, item.client, item.status, getProjectValue(item), currency, item.paid, Math.max(0, getProjectValue(item) - item.paid), item.due, item.paymentDue || "", item.estimatedHours ?? ""]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Projects · {projects.length}</button>
-                      <button type="button" onClick={() => downloadCsv("core-tasks.csv", ["ID", "Task", "Project", "Status", "Due date", "Assignee", "Priority", "Blocked by", "Recurrence"], tasks.map((item) => [item.id, item.title, projects.find((project) => project.id === item.projectId)?.name || "", item.done ? "Completed" : "Open", item.due, item.assigneeEmail || "", item.priority || "Normal", tasks.find((task) => task.id === item.dependsOnTaskId)?.title || "", item.recurrence || ""]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Tasks · {tasks.length}</button>
-                      <button type="button" onClick={() => downloadCsv("core-proposals.csv", ["ID", "Project", "Client", "Contact email", "Amount", "Currency", "Status", "Created", "Sent", "Accepted"], savedProposals.map((item) => [item.id, item.project, item.client, item.clientEmail, item.amount, item.currency, item.status, item.createdAt, item.sentAt || "", item.acceptedAt || ""]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Proposals · {savedProposals.length}</button>
-                      <button type="button" onClick={() => downloadCsv("core-payments.csv", ["ID", "Project", "Amount", "Currency", "Date", "Method", "Reference"], paymentRecords.map((item) => [item.id, projects.find((project) => project.id === item.projectId)?.name || (canReadDelivery ? "" : "Restricted project #" + item.projectId), item.amount, currency, item.date, item.method, item.note]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Payments · {paymentRecords.length}</button>
-                      <button type="button" onClick={() => downloadCsv("core-expenses.csv", ["ID", "Expense", "Project", "Amount", "Currency"], expenses.map((item) => [item.id, item.label, projects.find((project) => project.id === item.projectId)?.name || (item.projectId ? "Restricted project #" + item.projectId : "Business overhead"), item.amount, currency]))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Expenses · {expenses.length}</button>
+                      <button type="button" onClick={() => downloadCsv("core-leads.csv", ["ID", "Name", "Email", "Company", "Source", "Value", "Currency", "Stage", "Next follow-up", "Next action", "Last contacted", "Owner"], leads.map((item) => [item.id, item.name, item.email, item.company, item.source, item.value, currency, item.status, item.nextFollowUp, item.nextAction || "", item.lastContactedAt || "", item.assigneeEmail || ""]))} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Leads · {leads.length}</button>
+                      <button type="button" onClick={() => downloadCsv("core-clients.csv", ["ID", "Name", "Company", "Email", "Phone", "Notes"], clients.map((item) => [item.id, item.name, item.company, item.email, item.phone || "", item.notes || ""]))} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Clients · {clients.length}</button>
+                      <button type="button" onClick={() => downloadCsv("core-projects.csv", ["ID", "Project", "Client", "Status", "Value", "Currency", "Paid", "Outstanding", "Delivery date", "Payment due", "Estimated hours"], projects.map((item) => [item.id, item.name, item.client, item.status, getProjectValue(item), currency, item.paid, Math.max(0, getProjectValue(item) - item.paid), item.due, item.paymentDue || "", item.estimatedHours ?? ""]))} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Projects · {projects.length}</button>
+                      <button type="button" onClick={() => downloadCsv("core-tasks.csv", ["ID", "Task", "Project", "Status", "Due date", "Assignee", "Priority", "Blocked by", "Recurrence"], tasks.map((item) => [item.id, item.title, projects.find((project) => project.id === item.projectId)?.name || "", item.done ? "Completed" : "Open", item.due, item.assigneeEmail || "", item.priority || "Normal", tasks.find((task) => task.id === item.dependsOnTaskId)?.title || "", item.recurrence || ""]))} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Tasks · {tasks.length}</button>
+                      <button type="button" onClick={() => downloadCsv("core-proposals.csv", ["ID", "Project", "Client", "Contact email", "Amount", "Currency", "Status", "Created", "Sent", "Accepted"], savedProposals.map((item) => [item.id, item.project, item.client, item.clientEmail, item.amount, item.currency, item.status, item.createdAt, item.sentAt || "", item.acceptedAt || ""]))} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Proposals · {savedProposals.length}</button>
+                      <button type="button" onClick={() => downloadCsv("core-payments.csv", ["ID", "Project", "Amount", "Currency", "Date", "Method", "Reference"], paymentRecords.map((item) => [item.id, projects.find((project) => project.id === item.projectId)?.name || (canReadDelivery ? "" : "Restricted project #" + item.projectId), item.amount, currency, item.date, item.method, item.note]))} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Payments · {paymentRecords.length}</button>
+                      <button type="button" onClick={() => downloadCsv("core-expenses.csv", ["ID", "Expense", "Project", "Amount", "Currency"], expenses.map((item) => [item.id, item.label, projects.find((project) => project.id === item.projectId)?.name || (item.projectId ? "Restricted project #" + item.projectId : "Business overhead"), item.amount, currency]))} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Expenses · {expenses.length}</button>
                     </div>
                   </details>
                   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -2702,61 +2702,61 @@ function Workspace() {
                         target: canReadDelivery ? "Projects" : "Expenses",
                       }] : []),
                     ].map((item) => (
-                      <button key={item.label} onClick={() => setSection(item.target)} className="fos-card p-5 text-left transition hover:border-[#059669]/40">
-                        <span className="block text-xs text-[#62635F]">{item.label}</span>
-                        <span className="mt-2 block text-2xl font-semibold tracking-tight text-[#090A0C]">{item.value}</span>
-                        <span className="mt-1 block text-xs text-[#62635F]">{item.detail}</span>
+                      <button key={item.label} onClick={() => setSection(item.target)} className="fos-card p-5 text-left transition hover:border-[var(--core-color-accent)]/40">
+                        <span className="block text-xs text-[var(--core-color-text-secondary)]">{item.label}</span>
+                        <span className="mt-2 block text-2xl font-semibold tracking-tight text-[var(--core-color-text-primary)]">{item.value}</span>
+                        <span className="mt-1 block text-xs text-[var(--core-color-text-secondary)]">{item.detail}</span>
                       </button>
                     ))}
                   </div>
                   <div className="grid items-start gap-5 xl:grid-cols-2">
                     <section className={panelClass}>
                       <div className="flex items-center justify-between gap-3">
-                        <div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[#059669]">SALES PIPELINE</p><h3 className="mt-2 text-lg font-semibold">Opportunities by stage</h3></div>
-                        <button onClick={() => setSection("Leads")} className="text-xs font-semibold text-[#059669]">Open leads ↗</button>
+                        <div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[var(--core-color-accent)]">SALES PIPELINE</p><h3 className="mt-2 text-lg font-semibold">Opportunities by stage</h3></div>
+                        <button onClick={() => setSection("Leads")} className="text-xs font-semibold text-[var(--core-color-accent)]">Open leads ↗</button>
                       </div>
                       <div className="mt-5 space-y-4">
                         {stageCounts.map((item) => {
                           const width = leads.length ? Math.round((item.count / leads.length) * 100) : 0;
                           return <div key={item.stage}>
-                            <div className="flex items-center justify-between gap-3 text-xs"><span className="font-medium">{item.stage}</span><span className="text-[#62635F]">{item.count} · {money(item.value, currency)}</span></div>
-                            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#F0F0EC]"><div className="h-full rounded-full bg-[#059669]" style={{ width: width + "%" }} /></div>
+                            <div className="flex items-center justify-between gap-3 text-xs"><span className="font-medium">{item.stage}</span><span className="text-[var(--core-color-text-secondary)]">{item.count} · {money(item.value, currency)}</span></div>
+                            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--core-color-surface-muted)]"><div className="h-full rounded-full bg-[var(--core-color-accent)]" style={{ width: width + "%" }} /></div>
                           </div>;
                         })}
-                        {!leads.length && <p className="text-sm text-[#62635F]">Your lead pipeline will appear here when you record an opportunity.</p>}
+                        {!leads.length && <p className="text-sm text-[var(--core-color-text-secondary)]">Your lead pipeline will appear here when you record an opportunity.</p>}
                       </div>
                     </section>
                     <section className={panelClass}>
-                      <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[#059669]">WORK & FOLLOW-UP HEALTH</p><h3 className="mt-2 text-lg font-semibold">Items requiring attention</h3></div><button onClick={() => setSection("Today")} className="text-xs font-semibold text-[#059669]">Open My Day ↗</button></div>
+                      <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[var(--core-color-accent)]">WORK & FOLLOW-UP HEALTH</p><h3 className="mt-2 text-lg font-semibold">Items requiring attention</h3></div><button onClick={() => setSection("Today")} className="text-xs font-semibold text-[var(--core-color-accent)]">Open My Day ↗</button></div>
                       <div className="mt-5 grid grid-cols-2 gap-3">
-                        <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Overdue tasks</p><p className="mt-2 text-2xl font-semibold">{overdueTasks.length}</p></div>
-                        <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Past-due projects</p><p className="mt-2 text-2xl font-semibold">{overdueProjects.length}</p></div>
-                        <button type="button" onClick={() => setSection("Leads")} className="rounded-xl bg-[#F8F8F6] p-4 text-left transition hover:bg-[#F0F0EC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A52]"><span className="block text-xs text-[#62635F]">Overdue lead follow-ups</span><span className="mt-2 block text-2xl font-semibold">{overdueLeadFollowUps}</span><span className="mt-1 block text-[11px] font-semibold text-[#087A52]">Review leads ↗</span></button>
-                        {canReadFinance && <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Recorded payments</p><p className="mt-2 text-lg font-semibold">{money(recordedPayments, currency)}</p></div>}
-                        {canReadFinance && <div className="rounded-xl bg-[#F8F8F6] p-4"><p className="text-xs text-[#62635F]">Recorded expenses</p><p className="mt-2 text-lg font-semibold">{money(recordedExpenses, currency)}</p></div>}
+                        <div className="rounded-xl bg-[var(--core-color-canvas)] p-4"><p className="text-xs text-[var(--core-color-text-secondary)]">Overdue tasks</p><p className="mt-2 text-2xl font-semibold">{overdueTasks.length}</p></div>
+                        <div className="rounded-xl bg-[var(--core-color-canvas)] p-4"><p className="text-xs text-[var(--core-color-text-secondary)]">Past-due projects</p><p className="mt-2 text-2xl font-semibold">{overdueProjects.length}</p></div>
+                        <button type="button" onClick={() => setSection("Leads")} className="rounded-xl bg-[var(--core-color-canvas)] p-4 text-left transition hover:bg-[var(--core-color-surface-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A52]"><span className="block text-xs text-[var(--core-color-text-secondary)]">Overdue lead follow-ups</span><span className="mt-2 block text-2xl font-semibold">{overdueLeadFollowUps}</span><span className="mt-1 block text-[11px] font-semibold text-[#087A52]">Review leads ↗</span></button>
+                        {canReadFinance && <div className="rounded-xl bg-[var(--core-color-canvas)] p-4"><p className="text-xs text-[var(--core-color-text-secondary)]">Recorded payments</p><p className="mt-2 text-lg font-semibold">{money(recordedPayments, currency)}</p></div>}
+                        {canReadFinance && <div className="rounded-xl bg-[var(--core-color-canvas)] p-4"><p className="text-xs text-[var(--core-color-text-secondary)]">Recorded expenses</p><p className="mt-2 text-lg font-semibold">{money(recordedExpenses, currency)}</p></div>}
                       </div>
-                      <p className="mt-4 text-xs leading-5 text-[#62635F]">{needsAttention ? needsAttention + " overdue item(s) need review across tasks, projects and lead follow-ups." : "No overdue tasks, projects or lead follow-ups are recorded."} Financial totals reflect saved records, not bank reconciliation.</p>
+                      <p className="mt-4 text-xs leading-5 text-[var(--core-color-text-secondary)]">{needsAttention ? needsAttention + " overdue item(s) need review across tasks, projects and lead follow-ups." : "No overdue tasks, projects or lead follow-ups are recorded."} Financial totals reflect saved records, not bank reconciliation.</p>
                     </section>
                   </div>
                   <div className="grid items-start gap-5 xl:grid-cols-2">
                     <section className={panelClass}>
-                      <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[#059669]">TEAM CAPACITY</p><h3 className="mt-2 text-lg font-semibold">Assigned work</h3></div><button onClick={() => setSection("Tasks")} className="text-xs font-semibold text-[#059669]">Open tasks ↗</button></div>
+                      <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[var(--core-color-accent)]">TEAM CAPACITY</p><h3 className="mt-2 text-lg font-semibold">Assigned work</h3></div><button onClick={() => setSection("Tasks")} className="text-xs font-semibold text-[var(--core-color-accent)]">Open tasks ↗</button></div>
                       <div className="mt-4 divide-y divide-[#E7ECF3]">
-                        {teamWorkload.map(([owner, workload]) => <div key={owner} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-semibold">{owner}</p><p className="mt-1 text-xs text-[#62635F]">{workload.done} completed · {workload.open} open</p></div><span className={"shrink-0 text-xs font-semibold " + (workload.overdue ? "text-[#B54747]" : "text-[#62635F]")}>{workload.overdue} overdue</span></div>)}
-                        {!teamWorkload.length && <p className="py-5 text-sm text-[#62635F]">Assign tasks to team members to see workload distribution.</p>}
+                        {teamWorkload.map(([owner, workload]) => <div key={owner} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-semibold">{owner}</p><p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{workload.done} completed · {workload.open} open</p></div><span className={"shrink-0 text-xs font-semibold " + (workload.overdue ? "text-[#B54747]" : "text-[var(--core-color-text-secondary)]")}>{workload.overdue} overdue</span></div>)}
+                        {!teamWorkload.length && <p className="py-5 text-sm text-[var(--core-color-text-secondary)]">Assign tasks to team members to see workload distribution.</p>}
                       </div>
                     </section>
                     {canReadFinance && canReadDelivery && <section className={panelClass}>
-                      <div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[#059669]">PROJECT ECONOMICS</p><h3 className="mt-2 text-lg font-semibold">Financial snapshot</h3></div>
+                      <div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[var(--core-color-accent)]">PROJECT ECONOMICS</p><h3 className="mt-2 text-lg font-semibold">Financial snapshot</h3></div>
                       <div className="mt-5 space-y-3">
-                        <div className="flex items-center justify-between gap-3"><span className="text-sm text-[#62635F]">Outstanding balance</span><strong className="text-sm">{money(outstanding, currency)}</strong></div>
-                        <div className="flex items-center justify-between gap-3"><span className="text-sm text-[#62635F]">Payments recorded</span><strong className="text-sm">{money(recordedPayments, currency)}</strong></div>
-                        <div className="flex items-center justify-between gap-3"><span className="text-sm text-[#62635F]">Project expenses</span><strong className="text-sm">{money(recordedExpenses, currency)}</strong></div>
-                        {canReadDelivery && <div className="border-t border-[#E7ECF3] pt-3"><div className="flex items-center justify-between gap-3"><span className="text-sm font-semibold">Estimated contribution · active projects</span><strong className="text-sm">{money(contribution, currency)}</strong></div><p className="mt-2 text-[11px] leading-5 text-[#62635F]">Estimate based on recorded project value, direct expenses and tracked time. This is not audited profit or accounting output.</p></div>}
+                        <div className="flex items-center justify-between gap-3"><span className="text-sm text-[var(--core-color-text-secondary)]">Outstanding balance</span><strong className="text-sm">{money(outstanding, currency)}</strong></div>
+                        <div className="flex items-center justify-between gap-3"><span className="text-sm text-[var(--core-color-text-secondary)]">Payments recorded</span><strong className="text-sm">{money(recordedPayments, currency)}</strong></div>
+                        <div className="flex items-center justify-between gap-3"><span className="text-sm text-[var(--core-color-text-secondary)]">Project expenses</span><strong className="text-sm">{money(recordedExpenses, currency)}</strong></div>
+                        {canReadDelivery && <div className="border-t border-[#E7ECF3] pt-3"><div className="flex items-center justify-between gap-3"><span className="text-sm font-semibold">Estimated contribution · active projects</span><strong className="text-sm">{money(contribution, currency)}</strong></div><p className="mt-2 text-[11px] leading-5 text-[var(--core-color-text-secondary)]">Estimate based on recorded project value, direct expenses and tracked time. This is not audited profit or accounting output.</p></div>}
                       </div>
                     </section>}
                   </div>
-                  <p className="text-[11px] leading-5 text-[#62635F]">All figures are derived from the active workspace. Lead values are potential opportunity values; proposal values are draft/sent proposals; payment totals use manually recorded payments. No external bank, accounting or email data is included.</p>
+                  <p className="text-[11px] leading-5 text-[var(--core-color-text-secondary)]">All figures are derived from the active workspace. Lead values are potential opportunity values; proposal values are draft/sent proposals; payment totals use manually recorded payments. No external bank, accounting or email data is included.</p>
                 </div>
               );
             })()}
@@ -2791,11 +2791,11 @@ function Workspace() {
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#287653]">MY DAY</p>
                       <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Your day, at a glance.</h2>
-                      <p className="mt-2 max-w-2xl text-sm leading-6 text-[#62635F]">See what needs attention, what is moving and where to focus next.</p>
+                      <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--core-color-text-secondary)]">See what needs attention, what is moving and where to focus next.</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <button onClick={() => setSection("Overview")} className="fos-secondary-button rounded-full px-4 py-2.5 text-xs font-semibold">Management overview ↗</button>
-                      <div className="rounded-full border border-[#E2E1DC] bg-white px-4 py-2 text-xs text-[#62635F]">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</div>
+                      <div className="rounded-full border border-[var(--core-color-border-default)] bg-white px-4 py-2 text-xs text-[var(--core-color-text-secondary)]">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</div>
                     </div>
                   </div>
                   {(() => {
@@ -2814,10 +2814,10 @@ function Workspace() {
                           <div>
                             <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#287653]">GETTING STARTED</p>
                             <h3 className="mt-1 text-lg font-semibold">Build your first connected workflow.</h3>
-                            <p className="mt-1 text-xs leading-5 text-[#62635F]">A short guide to connecting the essential parts of your work.</p>
+                            <p className="mt-1 text-xs leading-5 text-[var(--core-color-text-secondary)]">A short guide to connecting the essential parts of your work.</p>
                           </div>
                           <div className="min-w-[104px] rounded-xl bg-[#F4F7F3] px-3 py-2 text-right">
-                            <p className="text-xl font-semibold tabular-nums text-[#17211B]">{completed}/{steps.length}</p>
+                            <p className="text-xl font-semibold tabular-nums text-[var(--core-color-text-primary)]">{completed}/{steps.length}</p>
                             <p className="text-[10px] text-[#69746C]">complete</p>
                           </div>
                         </div>
@@ -2827,9 +2827,9 @@ function Workspace() {
                         <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
                           {steps.map((step, index) => (
                             <button key={step.title} type="button" title={step.description} onClick={() => setSection(step.target)} className={`flex min-w-0 items-center gap-3 rounded-xl border p-3 text-left transition hover:border-[#B9D8C4] hover:bg-[#FAFCFA] ${step.done ? "border-[#D4E8DA] bg-[#F6FAF7]" : "border-[#E7EAE5] bg-white"}`}>
-                              <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${step.done ? "bg-[#DDF0E3] text-[#176B4A]" : "bg-[#F0F2EE] text-[#65716A]"}`}>{step.done ? "✓" : index + 1}</span>
+                              <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${step.done ? "bg-[#DDF0E3] text-[var(--core-color-accent-hover)]" : "bg-[#F0F2EE] text-[#65716A]"}`}>{step.done ? "✓" : index + 1}</span>
                               <span className="min-w-0 flex-1">
-                                <span className="block truncate text-xs font-semibold text-[#17211B]">{step.title}</span>
+                                <span className="block truncate text-xs font-semibold text-[var(--core-color-text-primary)]">{step.title}</span>
                                 <span className={`mt-1 block text-[10px] font-medium ${step.done ? "text-[#287653]" : "text-[#7A847C]"}`}>{step.done ? "Complete · Review" : step.action}</span>
                               </span>
                             </button>
@@ -2844,8 +2844,8 @@ function Workspace() {
                     <section aria-label="Workspace setup and recommendations" className="flex flex-col gap-3 rounded-xl border border-[#DCE9E1] bg-[#F7FAF8] p-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0">
                         <p className="text-[10px] font-semibold uppercase tracking-[.14em] text-[#287653]">WORKSPACE SETUP</p>
-                        <h3 className="mt-1 text-sm font-semibold text-[#17211B]">Make CORE work around your business.</h3>
-                        <p className="mt-1 max-w-2xl text-xs leading-5 text-[#62635F]">Review your setup and get recommendations based on your role, priorities and existing workspace.</p>
+                        <h3 className="mt-1 text-sm font-semibold text-[var(--core-color-text-primary)]">Make CORE work around your business.</h3>
+                        <p className="mt-1 max-w-2xl text-xs leading-5 text-[var(--core-color-text-secondary)]">Review your setup and get recommendations based on your role, priorities and existing workspace.</p>
                       </div>
                       <button type="button" onClick={() => setSection("Guides")} className="shrink-0 rounded-lg bg-[#087A52] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#066744] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A52]">
                         Open Personal Onboarding
@@ -2860,9 +2860,9 @@ function Workspace() {
                         ...((canReadDelivery || canReadCrm) ? [{ label: "Needs attention", value: String(actions.length), target: getMyDayQueueTarget(actions) || "Tasks" }] : []),
                         ...(canReadDelivery && canReadFinance ? [{ label: "Outstanding", value: money(totalOutstanding, currency), target: "Projects" }] : []),
                       ].map((item) => (
-                        <button key={item.label} onClick={() => setSection(item.target)} className="fos-card p-5 text-left transition hover:border-[#059669]/40">
-                          <span className="block text-xs text-[#62635F]">{item.label}</span>
-                          <span className="mt-2 block text-2xl font-semibold tracking-tight text-[#090A0C]">{item.value}</span>
+                        <button key={item.label} onClick={() => setSection(item.target)} className="fos-card p-5 text-left transition hover:border-[var(--core-color-accent)]/40">
+                          <span className="block text-xs text-[var(--core-color-text-secondary)]">{item.label}</span>
+                          <span className="mt-2 block text-2xl font-semibold tracking-tight text-[var(--core-color-text-primary)]">{item.value}</span>
                         </button>
                       ))}
                     </div>
@@ -2871,20 +2871,20 @@ function Workspace() {
                     <section className="fos-card p-5 sm:p-6">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#059669]">ACTION QUEUE</p>
+                          <p className="text-xs font-semibold uppercase tracking-[.16em] text-[var(--core-color-accent)]">ACTION QUEUE</p>
                           <h3 className="mt-2 text-xl font-semibold">What needs your attention</h3>
                         </div>
-                        <span className="rounded-full bg-[#F0F0EC] px-3 py-1.5 text-xs font-semibold text-[#62635F]">{actions.length} priorities</span>
+                        <span className="rounded-full bg-[var(--core-color-surface-muted)] px-3 py-1.5 text-xs font-semibold text-[var(--core-color-text-secondary)]">{actions.length} priorities</span>
                       </div>
                       {actions.length > 0 ? (
-                        <div className="mt-5 divide-y divide-[#E2E1DC]">
+                        <div className="mt-5 divide-y divide-[var(--core-color-border-default)]">
 
                           {actions.map((item) => (
                             <div key={item.key} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center">
                               <div className="min-w-0 flex-1">
-                                <div className={`text-xs font-bold tracking-[.14em] ${item.tone === "attention" ? "text-[#B45309]" : item.tone === "today" ? "text-[#059669]" : "text-[#62635F]"}`}>{item.eyebrow}</div>
-                                <div className="mt-1 font-semibold text-[#090A0C]">{item.title}</div>
-                                <p className="mt-1 text-xs leading-5 text-[#62635F]">{item.detail}</p>
+                                <div className={`text-xs font-bold tracking-[.14em] ${item.tone === "attention" ? "text-[#B45309]" : item.tone === "today" ? "text-[var(--core-color-accent)]" : "text-[var(--core-color-text-secondary)]"}`}>{item.eyebrow}</div>
+                                <div className="mt-1 font-semibold text-[var(--core-color-text-primary)]">{item.title}</div>
+                                <p className="mt-1 text-xs leading-5 text-[var(--core-color-text-secondary)]">{item.detail}</p>
                               </div>
                               <div className="flex shrink-0 flex-wrap gap-2">
                                 {"taskId" in item && item.taskId ? <button onClick={() => setTasks((current) => current.map((task) => task.id === item.taskId ? { ...task, done: true } : task))} className="fos-secondary-button rounded-full px-3 py-2 text-xs font-semibold">Complete</button> : null}
@@ -2894,35 +2894,35 @@ function Workspace() {
                           ))}
                         </div>
                       ) : (
-                        <div className="mt-5 rounded-2xl bg-[#F8F8F6] p-6">
+                        <div className="mt-5 rounded-2xl bg-[var(--core-color-canvas)] p-6">
                           <div className="text-lg font-semibold">{hasRecords ? "You're clear for now." : clients.length === 0 ? "Start with your first client." : projects.length === 0 ? "Turn a client into your first project." : "Your workspace is ready for its next commitment."}</div>
-                          <p className="mt-2 max-w-lg text-sm leading-6 text-[#62635F]">{hasRecords ? "There are no lead follow-ups due, overdue tasks, proposed scope changes, near-term deadlines or outstanding balances in your current records. Add the next commitment as it comes in." : clients.length === 0 ? "Save a client once. Core will keep their projects, proposals, delivery and payment records connected." : projects.length === 0 ? "Create a project with its agreed fee and delivery date. Then manage tasks, time, scope and payments in one place." : "Add a task, deadline or payment date to make your next important action visible here."}</p>
+                          <p className="mt-2 max-w-lg text-sm leading-6 text-[var(--core-color-text-secondary)]">{hasRecords ? "There are no lead follow-ups due, overdue tasks, proposed scope changes, near-term deadlines or outstanding balances in your current records. Add the next commitment as it comes in." : clients.length === 0 ? "Save a client once. Core will keep their projects, proposals, delivery and payment records connected." : projects.length === 0 ? "Create a project with its agreed fee and delivery date. Then manage tasks, time, scope and payments in one place." : "Add a task, deadline or payment date to make your next important action visible here."}</p>
                           <div className="mt-4 flex flex-wrap gap-2">
                             <button onClick={() => setSection(hasRecords ? "Tasks" : clients.length === 0 ? "Clients" : "Projects")} className="fos-primary-button rounded-full px-5 py-3 text-sm font-semibold">{hasRecords ? "Plan the next task" : clients.length === 0 ? "Add your first client" : "Create your first project"} ↗</button>
                             {!hasRecords && clients.length === 0 && <button onClick={() => setSection("Projects")} className="fos-secondary-button rounded-full px-5 py-3 text-sm font-semibold">Start with a project</button>}
                           </div>
                         </div>
                       )}
-                      {actions.length > 0 && <button onClick={() => setSection(getMyDayQueueTarget(actions) || "Tasks")} className="mt-5 text-xs font-semibold text-[#059669]">Open highest-priority work ↗</button>}
+                      {actions.length > 0 && <button onClick={() => setSection(getMyDayQueueTarget(actions) || "Tasks")} className="mt-5 text-xs font-semibold text-[var(--core-color-accent)]">Open highest-priority work ↗</button>}
                     </section>
                     <div className="space-y-5">
                       <section className="fos-card p-5 sm:p-6">
-                        <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#059669]">KEEP WORK MOVING</p>
+                        <p className="text-xs font-semibold uppercase tracking-[.16em] text-[var(--core-color-accent)]">KEEP WORK MOVING</p>
                         <h3 className="mt-2 text-lg font-semibold">Your active projects</h3>
                         <div className="mt-4 space-y-3">
                           {active.slice(0, 4).map((project) => (
-                            <button key={project.id} onClick={() => setSection("Projects")} className="flex w-full items-start justify-between gap-3 rounded-xl bg-[#F8F8F6] p-3 text-left transition hover:bg-[#F0F0EC]">
-                              <span className="min-w-0"><span className="block truncate text-sm font-semibold">{project.name}</span><span className="mt-1 block truncate text-xs text-[#62635F]">{project.client}</span></span>
-                              <span className="shrink-0 text-xs font-semibold text-[#059669]">{project.due || "No deadline"}</span>
+                            <button key={project.id} onClick={() => setSection("Projects")} className="flex w-full items-start justify-between gap-3 rounded-xl bg-[var(--core-color-canvas)] p-3 text-left transition hover:bg-[var(--core-color-surface-muted)]">
+                              <span className="min-w-0"><span className="block truncate text-sm font-semibold">{project.name}</span><span className="mt-1 block truncate text-xs text-[var(--core-color-text-secondary)]">{project.client}</span></span>
+                              <span className="shrink-0 text-xs font-semibold text-[var(--core-color-accent)]">{project.due || "No deadline"}</span>
                             </button>
                           ))}
-                          {!active.length && <p className="text-sm text-[#62635F]">No active projects yet.</p>}
+                          {!active.length && <p className="text-sm text-[var(--core-color-text-secondary)]">No active projects yet.</p>}
                         </div>
-                        <button onClick={() => setSection("Projects")} className="mt-4 text-xs font-semibold text-[#059669]">View all projects ↗</button>
+                        <button onClick={() => setSection("Projects")} className="mt-4 text-xs font-semibold text-[var(--core-color-accent)]">View all projects ↗</button>
                       </section>
                       <section className="fos-card p-5 sm:p-6">
                         <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#287653]">QUICK ACTIONS</p>
-                        <h3 className="mt-2 text-lg font-semibold text-[#17211B]">Move something forward.</h3>
+                        <h3 className="mt-2 text-lg font-semibold text-[var(--core-color-text-primary)]">Move something forward.</h3>
                         <div className="mt-4 grid grid-cols-2 gap-2">
                           {[{ label: "Add a client", target: "Clients" }, { label: "Create a project", target: "Projects" }, { label: "Add a task", target: "Tasks" }, { label: "New proposal", target: "Proposals" }].map((action) => <button key={action.target} type="button" onClick={() => setSection(action.target)} className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-[#E7EAE5] bg-white px-3 py-2 text-left text-xs font-semibold text-[#445148] transition hover:border-[#B9D8C4] hover:bg-[#F8FBF8]"><span>{action.label}</span><span aria-hidden="true" className="text-[#18865A]">↗</span></button>)}
                         </div>
@@ -2933,12 +2933,12 @@ function Workspace() {
               );
             })()}
             {section === "Organization Map" && (
-              <Suspense fallback={<div className="rounded-xl border border-[#E2E1DC] bg-white p-5 text-sm text-[#68736B]">Loading map…</div>}>
+              <Suspense fallback={<div className="rounded-xl border border-[var(--core-color-border-default)] bg-white p-5 text-sm text-[var(--core-color-text-secondary)]">Loading map…</div>}>
                 <LazyOrganizationMap organizationId={activeOrganizationId} onNavigate={setSection} onSwitchOrganization={switchOrganization} />
               </Suspense>
             )}
             {section === "Pages" && (
-              <Suspense fallback={<div className="rounded-xl border border-[#E2E1DC] bg-white p-5 text-sm text-[#68736B]">Loading Pages…</div>}>
+              <Suspense fallback={<div className="rounded-xl border border-[var(--core-color-border-default)] bg-white p-5 text-sm text-[var(--core-color-text-secondary)]">Loading Pages…</div>}>
                 <LazyPagesWorkspace
                   organizationId={activeOrganizationId}
                   organizationName={activeOrganization?.name || "My business"}
@@ -2950,30 +2950,30 @@ function Workspace() {
             {section === "Commerce" && (
               <>
                 {["owner", "admin"].includes(activeOrganization?.role || "") && (
-                  <section className="rounded-2xl border border-[#E2E1DC] bg-white p-5 sm:p-6">
+                  <section className="rounded-2xl border border-[var(--core-color-border-default)] bg-white p-5 sm:p-6">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#059669]">CUSTOMER PAYMENT GATEWAY</p>
+                        <p className="text-xs font-semibold uppercase tracking-[.16em] text-[var(--core-color-accent)]">CUSTOMER PAYMENT GATEWAY</p>
                         <h3 className="mt-2 text-xl font-semibold">Flutterwave sandbox</h3>
-                        <p className="mt-1 max-w-2xl text-xs leading-5 text-[#62635F]">Connect test credentials to create hosted checkout links for Commerce orders. Credentials are encrypted by CORE. This is a sandbox integration only; live payments are not available.</p>
+                        <p className="mt-1 max-w-2xl text-xs leading-5 text-[var(--core-color-text-secondary)]">Connect test credentials to create hosted checkout links for Commerce orders. Credentials are encrypted by CORE. This is a sandbox integration only; live payments are not available.</p>
                       </div>
-                      <span className="rounded-full border border-[#E2E1DC] px-3 py-1.5 text-xs capitalize text-[#62635F]">{customerPaymentConnection?.status || "not connected"} · sandbox</span>
+                      <span className="rounded-full border border-[var(--core-color-border-default)] px-3 py-1.5 text-xs capitalize text-[var(--core-color-text-secondary)]">{customerPaymentConnection?.status || "not connected"} · sandbox</span>
                     </div>
                     {activeOrganization?.role === "owner" ? (
                       <div className="mt-5 grid gap-3 md:grid-cols-2">
-                        <label className="block text-xs text-[#62635F]">Flutterwave test secret key
+                        <label className="block text-xs text-[var(--core-color-text-secondary)]">Flutterwave test secret key
                           <input className={inputClass + " mt-2"} type="password" autoComplete="off" value={customerPaymentSecretKey} onChange={(event) => setCustomerPaymentSecretKey(event.target.value)} placeholder="FLWSECK_TEST-…" />
                         </label>
-                        <label className="block text-xs text-[#62635F]">Webhook secret hash
+                        <label className="block text-xs text-[var(--core-color-text-secondary)]">Webhook secret hash
                           <input className={inputClass + " mt-2"} type="password" autoComplete="off" value={customerPaymentWebhookHash} onChange={(event) => setCustomerPaymentWebhookHash(event.target.value)} placeholder="Webhook secret hash" />
                         </label>
                         <div className="flex flex-wrap items-center gap-2 md:col-span-2">
                           <button disabled={customerPaymentBusy} onClick={() => void saveCustomerPaymentConnection()} className="rounded-xl bg-[#111827] px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-50">{customerPaymentBusy ? "Saving…" : customerPaymentConnection?.credentialsStored ? "Replace sandbox credentials" : "Save sandbox credentials"}</button>
-                          {customerPaymentConnection?.credentialsStored && customerPaymentConnection.status !== "active" && <button disabled={customerPaymentBusy} onClick={() => void activateCustomerPaymentSandbox()} className="rounded-xl border border-[#059669]/40 px-4 py-2.5 text-xs font-semibold text-[#047857] disabled:opacity-50">Activate sandbox</button>}
+                          {customerPaymentConnection?.credentialsStored && customerPaymentConnection.status !== "active" && <button disabled={customerPaymentBusy} onClick={() => void activateCustomerPaymentSandbox()} className="rounded-xl border border-[var(--core-color-accent)]/40 px-4 py-2.5 text-xs font-semibold text-[var(--core-color-accent-hover)] disabled:opacity-50">Activate sandbox</button>}
                           {customerPaymentConnection?.credentialsStored && <button disabled={customerPaymentBusy} onClick={() => void removeCustomerPaymentConnection()} className="rounded-xl px-3 py-2.5 text-xs text-[#9B4545] disabled:opacity-50">Remove connection</button>}
                         </div>
                       </div>
-                    ) : <p className="mt-4 text-xs text-[#62635F]">Only the workspace owner can change payment credentials or activate the sandbox connection.</p>}
+                    ) : <p className="mt-4 text-xs text-[var(--core-color-text-secondary)]">Only the workspace owner can change payment credentials or activate the sandbox connection.</p>}
                     {customerPaymentError && <p className="mt-3 text-xs text-[#9B4545]" role="alert">{customerPaymentError}</p>}
                     <p className="mt-3 text-[11px] leading-5 text-[#777872]">The platform encryption secret must be configured by the platform operator before connecting. Never paste live payment credentials here.</p>
                   </section>
@@ -2981,67 +2981,67 @@ function Workspace() {
                 <div className="space-y-5">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                   <div className="max-w-2xl">
-                    <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#059669]">SELL DIGITAL PRODUCTS</p>
+                    <p className="text-xs font-semibold uppercase tracking-[.18em] text-[var(--core-color-accent)]">SELL DIGITAL PRODUCTS</p>
                     <h2 className="mt-2 text-3xl font-semibold tracking-tight">Your product catalog.</h2>
-                    <p className="mt-2 text-sm leading-6 text-[#62635F]">Create and organize the digital products your business plans to sell. Your catalog is saved with this organization’s workspace.</p>
+                    <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">Create and organize the digital products your business plans to sell. Your catalog is saved with this organization’s workspace.</p>
                   </div>
                   <div className="flex gap-2 text-xs">
-                    <span className="rounded-xl border border-[#E2E1DC] bg-white px-3 py-2 text-[#62635F]">{digitalProducts.length} products</span>
-                    <span className="rounded-xl border border-[#E2E1DC] bg-white px-3 py-2 text-[#62635F]">{digitalProducts.filter((item) => item.status === "Ready").length} ready</span>
+                    <span className="rounded-xl border border-[var(--core-color-border-default)] bg-white px-3 py-2 text-[var(--core-color-text-secondary)]">{digitalProducts.length} products</span>
+                    <span className="rounded-xl border border-[var(--core-color-border-default)] bg-white px-3 py-2 text-[var(--core-color-text-secondary)]">{digitalProducts.filter((item) => item.status === "Ready").length} ready</span>
                   </div>
                 </div>
                 <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                   <div className={panelClass}>
                     <h3 className="text-lg font-semibold">Add a digital product</h3>
-                    <p className="mt-2 text-xs leading-5 text-[#62635F]">Start with the product details and pricing. Keep it as a draft while preparing its content.</p>
+                    <p className="mt-2 text-xs leading-5 text-[var(--core-color-text-secondary)]">Start with the product details and pricing. Keep it as a draft while preparing its content.</p>
                     <div className="mt-5 space-y-3">
-                      <label className="block text-xs text-[#62635F]">Product name
+                      <label className="block text-xs text-[var(--core-color-text-secondary)]">Product name
                         <input className={inputClass + " mt-2"} maxLength={200} value={productInput.name} onChange={(e) => setProductInput((v) => ({ ...v, name: e.target.value }))} placeholder="e.g. Brand identity starter kit" />
                       </label>
-                      <label className="block text-xs text-[#62635F]">Product type
+                      <label className="block text-xs text-[var(--core-color-text-secondary)]">Product type
                         <select className={inputClass + " mt-2"} value={productInput.kind} onChange={(e) => setProductInput((v) => ({ ...v, kind: e.target.value as DigitalProduct["kind"] }))}>
                           {(["Download", "Template", "Course", "Audio & video", "Software", "Other"] as const).map((kind) => <option key={kind}>{kind}</option>)}
                         </select>
                       </label>
-                      <label className="block text-xs text-[#62635F]">Category · optional
+                      <label className="block text-xs text-[var(--core-color-text-secondary)]">Category · optional
                         <input className={inputClass + " mt-2"} maxLength={80} value={productInput.category} onChange={(e) => setProductInput((v) => ({ ...v, category: e.target.value }))} placeholder="e.g. Design resources" />
                       </label>
-                      <label className="block text-xs text-[#62635F]">Description · optional
+                      <label className="block text-xs text-[var(--core-color-text-secondary)]">Description · optional
                         <textarea className={inputClass + " mt-2 min-h-24"} maxLength={3000} value={productInput.description} onChange={(e) => setProductInput((v) => ({ ...v, description: e.target.value }))} placeholder="What does the customer receive?" />
                       </label>
-                      <label className="block text-xs text-[#62635F]">Price ({currency})
+                      <label className="block text-xs text-[var(--core-color-text-secondary)]">Price ({currency})
                         <input className={inputClass + " mt-2"} type="number" min="0" step="0.01" value={productInput.price} onChange={(e) => setProductInput((v) => ({ ...v, price: e.target.value }))} placeholder="0.00" />
                       </label>
-                      <div className="flex gap-2"><button onClick={addDigitalProduct} className="fos-primary-button flex-1 rounded-xl px-4 py-3 text-sm font-bold">{editingProductId !== null ? "Save changes" : "Add product"}</button>{editingProductId !== null && <button onClick={() => { setEditingProductId(null); setProductInput({ name: "", description: "", category: "", kind: "Download", price: "" }); }} className="rounded-xl border border-[#E2E1DC] px-4 py-3 text-xs font-semibold">Cancel</button>}</div>
+                      <div className="flex gap-2"><button onClick={addDigitalProduct} className="fos-primary-button flex-1 rounded-xl px-4 py-3 text-sm font-bold">{editingProductId !== null ? "Save changes" : "Add product"}</button>{editingProductId !== null && <button onClick={() => { setEditingProductId(null); setProductInput({ name: "", description: "", category: "", kind: "Download", price: "" }); }} className="rounded-xl border border-[var(--core-color-border-default)] px-4 py-3 text-xs font-semibold">Cancel</button>}</div>
                     </div>
                   </div>
                   <div className={panelClass}>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <h3 className="text-lg font-semibold">Product catalog</h3>
-                        <p className="mt-1 text-xs text-[#62635F]">Drafts stay private. Mark a product ready for the next storefront stage.</p>
+                        <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">Drafts stay private. Mark a product ready for the next storefront stage.</p>
                       </div>
-                      <span className="rounded-full bg-[#F8F8F6] px-3 py-1.5 text-[10px] font-semibold text-[#62635F]">Internal catalog</span>
+                      <span className="rounded-full bg-[var(--core-color-canvas)] px-3 py-1.5 text-[10px] font-semibold text-[var(--core-color-text-secondary)]">Internal catalog</span>
                     </div>
                     <div className="mt-5 space-y-3">
                       {digitalProducts.length ? [...digitalProducts].sort((a, b) => b.id - a.id).map((product) => (
-                        <article key={product.id} className="rounded-xl border border-[#E2E1DC] p-4">
+                        <article key={product.id} className="rounded-xl border border-[var(--core-color-border-default)] p-4">
                           <div className="flex flex-wrap items-start justify-between gap-3">
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-2">
                                 <h4 className="text-sm font-semibold">{product.name}</h4>
-                                <span className={product.status === "Ready" ? "rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700" : "rounded-full bg-[#F8F8F6] px-2.5 py-1 text-[10px] font-semibold text-[#62635F]"}>{product.status}</span>
+                                <span className={product.status === "Ready" ? "rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700" : "rounded-full bg-[var(--core-color-canvas)] px-2.5 py-1 text-[10px] font-semibold text-[var(--core-color-text-secondary)]"}>{product.status}</span>
                               </div>
-                              <p className="mt-1 text-xs text-[#62635F]">{product.kind}{product.category ? " · " + product.category : ""} · Added {new Date(product.createdAt).toLocaleDateString()}</p>
-                              {product.description && <p className="mt-3 whitespace-pre-line text-xs leading-5 text-[#62635F]">{product.description}</p>}
+                              <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{product.kind}{product.category ? " · " + product.category : ""} · Added {new Date(product.createdAt).toLocaleDateString()}</p>
+                              {product.description && <p className="mt-3 whitespace-pre-line text-xs leading-5 text-[var(--core-color-text-secondary)]">{product.description}</p>}
                             </div>
                             <p className="text-sm font-semibold">{money(product.price, product.currency)}</p>
                           </div>
-                          {product.file && <p className="mt-3 text-xs text-[#62635F]">Attached file: {product.file.name} · {(product.file.sizeBytes / (1024 * 1024)).toFixed(2)} MB</p>}
+                          {product.file && <p className="mt-3 text-xs text-[var(--core-color-text-secondary)]">Attached file: {product.file.name} · {(product.file.sizeBytes / (1024 * 1024)).toFixed(2)} MB</p>}
                           <div className="mt-4 flex flex-wrap gap-2">
-                            <label className="cursor-pointer rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">{productFileBusyId === product.id ? "Uploading…" : product.file ? "Replace file" : "Upload file"}<input type="file" className="sr-only" disabled={productFileBusyId === product.id} accept=".pdf,.zip,.jpg,.jpeg,.png,.webp,.mp3,.mp4" onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadDigitalProductFile(product, file); event.currentTarget.value = ""; }} /></label>
-                            {product.file && <button onClick={() => void downloadDigitalProductFile(product)} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Download file</button>}
-                            <button onClick={() => setDigitalProducts((items) => items.map((item) => item.id === product.id ? { ...item, status: item.status === "Ready" ? "Draft" : "Ready" } : item))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">{product.status === "Ready" ? "Move to draft" : product.status === "Draft" ? "Mark ready" : "Mark ready"}</button>
+                            <label className="cursor-pointer rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">{productFileBusyId === product.id ? "Uploading…" : product.file ? "Replace file" : "Upload file"}<input type="file" className="sr-only" disabled={productFileBusyId === product.id} accept=".pdf,.zip,.jpg,.jpeg,.png,.webp,.mp3,.mp4" onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadDigitalProductFile(product, file); event.currentTarget.value = ""; }} /></label>
+                            {product.file && <button onClick={() => void downloadDigitalProductFile(product)} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Download file</button>}
+                            <button onClick={() => setDigitalProducts((items) => items.map((item) => item.id === product.id ? { ...item, status: item.status === "Ready" ? "Draft" : "Ready" } : item))} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">{product.status === "Ready" ? "Move to draft" : product.status === "Draft" ? "Mark ready" : "Mark ready"}</button>
                              {product.status !== "Published" ? <button onClick={() => {
                                const needsFile = ["Download", "Template", "Audio & video", "Software"].includes(product.kind);
                                if (!activeOrganizationId) { setNotice("Select an organization workspace before publishing."); return; }
@@ -3049,66 +3049,66 @@ function Workspace() {
                                if (needsFile && !product.file) { setNotice("Upload the product file before publishing it."); return; }
                                setDigitalProducts((items) => items.map((item) => item.id === product.id ? { ...item, status: "Published" } : item));
                                setNotice("Product published to your public storefront.");
-                             }} className="rounded-lg border border-[#059669] px-3 py-2 text-xs font-semibold text-[#059669]">Publish</button> : <button onClick={() => setDigitalProducts((items) => items.map((item) => item.id === product.id ? { ...item, status: "Ready" } : item))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Unpublish</button>}
-                            <button onClick={() => { setProductInput({ name: product.name, description: product.description, category: product.category, kind: product.kind, price: String(product.price) }); setEditingProductId(product.id); }} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Edit</button>
-                            <button onClick={() => { if (confirm("Delete this product from the catalog?")) setDigitalProducts((items) => items.filter((item) => item.id !== product.id)); }} className="rounded-lg px-3 py-2 text-xs text-[#62635F] hover:text-red-700">Delete</button>
+                             }} className="rounded-lg border border-[var(--core-color-accent)] px-3 py-2 text-xs font-semibold text-[var(--core-color-accent)]">Publish</button> : <button onClick={() => setDigitalProducts((items) => items.map((item) => item.id === product.id ? { ...item, status: "Ready" } : item))} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Unpublish</button>}
+                            <button onClick={() => { setProductInput({ name: product.name, description: product.description, category: product.category, kind: product.kind, price: String(product.price) }); setEditingProductId(product.id); }} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Edit</button>
+                            <button onClick={() => { if (confirm("Delete this product from the catalog?")) setDigitalProducts((items) => items.filter((item) => item.id !== product.id)); }} className="rounded-lg px-3 py-2 text-xs text-[var(--core-color-text-secondary)] hover:text-red-700">Delete</button>
                           </div>
                         </article>
-                      )) : <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">Your catalog is empty. Add your first digital product to begin organizing what your business can sell.</p>}
+                      )) : <p className="rounded-xl bg-[var(--core-color-canvas)] p-4 text-sm text-[var(--core-color-text-secondary)]">Your catalog is empty. Add your first digital product to begin organizing what your business can sell.</p>}
                     </div>
                   </div>
                 </div>
-                <div className="rounded-2xl border border-[#E2E1DC] bg-white p-5 sm:p-6">
+                <div className="rounded-2xl border border-[var(--core-color-border-default)] bg-white p-5 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#059669]">CUSTOMER REQUESTS</p>
+                      <p className="text-xs font-semibold uppercase tracking-[.14em] text-[var(--core-color-accent)]">CUSTOMER REQUESTS</p>
                       <h3 className="mt-2 text-xl font-semibold">Orders</h3>
-                      <p className="mt-1 text-xs text-[#62635F]">Review customer requests, confirm payment after checking your payment channel, then mark fulfilment.</p>
+                      <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">Review customer requests, confirm payment after checking your payment channel, then mark fulfilment.</p>
                     </div>
-                    <span className="rounded-xl border border-[#E2E1DC] px-3 py-2 text-xs text-[#62635F]">{commerceOrders.length} orders</span>
+                    <span className="rounded-xl border border-[var(--core-color-border-default)] px-3 py-2 text-xs text-[var(--core-color-text-secondary)]">{commerceOrders.length} orders</span>
                   </div>
                   <div className="mt-5 space-y-3">
-                    {ordersLoading ? <p className="text-sm text-[#62635F]">Loading orders…</p> : commerceOrders.length ? commerceOrders.map((order) => (
-                      <article key={order.id} className="rounded-xl border border-[#E2E1DC] p-4">
+                    {ordersLoading ? <p className="text-sm text-[var(--core-color-text-secondary)]">Loading orders…</p> : commerceOrders.length ? commerceOrders.map((order) => (
+                      <article key={order.id} className="rounded-xl border border-[var(--core-color-border-default)] p-4">
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="min-w-0">
                             <h4 className="text-sm font-semibold">{order.product_name}</h4>
-                            <p className="mt-1 text-xs text-[#62635F]">{order.customer_name} · <a className="underline" href={"mailto:" + order.customer_email}>{order.customer_email}</a></p>
-                            {order.customer_note && <p className="mt-2 text-xs text-[#62635F]">{order.customer_note}</p>}
+                            <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{order.customer_name} · <a className="underline" href={"mailto:" + order.customer_email}>{order.customer_email}</a></p>
+                            {order.customer_note && <p className="mt-2 text-xs text-[var(--core-color-text-secondary)]">{order.customer_note}</p>}
                             <p className="mt-2 text-[10px] text-[#9AA5B5]">{new Date(order.created_at.replace(" ", "T") + (order.created_at.includes("Z") ? "" : "Z")).toLocaleString()}</p>
                           </div>
                           <div className="text-right">
                             <p className="text-sm font-semibold">{money(order.amount, order.currency as Currency)}</p>
-                            <p className="mt-1 text-[10px] text-[#62635F]">Payment: {order.payment_status}</p>
-                            <p className="text-[10px] text-[#62635F]">Fulfilment: {order.fulfillment_status}</p>
+                            <p className="mt-1 text-[10px] text-[var(--core-color-text-secondary)]">Payment: {order.payment_status}</p>
+                            <p className="text-[10px] text-[var(--core-color-text-secondary)]">Fulfilment: {order.fulfillment_status}</p>
                           </div>
                         </div>
                         <div className="mt-3 flex flex-wrap gap-2">
-                          {order.client_id && canReadCrm ? <button onClick={() => { setSelectedClientId(order.client_id); setSection("Clients"); }} className="rounded-lg bg-[#E6F4EF] px-3 py-2 text-xs font-semibold text-[#047857]">Open linked client</button> : canManageOrders && canReadCrm && canWriteCrm ? <button disabled={orderActionBusyId === order.id} onClick={() => void updateCommerceOrder(order, { linkCustomer: true })} className="rounded-lg border border-[#059669]/30 px-3 py-2 text-xs font-semibold text-[#059669] disabled:opacity-50">{orderActionBusyId === order.id ? "Linking…" : "Add to Clients"}</button> : <span className="self-center text-[10px] text-[#8491A4]">Client linking requires order management and CRM read/write access</span>}
-                          {order.payment_status !== "confirmed" && customerPaymentConnection?.status === "active" && <button disabled={orderActionBusyId === order.id} onClick={() => void createCustomerCheckout(order)} className="rounded-lg border border-[#059669]/30 px-3 py-2 text-xs font-semibold text-[#047857] disabled:opacity-50">{orderActionBusyId === order.id ? "Creating…" : "Create checkout link"}</button>}
-                          {customerPaymentCheckoutLinks[order.id] && <a href={customerPaymentCheckoutLinks[order.id]} target="_blank" rel="noreferrer" className="self-center text-xs font-semibold text-[#047857] underline">Open checkout link</a>}
+                          {order.client_id && canReadCrm ? <button onClick={() => { setSelectedClientId(order.client_id); setSection("Clients"); }} className="rounded-lg bg-[var(--core-color-accent-subtle)] px-3 py-2 text-xs font-semibold text-[var(--core-color-accent-hover)]">Open linked client</button> : canManageOrders && canReadCrm && canWriteCrm ? <button disabled={orderActionBusyId === order.id} onClick={() => void updateCommerceOrder(order, { linkCustomer: true })} className="rounded-lg border border-[var(--core-color-accent)]/30 px-3 py-2 text-xs font-semibold text-[var(--core-color-accent)] disabled:opacity-50">{orderActionBusyId === order.id ? "Linking…" : "Add to Clients"}</button> : <span className="self-center text-[10px] text-[#8491A4]">Client linking requires order management and CRM read/write access</span>}
+                          {order.payment_status !== "confirmed" && customerPaymentConnection?.status === "active" && <button disabled={orderActionBusyId === order.id} onClick={() => void createCustomerCheckout(order)} className="rounded-lg border border-[var(--core-color-accent)]/30 px-3 py-2 text-xs font-semibold text-[var(--core-color-accent-hover)] disabled:opacity-50">{orderActionBusyId === order.id ? "Creating…" : "Create checkout link"}</button>}
+                          {customerPaymentCheckoutLinks[order.id] && <a href={customerPaymentCheckoutLinks[order.id]} target="_blank" rel="noreferrer" className="self-center text-xs font-semibold text-[var(--core-color-accent-hover)] underline">Open checkout link</a>}
                           {order.payment_status !== "confirmed" && <button disabled={orderActionBusyId === order.id} onClick={() => {
                             const reference = window.prompt("Enter the payment reference or a short confirmation note. Only confirm after checking the payment in your payment channel.");
                             if (reference && reference.trim().length >= 2) void updateCommerceOrder(order, { paymentStatus: "confirmed", paymentReference: reference.trim() });
-                          }} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold disabled:opacity-50">Confirm payment</button>}
-                          {order.payment_status === "confirmed" && order.fulfillment_status === "pending" && <button disabled={orderActionBusyId === order.id} onClick={() => void updateCommerceOrder(order, { fulfillmentStatus: "fulfilled" })} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold disabled:opacity-50">Mark fulfilled</button>}
+                          }} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold disabled:opacity-50">Confirm payment</button>}
+                          {order.payment_status === "confirmed" && order.fulfillment_status === "pending" && <button disabled={orderActionBusyId === order.id} onClick={() => void updateCommerceOrder(order, { fulfillmentStatus: "fulfilled" })} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold disabled:opacity-50">Mark fulfilled</button>}
                           {order.fulfillment_status === "pending" && <button disabled={orderActionBusyId === order.id} onClick={() => void updateCommerceOrder(order, { fulfillmentStatus: "cancelled" })} className="rounded-lg px-3 py-2 text-xs text-[#9B4545] disabled:opacity-50">Cancel order</button>}
                           {order.payment_reference && <span className="self-center text-[10px] text-[#8491A4]">Reference: {order.payment_reference}</span>}
                         </div>
                       </article>
-                    )) : <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">No customer orders yet. Published products can receive order requests from your storefront.</p>}
+                    )) : <p className="rounded-xl bg-[var(--core-color-canvas)] p-4 text-sm text-[var(--core-color-text-secondary)]">No customer orders yet. Published products can receive order requests from your storefront.</p>}
                   </div>
                 </div>
-                <div className="rounded-2xl border border-[#E2E1DC] bg-white p-5 sm:p-6">
-                  <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#059669]">What comes next</p>
+                <div className="rounded-2xl border border-[var(--core-color-border-default)] bg-white p-5 sm:p-6">
+                  <p className="text-xs font-semibold uppercase tracking-[.14em] text-[var(--core-color-accent)]">What comes next</p>
                   <h3 className="mt-2 text-lg font-semibold">From catalog to digital storefront</h3>
-                  <p className="mt-2 max-w-3xl text-sm leading-6 text-[#62635F]">Your public catalog is available at <a className="font-semibold text-[#059669] underline" href={"/store?organizationId=" + encodeURIComponent(activeOrganizationId)} target="_blank" rel="noreferrer">Open storefront ↗</a>. Only published products appear there. Create hosted sandbox checkout links from customer orders; verified provider notifications update payment status. Automatic customer delivery remains separate.</p>
+                  <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--core-color-text-secondary)]">Your public catalog is available at <a className="font-semibold text-[var(--core-color-accent)] underline" href={"/store?organizationId=" + encodeURIComponent(activeOrganizationId)} target="_blank" rel="noreferrer">Open storefront ↗</a>. Only published products appear there. Create hosted sandbox checkout links from customer orders; verified provider notifications update payment status. Automatic customer delivery remains separate.</p>
                 </div>
                 </div>
               </>
             )}
             {section === "More" && (
-              <Suspense fallback={<div className="rounded-xl border border-[#E2E1DC] bg-white p-5 text-sm text-[#68736B]">Loading tools…</div>}>
+              <Suspense fallback={<div className="rounded-xl border border-[var(--core-color-border-default)] bg-white p-5 text-sm text-[var(--core-color-text-secondary)]">Loading tools…</div>}>
                 <LazyWorkspaceMoreTools onNavigate={setSection} />
               </Suspense>
             )}
@@ -3116,35 +3116,35 @@ function Workspace() {
             {section === "Guided Setup" && (
               <div className="space-y-5">
                 <div className="max-w-3xl">
-                  <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#059669]">PERSONAL WORKSPACE ONBOARDING</p>
+                  <p className="text-xs font-semibold uppercase tracking-[.18em] text-[var(--core-color-accent)]">PERSONAL WORKSPACE ONBOARDING</p>
                   <h2 className="mt-2 text-3xl font-semibold tracking-tight">Make CORE work around the way you work.</h2>
-                  <p className="mt-3 text-sm leading-6 text-[#62635F]">Answer the essential questions, review recommendations based on your workspace, and decide what to adopt. Your answers and decisions are saved to this organization and can be revisited later.</p>
+                  <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">Answer the essential questions, review recommendations based on your workspace, and decide what to adopt. Your answers and decisions are saved to this organization and can be revisited later.</p>
                 </div>
-                <Suspense fallback={<div className="rounded-xl border border-[#E2E1DC] bg-white p-5 text-sm text-[#68736B]">Loading your guided setup…</div>}>
+                <Suspense fallback={<div className="rounded-xl border border-[var(--core-color-border-default)] bg-white p-5 text-sm text-[var(--core-color-text-secondary)]">Loading your guided setup…</div>}>
                   <LazyGuidedSetupPanel scope="personal" organizationId={activeOrganizationId} onNavigate={(target) => setSection(target)} />
                 </Suspense>
               </div>
             )}
             {section === "Guides" && (
-              <Suspense fallback={<div className="rounded-xl border border-[#E2E1DC] bg-white p-5 text-sm text-[#68736B]">Loading guides…</div>}><LazyWorkspaceGuideCenter organizationId={activeOrganizationId} canSetup={Boolean(account && account.plan !== "demo")} onNavigate={(target) => setSection(target)} /></Suspense>
+              <Suspense fallback={<div className="rounded-xl border border-[var(--core-color-border-default)] bg-white p-5 text-sm text-[var(--core-color-text-secondary)]">Loading guides…</div>}><LazyWorkspaceGuideCenter organizationId={activeOrganizationId} canSetup={Boolean(account && account.plan !== "demo")} onNavigate={(target) => setSection(target)} /></Suspense>
             )}
             {section === "Data Management" && (
-              <Suspense fallback={<div className="rounded-xl border border-[#E2E1DC] bg-white p-5 text-sm text-[#68736B]">Loading data management tools…</div>}><LazyWorkspaceDataManager collections={dataManagerCollections} organizationId={activeOrganizationId} setCollection={setManagedCollection} /></Suspense>
+              <Suspense fallback={<div className="rounded-xl border border-[var(--core-color-border-default)] bg-white p-5 text-sm text-[var(--core-color-text-secondary)]">Loading data management tools…</div>}><LazyWorkspaceDataManager collections={dataManagerCollections} organizationId={activeOrganizationId} setCollection={setManagedCollection} /></Suspense>
             )}
 
             {section === "Website Connect" && (
               <div className="space-y-6">
                 <div className="max-w-3xl">
-                  <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#059669]">CONNECTED CUSTOMER INTAKE</p>
+                  <p className="text-xs font-semibold uppercase tracking-[.18em] text-[var(--core-color-accent)]">CONNECTED CUSTOMER INTAKE</p>
                   <h2 className="mt-2 text-3xl font-semibold tracking-tight">Bring every website enquiry into Core.</h2>
-                  <p className="mt-3 text-sm leading-6 text-[#62635F]">Connect a website once. Its enquiries arrive in this workspace, where your team can review the original message and connect it to the right customer. Existing website forms can send submissions to the same secure endpoint.</p>
+                  <p className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">Connect a website once. Its enquiries arrive in this workspace, where your team can review the original message and connect it to the right customer. Existing website forms can send submissions to the same secure endpoint.</p>
                 </div>
                 <div className={panelClass}>
                   <h3 className="text-lg font-semibold">Connect a website</h3>
-                  <p className="mt-1 text-sm leading-6 text-[#62635F]">Use the domain without a page path, for example example.com. You must be a workspace owner or admin.</p>
+                  <p className="mt-1 text-sm leading-6 text-[var(--core-color-text-secondary)]">Use the domain without a page path, for example example.com. You must be a workspace owner or admin.</p>
                   <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
-                    <label className="text-xs font-medium text-[#62635F]">Connection name<input className={inputClass + " mt-2"} maxLength={80} placeholder="Main website" value={websiteConnectionName} onChange={(event) => setWebsiteConnectionName(event.target.value)} /></label>
-                    <label className="text-xs font-medium text-[#62635F]">Website domain<input className={inputClass + " mt-2"} maxLength={253} placeholder="example.com" value={websiteConnectionDomain} onChange={(event) => setWebsiteConnectionDomain(event.target.value)} /></label>
+                    <label className="text-xs font-medium text-[var(--core-color-text-secondary)]">Connection name<input className={inputClass + " mt-2"} maxLength={80} placeholder="Main website" value={websiteConnectionName} onChange={(event) => setWebsiteConnectionName(event.target.value)} /></label>
+                    <label className="text-xs font-medium text-[var(--core-color-text-secondary)]">Website domain<input className={inputClass + " mt-2"} maxLength={253} placeholder="example.com" value={websiteConnectionDomain} onChange={(event) => setWebsiteConnectionDomain(event.target.value)} /></label>
                     <button disabled={websiteConnectBusy} onClick={async () => {
                       setWebsiteConnectError(""); setWebsiteConnectBusy(true);
                       try {
@@ -3155,25 +3155,25 @@ function Workspace() {
                         setNotice("Website connection created. Add its DNS verification record to activate it.");
                       } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Website connection could not be created."); }
                       finally { setWebsiteConnectBusy(false); }
-                    }} className="self-end rounded-xl bg-[#059669] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{websiteConnectBusy ? "Connecting…" : "Connect website"}</button>
+                    }} className="self-end rounded-xl bg-[var(--core-color-accent)] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{websiteConnectBusy ? "Connecting…" : "Connect website"}</button>
                   </div>
                   {websiteConnectError && <p role="alert" className="mt-3 text-sm text-red-600">{websiteConnectError}</p>}
                 </div>
                 <div className={panelClass}>
-                  <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-semibold">Connected websites</h3><p className="mt-1 text-sm text-[#62635F]">Edit a connection, or select individual/all websites to remove them and their related API keys and inbox submissions.</p></div><div className="flex flex-wrap gap-2"><button type="button" onClick={() => setSelectedWebsiteFormIds(selectedWebsiteFormIds.length === websiteForms.length ? [] : websiteForms.map((form) => form.id))} disabled={!websiteForms.length} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">{selectedWebsiteFormIds.length === websiteForms.length && websiteForms.length ? "Clear selection" : "Select all"}</button><button type="button" disabled={!selectedWebsiteFormIds.length || websiteConnectBusy} onClick={async () => { if (!confirm("Delete " + selectedWebsiteFormIds.length + " website connection(s)? This also permanently deletes their API keys and website inbox submissions. Linked client records are not deleted.")) return; setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formIds: selectedWebsiteFormIds }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Websites could not be deleted."); const removed = new Set(selectedWebsiteFormIds); setWebsiteForms((items) => items.filter((item) => !removed.has(item.id))); setWebsiteApiKeys((items) => items.filter((item) => !removed.has(item.form_id))); setSelectedWebsiteKeyIds((items) => items.filter((id) => websiteApiKeys.some((key) => key.id === id && !removed.has(key.form_id)))); setWebsiteSubmissions((items) => items.filter((item) => !removed.has(item.form_id))); setSelectedWebsiteFormIds([]); setWebsiteEditDraft(null); setNotice(payload.deleted + " website connection(s) deleted with their API keys and inbox submissions."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Websites could not be deleted."); } finally { setWebsiteConnectBusy(false); } }} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-40">Delete selected ({selectedWebsiteFormIds.length})</button><button onClick={async () => {
+                  <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-semibold">Connected websites</h3><p className="mt-1 text-sm text-[var(--core-color-text-secondary)]">Edit a connection, or select individual/all websites to remove them and their related API keys and inbox submissions.</p></div><div className="flex flex-wrap gap-2"><button type="button" onClick={() => setSelectedWebsiteFormIds(selectedWebsiteFormIds.length === websiteForms.length ? [] : websiteForms.map((form) => form.id))} disabled={!websiteForms.length} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">{selectedWebsiteFormIds.length === websiteForms.length && websiteForms.length ? "Clear selection" : "Select all"}</button><button type="button" disabled={!selectedWebsiteFormIds.length || websiteConnectBusy} onClick={async () => { if (!confirm("Delete " + selectedWebsiteFormIds.length + " website connection(s)? This also permanently deletes their API keys and website inbox submissions. Linked client records are not deleted.")) return; setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formIds: selectedWebsiteFormIds }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Websites could not be deleted."); const removed = new Set(selectedWebsiteFormIds); setWebsiteForms((items) => items.filter((item) => !removed.has(item.id))); setWebsiteApiKeys((items) => items.filter((item) => !removed.has(item.form_id))); setSelectedWebsiteKeyIds((items) => items.filter((id) => websiteApiKeys.some((key) => key.id === id && !removed.has(key.form_id)))); setWebsiteSubmissions((items) => items.filter((item) => !removed.has(item.form_id))); setSelectedWebsiteFormIds([]); setWebsiteEditDraft(null); setNotice(payload.deleted + " website connection(s) deleted with their API keys and inbox submissions."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Websites could not be deleted."); } finally { setWebsiteConnectBusy(false); } }} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-40">Delete selected ({selectedWebsiteFormIds.length})</button><button onClick={async () => {
                     setWebsiteConnectError("");
                     try { const response = await fetch("/api/website/connect?organizationId=" + encodeURIComponent(activeOrganizationId)); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Connections could not be loaded."); setWebsiteForms(payload.forms || []); setWebsiteSubmissions(payload.submissions || []); }
                     catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Connections could not be loaded."); }
-                  }} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Refresh</button></div></div>
+                  }} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Refresh</button></div></div>
                   <div className="mt-4 space-y-4">
-                    {websiteForms.map((form) => <article key={form.id} className="rounded-xl border border-[#E2E1DC] p-4">
-                      <div className="flex flex-wrap items-start justify-between gap-3"><div className="flex items-start gap-3"><input type="checkbox" aria-label={"Select website " + form.name} checked={selectedWebsiteFormIds.includes(form.id)} onChange={(event) => setSelectedWebsiteFormIds((current) => event.target.checked ? [...current, form.id] : current.filter((id) => id !== form.id))} className="mt-1" /><div><h4 className="font-semibold">{form.name}</h4><p className="mt-1 text-sm text-[#62635F]">{form.website_domain}</p></div></div><div className="flex items-center gap-2"><span className={"rounded-full px-3 py-1 text-xs font-semibold " + (form.verified_at ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700")}>{form.verified_at ? "Verified" : "Verification required"}</span><button type="button" onClick={() => setWebsiteEditDraft({ id: form.id, name: form.name, domain: form.website_domain })} className="rounded-lg border border-[#DDE3DD] px-3 py-2 text-xs font-semibold text-[#047857]">Edit</button></div></div>
-                      {websiteEditDraft?.id === form.id && <div className="mt-4 grid gap-3 rounded-xl bg-[#F8FAF8] p-3 sm:grid-cols-[1fr_1fr_auto_auto]"><label className="text-xs font-semibold text-[#62635F]">Connection name<input className="fos-field mt-1" maxLength={80} value={websiteEditDraft.name} onChange={(event) => setWebsiteEditDraft((current) => current ? { ...current, name: event.target.value } : current)} /></label><label className="text-xs font-semibold text-[#62635F]">Domain<input className="fos-field mt-1" maxLength={253} value={websiteEditDraft.domain} onChange={(event) => setWebsiteEditDraft((current) => current ? { ...current, domain: event.target.value } : current)} /></label><button type="button" disabled={websiteConnectBusy} onClick={async () => { setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: form.id, action: "update", name: websiteEditDraft.name, domain: websiteEditDraft.domain }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Website could not be updated."); setWebsiteForms((items) => items.map((item) => item.id === form.id ? { ...item, name: payload.name, website_domain: payload.domain, verified_at: payload.verified ? item.verified_at : null } : item)); if (payload.keysRevoked) setWebsiteApiKeys((items) => items.map((key) => key.form_id === form.id ? { ...key, revoked_at: key.revoked_at || new Date().toISOString() } : key)); setWebsiteEditDraft(null); setNotice(payload.keysRevoked ? "Website updated, domain verification reset and existing API keys revoked. Create new keys after verifying the new domain." : "Website connection updated. A changed domain must be verified again."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Website could not be updated."); } finally { setWebsiteConnectBusy(false); } }} className="self-end rounded-lg bg-[#047857] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Save</button><button type="button" disabled={websiteConnectBusy} onClick={() => setWebsiteEditDraft(null)} className="self-end rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Cancel</button></div>}
-                      {!form.verified_at && <div className="mt-4 rounded-lg bg-[#F5F7FB] p-3 text-sm"><p className="font-semibold">Add this DNS TXT record</p><p className="mt-2 text-xs text-[#62635F]">Name / Host</p><code className="block break-all text-xs">_core-verify.{form.website_domain}</code><p className="mt-2 text-xs text-[#62635F]">Value</p><code className="block break-all text-xs">core-verification={form.verification_token}</code><button onClick={async () => { try { await navigator.clipboard.writeText("Name: _core-verify." + form.website_domain + "\nValue: core-verification=" + form.verification_token); setNotice("DNS verification record copied."); } catch { setWebsiteConnectError("Clipboard access was blocked. Copy the DNS values manually."); } }} className="mt-3 rounded-lg border border-[#E2E1DC] bg-white px-3 py-2 text-xs font-semibold">Copy DNS record</button><button onClick={async () => { setWebsiteConnectBusy(true); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: form.id, action: "verify" }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Domain could not be verified."); setWebsiteForms((current) => current.map((item) => item.id === form.id ? { ...item, verified_at: new Date().toISOString() } : item)); setNotice("Website domain verified."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Domain could not be verified."); } finally { setWebsiteConnectBusy(false); } }} className="ml-2 mt-3 rounded-lg bg-[#059669] px-3 py-2 text-xs font-semibold text-white">Verify domain</button></div>}
-                      {form.verified_at && <div className="mt-4 rounded-lg bg-[#F5F7FB] p-3"><p className="text-sm font-semibold">Website submission endpoint</p><code className="mt-2 block break-all text-xs">https://core.crt.rw/api/website/submit</code><p className="mt-2 text-xs text-[#62635F]">Public form ID</p><code className="block break-all text-xs">{form.public_id}</code><button onClick={async () => { const snippet = 'fetch("https://core.crt.rw/api/website/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ formId: "' + form.public_id + '", name, email, company, phone, message, sourceUrl: window.location.href, consent: true, website: "" }) });'; try { await navigator.clipboard.writeText(snippet); setNotice("Website integration example copied."); } catch { setWebsiteConnectError("Clipboard access was blocked. Copy the public form ID manually."); } }} className="mt-3 rounded-lg border border-[#E2E1DC] bg-white px-3 py-2 text-xs font-semibold">Copy integration example</button><button onClick={async () => { const snippet = '<iframe src="https://core.crt.rw/website/' + form.public_id + '" title="Contact form" width="100%" height="620" style="border:0;max-width:100%" loading="lazy"></iframe>'; try { await navigator.clipboard.writeText(snippet); setNotice("Hosted enquiry form embed copied."); } catch { setWebsiteConnectError("Clipboard access was blocked. Copy the public form ID manually."); } }} className="ml-2 mt-3 rounded-lg border border-[#E2E1DC] bg-white px-3 py-2 text-xs font-semibold">Copy hosted form embed</button>
+                    {websiteForms.map((form) => <article key={form.id} className="rounded-xl border border-[var(--core-color-border-default)] p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3"><div className="flex items-start gap-3"><input type="checkbox" aria-label={"Select website " + form.name} checked={selectedWebsiteFormIds.includes(form.id)} onChange={(event) => setSelectedWebsiteFormIds((current) => event.target.checked ? [...current, form.id] : current.filter((id) => id !== form.id))} className="mt-1" /><div><h4 className="font-semibold">{form.name}</h4><p className="mt-1 text-sm text-[var(--core-color-text-secondary)]">{form.website_domain}</p></div></div><div className="flex items-center gap-2"><span className={"rounded-full px-3 py-1 text-xs font-semibold " + (form.verified_at ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700")}>{form.verified_at ? "Verified" : "Verification required"}</span><button type="button" onClick={() => setWebsiteEditDraft({ id: form.id, name: form.name, domain: form.website_domain })} className="rounded-lg border border-[#DDE3DD] px-3 py-2 text-xs font-semibold text-[var(--core-color-accent-hover)]">Edit</button></div></div>
+                      {websiteEditDraft?.id === form.id && <div className="mt-4 grid gap-3 rounded-xl bg-[#F8FAF8] p-3 sm:grid-cols-[1fr_1fr_auto_auto]"><label className="text-xs font-semibold text-[var(--core-color-text-secondary)]">Connection name<input className="fos-field mt-1" maxLength={80} value={websiteEditDraft.name} onChange={(event) => setWebsiteEditDraft((current) => current ? { ...current, name: event.target.value } : current)} /></label><label className="text-xs font-semibold text-[var(--core-color-text-secondary)]">Domain<input className="fos-field mt-1" maxLength={253} value={websiteEditDraft.domain} onChange={(event) => setWebsiteEditDraft((current) => current ? { ...current, domain: event.target.value } : current)} /></label><button type="button" disabled={websiteConnectBusy} onClick={async () => { setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: form.id, action: "update", name: websiteEditDraft.name, domain: websiteEditDraft.domain }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Website could not be updated."); setWebsiteForms((items) => items.map((item) => item.id === form.id ? { ...item, name: payload.name, website_domain: payload.domain, verified_at: payload.verified ? item.verified_at : null } : item)); if (payload.keysRevoked) setWebsiteApiKeys((items) => items.map((key) => key.form_id === form.id ? { ...key, revoked_at: key.revoked_at || new Date().toISOString() } : key)); setWebsiteEditDraft(null); setNotice(payload.keysRevoked ? "Website updated, domain verification reset and existing API keys revoked. Create new keys after verifying the new domain." : "Website connection updated. A changed domain must be verified again."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Website could not be updated."); } finally { setWebsiteConnectBusy(false); } }} className="self-end rounded-lg bg-[var(--core-color-accent-hover)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Save</button><button type="button" disabled={websiteConnectBusy} onClick={() => setWebsiteEditDraft(null)} className="self-end rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Cancel</button></div>}
+                      {!form.verified_at && <div className="mt-4 rounded-lg bg-[#F5F7FB] p-3 text-sm"><p className="font-semibold">Add this DNS TXT record</p><p className="mt-2 text-xs text-[var(--core-color-text-secondary)]">Name / Host</p><code className="block break-all text-xs">_core-verify.{form.website_domain}</code><p className="mt-2 text-xs text-[var(--core-color-text-secondary)]">Value</p><code className="block break-all text-xs">core-verification={form.verification_token}</code><button onClick={async () => { try { await navigator.clipboard.writeText("Name: _core-verify." + form.website_domain + "\nValue: core-verification=" + form.verification_token); setNotice("DNS verification record copied."); } catch { setWebsiteConnectError("Clipboard access was blocked. Copy the DNS values manually."); } }} className="mt-3 rounded-lg border border-[var(--core-color-border-default)] bg-white px-3 py-2 text-xs font-semibold">Copy DNS record</button><button onClick={async () => { setWebsiteConnectBusy(true); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: form.id, action: "verify" }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Domain could not be verified."); setWebsiteForms((current) => current.map((item) => item.id === form.id ? { ...item, verified_at: new Date().toISOString() } : item)); setNotice("Website domain verified."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Domain could not be verified."); } finally { setWebsiteConnectBusy(false); } }} className="ml-2 mt-3 rounded-lg bg-[var(--core-color-accent)] px-3 py-2 text-xs font-semibold text-white">Verify domain</button></div>}
+                      {form.verified_at && <div className="mt-4 rounded-lg bg-[#F5F7FB] p-3"><p className="text-sm font-semibold">Website submission endpoint</p><code className="mt-2 block break-all text-xs">https://core.crt.rw/api/website/submit</code><p className="mt-2 text-xs text-[var(--core-color-text-secondary)]">Public form ID</p><code className="block break-all text-xs">{form.public_id}</code><button onClick={async () => { const snippet = 'fetch("https://core.crt.rw/api/website/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ formId: "' + form.public_id + '", name, email, company, phone, message, sourceUrl: window.location.href, consent: true, website: "" }) });'; try { await navigator.clipboard.writeText(snippet); setNotice("Website integration example copied."); } catch { setWebsiteConnectError("Clipboard access was blocked. Copy the public form ID manually."); } }} className="mt-3 rounded-lg border border-[var(--core-color-border-default)] bg-white px-3 py-2 text-xs font-semibold">Copy integration example</button><button onClick={async () => { const snippet = '<iframe src="https://core.crt.rw/website/' + form.public_id + '" title="Contact form" width="100%" height="620" style="border:0;max-width:100%" loading="lazy"></iframe>'; try { await navigator.clipboard.writeText(snippet); setNotice("Hosted enquiry form embed copied."); } catch { setWebsiteConnectError("Clipboard access was blocked. Copy the public form ID manually."); } }} className="ml-2 mt-3 rounded-lg border border-[var(--core-color-border-default)] bg-white px-3 py-2 text-xs font-semibold">Copy hosted form embed</button>
                         {(activeOrganization?.role === "owner" || activeOrganization?.role === "admin") && (<>
-<div className="mt-4 border-t border-[#E2E1DC] pt-4">
-                          <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-sm font-semibold">Server API access</p><p className="mt-1 text-xs text-[#62635F]">For WordPress plugins and your own backend. Keep the key on your server only.</p></div><button onClick={async () => {
+<div className="mt-4 border-t border-[var(--core-color-border-default)] pt-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-sm font-semibold">Server API access</p><p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">For WordPress plugins and your own backend. Keep the key on your server only.</p></div><button onClick={async () => {
                             setWebsiteConnectBusy(true); setWebsiteConnectError("");
                             try {
                               const response = await fetch("/api/website/credentials", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: form.id, name: "Website server integration" }) });
@@ -3182,42 +3182,42 @@ function Workspace() {
                               setWebsiteApiKeys((current) => [{ id: payload.key.id, form_id: form.id, name: payload.key.name, token_prefix: payload.key.tokenPrefix, token_last_four: payload.key.lastFour, created_at: new Date().toISOString(), last_used_at: null, revoked_at: null }, ...current]);
                             } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "API key could not be created."); }
                             finally { setWebsiteConnectBusy(false); }
-                          }} className="rounded-lg bg-[#059669] px-3 py-2 text-xs font-semibold text-white">Create server API key</button></div>
+                          }} className="rounded-lg bg-[var(--core-color-accent)] px-3 py-2 text-xs font-semibold text-white">Create server API key</button></div>
                           {websiteIssuedApiKey?.formId === form.id && <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3"><p className="text-xs font-semibold text-amber-900">Copy this key now. It will not be shown again.</p><code className="mt-2 block break-all text-xs text-amber-950">{websiteIssuedApiKey.token}</code><button onClick={async () => { try { await navigator.clipboard.writeText(websiteIssuedApiKey.token); setNotice("Server API key copied."); } catch { setWebsiteConnectError("Clipboard access was blocked. Copy the key manually."); } }} className="mt-2 rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-semibold">Copy API key</button></div>}
-                          <div className="mt-3 flex flex-wrap items-center gap-2"><button type="button" onClick={() => { const activeKeys = websiteApiKeys.filter((key) => key.form_id === form.id && !key.revoked_at); const activeIds = activeKeys.map((key) => key.id); setSelectedWebsiteKeyIds((current) => activeIds.every((id) => current.includes(id)) ? current.filter((id) => !activeIds.includes(id)) : [...new Set([...current, ...activeIds])]); }} disabled={!websiteApiKeys.some((key) => key.form_id === form.id && !key.revoked_at)} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-[11px] font-semibold">Select all active keys</button><span className="text-[11px] text-[#68736B]">{selectedWebsiteKeyIds.filter((id) => websiteApiKeys.some((key) => key.id === id && key.form_id === form.id)).length} selected</span><button type="button" disabled={websiteConnectBusy || !selectedWebsiteKeyIds.some((id) => websiteApiKeys.some((key) => key.id === id && key.form_id === form.id && !key.revoked_at))} onClick={async () => { const keyIds = selectedWebsiteKeyIds.filter((id) => websiteApiKeys.some((key) => key.id === id && key.form_id === form.id && !key.revoked_at)); if (!keyIds.length || !confirm("Revoke " + keyIds.length + " selected API key(s)? Connected integrations using these credentials will stop authenticating.")) return; setWebsiteConnectBusy(true); try { const response = await fetch("/api/website/credentials", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, keyIds }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "API keys could not be revoked."); const revoked = new Set(keyIds); setWebsiteApiKeys((current) => current.map((item) => revoked.has(item.id) ? { ...item, revoked_at: new Date().toISOString() } : item)); setSelectedWebsiteKeyIds((current) => current.filter((id) => !revoked.has(id))); setNotice(payload.revoked + " API key(s) revoked."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "API keys could not be revoked."); } finally { setWebsiteConnectBusy(false); } }} className="ml-auto rounded-lg border border-red-200 px-3 py-2 text-[11px] font-semibold text-red-700 disabled:opacity-40">Revoke selected</button></div>
-                          <div className="mt-2 space-y-2">{websiteApiKeys.filter((key) => key.form_id === form.id).map((key) => <div key={key.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2E1DC] bg-white p-3"><div className="flex items-center gap-2">{!key.revoked_at && <input type="checkbox" aria-label={"Select API key " + key.name} checked={selectedWebsiteKeyIds.includes(key.id)} onChange={(event) => setSelectedWebsiteKeyIds((current) => event.target.checked ? [...current, key.id] : current.filter((id) => id !== key.id))} />}<div><p className="text-xs font-semibold">{key.name}</p><p className="mt-1 text-xs text-[#62635F]">{key.token_prefix}…{key.token_last_four} · {key.revoked_at ? "Revoked" : key.last_used_at ? "Used " + new Date(key.last_used_at.replace(" ", "T") + "Z").toLocaleString() : "Not used yet"}</p></div></div>{!key.revoked_at && <button onClick={async () => { setWebsiteConnectBusy(true); try { const response = await fetch("/api/website/credentials", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, keyId: key.id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "API key could not be revoked."); setWebsiteApiKeys((current) => current.map((item) => item.id === key.id ? { ...item, revoked_at: new Date().toISOString() } : item)); if (websiteIssuedApiKey?.formId === form.id) setWebsiteIssuedApiKey(null); setNotice("API key revoked."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "API key could not be revoked."); } finally { setWebsiteConnectBusy(false); } }} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700">Revoke</button>}</div>)}</div>
+                          <div className="mt-3 flex flex-wrap items-center gap-2"><button type="button" onClick={() => { const activeKeys = websiteApiKeys.filter((key) => key.form_id === form.id && !key.revoked_at); const activeIds = activeKeys.map((key) => key.id); setSelectedWebsiteKeyIds((current) => activeIds.every((id) => current.includes(id)) ? current.filter((id) => !activeIds.includes(id)) : [...new Set([...current, ...activeIds])]); }} disabled={!websiteApiKeys.some((key) => key.form_id === form.id && !key.revoked_at)} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-[11px] font-semibold">Select all active keys</button><span className="text-[11px] text-[var(--core-color-text-secondary)]">{selectedWebsiteKeyIds.filter((id) => websiteApiKeys.some((key) => key.id === id && key.form_id === form.id)).length} selected</span><button type="button" disabled={websiteConnectBusy || !selectedWebsiteKeyIds.some((id) => websiteApiKeys.some((key) => key.id === id && key.form_id === form.id && !key.revoked_at))} onClick={async () => { const keyIds = selectedWebsiteKeyIds.filter((id) => websiteApiKeys.some((key) => key.id === id && key.form_id === form.id && !key.revoked_at)); if (!keyIds.length || !confirm("Revoke " + keyIds.length + " selected API key(s)? Connected integrations using these credentials will stop authenticating.")) return; setWebsiteConnectBusy(true); try { const response = await fetch("/api/website/credentials", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, keyIds }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "API keys could not be revoked."); const revoked = new Set(keyIds); setWebsiteApiKeys((current) => current.map((item) => revoked.has(item.id) ? { ...item, revoked_at: new Date().toISOString() } : item)); setSelectedWebsiteKeyIds((current) => current.filter((id) => !revoked.has(id))); setNotice(payload.revoked + " API key(s) revoked."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "API keys could not be revoked."); } finally { setWebsiteConnectBusy(false); } }} className="ml-auto rounded-lg border border-red-200 px-3 py-2 text-[11px] font-semibold text-red-700 disabled:opacity-40">Revoke selected</button></div>
+                          <div className="mt-2 space-y-2">{websiteApiKeys.filter((key) => key.form_id === form.id).map((key) => <div key={key.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--core-color-border-default)] bg-white p-3"><div className="flex items-center gap-2">{!key.revoked_at && <input type="checkbox" aria-label={"Select API key " + key.name} checked={selectedWebsiteKeyIds.includes(key.id)} onChange={(event) => setSelectedWebsiteKeyIds((current) => event.target.checked ? [...current, key.id] : current.filter((id) => id !== key.id))} />}<div><p className="text-xs font-semibold">{key.name}</p><p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{key.token_prefix}…{key.token_last_four} · {key.revoked_at ? "Revoked" : key.last_used_at ? "Used " + new Date(key.last_used_at.replace(" ", "T") + "Z").toLocaleString() : "Not used yet"}</p></div></div>{!key.revoked_at && <button onClick={async () => { setWebsiteConnectBusy(true); try { const response = await fetch("/api/website/credentials", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, keyId: key.id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "API key could not be revoked."); setWebsiteApiKeys((current) => current.map((item) => item.id === key.id ? { ...item, revoked_at: new Date().toISOString() } : item)); if (websiteIssuedApiKey?.formId === form.id) setWebsiteIssuedApiKey(null); setNotice("API key revoked."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "API key could not be revoked."); } finally { setWebsiteConnectBusy(false); } }} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700">Revoke</button>}</div>)}</div>
                         </div>
                         </>)}
 </div>}
                     </article>)}
-                    {!websiteForms.length && <p className="py-6 text-center text-sm text-[#62635F]">No websites connected yet. Add your first domain above.</p>}
+                    {!websiteForms.length && <p className="py-6 text-center text-sm text-[var(--core-color-text-secondary)]">No websites connected yet. Add your first domain above.</p>}
                   </div>
                 </div>
                 <div className={panelClass}>
-                  <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-semibold">Website Inbox</h3><p className="mt-1 text-sm text-[#62635F]">Original enquiries are preserved separately from leads and client profiles.</p></div><span className="text-xs text-[#62635F]">{websiteSubmissions.length} submissions · latest 200</span></div>
+                  <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-semibold">Website Inbox</h3><p className="mt-1 text-sm text-[var(--core-color-text-secondary)]">Original enquiries are preserved separately from leads and client profiles.</p></div><span className="text-xs text-[var(--core-color-text-secondary)]">{websiteSubmissions.length} submissions · latest 200</span></div>
                   <div className="mt-4 divide-y divide-[#E7ECF3]">
-                    {websiteSubmissions.map((item) => <article key={item.id} className="py-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h4 className="font-semibold">{item.contact_name}</h4><p className="mt-1 text-xs text-[#62635F]">{[item.email, item.phone, item.company, item.form_name].filter(Boolean).join(" · ")}</p></div><span className="text-xs text-[#62635F]">{new Date(item.created_at.replace(" ", "T") + (item.created_at.includes("Z") ? "" : "Z")).toLocaleString()}</span></div><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#334155]">{item.message}</p>{item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer" className="mt-2 inline-block break-all text-xs text-[#059669] underline">Source page ↗</a>}<p className="mt-2 text-xs text-[#62635F]">Status: {item.status === "new" ? "New" : item.status}{item.client_id ? " · Linked to client #" + item.client_id : ""}{leads.some((lead) => lead.sourceSubmissionId === item.id) ? " · Added to Leads" : ""}</p>{canReadCrm && canWriteCrm && !leads.some((lead) => lead.sourceSubmissionId === item.id) && <button disabled={websiteConnectBusy} onClick={async () => { setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: item.form_id, action: "createLead", submissionId: item.id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Enquiry could not be added to Leads."); setLeads((current) => current.some((lead) => lead.sourceSubmissionId === item.id) ? current : [{ id: payload.leadId, name: item.contact_name, email: item.email, company: item.company, phone: item.phone || undefined, sourceMessage: item.message || undefined, source: "Website", value: 0, nextFollowUp: "", nextAction: "Review enquiry and make first contact", createdAt: new Date().toISOString(), status: "New", sourceSubmissionId: item.id }, ...current]); if (Number.isSafeInteger(payload.workspaceVersion)) cloudVersionRef.current = payload.workspaceVersion; void refreshWorkspaceBaseline(); setNotice(payload.alreadyExists ? "This enquiry was already in Leads." : "Website enquiry added to your lead pipeline."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Enquiry could not be added to Leads."); } finally { setWebsiteConnectBusy(false); } }} className="mt-3 rounded-lg bg-[#059669] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Add to Leads</button>}{item.email && !item.client_id && canReadCrm && canWriteCrm && <button disabled={websiteConnectBusy} onClick={async () => { setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: item.form_id, action: "linkClient", submissionId: item.id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Enquiry could not be linked."); setWebsiteSubmissions((current) => current.map((entry) => entry.id === item.id ? { ...entry, client_id: payload.clientId, status: "linked" } : entry)); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Enquiry could not be linked."); } finally { setWebsiteConnectBusy(false); } }} className="ml-2 mt-3 rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold disabled:opacity-50">Link to existing client</button>}</article>)}
-                    {!websiteSubmissions.length && <p className="py-8 text-center text-sm text-[#62635F]">Website enquiries will appear here after a verified connection receives its first submission.</p>}
+                    {websiteSubmissions.map((item) => <article key={item.id} className="py-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h4 className="font-semibold">{item.contact_name}</h4><p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{[item.email, item.phone, item.company, item.form_name].filter(Boolean).join(" · ")}</p></div><span className="text-xs text-[var(--core-color-text-secondary)]">{new Date(item.created_at.replace(" ", "T") + (item.created_at.includes("Z") ? "" : "Z")).toLocaleString()}</span></div><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#334155]">{item.message}</p>{item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer" className="mt-2 inline-block break-all text-xs text-[var(--core-color-accent)] underline">Source page ↗</a>}<p className="mt-2 text-xs text-[var(--core-color-text-secondary)]">Status: {item.status === "new" ? "New" : item.status}{item.client_id ? " · Linked to client #" + item.client_id : ""}{leads.some((lead) => lead.sourceSubmissionId === item.id) ? " · Added to Leads" : ""}</p>{canReadCrm && canWriteCrm && !leads.some((lead) => lead.sourceSubmissionId === item.id) && <button disabled={websiteConnectBusy} onClick={async () => { setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: item.form_id, action: "createLead", submissionId: item.id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Enquiry could not be added to Leads."); setLeads((current) => current.some((lead) => lead.sourceSubmissionId === item.id) ? current : [{ id: payload.leadId, name: item.contact_name, email: item.email, company: item.company, phone: item.phone || undefined, sourceMessage: item.message || undefined, source: "Website", value: 0, nextFollowUp: "", nextAction: "Review enquiry and make first contact", createdAt: new Date().toISOString(), status: "New", sourceSubmissionId: item.id }, ...current]); if (Number.isSafeInteger(payload.workspaceVersion)) cloudVersionRef.current = payload.workspaceVersion; void refreshWorkspaceBaseline(); setNotice(payload.alreadyExists ? "This enquiry was already in Leads." : "Website enquiry added to your lead pipeline."); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Enquiry could not be added to Leads."); } finally { setWebsiteConnectBusy(false); } }} className="mt-3 rounded-lg bg-[var(--core-color-accent)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Add to Leads</button>}{item.email && !item.client_id && canReadCrm && canWriteCrm && <button disabled={websiteConnectBusy} onClick={async () => { setWebsiteConnectBusy(true); setWebsiteConnectError(""); try { const response = await fetch("/api/website/connect", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: activeOrganizationId, formId: item.form_id, action: "linkClient", submissionId: item.id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Enquiry could not be linked."); setWebsiteSubmissions((current) => current.map((entry) => entry.id === item.id ? { ...entry, client_id: payload.clientId, status: "linked" } : entry)); } catch (error) { setWebsiteConnectError(error instanceof Error ? error.message : "Enquiry could not be linked."); } finally { setWebsiteConnectBusy(false); } }} className="ml-2 mt-3 rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold disabled:opacity-50">Link to existing client</button>}</article>)}
+                    {!websiteSubmissions.length && <p className="py-8 text-center text-sm text-[var(--core-color-text-secondary)]">Website enquiries will appear here after a verified connection receives its first submission.</p>}
                   </div>
                 </div>
                 {websiteConnectError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{websiteConnectError}</p>}
-                <p className="text-xs leading-5 text-[#62635F]">Website Connect preserves the original enquiry and lets your team add it to Leads when it is ready for follow-up. Adding a lead does not automatically create a client or mark the enquiry as a sale.</p>
+                <p className="text-xs leading-5 text-[var(--core-color-text-secondary)]">Website Connect preserves the original enquiry and lets your team add it to Leads when it is ready for follow-up. Adding a lead does not automatically create a client or mark the enquiry as a sale.</p>
               </div>
             )}
             {section === "Pricing" && canReadFinance && (
               <div className="grid gap-5 xl:grid-cols-[1fr_.85fr]">
                 <div className={panelClass}>
-                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">
+                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[var(--core-color-accent)]">
                     Rate calculator
                   </div>
                   <h2 className="mt-3 text-2xl font-semibold">Know your minimum.</h2>
-                  <p className="mt-2 text-sm leading-6 text-[#62635F]">
+                  <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">
                     Set your monthly income target, business costs and realistic billable hours.
                   </p>
-                  {!canWriteFinance && <p className="mt-3 rounded-lg bg-[#F8F8F6] p-3 text-xs text-[#62635F]">Your Finance access is read-only. You can review these estimates, but an owner or admin must grant Finance editing access before you can change the assumptions.</p>}
+                  {!canWriteFinance && <p className="mt-3 rounded-lg bg-[var(--core-color-canvas)] p-3 text-xs text-[var(--core-color-text-secondary)]">Your Finance access is read-only. You can review these estimates, but an owner or admin must grant Finance editing access before you can change the assumptions.</p>}
                   <div className="mt-6 grid gap-4 sm:grid-cols-2">
                     <label className="block">
-                      <span className="mb-2 block text-xs text-[#62635F]">Currency</span>
+                      <span className="mb-2 block text-xs text-[var(--core-color-text-secondary)]">Currency</span>
                       <select
                         className={inputClass}
                         disabled={!canWriteWorkspacePreferences}
@@ -3248,7 +3248,7 @@ function Workspace() {
                         ))}
                       </select>
                     </label>
-                    <p className="sm:col-span-2 -mt-1 text-xs leading-5 text-[#62635F]">
+                    <p className="sm:col-span-2 -mt-1 text-xs leading-5 text-[var(--core-color-text-secondary)]">
                       Choose one currency for this workspace. Currency selection formats amounts; it
                       does not convert exchange rates. Set it before entering records.
                     </p>
@@ -3261,7 +3261,7 @@ function Workspace() {
                       ["Target gross margin (%)", "targetMargin"],
                     ].map(([label, key]) => (
                       <label key={key} className="block">
-                        <span className="mb-2 block text-xs text-[#62635F]">{label}</span>
+                        <span className="mb-2 block text-xs text-[var(--core-color-text-secondary)]">{label}</span>
                         <input
                           className={inputClass}
                           type="number"
@@ -3278,7 +3278,7 @@ function Workspace() {
                     ))}
                   </div>
                 </div>
-                <div className="rounded-2xl bg-[#059669] p-6 text-[#FFFFFF]">
+                <div className="rounded-2xl bg-[var(--core-color-accent)] p-6 text-[#FFFFFF]">
                   <div className="text-xs font-bold uppercase tracking-[.16em] text-white">
                     Your estimate
                   </div>
@@ -3308,7 +3308,7 @@ function Workspace() {
                           "Your pricing estimate has been added to a new proposal. Complete the client and scope details before downloading.",
                         );
                       }}
-                      className="mt-6 w-full rounded-full bg-[#090A0C] px-5 py-3 text-sm font-bold text-[#FFFFFF] transition hover:bg-[#30415D]"
+                      className="mt-6 w-full rounded-full bg-[var(--core-color-text-primary)] px-5 py-3 text-sm font-bold text-[#FFFFFF] transition hover:bg-[#30415D]"
                     >
                       Use this quote in a proposal →
                     </button>}
@@ -3329,12 +3329,12 @@ function Workspace() {
                 ...scopeChanges.map((change) => { const project = projects.find((item) => item.id === change.projectId); return { id: `change-${change.id}`, kind: "Scope change", title: change.title, detail: `${project?.client || "Client not linked"} · ${project?.name || "Project not linked"} · ${change.status}${canReadFinance ? " · " + money(change.fee, currency) : ""}`, date: change.approvedAt || change.createdAt, dateLabel: change.approvedAt ? "Approved" : "Created", person: project?.client || "", searchable: `${change.title} ${change.description} ${project?.client || ""} ${project?.name || ""}` }; }),
               ].filter((item) => !normalized || `${item.kind} ${item.title} ${item.detail} ${item.searchable}`.toLowerCase().includes(normalized)).sort((a, b) => (Date.parse(b.date || "") || 0) - (Date.parse(a.date || "") || 0));
               return <div className="space-y-5">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">CUSTOMER CONTEXT</p><h2 className="mt-2 text-2xl font-semibold tracking-tight">One history across the work.</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-[#62635F]">Find a person or company to see the connected leads, proposals, projects, tasks, payments and scope changes in this workspace.</p></div><div className="text-xs text-[#62635F]">{items.length} records</div></div>
-                <div className={panelClass}><label className="block text-xs font-semibold text-[#62635F]">Search customer, company, project or record<input className={`${inputClass} mt-2`} type="search" maxLength={200} placeholder="Start typing a name, email or company…" value={historySearch} onChange={(event) => setHistorySearch(event.target.value)} /></label></div>
-                <div className={panelClass}><div className="mb-4 flex items-center justify-between gap-3"><h3 className="text-sm font-semibold">Customer history</h3><span className="text-xs text-[#62635F]">{items.length} matching records</span></div>
-                  <div className="divide-y divide-[#E7ECF3]">{items.map((item) => <article key={item.id} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-[#E6F4EF] px-2.5 py-1 text-[10px] font-semibold text-[#059669]">{item.kind}</span><h4 className="text-sm font-semibold text-[#090A0C]">{item.title}</h4></div><p className="mt-1 text-xs leading-5 text-[#62635F]">{item.detail}{item.kind === "Lead" ? ` · Owner: ${leads.find((lead) => `lead-${lead.id}` === item.id)?.assigneeEmail || "Unassigned"}` : item.kind === "Task" ? ` · Assigned to: ${tasks.find((task) => `task-${task.id}` === item.id)?.assigneeEmail || "Unassigned"}` : ""}</p></div><div className="shrink-0 text-left sm:text-right"><p className="text-xs font-medium text-[#090A0C]">{item.date ? new Date(`${item.date.slice(0, 10)}T12:00:00`).toLocaleDateString() : "—"}</p><p className="mt-1 text-[10px] text-[#62635F]">{item.dateLabel}</p></div></article>)}{!items.length && <p className="py-8 text-center text-sm text-[#62635F]">{historySearch ? "No records match that search." : "Your customer history will appear here as you add leads, proposals, projects and payments."}</p>}</div>
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--core-color-accent)]">CUSTOMER CONTEXT</p><h2 className="mt-2 text-2xl font-semibold tracking-tight">One history across the work.</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--core-color-text-secondary)]">Find a person or company to see the connected leads, proposals, projects, tasks, payments and scope changes in this workspace.</p></div><div className="text-xs text-[var(--core-color-text-secondary)]">{items.length} records</div></div>
+                <div className={panelClass}><label className="block text-xs font-semibold text-[var(--core-color-text-secondary)]">Search customer, company, project or record<input className={`${inputClass} mt-2`} type="search" maxLength={200} placeholder="Start typing a name, email or company…" value={historySearch} onChange={(event) => setHistorySearch(event.target.value)} /></label></div>
+                <div className={panelClass}><div className="mb-4 flex items-center justify-between gap-3"><h3 className="text-sm font-semibold">Customer history</h3><span className="text-xs text-[var(--core-color-text-secondary)]">{items.length} matching records</span></div>
+                  <div className="divide-y divide-[#E7ECF3]">{items.map((item) => <article key={item.id} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-[var(--core-color-accent-subtle)] px-2.5 py-1 text-[10px] font-semibold text-[var(--core-color-accent)]">{item.kind}</span><h4 className="text-sm font-semibold text-[var(--core-color-text-primary)]">{item.title}</h4></div><p className="mt-1 text-xs leading-5 text-[var(--core-color-text-secondary)]">{item.detail}{item.kind === "Lead" ? ` · Owner: ${leads.find((lead) => `lead-${lead.id}` === item.id)?.assigneeEmail || "Unassigned"}` : item.kind === "Task" ? ` · Assigned to: ${tasks.find((task) => `task-${task.id}` === item.id)?.assigneeEmail || "Unassigned"}` : ""}</p></div><div className="shrink-0 text-left sm:text-right"><p className="text-xs font-medium text-[var(--core-color-text-primary)]">{item.date ? new Date(`${item.date.slice(0, 10)}T12:00:00`).toLocaleDateString() : "—"}</p><p className="mt-1 text-[10px] text-[var(--core-color-text-secondary)]">{item.dateLabel}</p></div></article>)}{!items.length && <p className="py-8 text-center text-sm text-[var(--core-color-text-secondary)]">{historySearch ? "No records match that search." : "Your customer history will appear here as you add leads, proposals, projects and payments."}</p>}</div>
                 </div>
-                <p className="text-[11px] leading-5 text-[#62635F]">History is assembled from records currently saved in this workspace. Core does not invent missing dates or imply that a proposal was emailed or signed.</p>
+                <p className="text-[11px] leading-5 text-[var(--core-color-text-secondary)]">History is assembled from records currently saved in this workspace. Core does not invent missing dates or imply that a proposal was emailed or signed.</p>
               </div>;
             })()}
             {section === "Leads" && canReadCrm && (
@@ -3342,7 +3342,7 @@ function Workspace() {
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
                   {(["New", "Qualified", "Proposal", "Won", "Lost"] as const).map((stage) => (
                     <div key={stage} className={panelClass}>
-                      <div className="text-xs text-[#62635F]">{stage}</div>
+                      <div className="text-xs text-[var(--core-color-text-secondary)]">{stage}</div>
                       <div className="mt-2 text-2xl font-semibold">{leads.filter((lead) => lead.status === stage).length}</div>
                     </div>
                   ))}
@@ -3350,29 +3350,29 @@ function Workspace() {
                 <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                   <div className={panelClass}>
                     <h2 className="text-xl font-semibold">Capture an enquiry</h2>
-                    <p className="mt-2 text-xs leading-5 text-[#62635F]">Record the opportunity once. Move it through the pipeline, then convert it into a client when the work is real.</p>
+                    <p className="mt-2 text-xs leading-5 text-[var(--core-color-text-secondary)]">Record the opportunity once. Move it through the pipeline, then convert it into a client when the work is real.</p>
                     <div className="mt-5 space-y-3">
-                      <label className="block fos-type-label text-[#62635F]">Contact name
+                      <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Contact name
                         <input className={`${inputClass} mt-2`} maxLength={200} autoComplete="name" placeholder="Name or contact person" value={newLead.name} onChange={(e) => setNewLead((current) => ({ ...current, name: e.target.value }))} />
                       </label>
-                      <label className="block fos-type-label text-[#62635F]">Company · optional
+                      <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Company · optional
                         <input className={`${inputClass} mt-2`} maxLength={200} autoComplete="organization" placeholder="Business or organization" value={newLead.company} onChange={(e) => setNewLead((current) => ({ ...current, company: e.target.value }))} />
                       </label>
-                      <label className="block fos-type-label text-[#62635F]">Email · optional
+                      <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Email · optional
                         <input className={`${inputClass} mt-2`} maxLength={254} type="email" autoComplete="email" placeholder="name@example.com" value={newLead.email} onChange={(e) => setNewLead((current) => ({ ...current, email: e.target.value }))} />
                       </label>
-                      <label className="block fos-type-label text-[#62635F]">Lead source
+                      <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Lead source
                         <select className={`${inputClass} mt-2`} value={newLead.source} onChange={(e) => setNewLead((current) => ({ ...current, source: e.target.value }))}>
                           {["Website", "Referral", "Social media", "Outbound", "Event", "Other"].map((source) => <option key={source}>{source}</option>)}
                         </select>
                       </label>
-                      <label className="block fos-type-label text-[#62635F]">Potential value · optional ({currency})
+                      <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Potential value · optional ({currency})
                         <input className={`${inputClass} mt-2`} type="number" min="0" step="0.01" placeholder="0" value={newLead.value} onChange={(e) => setNewLead((current) => ({ ...current, value: e.target.value }))} />
                       </label>
-                      <label className="block fos-type-label text-[#62635F]">Next follow-up · optional
+                      <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Next follow-up · optional
                         <input className={`${inputClass} mt-2`} type="date" value={newLead.nextFollowUp} onChange={(e) => setNewLead((current) => ({ ...current, nextFollowUp: e.target.value }))} />
                       </label>
-                      <label className="block fos-type-label text-[#62635F]">Next action · optional
+                      <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Next action · optional
                         <input className={`${inputClass} mt-2`} maxLength={500} placeholder="e.g. Arrange a discovery call" value={newLead.nextAction} onChange={(e) => setNewLead((current) => ({ ...current, nextAction: e.target.value }))} />
                       </label>
                       <button onClick={() => {
@@ -3388,19 +3388,19 @@ function Workspace() {
                   <div className={panelClass}>
                     <div className="flex items-center justify-between gap-3">
                       <h2 className="text-xl font-semibold">Lead pipeline</h2>
-                      <span className="text-xs text-[#62635F]">{leads.length} opportunities</span>
+                      <span className="text-xs text-[var(--core-color-text-secondary)]">{leads.length} opportunities</span>
                     </div>
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                      <div className="inline-flex rounded-lg border border-[#E2E1DC] bg-[#F8F8F6] p-1" role="group" aria-label="Lead view">
-                        <button type="button" aria-pressed={leadView === "table"} onClick={() => setLeadView("table")} className={`rounded-md px-3 py-2 text-xs font-semibold ${leadView === "table" ? "bg-white text-[#047857] shadow-sm" : "text-[#62635F]"}`}>Table</button>
-                        <button type="button" aria-pressed={leadView === "cards"} onClick={() => setLeadView("cards")} className={`rounded-md px-3 py-2 text-xs font-semibold ${leadView === "cards" ? "bg-white text-[#047857] shadow-sm" : "text-[#62635F]"}`}>Cards</button>
-                        <button type="button" aria-pressed={leadView === "board"} onClick={() => setLeadView("board")} className={`rounded-md px-3 py-2 text-xs font-semibold ${leadView === "board" ? "bg-white text-[#047857] shadow-sm" : "text-[#62635F]"}`}>Board</button>
+                      <div className="inline-flex rounded-lg border border-[var(--core-color-border-default)] bg-[var(--core-color-canvas)] p-1" role="group" aria-label="Lead view">
+                        <button type="button" aria-pressed={leadView === "table"} onClick={() => setLeadView("table")} className={`rounded-md px-3 py-2 text-xs font-semibold ${leadView === "table" ? "bg-white text-[var(--core-color-accent-hover)] shadow-sm" : "text-[var(--core-color-text-secondary)]"}`}>Table</button>
+                        <button type="button" aria-pressed={leadView === "cards"} onClick={() => setLeadView("cards")} className={`rounded-md px-3 py-2 text-xs font-semibold ${leadView === "cards" ? "bg-white text-[var(--core-color-accent-hover)] shadow-sm" : "text-[var(--core-color-text-secondary)]"}`}>Cards</button>
+                        <button type="button" aria-pressed={leadView === "board"} onClick={() => setLeadView("board")} className={`rounded-md px-3 py-2 text-xs font-semibold ${leadView === "board" ? "bg-white text-[var(--core-color-accent-hover)] shadow-sm" : "text-[var(--core-color-text-secondary)]"}`}>Board</button>
                       </div>
-                      <span className="text-[11px] text-[#62635F]">Table for detailed records, Cards for individual actions, or Board to manage stages and follow-ups.</span>
+                      <span className="text-[11px] text-[var(--core-color-text-secondary)]">Table for detailed records, Cards for individual actions, or Board to manage stages and follow-ups.</span>
                     </div>
                     {leadView === "table" ? (
-                      <Suspense fallback={<p className="rounded-lg bg-[#F8F8F6] p-4 text-xs text-[#62635F]">Loading lead table…</p>}><LazyLeadPipelineTable leads={leads} preferenceKey={"lead-pipeline-" + account?.id + "-" + activeOrganizationId} currency={currency} formatMoney={(amount, code) => money(amount, code as Currency)} /></Suspense>
-                    ) : leadView === "board" ? <Suspense fallback={<p className="rounded-lg bg-[#F8F8F6] p-4 text-xs text-[#62635F]">Loading lead pipeline…</p>}><LazyLeadPipelineBoard
+                      <Suspense fallback={<p className="rounded-lg bg-[var(--core-color-canvas)] p-4 text-xs text-[var(--core-color-text-secondary)]">Loading lead table…</p>}><LazyLeadPipelineTable leads={leads} preferenceKey={"lead-pipeline-" + account?.id + "-" + activeOrganizationId} currency={currency} formatMoney={(amount, code) => money(amount, code as Currency)} /></Suspense>
+                    ) : leadView === "board" ? <Suspense fallback={<p className="rounded-lg bg-[var(--core-color-canvas)] p-4 text-xs text-[var(--core-color-text-secondary)]">Loading lead pipeline…</p>}><LazyLeadPipelineBoard
                       leads={leads}
                       members={(members.some((member) => member.email === account?.email) ? members : [...members, ...(account ? [{ userId: account.id, email: account.email, role: activeOrganization?.role || "member", joinedAt: "" } as OrganizationMember] : [])]).map(({userId,email})=>({userId,email}))}
                       currency={currency}
@@ -3413,13 +3413,13 @@ function Workspace() {
                       onMarkContacted={(id)=>{setLeads(items=>items.map(item=>item.id===id?{...item,lastContactedAt:new Date().toISOString()}:item));setNotice("Last contact updated. Set the next follow-up date and action when needed.");}}
                     /></Suspense> : <div className="mt-5 space-y-3">
                       {leads.length ? leads.map((lead) => (
-                        <article key={lead.id} className="rounded-xl border border-[#E2E1DC] p-4">
+                        <article key={lead.id} className="rounded-xl border border-[var(--core-color-border-default)] p-4">
                           <div className="flex flex-wrap items-start justify-between gap-3">
                             <div className="min-w-0">
                               <h3 className="text-sm font-semibold">{lead.name}</h3>
-                              <p className="mt-1 text-xs text-[#62635F]">{lead.company || "No company"}{lead.email ? ` · ${lead.email}` : ""} · {lead.source}</p>
-                              <p className="mt-2 text-xs text-[#62635F]">{lead.value > 0 ? `Potential ${money(lead.value, currency)}` : "Value not estimated"}{lead.nextFollowUp ? ` · Follow up ${lead.nextFollowUp}` : ""}{lead.assigneeEmail ? ` · Owner: ${lead.assigneeEmail}` : " · Unassigned"}</p>
-                              {lead.phone && <p className="mt-1 text-xs text-[#62635F]">Phone: {lead.phone}</p>}
+                              <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{lead.company || "No company"}{lead.email ? ` · ${lead.email}` : ""} · {lead.source}</p>
+                              <p className="mt-2 text-xs text-[var(--core-color-text-secondary)]">{lead.value > 0 ? `Potential ${money(lead.value, currency)}` : "Value not estimated"}{lead.nextFollowUp ? ` · Follow up ${lead.nextFollowUp}` : ""}{lead.assigneeEmail ? ` · Owner: ${lead.assigneeEmail}` : " · Unassigned"}</p>
+                              {lead.phone && <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">Phone: {lead.phone}</p>}
                               {lead.sourceMessage && <p className="mt-3 max-w-3xl whitespace-pre-wrap rounded-lg bg-[#F5F7FB] p-3 text-xs leading-5 text-[#475569]">Original enquiry: {lead.sourceMessage}</p>}
                             </div>
                             <select aria-label={`Owner for ${lead.name}`} className="fos-field max-w-48 text-xs" value={lead.assigneeEmail || ""} onChange={(e) => setLeads((items) => items.map((item) => item.id === lead.id ? { ...item, assigneeEmail: e.target.value || undefined } : item))}><option value="">Unassigned</option>{(members.some((member) => member.email === account?.email) ? members : [...members, ...(account ? [{ userId: account.id, email: account.email, role: activeOrganization?.role || "member", joinedAt: "" } as OrganizationMember] : [])]).map((member) => <option key={member.userId} value={member.email}>{member.email}</option>)}</select>
@@ -3432,7 +3432,7 @@ function Workspace() {
                               setProposal((current) => ({ ...current, documentType: "proposal", client: lead.company || lead.name, clientEmail: lead.email, project: "", deliverables: "", timeline: "", amount: lead.value > 0 ? String(lead.value) : "", terms: "", leadId: String(lead.id), clientId: lead.clientId ? String(lead.clientId) : "" }));
                               setSection("Proposals");
                               setNotice("Lead details added to a new proposal draft. Complete the scope and investment, then save it.");
-                            }} className="rounded-lg bg-[#E6F4EF] px-3 py-2 text-xs font-semibold text-[#047857]">Prepare proposal</button>
+                            }} className="rounded-lg bg-[var(--core-color-accent-subtle)] px-3 py-2 text-xs font-semibold text-[var(--core-color-accent-hover)]">Prepare proposal</button>
                             {lead.status !== "Lost" && <button onClick={() => {
                               const existing = clients.find((client) =>
                                 (lead.email && client.email.trim().toLowerCase() === lead.email.trim().toLowerCase()) ||
@@ -3442,11 +3442,11 @@ function Workspace() {
                               if (!existing) setClients((items) => [...items, resolved]);
                               setLeads((items) => items.map((item) => item.id === lead.id ? { ...item, clientId: resolved.id, status: "Won" } : item));
                               setNotice("Lead marked as won and linked to its client record. Existing matching clients are not duplicated.");
-                            }} className="rounded-lg bg-[#E6F4EF] px-3 py-2 text-xs font-semibold text-[#047857]">Convert to client</button>}
-                            <button onClick={() => { setLeads((items) => items.filter((item) => item.id !== lead.id)); setSavedProposals((items) => items.map((record) => record.leadId === lead.id ? { ...record, leadId: null } : record)); }} className="rounded-lg px-3 py-2 text-xs text-[#62635F] hover:text-red-700">Remove</button>
+                            }} className="rounded-lg bg-[var(--core-color-accent-subtle)] px-3 py-2 text-xs font-semibold text-[var(--core-color-accent-hover)]">Convert to client</button>}
+                            <button onClick={() => { setLeads((items) => items.filter((item) => item.id !== lead.id)); setSavedProposals((items) => items.map((record) => record.leadId === lead.id ? { ...record, leadId: null } : record)); }} className="rounded-lg px-3 py-2 text-xs text-[var(--core-color-text-secondary)] hover:text-red-700">Remove</button>
                           </div>
                         </article>
-                      )) : <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">No enquiries yet. Add your first lead to start tracking opportunities and follow-ups.</p>}
+                      )) : <p className="rounded-xl bg-[var(--core-color-canvas)] p-4 text-sm text-[var(--core-color-text-secondary)]">No enquiries yet. Add your first lead to start tracking opportunities and follow-ups.</p>}
                     </div>}
                   </div>
                 </div>
@@ -3456,9 +3456,9 @@ function Workspace() {
               <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                 <div className={panelClass}>
                   <h2 className="text-xl font-semibold">Add a client</h2>
-                  <p className="mt-2 text-xs text-[#62635F]">Keep your contact list organized.</p>
+                  <p className="mt-2 text-xs text-[var(--core-color-text-secondary)]">Keep your contact list organized.</p>
                   <div className="mt-5 space-y-3">
-                    <label className="block fos-type-label text-[#62635F]">Client name
+                    <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Client name
                       <input
                         className={`${inputClass} mt-2`}
                         placeholder="e.g. Alex Morgan"
@@ -3468,7 +3468,7 @@ function Workspace() {
                         onChange={(e) => setNewClient((v) => ({ ...v, name: e.target.value }))}
                       />
                     </label>
-                    <label className="block fos-type-label text-[#62635F]">Company · optional
+                    <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Company · optional
                       <input
                         className={`${inputClass} mt-2`}
                         placeholder="Company or organization"
@@ -3478,7 +3478,7 @@ function Workspace() {
                         onChange={(e) => setNewClient((v) => ({ ...v, company: e.target.value }))}
                       />
                     </label>
-                    <label className="block fos-type-label text-[#62635F]">Email · optional
+                    <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Email · optional
                       <input
                         className={`${inputClass} mt-2`}
                         placeholder="name@example.com"
@@ -3489,7 +3489,7 @@ function Workspace() {
                         onChange={(e) => setNewClient((v) => ({ ...v, email: e.target.value }))}
                       />
                     </label>
-                    <label className="block fos-type-label text-[#62635F]">Phone · optional
+                    <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Phone · optional
                       <input className={inputClass + " mt-2"} placeholder="Phone number" maxLength={40} autoComplete="tel" value={newClient.phone} onChange={(e) => setNewClient((v) => ({ ...v, phone: e.target.value }))} />
                     </label>
                     <button
@@ -3504,10 +3504,10 @@ function Workspace() {
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h2 className="text-xl font-semibold">Client directory</h2>
-                      <span className="mt-1 block text-xs text-[#62635F]">{clients.length} contacts</span>
+                      <span className="mt-1 block text-xs text-[var(--core-color-text-secondary)]">{clients.length} contacts</span>
                     </div>
                   </div>
-                  <Suspense fallback={<p className="rounded-lg bg-[#F8F8F6] p-4 text-xs text-[#62635F]">Loading client directory…</p>}>
+                  <Suspense fallback={<p className="rounded-lg bg-[var(--core-color-canvas)] p-4 text-xs text-[var(--core-color-text-secondary)]">Loading client directory…</p>}>
                     <LazyClientDirectoryTable clients={clients} preferenceKey={"client-directory-" + account?.id + "-" + activeOrganizationId} onOpenProfile={(id) => setSelectedClientId(id)}>
                       <input className={inputClass + " mb-4"} aria-label="Search clients" placeholder="Search name, company, email or phone…" value={clientSearch} onChange={(event) => setClientSearch(event.target.value)} />
                       <div className="space-y-3">
@@ -3529,40 +3529,40 @@ function Workspace() {
                         ].filter((item) => item.date).sort((a, b) => b.date.localeCompare(a.date));
                         const exactDuplicate = clients.find((other) => other.id > c.id && other.name.trim().toLowerCase() === c.name.trim().toLowerCase() && other.company.trim().toLowerCase() === c.company.trim().toLowerCase());
                         const selected = selectedClientId === c.id;
-                        return <article key={c.id} className={"rounded-xl border p-4 " + (selected ? "border-[#059669] bg-[#F8F8F6]" : "border-[#E2E1DC] bg-[#F8F8F6]")}>
+                        return <article key={c.id} className={"rounded-xl border p-4 " + (selected ? "border-[var(--core-color-accent)] bg-[var(--core-color-canvas)]" : "border-[var(--core-color-border-default)] bg-[var(--core-color-canvas)]")}>
                           <div className="flex items-start justify-between gap-3">
                             <button type="button" onClick={() => setSelectedClientId(selected ? null : c.id)} aria-expanded={selected} className="min-w-0 text-left">
                               <span className="block text-sm font-semibold">{c.name}</span>
-                              <span className="mt-1 block text-xs text-[#62635F]">{c.company || "No company"} · {c.email || "No email"}{c.phone ? " · " + c.phone : ""}</span>
-                              <span className="mt-2 block text-[11px] font-semibold text-[#059669]">{selected ? "Close profile ↑" : "Open customer profile →"}</span>
+                              <span className="mt-1 block text-xs text-[var(--core-color-text-secondary)]">{c.company || "No company"} · {c.email || "No email"}{c.phone ? " · " + c.phone : ""}</span>
+                              <span className="mt-2 block text-[11px] font-semibold text-[var(--core-color-accent)]">{selected ? "Close profile ↑" : "Open customer profile →"}</span>
                             </button>
                             <div className="flex shrink-0 items-center gap-3">
-                              {exactDuplicate && <button onClick={() => mergeClientDuplicates(c.id, exactDuplicate.id)} className="text-[11px] font-semibold text-[#059669]">Merge duplicate</button>}
-                              <button onClick={() => { if (confirm("Remove " + c.name + " from the client directory? Related records will keep their saved names but lose this client link.")) { setClients((v) => v.filter((x) => x.id !== c.id)); setLeads((items) => items.map((lead) => lead.clientId === c.id ? { ...lead, clientId: undefined } : lead)); setSavedProposals((items) => items.map((record) => record.clientId === c.id ? { ...record, clientId: undefined } : record)); setProjects((items) => items.map((project) => project.clientId === c.id ? { ...project, clientId: undefined } : project)); } }} aria-label={"Remove client " + c.name} className="text-xs text-[#62635F] hover:text-red-700">Remove</button>
+                              {exactDuplicate && <button onClick={() => mergeClientDuplicates(c.id, exactDuplicate.id)} className="text-[11px] font-semibold text-[var(--core-color-accent)]">Merge duplicate</button>}
+                              <button onClick={() => { if (confirm("Remove " + c.name + " from the client directory? Related records will keep their saved names but lose this client link.")) { setClients((v) => v.filter((x) => x.id !== c.id)); setLeads((items) => items.map((lead) => lead.clientId === c.id ? { ...lead, clientId: undefined } : lead)); setSavedProposals((items) => items.map((record) => record.clientId === c.id ? { ...record, clientId: undefined } : record)); setProjects((items) => items.map((project) => project.clientId === c.id ? { ...project, clientId: undefined } : project)); } }} aria-label={"Remove client " + c.name} className="text-xs text-[var(--core-color-text-secondary)] hover:text-red-700">Remove</button>
                             </div>
                           </div>
-                          {selected && <div className="mt-5 border-t border-[#E2E1DC] pt-4">
+                          {selected && <div className="mt-5 border-t border-[var(--core-color-border-default)] pt-4">
                             <div className="grid gap-3 sm:grid-cols-2">
-                              <label className="block text-xs text-[#62635F]">Phone
+                              <label className="block text-xs text-[var(--core-color-text-secondary)]">Phone
                                 <input className={inputClass + " mt-2"} maxLength={40} value={c.phone || ""} onChange={(event) => updateClientDetails(c.id, { phone: event.target.value })} />
                               </label>
-                              <div className="rounded-xl bg-white p-3"><p className="text-[10px] font-bold uppercase tracking-[.12em] text-[#62635F]">Relationship summary</p><p className="mt-2 text-sm font-semibold">{clientProjects.length} projects · {clientProposals.length} proposals</p><p className="mt-1 text-xs text-[#62635F]">{activity.length} dated activity records</p><button type="button" onClick={() => startProposalForClient(c)} className="mt-3 w-full rounded-lg bg-[#E6F4EF] px-3 py-2.5 text-xs font-semibold text-[#047857]">Create proposal for this client</button></div>
-                              <label className="block text-xs text-[#62635F] sm:col-span-2">Customer notes
+                              <div className="rounded-xl bg-white p-3"><p className="text-[10px] font-bold uppercase tracking-[.12em] text-[var(--core-color-text-secondary)]">Relationship summary</p><p className="mt-2 text-sm font-semibold">{clientProjects.length} projects · {clientProposals.length} proposals</p><p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{activity.length} dated activity records</p><button type="button" onClick={() => startProposalForClient(c)} className="mt-3 w-full rounded-lg bg-[var(--core-color-accent-subtle)] px-3 py-2.5 text-xs font-semibold text-[var(--core-color-accent-hover)]">Create proposal for this client</button></div>
+                              <label className="block text-xs text-[var(--core-color-text-secondary)] sm:col-span-2">Customer notes
                                 <textarea className={inputClass + " mt-2 min-h-24"} maxLength={10000} value={c.notes || ""} placeholder="Record preferences, meeting notes, important context or next steps…" onChange={(event) => updateClientDetails(c.id, { notes: event.target.value })} />
                               </label>
                             </div>
                             <div className="mt-5">
-                              <div className="flex items-center justify-between gap-3"><h3 className="text-sm font-semibold">Customer activity</h3><button onClick={() => { setHistorySearch(c.name); setSection("History"); }} className="text-xs font-semibold text-[#059669]">Open full history ↗</button></div>
+                              <div className="flex items-center justify-between gap-3"><h3 className="text-sm font-semibold">Customer activity</h3><button onClick={() => { setHistorySearch(c.name); setSection("History"); }} className="text-xs font-semibold text-[var(--core-color-accent)]">Open full history ↗</button></div>
                               <div className="mt-3 space-y-2">
-                                {activity.slice(0, 8).map((item) => <div key={item.id} className="flex items-start justify-between gap-3 rounded-lg bg-white px-3 py-2.5"><div className="min-w-0"><p className="text-xs font-semibold">{item.title}</p><p className="mt-1 text-[11px] text-[#62635F]">{item.kind} · {item.detail}</p></div><span className="shrink-0 text-[10px] text-[#62635F]">{item.date}</span></div>)}
-                                {!activity.length && <p className="rounded-lg bg-white p-3 text-xs text-[#62635F]">No dated activity is linked to this customer yet. Add a lead, proposal or project to build their history.</p>}
+                                {activity.slice(0, 8).map((item) => <div key={item.id} className="flex items-start justify-between gap-3 rounded-lg bg-white px-3 py-2.5"><div className="min-w-0"><p className="text-xs font-semibold">{item.title}</p><p className="mt-1 text-[11px] text-[var(--core-color-text-secondary)]">{item.kind} · {item.detail}</p></div><span className="shrink-0 text-[10px] text-[var(--core-color-text-secondary)]">{item.date}</span></div>)}
+                                {!activity.length && <p className="rounded-lg bg-white p-3 text-xs text-[var(--core-color-text-secondary)]">No dated activity is linked to this customer yet. Add a lead, proposal or project to build their history.</p>}
                               </div>
                             </div>
                           </div>}
                         </article>;
                       })
                     ) : (
-                      <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">{clients.length ? "No clients match this search." : "Your client list is empty. Add a client to keep their details ready for projects and proposals."}</p>
+                      <p className="rounded-xl bg-[var(--core-color-canvas)] p-4 text-sm text-[var(--core-color-text-secondary)]">{clients.length ? "No clients match this search." : "Your client list is empty. Add a client to keep their details ready for projects and proposals."}</p>
                     )}
                       </div>
                     </LazyClientDirectoryTable>
@@ -3573,16 +3573,16 @@ function Workspace() {
             {section === "Projects" && canReadDelivery && (
               <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                 <div className={panelClass}>
-                  <p className="text-xs font-bold uppercase tracking-[.18em] text-[#059669]">
+                  <p className="text-xs font-bold uppercase tracking-[.18em] text-[var(--core-color-accent)]">
                     {projects.length === 0 ? "START HERE · ABOUT 1 MINUTE" : "NEW WORK"}
                   </p>
                   <h2 className="mt-2 text-xl font-semibold">{projects.length === 0 ? "Add your first project." : "Create a project."}</h2>
-                  <p className="mt-2 text-sm leading-6 text-[#62635F]">
+                  <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">
                     Start with the project name and agreed fee. You can add the rest later.
                   </p>
                   <div className="mt-5 space-y-3">
                     <label className="block">
-                      <span className="mb-2 block text-xs text-[#62635F]">What are you working on?</span>
+                      <span className="mb-2 block text-xs text-[var(--core-color-text-secondary)]">What are you working on?</span>
                       <input
                         className={inputClass}
                         placeholder="e.g. Brand photoshoot"
@@ -3592,7 +3592,7 @@ function Workspace() {
                       />
                     </label>
                     {canReadFinance && <label className="block">
-                      <span className="mb-2 block text-xs text-[#62635F]">Agreed project fee ({currency})</span>
+                      <span className="mb-2 block text-xs text-[var(--core-color-text-secondary)]">Agreed project fee ({currency})</span>
                       <input
                         className={inputClass}
                         type="number"
@@ -3605,7 +3605,7 @@ function Workspace() {
                     </label>}
                     {clients.length > 0 && (
                       <label className="block">
-                        <span className="mb-2 block text-xs text-[#62635F]">Client · optional</span>
+                        <span className="mb-2 block text-xs text-[var(--core-color-text-secondary)]">Client · optional</span>
                         <select
                           className={inputClass}
                           value={newProject.client}
@@ -3621,33 +3621,33 @@ function Workspace() {
                       </label>
                     )}
                     {canReadFinance && newProject.value && Number(newProject.value) > 0 && newProject.estimatedHours && Number(newProject.estimatedHours) > 0 && (
-                      <div className="rounded-xl border border-[#059669]/20 bg-[#059669]/[.06] p-4" aria-live="polite">
-                        <p className="text-xs font-bold uppercase tracking-[.14em] text-[#059669]">Quick project check</p>
+                      <div className="rounded-xl border border-[var(--core-color-accent)]/20 bg-[var(--core-color-accent)]/[.06] p-4" aria-live="polite">
+                        <p className="text-xs font-bold uppercase tracking-[.14em] text-[var(--core-color-accent)]">Quick project check</p>
                         <p className="mt-2 text-sm font-semibold">{money(Number(newProject.value) - Number(newProject.estimatedHours) * hourlyFloor, currency)}</p>
-                        <p className="mt-1 text-xs leading-5 text-[#62635F]">Estimated contribution after your labour-cost allowance. Based on {newProject.estimatedHours} hours and your current pricing settings; not a guaranteed profit figure.</p>
+                        <p className="mt-1 text-xs leading-5 text-[var(--core-color-text-secondary)]">Estimated contribution after your labour-cost allowance. Based on {newProject.estimatedHours} hours and your current pricing settings; not a guaranteed profit figure.</p>
                       </div>
                     )}
-                    <details className="rounded-xl border border-[#E2E1DC] px-4 py-3">
-                      <summary className="cursor-pointer text-sm font-medium text-[#62635F]">Add details (optional)</summary>
+                    <details className="rounded-xl border border-[var(--core-color-border-default)] px-4 py-3">
+                      <summary className="cursor-pointer text-sm font-medium text-[var(--core-color-text-secondary)]">Add details (optional)</summary>
                       <div className="mt-4 space-y-3">
                         <label className="block">
-                          <span className="mb-2 block text-xs text-[#62635F]">Estimated hours</span>
+                          <span className="mb-2 block text-xs text-[var(--core-color-text-secondary)]">Estimated hours</span>
                           <input className={inputClass} type="number" min="0" step="0.5" placeholder="e.g. 12" value={newProject.estimatedHours} onChange={(e) => setNewProject((v) => ({ ...v, estimatedHours: e.target.value }))} />
                         </label>
                         <label className="block">
-                          <span className="mb-2 block text-xs text-[#62635F]">Agreed scope and deliverables</span>
+                          <span className="mb-2 block text-xs text-[var(--core-color-text-secondary)]">Agreed scope and deliverables</span>
                           <textarea className={`${inputClass} min-h-20`} placeholder="What will you deliver?" maxLength={10000} value={newProject.scopeSummary} onChange={(e) => setNewProject((v) => ({ ...v, scopeSummary: e.target.value }))} />
                         </label>
                         <label className="block">
-                          <span className="mb-2 block text-xs text-[#62635F]">Delivery date</span>
+                          <span className="mb-2 block text-xs text-[var(--core-color-text-secondary)]">Delivery date</span>
                           <input className={inputClass} type="date" value={newProject.due} onChange={(e) => setNewProject((v) => ({ ...v, due: e.target.value }))} />
                         </label>
                         {canReadFinance && <label className="block">
-                          <span className="mb-2 block text-xs text-[#62635F]">Agreed payment date · optional</span>
+                          <span className="mb-2 block text-xs text-[var(--core-color-text-secondary)]">Agreed payment date · optional</span>
                           <input className={inputClass} type="date" value={newProject.paymentDue} onChange={(e) => setNewProject((v) => ({ ...v, paymentDue: e.target.value }))} />
                         </label>}
                         <label className="block">
-                          <span className="mb-2 block text-xs text-[#62635F]">Included revision rounds</span>
+                          <span className="mb-2 block text-xs text-[var(--core-color-text-secondary)]">Included revision rounds</span>
                           <input className={inputClass} type="number" min="0" step="1" value={newProject.includedRevisions} onChange={(e) => setNewProject((v) => ({ ...v, includedRevisions: e.target.value }))} />
                         </label>
                       </div>
@@ -3655,16 +3655,16 @@ function Workspace() {
                     <button onClick={addProject} className="fos-primary-button w-full rounded-xl px-4 py-3.5 text-sm font-bold">
                       {projects.length === 0 ? "Create my first project" : "Create project"}
                     </button>
-                    <p className="text-center text-xs text-[#62635F]">You can edit these details at any time.</p>
+                    <p className="text-center text-xs text-[var(--core-color-text-secondary)]">You can edit these details at any time.</p>
                   </div>
                 </div>
                 <div className={panelClass}>
                   <h2 className="text-xl font-semibold">Project tracker</h2>
-                  <p className="mt-2 text-xs leading-5 text-[#62635F]">
+                  <p className="mt-2 text-xs leading-5 text-[var(--core-color-text-secondary)]">
                     Update delivery status and record payments you receive. This tracker does not
                     process payments.
                   </p>
-                  <Suspense fallback={<div className="mt-5 rounded-xl border border-[#E2E1DC] p-4 text-sm text-[#62635F]">Loading project tracker…</div>}>
+                  <Suspense fallback={<div className="mt-5 rounded-xl border border-[var(--core-color-border-default)] p-4 text-sm text-[var(--core-color-text-secondary)]">Loading project tracker…</div>}>
                     <LazyProjectTrackerTable
                       projects={projects}
                       tasks={tasks}
@@ -3675,29 +3675,29 @@ function Workspace() {
                     >
                     {projects.length ? (
                       projects.map((p) => (
-                        <div key={p.id} className="rounded-xl border border-[#E2E1DC] p-4">
+                        <div key={p.id} className="rounded-xl border border-[var(--core-color-border-default)] p-4">
                           <div className="flex flex-wrap justify-between gap-3">
                             <div>
                               <div className="text-sm font-semibold">{p.name}</div>
-                              <div className="mt-1 text-xs text-[#62635F]">
+                              <div className="mt-1 text-xs text-[var(--core-color-text-secondary)]">
                                 {p.client} · Delivery: {p.due || "No deadline"}
                                 {canReadFinance && p.paymentDue ? ` · Payment due: ${p.paymentDue}${p.paymentDue < localDateKey() && p.paid < getProjectValue(p) ? " · OVERDUE" : ""}` : ""}
                               </div>
                               {p.scopeSummary && (
-                                <div className="mt-2 max-w-xl text-xs leading-5 text-[#62635F]">
+                                <div className="mt-2 max-w-xl text-xs leading-5 text-[var(--core-color-text-secondary)]">
                                   {p.scopeSummary}
                                 </div>
                               )}
-                              <div className="mt-1 text-xs text-[#62635F]">
+                              <div className="mt-1 text-xs text-[var(--core-color-text-secondary)]">
                                 {p.usedRevisions ?? 0} / {p.includedRevisions ?? 2} included
                                 revisions used
                               </div>
                               <div className="mt-3 max-w-sm">
-                                <div className="flex items-center justify-between gap-2 text-[10px] text-[#62635F]">
+                                <div className="flex items-center justify-between gap-2 text-[10px] text-[var(--core-color-text-secondary)]">
                                   <span>{tasks.filter((task) => task.projectId === p.id && task.done).length} / {tasks.filter((task) => task.projectId === p.id).length} tasks complete</span>
-                                  <span className={p.status === "Completed" ? "font-semibold text-[#26734D]" : p.due && p.due < localDateKey() ? "font-semibold text-[#B54747]" : "font-semibold text-[#62635F]"}>{p.status === "Completed" ? "Complete" : p.due && p.due < localDateKey() ? "Overdue" : "Active"}</span>
+                                  <span className={p.status === "Completed" ? "font-semibold text-[#26734D]" : p.due && p.due < localDateKey() ? "font-semibold text-[#B54747]" : "font-semibold text-[var(--core-color-text-secondary)]"}>{p.status === "Completed" ? "Complete" : p.due && p.due < localDateKey() ? "Overdue" : "Active"}</span>
                                 </div>
-                                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#F0F0EC]"><div className="h-full rounded-full bg-[#059669]" style={{ width: (tasks.filter((task) => task.projectId === p.id).length ? Math.round(tasks.filter((task) => task.projectId === p.id && task.done).length / tasks.filter((task) => task.projectId === p.id).length * 100) : 0) + "%" }} /></div>
+                                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--core-color-surface-muted)]"><div className="h-full rounded-full bg-[var(--core-color-accent)]" style={{ width: (tasks.filter((task) => task.projectId === p.id).length ? Math.round(tasks.filter((task) => task.projectId === p.id && task.done).length / tasks.filter((task) => task.projectId === p.id).length * 100) : 0) + "%" }} /></div>
                               </div>
                             </div>
                             {canReadFinance && <div className="text-sm font-semibold">
@@ -3708,7 +3708,7 @@ function Workspace() {
                             <label className="sr-only" htmlFor={`project-status-${p.id}`}>Project status for {p.name}</label>
                             <select
                               id={`project-status-${p.id}`}
-                              className="rounded-lg border border-[#E2E1DC] bg-[#F0F0EC] px-3 py-2 text-xs"
+                              className="rounded-lg border border-[var(--core-color-border-default)] bg-[var(--core-color-surface-muted)] px-3 py-2 text-xs"
                               value={p.status}
                               onChange={(e) =>
                                 setProjects((v) =>
@@ -3723,14 +3723,14 @@ function Workspace() {
                               <option>In progress</option>
                               <option>Completed</option>
                             </select>
-                            {canReadFinance && <div className="text-xs text-[#62635F]">Received {money(p.paid, currency)} · Outstanding {money(Math.max(0, getProjectValue(p) - p.paid), currency)}</div>}
+                            {canReadFinance && <div className="text-xs text-[var(--core-color-text-secondary)]">Received {money(p.paid, currency)} · Outstanding {money(Math.max(0, getProjectValue(p) - p.paid), currency)}</div>}
                             {canReadFinance && <button
                               onClick={() => downloadInvoice(p)}
-                              className="text-xs font-semibold text-[#059669]"
+                              className="text-xs font-semibold text-[var(--core-color-accent)]"
                             >
                               Invoice ↓
                             </button>}
-                            <button onClick={() => { setNewProject({ name: p.name + " (copy)", client: p.client, value: canReadFinance ? String(getProjectValue(p)) : "", due: "", paymentDue: "", estimatedHours: String(p.estimatedHours || ""), scopeSummary: p.scopeSummary || "", includedRevisions: String(p.includedRevisions ?? 2) }); setNotice("Project details loaded as a starting template. Review the fee, client and dates before creating it."); }} className="text-xs font-semibold text-[#059669]">Use as template</button>
+                            <button onClick={() => { setNewProject({ name: p.name + " (copy)", client: p.client, value: canReadFinance ? String(getProjectValue(p)) : "", due: "", paymentDue: "", estimatedHours: String(p.estimatedHours || ""), scopeSummary: p.scopeSummary || "", includedRevisions: String(p.includedRevisions ?? 2) }); setNotice("Project details loaded as a starting template. Review the fee, client and dates before creating it."); }} className="text-xs font-semibold text-[var(--core-color-accent)]">Use as template</button>
                             <button
                               onClick={() => {
                                 if (
@@ -3761,37 +3761,37 @@ function Workspace() {
                                 );
                               }}
                               aria-label={`Delete project ${p.name}`}
-                              className="text-xs text-[#62635F] hover:text-red-700"
+                              className="text-xs text-[var(--core-color-text-secondary)] hover:text-red-700"
                             >
                               Delete
                             </button>
                           </div>
-                          {canReadFinance && <details className="mt-4 rounded-xl border border-[#E2E1DC] px-3 py-3">
-                            <summary className="cursor-pointer text-xs font-semibold text-[#62635F]">Payments · {paymentRecords.filter((record) => record.projectId === p.id).length} recorded</summary>
-                            <label className="mt-3 block text-xs text-[#62635F]">Agreed payment date
+                          {canReadFinance && <details className="mt-4 rounded-xl border border-[var(--core-color-border-default)] px-3 py-3">
+                            <summary className="cursor-pointer text-xs font-semibold text-[var(--core-color-text-secondary)]">Payments · {paymentRecords.filter((record) => record.projectId === p.id).length} recorded</summary>
+                            <label className="mt-3 block text-xs text-[var(--core-color-text-secondary)]">Agreed payment date
                               <input className={`${inputClass} mt-1`} type="date" value={p.paymentDue || ""} onChange={(e) => setProjects((items) => items.map((item) => item.id === p.id ? { ...item, paymentDue: e.target.value } : item))} />
                             </label>
                             <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                              <label className="text-xs text-[#62635F]">Amount received<input className={`${inputClass} mt-1`} type="number" min="0.01" step="any" placeholder={`Up to ${Math.max(0, getProjectValue(p) - p.paid)}`} value={paymentInputs[p.id]?.amount ?? ""} onChange={(e) => setPaymentInputs((items) => ({ ...items, [p.id]: { amount: e.target.value, date: items[p.id]?.date || localDateKey(), method: items[p.id]?.method || "Bank transfer", note: items[p.id]?.note || "" } }))} /></label>
-                              <label className="text-xs text-[#62635F]">Date received<input className={`${inputClass} mt-1`} type="date" value={paymentInputs[p.id]?.date ?? localDateKey()} onChange={(e) => setPaymentInputs((items) => ({ ...items, [p.id]: { amount: items[p.id]?.amount || "", date: e.target.value, method: items[p.id]?.method || "Bank transfer", note: items[p.id]?.note || "" } }))} /></label>
-                              <label className="text-xs text-[#62635F]">Payment method<select className={`${inputClass} mt-1`} value={paymentInputs[p.id]?.method ?? "Bank transfer"} onChange={(e) => setPaymentInputs((items) => ({ ...items, [p.id]: { amount: items[p.id]?.amount || "", date: items[p.id]?.date || localDateKey(), method: e.target.value, note: items[p.id]?.note || "" } }))}><option>Bank transfer</option><option>Cash</option><option>Card</option><option>Mobile money</option><option>Other</option></select></label>
-                              <label className="text-xs text-[#62635F]">Reference / note · optional<input className={`${inputClass} mt-1`} maxLength={300} placeholder="Transaction reference" value={paymentInputs[p.id]?.note ?? ""} onChange={(e) => setPaymentInputs((items) => ({ ...items, [p.id]: { amount: items[p.id]?.amount || "", date: items[p.id]?.date || localDateKey(), method: items[p.id]?.method || "Bank transfer", note: e.target.value } }))} /></label>
+                              <label className="text-xs text-[var(--core-color-text-secondary)]">Amount received<input className={`${inputClass} mt-1`} type="number" min="0.01" step="any" placeholder={`Up to ${Math.max(0, getProjectValue(p) - p.paid)}`} value={paymentInputs[p.id]?.amount ?? ""} onChange={(e) => setPaymentInputs((items) => ({ ...items, [p.id]: { amount: e.target.value, date: items[p.id]?.date || localDateKey(), method: items[p.id]?.method || "Bank transfer", note: items[p.id]?.note || "" } }))} /></label>
+                              <label className="text-xs text-[var(--core-color-text-secondary)]">Date received<input className={`${inputClass} mt-1`} type="date" value={paymentInputs[p.id]?.date ?? localDateKey()} onChange={(e) => setPaymentInputs((items) => ({ ...items, [p.id]: { amount: items[p.id]?.amount || "", date: e.target.value, method: items[p.id]?.method || "Bank transfer", note: items[p.id]?.note || "" } }))} /></label>
+                              <label className="text-xs text-[var(--core-color-text-secondary)]">Payment method<select className={`${inputClass} mt-1`} value={paymentInputs[p.id]?.method ?? "Bank transfer"} onChange={(e) => setPaymentInputs((items) => ({ ...items, [p.id]: { amount: items[p.id]?.amount || "", date: items[p.id]?.date || localDateKey(), method: e.target.value, note: items[p.id]?.note || "" } }))}><option>Bank transfer</option><option>Cash</option><option>Card</option><option>Mobile money</option><option>Other</option></select></label>
+                              <label className="text-xs text-[var(--core-color-text-secondary)]">Reference / note · optional<input className={`${inputClass} mt-1`} maxLength={300} placeholder="Transaction reference" value={paymentInputs[p.id]?.note ?? ""} onChange={(e) => setPaymentInputs((items) => ({ ...items, [p.id]: { amount: items[p.id]?.amount || "", date: items[p.id]?.date || localDateKey(), method: items[p.id]?.method || "Bank transfer", note: e.target.value } }))} /></label>
                             </div>
                             <button onClick={() => recordPayment(p)} className="fos-primary-button mt-3 min-h-9 rounded-lg px-3 py-2 text-xs">Add payment record</button>
-                            {paymentRecords.filter((record) => record.projectId === p.id).length > 0 && <div className="mt-4 space-y-2 border-t border-[#E2E1DC] pt-3">{paymentRecords.filter((record) => record.projectId === p.id).sort((a,b) => b.date.localeCompare(a.date)).map((record) => <div key={record.id} className="flex flex-wrap justify-between gap-2 text-xs"><span className="text-[#62635F]">{record.date} · {record.method}{record.note ? ` · ${record.note}` : ""}</span><strong>{money(record.amount, currency)}</strong></div>)}</div>}
-                            {canReadFinance && getProjectValue(p) > p.paid && <button onClick={() => void copyPaymentFollowUp(p)} className="mt-4 text-xs font-semibold text-[#059669]">Copy payment follow-up message ↗</button>}
-                            <p className="mt-2 text-xs leading-4 text-[#62635F]">Records payments you have already received. It does not collect money or verify bank transactions.</p>
+                            {paymentRecords.filter((record) => record.projectId === p.id).length > 0 && <div className="mt-4 space-y-2 border-t border-[var(--core-color-border-default)] pt-3">{paymentRecords.filter((record) => record.projectId === p.id).sort((a,b) => b.date.localeCompare(a.date)).map((record) => <div key={record.id} className="flex flex-wrap justify-between gap-2 text-xs"><span className="text-[var(--core-color-text-secondary)]">{record.date} · {record.method}{record.note ? ` · ${record.note}` : ""}</span><strong>{money(record.amount, currency)}</strong></div>)}</div>}
+                            {canReadFinance && getProjectValue(p) > p.paid && <button onClick={() => void copyPaymentFollowUp(p)} className="mt-4 text-xs font-semibold text-[var(--core-color-accent)]">Copy payment follow-up message ↗</button>}
+                            <p className="mt-2 text-xs leading-4 text-[var(--core-color-text-secondary)]">Records payments you have already received. It does not collect money or verify bank transactions.</p>
                           </details>}
-                          <details className="mt-3 rounded-xl border border-[#E2E1DC] px-3 py-3">
-                            <summary className="cursor-pointer text-xs font-semibold text-[#62635F]">Milestones · {(p.milestones || []).filter((milestone) => milestone.done).length}/{(p.milestones || []).length} complete</summary>
+                          <details className="mt-3 rounded-xl border border-[var(--core-color-border-default)] px-3 py-3">
+                            <summary className="cursor-pointer text-xs font-semibold text-[var(--core-color-text-secondary)]">Milestones · {(p.milestones || []).filter((milestone) => milestone.done).length}/{(p.milestones || []).length} complete</summary>
                             <div className="mt-3 space-y-2">
-                              {(p.milestones || []).map((milestone) => <div key={milestone.id} className="flex items-center gap-2 rounded-lg bg-[#F8F8F6] p-2">
+                              {(p.milestones || []).map((milestone) => <div key={milestone.id} className="flex items-center gap-2 rounded-lg bg-[var(--core-color-canvas)] p-2">
                                 <input type="checkbox" checked={milestone.done} onChange={(event) => toggleProjectMilestone(p.id, milestone.id, event.target.checked)} aria-label={"Mark milestone " + milestone.title + " complete"} />
-                                <span className={"min-w-0 flex-1 text-xs " + (milestone.done ? "text-[#62635F] line-through" : "text-[#40516A]")}>{milestone.title}</span>
-                                <span className="shrink-0 text-[10px] text-[#62635F]">{milestone.due || "No date"}</span>
-                                <button onClick={() => setProjects((items) => items.map((project) => project.id === p.id ? { ...project, milestones: (project.milestones || []).filter((item) => item.id !== milestone.id) } : project))} aria-label={"Remove milestone " + milestone.title} className="text-xs text-[#62635F]">×</button>
+                                <span className={"min-w-0 flex-1 text-xs " + (milestone.done ? "text-[var(--core-color-text-secondary)] line-through" : "text-[#40516A]")}>{milestone.title}</span>
+                                <span className="shrink-0 text-[10px] text-[var(--core-color-text-secondary)]">{milestone.due || "No date"}</span>
+                                <button onClick={() => setProjects((items) => items.map((project) => project.id === p.id ? { ...project, milestones: (project.milestones || []).filter((item) => item.id !== milestone.id) } : project))} aria-label={"Remove milestone " + milestone.title} className="text-xs text-[var(--core-color-text-secondary)]">×</button>
                               </div>)}
-                              {!p.milestones?.length && <p className="text-xs text-[#62635F]">Break the project into clear delivery checkpoints.</p>}
+                              {!p.milestones?.length && <p className="text-xs text-[var(--core-color-text-secondary)]">Break the project into clear delivery checkpoints.</p>}
                             </div>
                             <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_140px]">
                               <input className={inputClass} maxLength={200} placeholder="Milestone name" value={milestoneInputs[p.id]?.title || ""} onChange={(event) => setMilestoneInputs((items) => ({ ...items, [p.id]: { title: event.target.value, due: items[p.id]?.due || "" } }))} />
@@ -3802,7 +3802,7 @@ function Workspace() {
                         </div>
                       ))
                     ) : (
-                      <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">
+                      <p className="rounded-xl bg-[var(--core-color-canvas)] p-4 text-sm text-[var(--core-color-text-secondary)]">
                         No projects yet. Create a project to track its status, deadline, value and
                         payments.
                       </p>
@@ -3815,16 +3815,16 @@ function Workspace() {
             {section === "Tasks" && canReadDelivery && (
               <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                 <div className={panelClass}>
-                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">
+                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[var(--core-color-accent)]">
                     Work queue
                   </div>
                   <h2 className="mt-3 text-2xl font-semibold">Make the next step visible.</h2>
-                  <p className="mt-2 text-sm leading-6 text-[#62635F]">
+                  <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">
                     Keep delivery actions and deadlines beside your client work. Tasks are saved
                     with this workspace.
                   </p>
                   <div className="mt-5 space-y-3">
-                    <label className="block fos-type-label text-[#62635F]">Task
+                    <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Task
                       <input
                         className={`${inputClass} mt-2`}
                         placeholder="e.g. Send the first draft"
@@ -3833,7 +3833,7 @@ function Workspace() {
                         onChange={(e) => setTaskInput((v) => ({ ...v, title: e.target.value }))}
                       />
                     </label>
-                    <label className="block fos-type-label text-[#62635F]">Project · optional
+                    <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Project · optional
                     <select
                       className={`${inputClass} mt-2`}
                       value={taskInput.projectId}
@@ -3847,26 +3847,26 @@ function Workspace() {
                       ))}
                     </select>
                     </label>
-                    <label className="block fos-type-label text-[#62635F]">Assign to · optional
+                    <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Assign to · optional
                       <select className={`${inputClass} mt-2`} value={taskInput.assigneeEmail} onChange={(e) => setTaskInput((v) => ({ ...v, assigneeEmail: e.target.value }))}><option value="">Unassigned</option>{(members.some((member) => member.email === account?.email) ? members : [...members, ...(account ? [{ userId: account.id, email: account.email, role: activeOrganization?.role || "member", joinedAt: "" } as OrganizationMember] : [])]).map((member) => <option key={member.userId} value={member.email}>{member.email}</option>)}</select>
                     </label>
-                    <label className="block fos-type-label text-[#62635F]">Priority
+                    <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Priority
                       <select className={`${inputClass} mt-2`} value={taskInput.priority} onChange={(e) => setTaskInput((v) => ({ ...v, priority: e.target.value as TaskPriority }))}>
                         <option>Low</option><option>Normal</option><option>High</option><option>Urgent</option>
                       </select>
                     </label>
-                    <label className="block fos-type-label text-[#62635F]">Blocked by · optional
+                    <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Blocked by · optional
                       <select className={`${inputClass} mt-2`} value={taskInput.dependsOnTaskId} onChange={(e) => setTaskInput((v) => ({ ...v, dependsOnTaskId: e.target.value }))}>
                         <option value="">No dependency</option>
                         {tasks.filter((task) => !task.done && task.projectId === (taskInput.projectId ? Number(taskInput.projectId) : null)).map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}
                       </select>
                     </label>
-                    <label className="block fos-type-label text-[#62635F]">Repeat
+                    <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Repeat
                       <select className={`${inputClass} mt-2`} value={taskInput.recurrence} onChange={(e) => setTaskInput((v) => ({ ...v, recurrence: e.target.value as "" | "Weekly" | "Monthly" }))}>
                         <option value="">Does not repeat</option><option value="Weekly">Weekly</option><option value="Monthly">Monthly</option>
                       </select>
                     </label>
-                    <label className="block text-xs text-[#62635F]">
+                    <label className="block text-xs text-[var(--core-color-text-secondary)]">
                       Due date
                       <input
                         className={`${inputClass} mt-2`}
@@ -3886,7 +3886,7 @@ function Workspace() {
                 <div className={panelClass}>
                   <div className="flex items-center justify-between">
                     <h2 className="text-xl font-semibold">Your work queue</h2>
-                    <span className="text-xs text-[#62635F]">
+                    <span className="text-xs text-[var(--core-color-text-secondary)]">
                       {tasks.filter((t) => !t.done).length} open
                     </span>
                   </div>
@@ -3907,23 +3907,23 @@ function Workspace() {
                           return (
                             <div
                               key={t.id}
-                              className="flex items-start gap-3 rounded-xl bg-[#F8F8F6] p-4"
+                              className="flex items-start gap-3 rounded-xl bg-[var(--core-color-canvas)] p-4"
                             >
                               <input
                                 aria-label={`Mark ${t.title} complete`}
                                 type="checkbox"
                                 checked={t.done}
                                 onChange={(e) => toggleTaskCompletion(t.id, e.target.checked)}
-                                className="mt-1 h-4 w-4 accent-[#059669]"
+                                className="mt-1 h-4 w-4 accent-[var(--core-color-accent)]"
                               />
                               <div className="min-w-0 flex-1">
                                 <div
-                                  className={`text-sm font-medium ${t.done ? "text-[#62635F] line-through" : "text-[#090A0C]"}`}
+                                  className={`text-sm font-medium ${t.done ? "text-[var(--core-color-text-secondary)] line-through" : "text-[var(--core-color-text-primary)]"}`}
                                 >
                                   {t.title}
                                 </div>
-                                {t.priority && t.priority !== "Normal" && <span className={"mt-1 inline-flex rounded-full px-2 py-1 text-[10px] font-semibold " + (t.priority === "Urgent" ? "bg-[#FCE8E8] text-[#A53B3B]" : t.priority === "High" ? "bg-[#FFF2DD] text-[#93611B]" : "bg-[#F0F0EC] text-[#62635F]")}>{t.priority} priority</span>}
-                                <div className="mt-1 text-xs text-[#62635F]">
+                                {t.priority && t.priority !== "Normal" && <span className={"mt-1 inline-flex rounded-full px-2 py-1 text-[10px] font-semibold " + (t.priority === "Urgent" ? "bg-[#FCE8E8] text-[#A53B3B]" : t.priority === "High" ? "bg-[#FFF2DD] text-[#93611B]" : "bg-[var(--core-color-surface-muted)] text-[var(--core-color-text-secondary)]")}>{t.priority} priority</span>}
+                                <div className="mt-1 text-xs text-[var(--core-color-text-secondary)]">
                                   {project?.name || "General task"}
                                   {t.due ? ` · Due ${t.due}` : " · No due date"}{t.assigneeEmail ? ` · Assigned to ${t.assigneeEmail}` : " · Unassigned"}{t.priority && t.priority !== "Normal" ? ` · ${t.priority} priority` : ""}{t.dependsOnTaskId ? ` · Blocked by ${tasks.find((dependency) => dependency.id === t.dependsOnTaskId)?.title || "another task"}` : ""}{t.recurrence ? ` · Repeats ${t.recurrence.toLowerCase()}` : ""}
                                 </div>
@@ -3935,7 +3935,7 @@ function Workspace() {
                               </div>
                               <button
                                 onClick={() => setTasks((v) => v.filter((x) => x.id !== t.id).map((task) => task.dependsOnTaskId === t.id ? { ...task, dependsOnTaskId: null } : task))}
-                                className="text-xs text-[#62635F] hover:text-rose-700"
+                                className="text-xs text-[var(--core-color-text-secondary)] hover:text-rose-700"
                               >
                                 Remove
                               </button>
@@ -3943,17 +3943,17 @@ function Workspace() {
                           );
                         })
                     ) : (
-                      <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm leading-6 text-[#62635F]">
+                      <p className="rounded-xl bg-[var(--core-color-canvas)] p-4 text-sm leading-6 text-[var(--core-color-text-secondary)]">
                         Your work queue is clear. Add the next action for a project, such as sending
                         a draft, confirming a brief or preparing delivery files.
                       </p>
                     )}
                   </div>
-                  <div className="mt-5 flex justify-between border-t border-[#E2E1DC] pt-4 text-xs text-[#62635F]">
+                  <div className="mt-5 flex justify-between border-t border-[var(--core-color-border-default)] pt-4 text-xs text-[var(--core-color-text-secondary)]">
                     <span>{tasks.filter((t) => t.done).length} completed</span>
                     <button
                       onClick={() => setTasks((v) => v.filter((t) => !t.done))}
-                      className="hover:text-[#090A0C]"
+                      className="hover:text-[var(--core-color-text-primary)]"
                     >
                       Clear completed
                     </button>
@@ -3973,30 +3973,30 @@ function Workspace() {
                     ...(canReadFinance ? [["Loaded hourly cost", money(hourlyFloor, currency)]] : []),
                   ].map(([label, value]) => (
                     <div key={label} className={panelClass}>
-                      <div className="text-xs text-[#62635F]">{label}</div>
+                      <div className="text-xs text-[var(--core-color-text-secondary)]">{label}</div>
                       <div className="mt-3 text-2xl font-semibold">{value}</div>
                     </div>
                   ))}
                 </div>
                 <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                   <div className={panelClass}>
-                    <div className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">
+                    <div className="text-xs font-bold uppercase tracking-[.16em] text-[var(--core-color-accent)]">
                       Time tracker
                     </div>
                     <h2 className="mt-3 text-2xl font-semibold">
                       Track the work, not just the quote.
                     </h2>
-                    <p className="mt-2 text-sm leading-6 text-[#62635F]">
+                    <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">
                       Start a session against a project. The timer keeps running if you refresh or
                       close this tab; stop it when the work session ends.
                     </p>
                     {activeTimer ? (
-                      <div className="mt-6 rounded-xl border border-[#059669]/25 bg-[#059669]/[.06] p-4">
-                        <div className="text-xs text-[#059669]">TIMER RUNNING</div>
+                      <div className="mt-6 rounded-xl border border-[var(--core-color-accent)]/25 bg-[var(--core-color-accent)]/[.06] p-4">
+                        <div className="text-xs text-[var(--core-color-accent)]">TIMER RUNNING</div>
                         <div className="mt-2 text-3xl font-semibold tabular-nums">
                           {formatDuration(entrySeconds(activeTimer))}
                         </div>
-                        <div className="mt-2 text-xs text-[#62635F]">
+                        <div className="mt-2 text-xs text-[var(--core-color-text-secondary)]">
                           {projects.find((project) => project.id === activeTimer.projectId)?.name ||
                             "Project removed"}
                           {` · ${activeTimer.description}`}
@@ -4011,7 +4011,7 @@ function Workspace() {
                       </div>
                     ) : (
                       <fieldset disabled={!canWriteDelivery} className="mt-6 space-y-3">
-                        <label className="block text-xs text-[#62635F]">
+                        <label className="block text-xs text-[var(--core-color-text-secondary)]">
                           Project
                           <select
                             className={`${inputClass} mt-2`}
@@ -4028,7 +4028,7 @@ function Workspace() {
                             ))}
                           </select>
                         </label>
-                        <label className="block text-xs text-[#62635F]">
+                        <label className="block text-xs text-[var(--core-color-text-secondary)]">
                           What are you working on?
                           <input
                             className={`${inputClass} mt-2`}
@@ -4048,7 +4048,7 @@ function Workspace() {
                           Start timer
                         </button>
                         {!projects.length && (
-                          <p className="text-xs text-[#62635F]">
+                          <p className="text-xs text-[var(--core-color-text-secondary)]">
                             Create a project before tracking time.
                           </p>
                         )}
@@ -4059,14 +4059,14 @@ function Workspace() {
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <h2 className="text-xl font-semibold">Project profitability</h2>
-                        <p className="mt-1 text-xs text-[#62635F]">
+                        <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">
                           Estimated contribution = project value minus tracked labour cost and
                           linked direct expenses.
                         </p>
                       </div>
                       <button
                         onClick={() => setSection("Pricing")}
-                        className="text-xs text-[#059669]"
+                        className="text-xs text-[var(--core-color-accent)]"
                       >
                         Adjust cost rate ↗
                       </button>
@@ -4082,45 +4082,45 @@ function Workspace() {
                           return (
                             <div
                               key={project.id}
-                              className="rounded-xl border border-[#E2E1DC] p-4"
+                              className="rounded-xl border border-[var(--core-color-border-default)] p-4"
                             >
                               <div className="flex flex-wrap items-start justify-between gap-3">
                                 <div>
                                   <div className="text-sm font-semibold">{project.name}</div>
-                                  <div className="mt-1 text-xs text-[#62635F]">{project.client}</div>
+                                  <div className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{project.client}</div>
                                 </div>
                                 {canReadFinance && <div className="text-right">
                                   <div
-                                    className={`text-sm font-semibold ${metrics.contribution >= 0 ? "text-[#059669]" : "text-rose-700"}`}
+                                    className={`text-sm font-semibold ${metrics.contribution >= 0 ? "text-[var(--core-color-accent)]" : "text-rose-700"}`}
                                   >
                                     {money(metrics.contribution, currency)}
                                   </div>
-                                  <div className="mt-1 text-xs text-[#62635F]">
+                                  <div className="mt-1 text-xs text-[var(--core-color-text-secondary)]">
                                     Estimated contribution
                                   </div>
                                 </div>}
                               </div>
                               <div className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
                                 <div>
-                                  <div className="text-[#62635F]">Tracked</div>
+                                  <div className="text-[var(--core-color-text-secondary)]">Tracked</div>
                                   <div className="mt-1 font-semibold">
                                     {formatDuration(metrics.seconds)}
                                   </div>
                                 </div>
                                 {canReadFinance && <div>
-                                  <div className="text-[#62635F]">Labour cost</div>
+                                  <div className="text-[var(--core-color-text-secondary)]">Labour cost</div>
                                   <div className="mt-1 font-semibold">
                                     {money(metrics.labourCost, currency)}
                                   </div>
                                 </div>}
                                 {canReadFinance && <div>
-                                  <div className="text-[#62635F]">Direct costs</div>
+                                  <div className="text-[var(--core-color-text-secondary)]">Direct costs</div>
                                   <div className="mt-1 font-semibold">
                                     {money(metrics.directCosts, currency)}
                                   </div>
                                 </div>}
                                 {canReadFinance && <div>
-                                  <div className="text-[#62635F]">Contribution margin</div>
+                                  <div className="text-[var(--core-color-text-secondary)]">Contribution margin</div>
                                   <div className="mt-1 font-semibold">
                                     {metrics.margin.toFixed(1)}%
                                   </div>
@@ -4128,7 +4128,7 @@ function Workspace() {
                               </div>
                               {project.estimatedHours ? (
                                 <div className="mt-4">
-                                  <div className="flex justify-between text-xs text-[#62635F]">
+                                  <div className="flex justify-between text-xs text-[var(--core-color-text-secondary)]">
                                     <span>
                                       Time budget · {metrics.hours.toFixed(1)} / {hourBudget} hours
                                     </span>
@@ -4136,15 +4136,15 @@ function Workspace() {
                                       {Math.max(0, metrics.hours - hourBudget).toFixed(1)}h over
                                     </span>
                                   </div>
-                                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#F0F0EC]">
+                                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--core-color-surface-muted)]">
                                     <div
-                                      className={`h-full rounded-full ${progress >= 100 ? "bg-rose-400" : "bg-[#059669]"}`}
+                                      className={`h-full rounded-full ${progress >= 100 ? "bg-rose-400" : "bg-[var(--core-color-accent)]"}`}
                                       style={{ width: `${progress}%` }}
                                     />
                                   </div>
                                 </div>
                               ) : (
-                                <p className="mt-3 text-xs text-[#62635F]">
+                                <p className="mt-3 text-xs text-[var(--core-color-text-secondary)]">
                                   No time budget set. Add an estimated number of hours when creating
                                   the project.
                                 </p>
@@ -4153,7 +4153,7 @@ function Workspace() {
                           );
                         })
                       ) : (
-                        <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">
+                        <p className="rounded-xl bg-[var(--core-color-canvas)] p-4 text-sm text-[var(--core-color-text-secondary)]">
                           Create a project to start tracking time and measuring project
                           contribution.
                         </p>
@@ -4164,7 +4164,7 @@ function Workspace() {
                 <div className={panelClass}>
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="text-lg font-semibold">Recent time entries</h2>
-                    <span className="text-xs text-[#62635F]">{timeEntries.length} sessions</span>
+                    <span className="text-xs text-[var(--core-color-text-secondary)]">{timeEntries.length} sessions</span>
                   </div>
                   <div className="mt-4 space-y-2">
                     {timeEntries.length ? (
@@ -4174,11 +4174,11 @@ function Workspace() {
                         .map((entry) => (
                           <div
                             key={entry.id}
-                            className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#F8F8F6] px-4 py-3"
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[var(--core-color-canvas)] px-4 py-3"
                           >
                             <div>
                               <div className="text-sm">{entry.description}</div>
-                              <div className="mt-1 text-xs text-[#62635F]">
+                              <div className="mt-1 text-xs text-[var(--core-color-text-secondary)]">
                                 {projects.find((project) => project.id === entry.projectId)?.name ||
                                   "Project removed"}{" "}
                                 · {new Date(entry.startedAt).toLocaleString()}
@@ -4197,7 +4197,7 @@ function Workspace() {
                                       entries.filter((item) => item.id !== entry.id),
                                     )
                                   }
-                                  className="text-xs text-[#62635F] hover:text-rose-700"
+                                  className="text-xs text-[var(--core-color-text-secondary)] hover:text-rose-700"
                                 >
                                   Remove
                                 </button>
@@ -4206,10 +4206,10 @@ function Workspace() {
                           </div>
                         ))
                     ) : (
-                      <p className="text-sm text-[#62635F]">No time recorded yet.</p>
+                      <p className="text-sm text-[var(--core-color-text-secondary)]">No time recorded yet.</p>
                     )}
                   </div>
-                  <p className="mt-4 text-xs leading-5 text-[#62635F]">
+                  <p className="mt-4 text-xs leading-5 text-[var(--core-color-text-secondary)]">
                     New sessions save the loaded hourly cost rate from your pricing profile when the
                     timer starts, so later rate changes do not rewrite their cost. Older sessions
                     without a saved rate use the current profile. This is a management estimate, not
@@ -4221,16 +4221,16 @@ function Workspace() {
             {section === "Scope Control" && canReadDelivery && (
               <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                 <div className={panelClass}>
-                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">
+                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[var(--core-color-accent)]">
                     Change request
                   </div>
                   <h2 className="mt-3 text-2xl font-semibold">Protect the original agreement.</h2>
-                  <p className="mt-2 text-sm leading-6 text-[#62635F]">
+                  <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">
                     Record work requested outside the agreed scope. Keep extra work proposed until
                     the client's approval is documented.
                   </p>
                   <div className="mt-5 space-y-3">
-                    <label className="block fos-type-label text-[#62635F]">Project
+                    <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Project
                       <select
                         className={`${inputClass} mt-2`}
                         value={scopeChangeInput.projectId}
@@ -4246,7 +4246,7 @@ function Workspace() {
                         ))}
                       </select>
                     </label>
-                    <label className="block fos-type-label text-[#62635F]">Change title
+                    <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Change title
                       <input
                         className={`${inputClass} mt-2`}
                         placeholder="e.g. Additional video edit"
@@ -4257,7 +4257,7 @@ function Workspace() {
                         }
                       />
                     </label>
-                    <label className="block fos-type-label text-[#62635F]">Describe what is changing and why
+                    <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Describe what is changing and why
                       <textarea
                         className={`${inputClass} mt-2 min-h-24`}
                         placeholder="Explain the additional request and its impact."
@@ -4270,7 +4270,7 @@ function Workspace() {
                     </label>
                     <div className="grid grid-cols-2 gap-3">
                       {canReadFinance && (
-                      <label className="text-xs text-[#62635F]">
+                      <label className="text-xs text-[var(--core-color-text-secondary)]">
                         Additional fee ({currency})
                         <input
                           className={`${inputClass} mt-2`}
@@ -4283,7 +4283,7 @@ function Workspace() {
                         />
                       </label>
                       )}
-                      <label className="text-xs text-[#62635F]">
+                      <label className="text-xs text-[var(--core-color-text-secondary)]">
                         Additional hours
                         <input
                           className={`${inputClass} mt-2`}
@@ -4309,10 +4309,10 @@ function Workspace() {
                 <div className={panelClass}>
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="text-xl font-semibold">Scope change register</h2>
-                    <span className="text-xs text-[#62635F]">{scopeChanges.length} requests</span>
+                    <span className="text-xs text-[var(--core-color-text-secondary)]">{scopeChanges.length} requests</span>
                   </div>
                   <div className="mt-5 space-y-2">
-                    <div className="text-xs font-semibold text-[#62635F]">Revision allowance</div>
+                    <div className="text-xs font-semibold text-[var(--core-color-text-secondary)]">Revision allowance</div>
                     {projects.map((project) => {
                       const used = project.usedRevisions ?? 0;
                       const included = project.includedRevisions ?? 2;
@@ -4320,12 +4320,12 @@ function Workspace() {
                       return (
                         <div
                           key={project.id}
-                          className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#F8F8F6] px-3 py-3"
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[var(--core-color-canvas)] px-3 py-3"
                         >
                           <div>
                             <div className="text-sm">{project.name}</div>
                             <div
-                              className={`mt-1 text-xs ${overLimit ? "text-rose-700" : "text-[#62635F]"}`}
+                              className={`mt-1 text-xs ${overLimit ? "text-rose-700" : "text-[var(--core-color-text-secondary)]"}`}
                             >
                               {used} of {included} included rounds used
                               {overLimit ? " · Additional work" : ""}
@@ -4347,7 +4347,7 @@ function Workspace() {
                                   : "Revision round recorded against the project's allowance.",
                               );
                             }}
-                            className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs text-[#62635F] hover:bg-[#F8F8F6]"
+                            className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs text-[var(--core-color-text-secondary)] hover:bg-[var(--core-color-canvas)]"
                           >
                             Log revision used
                           </button>
@@ -4355,8 +4355,8 @@ function Workspace() {
                       );
                     })}
                   </div>
-                  <div className="mt-6 border-t border-[#E2E1DC] pt-5">
-                    <div className="text-xs font-semibold text-[#62635F]">
+                  <div className="mt-6 border-t border-[var(--core-color-border-default)] pt-5">
+                    <div className="text-xs font-semibold text-[var(--core-color-text-secondary)]">
                       Requests and approvals
                     </div>
                   </div>
@@ -4369,33 +4369,33 @@ function Workspace() {
                           return (
                             <div
                               key={change.id}
-                              className="rounded-xl border border-[#E2E1DC] p-4"
+                              className="rounded-xl border border-[var(--core-color-border-default)] p-4"
                             >
                               <div className="flex flex-wrap items-start justify-between gap-3">
                                 <div>
                                   <div className="text-sm font-semibold">{change.title}</div>
-                                  <div className="mt-1 text-xs text-[#62635F]">
+                                  <div className="mt-1 text-xs text-[var(--core-color-text-secondary)]">
                                     {project?.name || "Project removed"} ·{" "}
                                     {new Date(change.createdAt).toLocaleDateString()}
                                   </div>
                                 </div>
                                 <span
-                                  className={`rounded-full px-3 py-1 text-xs font-semibold ${change.status === "Approved" ? "bg-[#059669]/10 text-[#059669]" : change.status === "Declined" ? "bg-rose-400/10 text-rose-700" : "bg-[#F0F0EC] text-[#62635F]"}`}
+                                  className={`rounded-full px-3 py-1 text-xs font-semibold ${change.status === "Approved" ? "bg-[var(--core-color-accent)]/10 text-[var(--core-color-accent)]" : change.status === "Declined" ? "bg-rose-400/10 text-rose-700" : "bg-[var(--core-color-surface-muted)] text-[var(--core-color-text-secondary)]"}`}
                                 >
                                   {change.status}
                                 </span>
                               </div>
                               {change.description && (
-                                <p className="mt-3 whitespace-pre-line text-xs leading-5 text-[#62635F]">
+                                <p className="mt-3 whitespace-pre-line text-xs leading-5 text-[var(--core-color-text-secondary)]">
                                   {change.description}
                                 </p>
                               )}
-                              <div className="mt-3 flex flex-wrap gap-4 text-xs text-[#62635F]">
+                              <div className="mt-3 flex flex-wrap gap-4 text-xs text-[var(--core-color-text-secondary)]">
                                 {canReadFinance && <span>Fee: {money(change.fee, currency)}</span>}
                                 <span>Extra time: {change.hours}h</span>
                               </div>
                               {change.status === "Approved" && (
-                                <p className="mt-3 text-xs text-[#059669]/80">
+                                <p className="mt-3 text-xs text-[var(--core-color-accent)]/80">
                                   Approved{" "}
                                   {change.approvedAt
                                     ? new Date(change.approvedAt).toLocaleDateString()
@@ -4405,7 +4405,7 @@ function Workspace() {
                               )}
                               {change.status === "Proposed" && (
                                 <div className="mt-4 space-y-2">
-                                  <label className="block text-xs text-[#62635F]">
+                                  <label className="block text-xs text-[var(--core-color-text-secondary)]">
                                     Client approval evidence reference
                                     <input
                                       className={`${inputClass} mt-2`}
@@ -4435,7 +4435,7 @@ function Workspace() {
                                     </button>
                                     <button
                                       onClick={() => updateScopeChange(change, "Declined")}
-                                      className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs text-[#62635F]"
+                                      className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs text-[var(--core-color-text-secondary)]"
                                     >
                                       Mark declined
                                     </button>
@@ -4449,7 +4449,7 @@ function Workspace() {
                                       items.filter((item) => item.id !== change.id),
                                     )
                                   }
-                                  className="mt-3 text-xs text-[#62635F] hover:text-rose-700"
+                                  className="mt-3 text-xs text-[var(--core-color-text-secondary)] hover:text-rose-700"
                                 >
                                   Remove record
                                 </button>
@@ -4458,13 +4458,13 @@ function Workspace() {
                           );
                         })
                     ) : (
-                      <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm leading-6 text-[#62635F]">
+                      <p className="rounded-xl bg-[var(--core-color-canvas)] p-4 text-sm leading-6 text-[var(--core-color-text-secondary)]">
                         No scope changes recorded. Add a request when a client asks for work outside
                         the original agreement.
                       </p>
                     )}
                   </div>
-                  <p className="mt-5 border-t border-[#E2E1DC] pt-4 text-xs leading-5 text-[#62635F]">
+                  <p className="mt-5 border-t border-[var(--core-color-border-default)] pt-4 text-xs leading-5 text-[var(--core-color-text-secondary)]">
                     This is an internal change register, not a client signature or e-signature
                     service. Store a reference to the real approval (such as an email or signed
                     document) and keep that evidence separately. Approved fees and hours are
@@ -4476,13 +4476,13 @@ function Workspace() {
             {section === "Proposals" && canReadProposals && (
               <div className="grid gap-5 xl:grid-cols-2">
                 <div className={panelClass}>
-                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">Document builder</div>
+                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[var(--core-color-accent)]">Document builder</div>
                   <h2 className="mt-3 text-2xl font-semibold">Create a clear client document.</h2>
-                  <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-[#F8F8F6] p-1">
-                    <button type="button" onClick={() => setProposal((current) => ({ ...current, documentType: "proposal", quoteNumber: "" }))} className={"rounded-lg px-3 py-2.5 text-sm font-semibold " + (proposal.documentType !== "quotation" ? "bg-white text-[#090A0C] shadow-sm" : "text-[#62635F]")}>Project proposal</button>
-                    <button type="button" onClick={() => setProposal((current) => ({ ...current, documentType: "quotation", lineItems: current.lineItems?.length ? current.lineItems : [{ id: Date.now(), description: "", quantity: "1", unitPrice: "" }], discountPercent: current.discountPercent || "0", taxPercent: current.taxPercent || "0", validUntil: current.validUntil || "", quoteNumber: "" }))} className={"rounded-lg px-3 py-2.5 text-sm font-semibold " + (proposal.documentType === "quotation" ? "bg-white text-[#090A0C] shadow-sm" : "text-[#62635F]")}>Quotation</button>
+                  <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-[var(--core-color-canvas)] p-1">
+                    <button type="button" onClick={() => setProposal((current) => ({ ...current, documentType: "proposal", quoteNumber: "" }))} className={"rounded-lg px-3 py-2.5 text-sm font-semibold " + (proposal.documentType !== "quotation" ? "bg-white text-[var(--core-color-text-primary)] shadow-sm" : "text-[var(--core-color-text-secondary)]")}>Project proposal</button>
+                    <button type="button" onClick={() => setProposal((current) => ({ ...current, documentType: "quotation", lineItems: current.lineItems?.length ? current.lineItems : [{ id: Date.now(), description: "", quantity: "1", unitPrice: "" }], discountPercent: current.discountPercent || "0", taxPercent: current.taxPercent || "0", validUntil: current.validUntil || "", quoteNumber: "" }))} className={"rounded-lg px-3 py-2.5 text-sm font-semibold " + (proposal.documentType === "quotation" ? "bg-white text-[var(--core-color-text-primary)] shadow-sm" : "text-[var(--core-color-text-secondary)]")}>Quotation</button>
                   </div>
-                  {proposal.documentType !== "quotation" && <label className="mt-4 block text-xs text-[#62635F]">Start from a proposal template
+                  {proposal.documentType !== "quotation" && <label className="mt-4 block text-xs text-[var(--core-color-text-secondary)]">Start from a proposal template
                     <select className={inputClass + " mt-2"} defaultValue="" onChange={(event) => {
                       const templates = {
                         creative: { project: "Creative production project", deliverables: "Project objective:\n\nDeliverables:\n\nProduction and review process:\n\nFinal handover:", timeline: "To be agreed after scope confirmation", terms: "Payment schedule:\n\nIncluded revisions:\n\nClient responsibilities:\n\nOut-of-scope work requires written approval." },
@@ -4503,7 +4503,7 @@ function Workspace() {
                   </label>}
                   <div className="mt-5 space-y-3">
                     {clients.length > 0 && (
-                      <label className="block text-xs text-[#62635F]">Use an existing client
+                      <label className="block text-xs text-[var(--core-color-text-secondary)]">Use an existing client
                         <select
                           className={inputClass + " mt-2"}
                           value=""
@@ -4529,74 +4529,74 @@ function Workspace() {
                         <span className="mt-1 block text-[11px] leading-5 text-[#8A97A9]">Selecting a client fills the name and email below. You can still edit them for this document.</span>
                       </label>
                     )}
-                    <label className="block text-xs text-[#62635F]">Client
+                    <label className="block text-xs text-[var(--core-color-text-secondary)]">Client
                       <input className={inputClass + " mt-2"} maxLength={200} value={proposal.client} onChange={(e) => setProposal((v) => ({ ...v, client: e.target.value }))} placeholder="Client or organization name" />
                     </label>
-                    <label className="block text-xs text-[#62635F]">Client email · optional
+                    <label className="block text-xs text-[var(--core-color-text-secondary)]">Client email · optional
                       <input className={inputClass + " mt-2"} type="email" maxLength={254} autoComplete="email" value={proposal.clientEmail || ""} onChange={(e) => setProposal((v) => ({ ...v, clientEmail: e.target.value }))} placeholder="client@example.com" />
                     </label>
-                    <label className="block text-xs text-[#62635F]">{proposal.documentType === "quotation" ? "What is this quotation for?" : "Project title"}
+                    <label className="block text-xs text-[var(--core-color-text-secondary)]">{proposal.documentType === "quotation" ? "What is this quotation for?" : "Project title"}
                       <input className={inputClass + " mt-2"} maxLength={200} value={proposal.project} onChange={(e) => setProposal((v) => ({ ...v, project: e.target.value }))} placeholder="Project or service name" />
                     </label>
                     {proposal.documentType === "quotation" ? (
-                      <div className="rounded-xl border border-[#E2E1DC] p-3">
+                      <div className="rounded-xl border border-[var(--core-color-border-default)] p-3">
                         <div className="flex items-center justify-between gap-3">
                           <h3 className="text-sm font-semibold">Items and services</h3>
-                          <button type="button" onClick={() => setProposal((v) => ({ ...v, lineItems: [...(v.lineItems || []), { id: Date.now(), description: "", quantity: "1", unitPrice: "" }] }))} className="text-xs font-semibold text-[#059669]">+ Add item</button>
+                          <button type="button" onClick={() => setProposal((v) => ({ ...v, lineItems: [...(v.lineItems || []), { id: Date.now(), description: "", quantity: "1", unitPrice: "" }] }))} className="text-xs font-semibold text-[var(--core-color-accent)]">+ Add item</button>
                         </div>
                         <div className="mt-3 space-y-3">
                           {(proposal.lineItems || []).map((item) => (
-                            <div key={item.id} className="grid grid-cols-12 gap-2 rounded-lg bg-[#F8F8F6] p-3">
-                              <label className="col-span-12 text-[11px] text-[#62635F] sm:col-span-6">Description
+                            <div key={item.id} className="grid grid-cols-12 gap-2 rounded-lg bg-[var(--core-color-canvas)] p-3">
+                              <label className="col-span-12 text-[11px] text-[var(--core-color-text-secondary)] sm:col-span-6">Description
                                 <input className={inputClass + " mt-1"} maxLength={500} value={item.description} placeholder="Service or product" onChange={(e) => setProposal((v) => ({ ...v, lineItems: (v.lineItems || []).map((row) => row.id === item.id ? { ...row, description: e.target.value } : row) }))} />
                               </label>
-                              <label className="col-span-4 text-[11px] text-[#62635F] sm:col-span-2">Qty
+                              <label className="col-span-4 text-[11px] text-[var(--core-color-text-secondary)] sm:col-span-2">Qty
                                 <input className={inputClass + " mt-1"} type="number" min="0.01" step="any" value={item.quantity} onChange={(e) => setProposal((v) => ({ ...v, lineItems: (v.lineItems || []).map((row) => row.id === item.id ? { ...row, quantity: e.target.value } : row) }))} />
                               </label>
-                              <label className="col-span-8 text-[11px] text-[#62635F] sm:col-span-3">Unit price ({currency})
+                              <label className="col-span-8 text-[11px] text-[var(--core-color-text-secondary)] sm:col-span-3">Unit price ({currency})
                                 <input className={inputClass + " mt-1"} type="number" min="0" step="any" value={item.unitPrice} onChange={(e) => setProposal((v) => ({ ...v, lineItems: (v.lineItems || []).map((row) => row.id === item.id ? { ...row, unitPrice: e.target.value } : row) }))} />
                               </label>
-                              <div className="col-span-10 flex items-end text-xs font-semibold text-[#090A0C] sm:col-span-1">{money((Number(item.quantity) || 0) * (Number(item.unitPrice) || 0), currency)}</div>
+                              <div className="col-span-10 flex items-end text-xs font-semibold text-[var(--core-color-text-primary)] sm:col-span-1">{money((Number(item.quantity) || 0) * (Number(item.unitPrice) || 0), currency)}</div>
                               <div className="col-span-2 flex items-end justify-end"><button type="button" aria-label="Remove item" onClick={() => setProposal((v) => ({ ...v, lineItems: (v.lineItems || []).filter((row) => row.id !== item.id) }))} className="px-2 py-2 text-xs text-[#B54747]">×</button></div>
                             </div>
                           ))}
                         </div>
                         <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                          <label className="text-xs text-[#62635F]">Discount (%)
+                          <label className="text-xs text-[var(--core-color-text-secondary)]">Discount (%)
                             <input className={inputClass + " mt-2"} type="number" min="0" max="100" step="0.01" value={proposal.discountPercent} onChange={(e) => setProposal((v) => ({ ...v, discountPercent: e.target.value }))} />
                           </label>
-                          <label className="text-xs text-[#62635F]">Tax (%)
+                          <label className="text-xs text-[var(--core-color-text-secondary)]">Tax (%)
                             <input className={inputClass + " mt-2"} type="number" min="0" max="100" step="0.01" value={proposal.taxPercent} onChange={(e) => setProposal((v) => ({ ...v, taxPercent: e.target.value }))} />
                           </label>
-                          <label className="text-xs text-[#62635F]">Valid until
+                          <label className="text-xs text-[var(--core-color-text-secondary)]">Valid until
                             <input className={inputClass + " mt-2"} type="date" value={proposal.validUntil} onChange={(e) => setProposal((v) => ({ ...v, validUntil: e.target.value }))} />
                           </label>
                         </div>
-                        <div className="mt-4 space-y-2 border-t border-[#E2E1DC] pt-3 text-sm">
-                          <div className="flex justify-between"><span className="text-[#62635F]">Subtotal</span><span>{money(quotationSubtotal, currency)}</span></div>
-                          <div className="flex justify-between"><span className="text-[#62635F]">Discount</span><span>−{money(quotationDiscount, currency)}</span></div>
-                          <div className="flex justify-between"><span className="text-[#62635F]">Tax</span><span>{money(quotationTax, currency)}</span></div>
-                          <div className="flex justify-between border-t border-[#E2E1DC] pt-3 text-base font-bold"><span>Total</span><span>{money(quotationTotal, currency)}</span></div>
+                        <div className="mt-4 space-y-2 border-t border-[var(--core-color-border-default)] pt-3 text-sm">
+                          <div className="flex justify-between"><span className="text-[var(--core-color-text-secondary)]">Subtotal</span><span>{money(quotationSubtotal, currency)}</span></div>
+                          <div className="flex justify-between"><span className="text-[var(--core-color-text-secondary)]">Discount</span><span>−{money(quotationDiscount, currency)}</span></div>
+                          <div className="flex justify-between"><span className="text-[var(--core-color-text-secondary)]">Tax</span><span>{money(quotationTax, currency)}</span></div>
+                          <div className="flex justify-between border-t border-[var(--core-color-border-default)] pt-3 text-base font-bold"><span>Total</span><span>{money(quotationTotal, currency)}</span></div>
                         </div>
-                        <p className="mt-3 text-[11px] leading-5 text-[#62635F]">Enter the applicable tax rate for your transaction. Core calculates the figures you provide; it does not determine tax obligations.</p>
+                        <p className="mt-3 text-[11px] leading-5 text-[var(--core-color-text-secondary)]">Enter the applicable tax rate for your transaction. Core calculates the figures you provide; it does not determine tax obligations.</p>
                       </div>
                     ) : (
-                      <label className="block text-xs text-[#62635F]">Scope and deliverables
+                      <label className="block text-xs text-[var(--core-color-text-secondary)]">Scope and deliverables
                         <textarea className={inputClass + " mt-2 min-h-28"} maxLength={20000} value={proposal.deliverables} onChange={(e) => setProposal((v) => ({ ...v, deliverables: e.target.value }))} />
                       </label>
                     )}
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <label className="text-xs text-[#62635F]">Timeline
+                      <label className="text-xs text-[var(--core-color-text-secondary)]">Timeline
                         <input className={inputClass + " mt-2"} maxLength={2000} value={proposal.timeline} onChange={(e) => setProposal((v) => ({ ...v, timeline: e.target.value }))} placeholder="Delivery schedule or duration" />
                       </label>
-                      {proposal.documentType !== "quotation" && <label className="text-xs text-[#62635F]">Investment ({currency})
+                      {proposal.documentType !== "quotation" && <label className="text-xs text-[var(--core-color-text-secondary)]">Investment ({currency})
                         <input className={inputClass + " mt-2"} type="number" min="0.01" step="any" value={proposal.amount} onChange={(e) => setProposal((v) => ({ ...v, amount: e.target.value }))} />
                       </label>}
                     </div>
-                    <label className="block text-xs text-[#62635F]">Terms and notes
+                    <label className="block text-xs text-[var(--core-color-text-secondary)]">Terms and notes
                       <textarea className={inputClass + " mt-2 min-h-20"} maxLength={10000} value={proposal.terms} onChange={(e) => setProposal((v) => ({ ...v, terms: e.target.value }))} placeholder="Payment terms, exclusions, assumptions…" />
                     </label>
-                    <button onClick={saveProposalRecord} className="w-full rounded-xl border border-[#E2E1DC] px-4 py-3 text-sm font-bold text-[#090A0C] hover:bg-[#F8F8F6]">
+                    <button onClick={saveProposalRecord} className="w-full rounded-xl border border-[var(--core-color-border-default)] px-4 py-3 text-sm font-bold text-[var(--core-color-text-primary)] hover:bg-[var(--core-color-canvas)]">
                       Save {proposal.documentType === "quotation" ? "quotation" : "proposal"} to documents
                     </button>
                     <button onClick={downloadProposal} className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold">
@@ -4605,37 +4605,37 @@ function Workspace() {
                   </div>
                 </div>
                 <div className={panelClass + " self-start"}>
-                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[#62635F]">Live preview</div>
-                  <div className="mt-6 border-b border-[#E2E1DC] pb-5">
-                    <div className="text-xs font-bold tracking-[.2em] text-[#059669]">Core / {proposal.documentType === "quotation" ? "QUOTATION" : "PROPOSAL"}</div>
+                  <div className="text-xs font-bold uppercase tracking-[.16em] text-[var(--core-color-text-secondary)]">Live preview</div>
+                  <div className="mt-6 border-b border-[var(--core-color-border-default)] pb-5">
+                    <div className="text-xs font-bold tracking-[.2em] text-[var(--core-color-accent)]">Core / {proposal.documentType === "quotation" ? "QUOTATION" : "PROPOSAL"}</div>
                     <h3 className="mt-6 text-2xl font-semibold">{proposal.project || "Project title"}</h3>
-                    <p className="mt-2 text-sm text-[#62635F]">Prepared for {proposal.client || "Client"}</p>
-                    {proposal.documentType === "quotation" && <p className="mt-2 text-xs text-[#62635F]">Valid until {proposal.validUntil || "To be agreed"}</p>}
+                    <p className="mt-2 text-sm text-[var(--core-color-text-secondary)]">Prepared for {proposal.client || "Client"}</p>
+                    {proposal.documentType === "quotation" && <p className="mt-2 text-xs text-[var(--core-color-text-secondary)]">Valid until {proposal.validUntil || "To be agreed"}</p>}
                   </div>
                   <div className="py-5">
                     {proposal.documentType === "quotation" ? (
                       <>
                         <div className="space-y-3">
-                          {(proposal.lineItems || []).filter((item) => item.description.trim()).map((item) => <div key={item.id} className="flex justify-between gap-4 border-b border-[#EEF1F5] pb-3 text-sm"><div><p className="font-medium">{item.description}</p><p className="mt-1 text-xs text-[#62635F]">{item.quantity || "0"} × {money(Number(item.unitPrice) || 0, currency)}</p></div><p className="font-semibold">{money((Number(item.quantity) || 0) * (Number(item.unitPrice) || 0), currency)}</p></div>)}
+                          {(proposal.lineItems || []).filter((item) => item.description.trim()).map((item) => <div key={item.id} className="flex justify-between gap-4 border-b border-[#EEF1F5] pb-3 text-sm"><div><p className="font-medium">{item.description}</p><p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{item.quantity || "0"} × {money(Number(item.unitPrice) || 0, currency)}</p></div><p className="font-semibold">{money((Number(item.quantity) || 0) * (Number(item.unitPrice) || 0), currency)}</p></div>)}
                         </div>
                         <div className="mt-5 ml-auto max-w-xs space-y-2 text-sm">
-                          <div className="flex justify-between"><span className="text-[#62635F]">Subtotal</span><span>{money(quotationSubtotal, currency)}</span></div>
-                          <div className="flex justify-between"><span className="text-[#62635F]">Discount</span><span>−{money(quotationDiscount, currency)}</span></div>
-                          <div className="flex justify-between"><span className="text-[#62635F]">Tax</span><span>{money(quotationTax, currency)}</span></div>
-                          <div className="flex justify-between border-t border-[#E2E1DC] pt-3 text-lg font-bold"><span>Total</span><span>{money(quotationTotal, currency)}</span></div>
+                          <div className="flex justify-between"><span className="text-[var(--core-color-text-secondary)]">Subtotal</span><span>{money(quotationSubtotal, currency)}</span></div>
+                          <div className="flex justify-between"><span className="text-[var(--core-color-text-secondary)]">Discount</span><span>−{money(quotationDiscount, currency)}</span></div>
+                          <div className="flex justify-between"><span className="text-[var(--core-color-text-secondary)]">Tax</span><span>{money(quotationTax, currency)}</span></div>
+                          <div className="flex justify-between border-t border-[var(--core-color-border-default)] pt-3 text-lg font-bold"><span>Total</span><span>{money(quotationTotal, currency)}</span></div>
                         </div>
                       </>
                     ) : (
                       <>
-                        <div className="text-xs font-semibold text-[#62635F]">DELIVERABLES</div>
-                        <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#62635F]">{proposal.deliverables}</p>
-                        <div className="mt-6 text-xs font-semibold text-[#62635F]">TIMELINE</div>
+                        <div className="text-xs font-semibold text-[var(--core-color-text-secondary)]">DELIVERABLES</div>
+                        <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[var(--core-color-text-secondary)]">{proposal.deliverables}</p>
+                        <div className="mt-6 text-xs font-semibold text-[var(--core-color-text-secondary)]">TIMELINE</div>
                         <p className="mt-2 text-sm">{proposal.timeline}</p>
-                        <div className="mt-6 text-xs font-semibold text-[#62635F]">INVESTMENT</div>
-                        <p className="mt-2 text-3xl font-semibold text-[#059669]">{money(Number(proposal.amount), currency)}</p>
+                        <div className="mt-6 text-xs font-semibold text-[var(--core-color-text-secondary)]">INVESTMENT</div>
+                        <p className="mt-2 text-3xl font-semibold text-[var(--core-color-accent)]">{money(Number(proposal.amount), currency)}</p>
                       </>
                     )}
-                    {proposal.terms && <><div className="mt-6 text-xs font-semibold text-[#62635F]">TERMS</div><p className="mt-2 whitespace-pre-line text-sm leading-6 text-[#62635F]">{proposal.terms}</p></>}
+                    {proposal.terms && <><div className="mt-6 text-xs font-semibold text-[var(--core-color-text-secondary)]">TERMS</div><p className="mt-2 whitespace-pre-line text-sm leading-6 text-[var(--core-color-text-secondary)]">{proposal.terms}</p></>}
                   </div>
                 </div>
               </div>
@@ -4645,53 +4645,53 @@ function Workspace() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="text-xl font-semibold">Documents pipeline</h2>
-                    <p className="mt-1 text-xs text-[#62635F]">Track quotations and proposals. Recording acceptance creates the project and kickoff task.</p>
+                    <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">Track quotations and proposals. Recording acceptance creates the project and kickoff task.</p>
                   </div>
-                  <span className="text-xs text-[#62635F]">{savedProposals.length} saved documents</span>
+                  <span className="text-xs text-[var(--core-color-text-secondary)]">{savedProposals.length} saved documents</span>
                 </div>
                 <div className="mt-5 space-y-3">
                   {savedProposals.length ? savedProposals.map((record) => (
-                    <article key={record.id} className="rounded-xl border border-[#E2E1DC] p-4">
+                    <article key={record.id} className="rounded-xl border border-[var(--core-color-border-default)] p-4">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[#059669]">{record.documentType === "quotation" ? "Quotation" : "Project proposal"}{record.quoteNumber ? " · " + record.quoteNumber : ""}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[var(--core-color-accent)]">{record.documentType === "quotation" ? "Quotation" : "Project proposal"}{record.quoteNumber ? " · " + record.quoteNumber : ""}</p>
                           <h3 className="mt-1 text-sm font-semibold">{record.project}</h3>
-                          <p className="mt-1 text-xs text-[#62635F]">For {record.client} · {new Date(record.createdAt).toLocaleDateString()}{record.validUntil ? " · Valid until " + record.validUntil : ""}</p>
+                          <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">For {record.client} · {new Date(record.createdAt).toLocaleDateString()}{record.validUntil ? " · Valid until " + record.validUntil : ""}</p>
                           <p className="mt-2 text-sm font-semibold">{money(record.amount, record.currency)}</p>
-                          {record.projectId ? <p className="mt-1 text-xs text-[#62635F]">Linked project #{record.projectId}</p> : null}
+                          {record.projectId ? <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">Linked project #{record.projectId}</p> : null}
                         </div>
-                        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${record.status === "Accepted" ? "bg-emerald-50 text-emerald-700" : record.status === "Declined" ? "bg-red-50 text-red-700" : record.status === "Sent" ? "bg-blue-50 text-blue-700" : "bg-[#F8F8F6] text-[#62635F]"}`}>{record.status}</span>
+                        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${record.status === "Accepted" ? "bg-emerald-50 text-emerald-700" : record.status === "Declined" ? "bg-red-50 text-red-700" : record.status === "Sent" ? "bg-blue-50 text-blue-700" : "bg-[var(--core-color-canvas)] text-[var(--core-color-text-secondary)]"}`}>{record.status}</span>
                       </div>
-                      <p className="mt-3 whitespace-pre-line text-xs leading-5 text-[#62635F]">{record.deliverables}</p>
+                      <p className="mt-3 whitespace-pre-line text-xs leading-5 text-[var(--core-color-text-secondary)]">{record.deliverables}</p>
                       <div className="mt-4 flex flex-wrap gap-2">
-                        <button onClick={() => { setProposal((current) => ({ ...current, documentType: record.documentType || "proposal", client: record.client, clientEmail: record.clientEmail || "", clientId: record.clientId ? String(record.clientId) : "", project: record.project, deliverables: record.deliverables, timeline: record.timeline, amount: String(record.amount), terms: record.terms, leadId: record.leadId ? String(record.leadId) : "", lineItems: record.lineItems?.map((item, index) => ({ id: index + 1, description: item.description, quantity: String(item.quantity), unitPrice: String(item.unitPrice) })) || [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: record.subtotal ? String(Math.round((record.discountAmount || 0) / record.subtotal * 10000) / 100) : "0", taxPercent: record.subtotal && record.discountAmount !== undefined ? String(Math.round((record.taxAmount || 0) / Math.max(0.01, record.subtotal - record.discountAmount) * 10000) / 100) : "0", validUntil: record.validUntil || "", quoteNumber: record.quoteNumber || "" })); setNotice("Document loaded into the builder."); }} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Load into builder</button>
-                        {record.status === "Draft" && <button onClick={() => updateSavedProposalStatus(record.id, "Sent")} className="rounded-lg bg-[#E6F4EF] px-3 py-2 text-xs font-semibold text-[#047857]">Mark as sent</button>}
-                        {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => acceptSavedProposal(record)} className="rounded-lg bg-[#047857] px-3 py-2 text-xs font-semibold text-white">Accept & create project</button>}
-                        {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => updateSavedProposalStatus(record.id, "Declined")} className="rounded-lg px-3 py-2 text-xs text-[#62635F] hover:text-red-700">Mark declined</button>}
-                        {record.status === "Declined" && <button onClick={() => updateSavedProposalStatus(record.id, "Draft")} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Reopen as draft</button>}
-                        {(record.status === "Draft" || record.status === "Sent") && <button disabled={proposalShareBusyId === record.id} onClick={() => void createProposalShare(record, false)} className="rounded-lg border border-[#059669]/30 px-3 py-2 text-xs font-semibold text-[#059669] disabled:opacity-50">{proposalShareBusyId === record.id ? "Creating link…" : "Create client link"}</button>}
-                        {(record.status === "Draft" || record.status === "Sent") && record.clientEmail && <button disabled={proposalShareBusyId === record.id} onClick={() => void createProposalShare(record, true)} className="rounded-lg bg-[#059669] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Email {record.documentType === "quotation" ? "quotation" : "proposal"}</button>}
-                        {record.projectId && <button onClick={() => setSection("Projects")} className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Open projects</button>}
-                        {record.documentType === "quotation" && record.status === "Accepted" && record.projectId && <button onClick={() => createQuotationInvoice(record)} className="rounded-lg bg-[#047857] px-3 py-2 text-xs font-semibold text-white">{record.invoiceNumber ? "Print draft invoice" : "Create draft invoice"}</button>}
-                        {record.invoiceNumber && <p className="w-full text-[11px] text-[#62635F]">Draft invoice {record.invoiceNumber} · {record.invoiceCreatedAt ? new Date(record.invoiceCreatedAt).toLocaleDateString() : ""}</p>}
+                        <button onClick={() => { setProposal((current) => ({ ...current, documentType: record.documentType || "proposal", client: record.client, clientEmail: record.clientEmail || "", clientId: record.clientId ? String(record.clientId) : "", project: record.project, deliverables: record.deliverables, timeline: record.timeline, amount: String(record.amount), terms: record.terms, leadId: record.leadId ? String(record.leadId) : "", lineItems: record.lineItems?.map((item, index) => ({ id: index + 1, description: item.description, quantity: String(item.quantity), unitPrice: String(item.unitPrice) })) || [{ id: 1, description: "", quantity: "1", unitPrice: "" }], discountPercent: record.subtotal ? String(Math.round((record.discountAmount || 0) / record.subtotal * 10000) / 100) : "0", taxPercent: record.subtotal && record.discountAmount !== undefined ? String(Math.round((record.taxAmount || 0) / Math.max(0.01, record.subtotal - record.discountAmount) * 10000) / 100) : "0", validUntil: record.validUntil || "", quoteNumber: record.quoteNumber || "" })); setNotice("Document loaded into the builder."); }} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Load into builder</button>
+                        {record.status === "Draft" && <button onClick={() => updateSavedProposalStatus(record.id, "Sent")} className="rounded-lg bg-[var(--core-color-accent-subtle)] px-3 py-2 text-xs font-semibold text-[var(--core-color-accent-hover)]">Mark as sent</button>}
+                        {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => acceptSavedProposal(record)} className="rounded-lg bg-[var(--core-color-accent-hover)] px-3 py-2 text-xs font-semibold text-white">Accept & create project</button>}
+                        {(record.status === "Draft" || record.status === "Sent") && <button onClick={() => updateSavedProposalStatus(record.id, "Declined")} className="rounded-lg px-3 py-2 text-xs text-[var(--core-color-text-secondary)] hover:text-red-700">Mark declined</button>}
+                        {record.status === "Declined" && <button onClick={() => updateSavedProposalStatus(record.id, "Draft")} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Reopen as draft</button>}
+                        {(record.status === "Draft" || record.status === "Sent") && <button disabled={proposalShareBusyId === record.id} onClick={() => void createProposalShare(record, false)} className="rounded-lg border border-[var(--core-color-accent)]/30 px-3 py-2 text-xs font-semibold text-[var(--core-color-accent)] disabled:opacity-50">{proposalShareBusyId === record.id ? "Creating link…" : "Create client link"}</button>}
+                        {(record.status === "Draft" || record.status === "Sent") && record.clientEmail && <button disabled={proposalShareBusyId === record.id} onClick={() => void createProposalShare(record, true)} className="rounded-lg bg-[var(--core-color-accent)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Email {record.documentType === "quotation" ? "quotation" : "proposal"}</button>}
+                        {record.projectId && <button onClick={() => setSection("Projects")} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Open projects</button>}
+                        {record.documentType === "quotation" && record.status === "Accepted" && record.projectId && <button onClick={() => createQuotationInvoice(record)} className="rounded-lg bg-[var(--core-color-accent-hover)] px-3 py-2 text-xs font-semibold text-white">{record.invoiceNumber ? "Print draft invoice" : "Create draft invoice"}</button>}
+                        {record.invoiceNumber && <p className="w-full text-[11px] text-[var(--core-color-text-secondary)]">Draft invoice {record.invoiceNumber} · {record.invoiceCreatedAt ? new Date(record.invoiceCreatedAt).toLocaleDateString() : ""}</p>}
                       </div>
-                      {proposalShareStatuses[record.id] && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F8F8F6] px-3 py-2">
-                        <p className="text-[11px] text-[#62635F]">Client link: {proposalShareStatuses[record.id].revoked ? "Revoked" : proposalShareStatuses[record.id].expired ? "Expired" : proposalShareStatuses[record.id].responseStatus === "accepted" ? "Accepted" : proposalShareStatuses[record.id].responseStatus === "declined" ? "Declined" : "Active"} · {proposalShareStatuses[record.id].viewCount} views · Expires {new Date(proposalShareStatuses[record.id].expiresAt * 1000).toLocaleDateString()}</p>
+                      {proposalShareStatuses[record.id] && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--core-color-canvas)] px-3 py-2">
+                        <p className="text-[11px] text-[var(--core-color-text-secondary)]">Client link: {proposalShareStatuses[record.id].revoked ? "Revoked" : proposalShareStatuses[record.id].expired ? "Expired" : proposalShareStatuses[record.id].responseStatus === "accepted" ? "Accepted" : proposalShareStatuses[record.id].responseStatus === "declined" ? "Declined" : "Active"} · {proposalShareStatuses[record.id].viewCount} views · Expires {new Date(proposalShareStatuses[record.id].expiresAt * 1000).toLocaleDateString()}</p>
                         {!proposalShareStatuses[record.id].revoked && !proposalShareStatuses[record.id].expired && !proposalShareStatuses[record.id].responseStatus && <button onClick={() => void revokeProposalShare(record.id)} className="text-[11px] font-semibold text-[#B54747]">Revoke link</button>}
                       </div>}
-                      {proposalShareInfo[record.id] && <div className="mt-4 rounded-xl bg-[#F8F8F6] p-3">
+                      {proposalShareInfo[record.id] && <div className="mt-4 rounded-xl bg-[var(--core-color-canvas)] p-3">
                         <p className="text-xs font-semibold">{proposalShareInfo[record.id].emailSent ? "Proposal email delivered" : "Private client link ready"}</p>
-                        <p className="mt-1 text-[11px] text-[#62635F]">Expires {new Date(proposalShareInfo[record.id].expiresAt * 1000).toLocaleDateString()}. The link allows the client to review and record a decision.</p>
-                        <div className="mt-2 flex gap-2"><input readOnly aria-label="Client proposal link" value={proposalShareInfo[record.id].url} className="fos-field min-w-0 flex-1 text-xs" /><button onClick={() => { void navigator.clipboard.writeText(proposalShareInfo[record.id].url).then(() => setNotice("Proposal link copied." )).catch(() => setNotice("Select and copy the proposal link manually.")); }} className="rounded-lg border border-[#E2E1DC] bg-white px-3 text-xs font-semibold">Copy</button></div>
+                        <p className="mt-1 text-[11px] text-[var(--core-color-text-secondary)]">Expires {new Date(proposalShareInfo[record.id].expiresAt * 1000).toLocaleDateString()}. The link allows the client to review and record a decision.</p>
+                        <div className="mt-2 flex gap-2"><input readOnly aria-label="Client proposal link" value={proposalShareInfo[record.id].url} className="fos-field min-w-0 flex-1 text-xs" /><button onClick={() => { void navigator.clipboard.writeText(proposalShareInfo[record.id].url).then(() => setNotice("Proposal link copied." )).catch(() => setNotice("Select and copy the proposal link manually.")); }} className="rounded-lg border border-[var(--core-color-border-default)] bg-white px-3 text-xs font-semibold">Copy</button></div>
                       </div>}
                       {proposalShareError && <p role="alert" className="mt-3 text-xs text-[#B54747]">{proposalShareError}</p>}
                     </article>
-                  )) : <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">No saved proposals yet. Build a proposal above and save it to start tracking decisions.</p>}
+                  )) : <p className="rounded-xl bg-[var(--core-color-canvas)] p-4 text-sm text-[var(--core-color-text-secondary)]">No saved proposals yet. Build a proposal above and save it to start tracking decisions.</p>}
                 </div>
               </div>
             )}
             {section === "Pricing" && !canReadFinance && (
-              <div className={panelClass}><h2 className="text-lg font-semibold">Finance access is restricted</h2><p className="mt-2 text-sm text-[#62635F]">Ask an organization owner or administrator to review your Finance access.</p></div>
+              <div className={panelClass}><h2 className="text-lg font-semibold">Finance access is restricted</h2><p className="mt-2 text-sm text-[var(--core-color-text-secondary)]">Ask an organization owner or administrator to review your Finance access.</p></div>
             )}
             {section === "Expenses" && (
               canReadFinance ? <>
@@ -4702,7 +4702,7 @@ function Workspace() {
                     ["Outstanding", money(outstanding, currency)],
                   ].map(([l, v]) => (
                     <div key={l} className={panelClass}>
-                      <div className="text-xs text-[#62635F]">{l}</div>
+                      <div className="text-xs text-[var(--core-color-text-secondary)]">{l}</div>
                       <div className="mt-3 text-3xl font-semibold">{v}</div>
                     </div>
                   ))}
@@ -4726,12 +4726,12 @@ function Workspace() {
                 <div className="mt-5 grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
                   <div className={panelClass}>
                     <h2 className="text-xl font-semibold">Record a cost</h2>
-                    <p className="mt-2 text-xs text-[#62635F]">
+                    <p className="mt-2 text-xs text-[var(--core-color-text-secondary)]">
                       Track recurring and one-off business expenses.
                     </p>
-                    {!canWriteFinance && <p className="mt-3 rounded-lg bg-[#F8F8F6] p-3 text-xs text-[#62635F]">You have read-only Finance access. Ask an organization owner or admin to review your Finance editing permissions.</p>}
+                    {!canWriteFinance && <p className="mt-3 rounded-lg bg-[var(--core-color-canvas)] p-3 text-xs text-[var(--core-color-text-secondary)]">You have read-only Finance access. Ask an organization owner or admin to review your Finance editing permissions.</p>}
                     <div className="mt-5 space-y-3">
-                      <label className="block fos-type-label text-[#62635F]">Expense name
+                      <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Expense name
                         <input
                           className={`${inputClass} mt-2`}
                           placeholder="e.g. Software subscription"
@@ -4741,7 +4741,7 @@ function Workspace() {
                           onChange={(e) => setExpenseInput((v) => ({ ...v, label: e.target.value }))}
                         />
                       </label>
-                      <label className="block fos-type-label text-[#62635F]">Assign to project · optional
+                      <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Assign to project · optional
                       <select
                         className={`${inputClass} mt-2`}
                         disabled={!canWriteFinance}
@@ -4756,7 +4756,7 @@ function Workspace() {
                           : financeProjectRecords.map((project) => <option key={project.id} value={project.id}>Restricted project #{project.id}</option>)}
                       </select>
                       </label>
-                      <label className="block fos-type-label text-[#62635F]">Amount ({currency})
+                      <label className="block fos-type-label text-[var(--core-color-text-secondary)]">Amount ({currency})
                         <input
                           className={`${inputClass} mt-2`}
                           type="number"
@@ -4775,8 +4775,8 @@ function Workspace() {
                         Add expense
                       </button>
                     </div>
-                    <div className="mt-6 border-t border-[#E2E1DC] pt-5">
-                      <div className="text-xs text-[#62635F]">Recorded expenses</div>
+                    <div className="mt-6 border-t border-[var(--core-color-border-default)] pt-5">
+                      <div className="text-xs text-[var(--core-color-text-secondary)]">Recorded expenses</div>
                       <div className="mt-2 text-3xl font-semibold">
                         {money(costTotal, currency)}
                       </div>
@@ -4789,11 +4789,11 @@ function Workspace() {
                         expenses.map((e) => (
                           <div
                             key={e.id}
-                            className="flex items-center justify-between rounded-xl bg-[#F8F8F6] p-4"
+                            className="flex items-center justify-between rounded-xl bg-[var(--core-color-canvas)] p-4"
                           >
                             <div>
                               <div className="text-sm">{e.label}</div>
-                              <div className="mt-1 text-xs text-[#62635F]">
+                              <div className="mt-1 text-xs text-[var(--core-color-text-secondary)]">
                                 {projects.find((project) => project.id === e.projectId)?.name ||
                                   (e.projectId ? "Restricted project #" + e.projectId : "Business overhead")}
                               </div>
@@ -4805,7 +4805,7 @@ function Workspace() {
                               {canWriteFinance && <button
                                 onClick={() => setExpenses((v) => v.filter((x) => x.id !== e.id))}
                                 aria-label={`Remove expense ${e.label}`}
-                                className="text-xs text-[#62635F] hover:text-red-700"
+                                className="text-xs text-[var(--core-color-text-secondary)] hover:text-red-700"
                               >
                                 Remove
                               </button>}
@@ -4813,29 +4813,29 @@ function Workspace() {
                           </div>
                         ))
                       ) : (
-                        <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">
+                        <p className="rounded-xl bg-[var(--core-color-canvas)] p-4 text-sm text-[var(--core-color-text-secondary)]">
                           No expenses recorded. Add a cost to start monitoring business spending.
                         </p>
                       )}
                     </div>
-                    <p className="mt-6 text-xs leading-5 text-[#62635F]">
+                    <p className="mt-6 text-xs leading-5 text-[var(--core-color-text-secondary)]">
                       This is a simple cash overview, not accounting or tax software. Verify figures
                       against your actual records.
                     </p>
                   </div>
                 </div>
-              </> : <div className={panelClass}><h2 className="text-lg font-semibold">Finance access is restricted</h2><p className="mt-2 text-sm text-[#62635F]">Ask an organization owner or administrator to review your Finance access.</p></div>
+              </> : <div className={panelClass}><h2 className="text-lg font-semibold">Finance access is restricted</h2><p className="mt-2 text-sm text-[var(--core-color-text-secondary)]">Ask an organization owner or administrator to review your Finance access.</p></div>
             )}
-            <div className="mt-8 flex flex-col gap-4 border-t border-[#E2E1DC] pt-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#62635F]">
+            <div className="mt-8 flex flex-col gap-4 border-t border-[var(--core-color-border-default)] pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--core-color-text-secondary)]">
                 <span>
                   Core · {account ? "Private account workspace" : "Local workspace"}
                 </span>
                 <div className="flex flex-wrap gap-3">
-                  <button onClick={exportWorkspace} className="text-[#059669] hover:text-[#090A0C]">
+                  <button onClick={exportWorkspace} className="text-[var(--core-color-accent)] hover:text-[var(--core-color-text-primary)]">
                     Export backup ↓
                   </button>
-                  <label className="cursor-pointer hover:text-[#090A0C]">
+                  <label className="cursor-pointer hover:text-[var(--core-color-text-primary)]">
                     Restore backup ↑
                     <input
                       type="file"
@@ -4883,13 +4883,13 @@ function Workspace() {
                         setNotice("Your account workspace has been cleared.");
                       }
                     }}
-                    className="hover:text-[#62635F]"
+                    className="hover:text-[var(--core-color-text-secondary)]"
                   >
                     Clear workspace
                   </button>
                 </div>
               </div>
-              <p className="text-xs leading-5 text-[#62635F]">
+              <p className="text-xs leading-5 text-[var(--core-color-text-secondary)]">
                 {account && cloudReady
                   ? "Your records are associated with your private account and are synced to your cloud workspace. Export a backup whenever you need a portable copy. Sign out on shared devices."
                   : account
@@ -4898,11 +4898,11 @@ function Workspace() {
               </p>
             </div>
           </div>
-          <nav className="mobile-workspace-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-9 border-t border-[#E2E1DC] bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden" aria-label="Workspace navigation">
+          <nav className="mobile-workspace-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-9 border-t border-[var(--core-color-border-default)] bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden" aria-label="Workspace navigation">
             {visibleNav.filter((item) => ["Today", "Leads", "Clients", "Projects", "Tasks", "Commerce", "Pages", "Guided Setup", "Guides", "More"].includes(item.target)).map((item) => (
               <button key={item.label} onClick={() => setSection(item.target)} aria-current={mobileNavTarget === item.target ? "page" : undefined}
-                className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium transition ${mobileNavTarget === item.target ? "text-[#059669]" : "text-[#65758B]"}`}>
-                <span className={`grid h-6 w-8 place-items-center rounded-lg ${mobileNavTarget === item.target ? "bg-[#E6F4EF]" : ""}`}><WorkspaceIcon name={item.icon} /></span>
+                className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium transition ${mobileNavTarget === item.target ? "text-[var(--core-color-accent)]" : "text-[var(--core-color-text-muted)]"}`}>
+                <span className={`grid h-6 w-8 place-items-center rounded-lg ${mobileNavTarget === item.target ? "bg-[var(--core-color-accent-subtle)]" : ""}`}><WorkspaceIcon name={item.icon} /></span>
                 {item.target === "Today" ? "My Day" : item.target === "Guided Setup" ? "Setup" : item.target === "Guides" ? "Guides" : item.target === "More" ? "More" : item.label}
               </button>
             ))}
