@@ -755,6 +755,7 @@ function Workspace() {
         session,
         isCurrent: () => session === workspaceSessionRef.current,
         getSignature: () => accessSignatureRef.current,
+        isValidProjection: validWorkspaceReadProjection,
         onRevoked: () => { clearWorkspaceView(); setCloudReady(false); setCloudStatus("Access revoked."); },
         onChanged: () => {
           clearWorkspaceView(); setCloudReady(false); setCloudStatus("Access changed. Reloading…");
