@@ -11,7 +11,6 @@ import { diffWorkspaceMutation } from "@/lib/organization-workspace-mutations";
 import { BrandLogo } from "@/components/brand-logo";
 
 import type { ManagedRecord } from "@/components/workspace-data-manager";
-import { DataTable } from "@/components/data-table";
 import { buildWorkspaceSectionUrl, getWorkspaceSection, resolveWorkspaceSection } from "@/lib/workspace-navigation";
 import { buildMyDayActions, countOverdueLeadFollowUps, getMyDayQueueTarget } from "@/lib/my-day";
 import { toCsv } from "@/lib/csv-export";
@@ -29,6 +28,8 @@ const LazyPagesWorkspace = lazy(() => import("@/components/pages-workspace").the
 const LazyOrganizationMap = lazy(() => import("@/components/organization-map").then((module) => ({ default: module.OrganizationMap })));
 const LazyWorkspaceMoreTools = lazy(() => import("@/components/workspace-more-tools").then((module) => ({ default: module.WorkspaceMoreTools })));
 const LazyLeadPipelineBoard = lazy(() => import("@/components/lead-pipeline-board").then((module) => ({ default: module.LeadPipelineBoard })));
+const LazyClientDirectoryTable = lazy(() => import("@/components/client-directory-table").then((module) => ({ default: module.ClientDirectoryTable })));
+const LazyLeadPipelineTable = lazy(() => import("@/components/lead-pipeline-table").then((module) => ({ default: module.LeadPipelineTable })));
 
 
 type WorkspaceIconName = "home" | "clients" | "projects" | "tasks" | "money" | "documents" | "more" | "commerce" | "pages";
@@ -3370,39 +3371,7 @@ function Workspace() {
                       <span className="text-[11px] text-[#62635F]">Table for detailed records, Cards for individual actions, or Board to manage stages and follow-ups.</span>
                     </div>
                     {leadView === "table" ? (
-                      <DataTable
-                        ariaLabel="Lead pipeline records"
-                        preferenceKey={"lead-pipeline-" + account?.id + "-" + activeOrganizationId}
-                        exportFilename="leads.csv"
-                        searchPlaceholder="Search name, company, email, owner or stage…"
-                        emptyMessage={leads.length ? "No leads match your search." : "No enquiries yet. Add your first lead to start tracking opportunities and follow-ups."}
-                        getRowKey={(row) => row.id}
-                        rows={leads.map((lead) => ({
-                          id: lead.id,
-                          name: lead.name,
-                          company: lead.company || "—",
-                          email: lead.email || "—",
-                          source: lead.source,
-                          value: lead.value,
-                          followUp: lead.nextFollowUp || "—",
-                          nextAction: lead.nextAction || "—",
-                          lastContacted: lead.lastContactedAt ? new Date(lead.lastContactedAt).toLocaleDateString() : "Not recorded",
-                          owner: lead.assigneeEmail || "Unassigned",
-                          stage: lead.status,
-                        }))}
-                        columns={[
-                          { key: "name", label: "Contact", getValue: (row) => row.name },
-                          { key: "company", label: "Company", getValue: (row) => row.company },
-                          { key: "email", label: "Email", getValue: (row) => row.email },
-                          { key: "source", label: "Source", getValue: (row) => row.source },
-                          { key: "value", label: `Potential value (${currency})`, getValue: (row) => row.value, render: (row) => row.value > 0 ? money(row.value, currency) : "Not estimated" },
-                          { key: "followUp", label: "Next follow-up", getValue: (row) => row.followUp },
-                          { key: "nextAction", label: "Next action", getValue: (row) => row.nextAction },
-                          { key: "lastContacted", label: "Last contacted", getValue: (row) => row.lastContacted },
-                          { key: "owner", label: "Owner", getValue: (row) => row.owner },
-                          { key: "stage", label: "Stage", getValue: (row) => row.stage, render: (row) => <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${row.stage === "Won" ? "border-[#B7DCC6] bg-[#F0F8F3] text-[#176B4A]" : row.stage === "Lost" ? "border-[#E2E1DC] bg-[#F5F5F3] text-[#62635F]" : row.stage === "Proposal" ? "border-[#D8D3F0] bg-[#F5F3FC] text-[#5B4A91]" : row.stage === "Qualified" ? "border-[#E9D8B5] bg-[#FBF7EF] text-[#8A641D]" : "border-[#D8E3F2] bg-[#F3F7FC] text-[#3F5F88]"}`}>{row.stage}</span> },
-                        ]}
-                      />
+                      <Suspense fallback={<p className="rounded-lg bg-[#F8F8F6] p-4 text-xs text-[#62635F]">Loading lead table…</p>}><LazyLeadPipelineTable leads={leads} preferenceKey={"lead-pipeline-" + account?.id + "-" + activeOrganizationId} currency={currency} formatMoney={(amount, code) => money(amount, code as Currency)} /></Suspense>
                     ) : leadView === "board" ? <Suspense fallback={<p className="rounded-lg bg-[#F8F8F6] p-4 text-xs text-[#62635F]">Loading lead pipeline…</p>}><LazyLeadPipelineBoard
                       leads={leads}
                       members={(members.some((member) => member.email === account?.email) ? members : [...members, ...(account ? [{ userId: account.id, email: account.email, role: activeOrganization?.role || "member", joinedAt: "" } as OrganizationMember] : [])]).map(({userId,email})=>({userId,email}))}
@@ -3504,12 +3473,16 @@ function Workspace() {
                   </div>
                 </div>
                 <div className={panelClass}>
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-semibold">Client directory</h2>
-                    <span className="text-xs text-[#62635F]">{clients.length} contacts</span>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-xl font-semibold">Client directory</h2>
+                      <span className="mt-1 block text-xs text-[#62635F]">{clients.length} contacts</span>
+                    </div>
                   </div>
-                  <input className={inputClass + " mt-4"} aria-label="Search clients" placeholder="Search name, company, email or phone…" value={clientSearch} onChange={(event) => setClientSearch(event.target.value)} />
-                  <div className="mt-4 space-y-3">
+                  <Suspense fallback={<p className="rounded-lg bg-[#F8F8F6] p-4 text-xs text-[#62635F]">Loading client directory…</p>}>
+                    <LazyClientDirectoryTable clients={clients} preferenceKey={"client-directory-" + account?.id + "-" + activeOrganizationId} onOpenProfile={(id) => setSelectedClientId(id)}>
+                      <input className={inputClass + " mb-4"} aria-label="Search clients" placeholder="Search name, company, email or phone…" value={clientSearch} onChange={(event) => setClientSearch(event.target.value)} />
+                      <div className="space-y-3">
                     {clients.filter((client) => [client.name, client.company, client.email, client.phone || ""].some((value) => value.toLowerCase().includes(clientSearch.toLowerCase()))).length ? (
                       clients.filter((client) => [client.name, client.company, client.email, client.phone || ""].some((value) => value.toLowerCase().includes(clientSearch.toLowerCase()))).map((c) => {
                         const clientProjects = projects.filter((project) => project.clientId === c.id || (!project.clientId && (project.client.toLowerCase() === (c.company || c.name).toLowerCase() || project.client.toLowerCase() === c.name.toLowerCase())));
@@ -3563,7 +3536,9 @@ function Workspace() {
                     ) : (
                       <p className="rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">{clients.length ? "No clients match this search." : "Your client list is empty. Add a client to keep their details ready for projects and proposals."}</p>
                     )}
-                  </div>
+                      </div>
+                    </LazyClientDirectoryTable>
+                  </Suspense>
                 </div>
               </div>
             )}

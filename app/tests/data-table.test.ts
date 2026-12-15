@@ -23,10 +23,10 @@ test("DataTable keeps search, result counts, row density and horizontal overflow
 });
 
 test("Lead Pipeline table distinguishes empty workspaces and stages visually", () => {
-  const workspace = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
-  assert.match(workspace, /No enquiries yet\. Add your first lead/);
-  assert.match(workspace, /row\.stage === "Won"/);
-  assert.match(workspace, /row\.stage === "Lost"/);
+  const leadTable = readFileSync(new URL("../src/components/lead-pipeline-table.tsx", import.meta.url), "utf8");
+  assert.match(leadTable, /No enquiries yet\. Add your first lead/);
+  assert.match(leadTable, /row\.stage === "Won"/);
+  assert.match(leadTable, /row\.stage === "Lost"/);
 });
 
 test("table model filters records case-insensitively across searchable columns", async () => {
@@ -92,7 +92,8 @@ test("DataTable exports the current filtered rows and visible columns through th
   assert.match(component, /download = exportFilename/);
   assert.match(component, /disabled=\{!filteredRows\.length\}/);
   const workspace = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
-  assert.match(workspace, /exportFilename="leads\.csv"/);
+  const leadTable = readFileSync(new URL("../src/components/lead-pipeline-table.tsx", import.meta.url), "utf8");
+  assert.match(leadTable, /exportFilename="leads\.csv"/);
 });
 
 test("DataTable paginates large result sets and resets to the first page after search or sorting", () => {
@@ -103,4 +104,18 @@ test("DataTable paginates large result sets and resets to the first page after s
   assert.match(component, /Page \{currentPage \+ 1\} of \{pageCount\}/);
   assert.match(component, /disabled=\{currentPage === 0\}/);
   assert.match(component, /disabled=\{currentPage \+ 1 >= pageCount\}/);
+});
+
+
+test("Client directory offers a searchable spreadsheet-style view and preserves the detailed profile workflow", () => {
+  const workspace = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  const clientTable = readFileSync(new URL("../src/components/client-directory-table.tsx", import.meta.url), "utf8");
+  assert.match(workspace, /LazyClientDirectoryTable/);
+  assert.match(workspace, /preferenceKey=\{"client-directory-" \+ account\?\.id \+ "-" \+ activeOrganizationId\}/);
+  assert.match(workspace, /onOpenProfile=\{\(id\) => setSelectedClientId\(id\)\}/);
+  assert.match(clientTable, /useState<"table" \| "cards">\("table"\)/);
+  assert.match(clientTable, /aria-label="Client directory view"/);
+  assert.match(clientTable, /ariaLabel="Client directory records"/);
+  assert.match(clientTable, /exportFilename="clients\.csv"/);
+  assert.match(clientTable, /Open profile/);
 });
