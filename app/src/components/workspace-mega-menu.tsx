@@ -95,10 +95,10 @@ export function WorkspacePrimaryNav({ section, onNavigate, allowedSections }: {
             type="button"
             onClick={() => onNavigate(firstDestination.target)}
             aria-current={selected ? "page" : undefined}
-            className={`relative whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-semibold transition ${selected ? "bg-[#E7F3EC] text-[#176B4A]" : "text-[#66716A] hover:bg-[#F3F6F2] hover:text-[#17211B]"}`}
+            className={`relative whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-semibold transition ${selected ? "bg-[var(--core-color-accent-subtle)] text-[var(--core-color-accent)]" : "text-[var(--core-color-text-secondary)] hover:bg-[var(--core-color-surface-muted)] hover:text-[var(--core-color-text-primary)]"}`}
           >
             {group.title}
-            {selected && <span aria-hidden="true" className="absolute inset-x-3 -bottom-[7px] h-0.5 rounded-full bg-[#18865A]" />}
+            {selected && <span aria-hidden="true" className="absolute inset-x-3 -bottom-[7px] h-0.5 rounded-full bg-[var(--core-color-accent)]" />}
           </button>
         );
       })}
@@ -123,7 +123,7 @@ export function WorkspaceMegaMenu({ section, onNavigate, allowedSections, collap
   return (
     <nav aria-label={`${selectedGroup.title} submenu`} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
       <section aria-label={selectedGroup.title}>
-        {!collapsed && <h2 className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[.14em] text-[#8A928B]">{selectedGroup.title}</h2>}
+        {!collapsed && <h2 className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[.14em] text-[var(--core-color-text-muted)]">{selectedGroup.title}</h2>}
         <div className={collapsed ? "grid justify-items-center gap-1" : "space-y-1"}>
           {selectedGroup.items.map((item) => {
             const selected = section === item.target || (item.target === "Time & Profit" && section === "Pricing");
@@ -136,12 +136,12 @@ export function WorkspaceMegaMenu({ section, onNavigate, allowedSections, collap
                 aria-label={collapsed ? item.label : undefined}
                 title={collapsed ? item.label : item.description}
                 className={collapsed
-                  ? `group relative grid h-10 w-10 place-items-center rounded-xl transition ${selected ? "bg-[#E7F3EC] text-[#176B4A] shadow-[inset_0_0_0_1px_#D5E8DC]" : "text-[#66716A] hover:bg-white hover:text-[#17211B]"}`
-                  : `group flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${selected ? "bg-[#E7F3EC] text-[#176B4A] shadow-[inset_0_0_0_1px_#D5E8DC]" : "text-[#56615A] hover:bg-white hover:text-[#17211B]"}`}
+                  ? `group relative grid h-10 w-10 place-items-center rounded-xl transition ${selected ? "bg-[var(--core-color-accent-subtle)] text-[var(--core-color-accent)] shadow-[inset_0_0_0_1px_var(--core-color-border-default)]" : "text-[var(--core-color-text-secondary)] hover:bg-white hover:text-[var(--core-color-text-primary)]"}`
+                  : `group flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${selected ? "bg-[var(--core-color-accent-subtle)] text-[var(--core-color-accent)] shadow-[inset_0_0_0_1px_var(--core-color-border-default)]" : "text-[var(--core-color-text-secondary)] hover:bg-white hover:text-[var(--core-color-text-primary)]"}`}
               >
                 <NavigationIcon name={item.icon} />
                 {!collapsed && <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{item.label}</span>}
-                {!collapsed && selected && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#18865A]" />}
+                {!collapsed && selected && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--core-color-accent)]" />}
               </button>
             );
           })}
