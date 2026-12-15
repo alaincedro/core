@@ -6,10 +6,23 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 
 test("Core V5 semantic tokens are the active product design system", () => {
   const css = read("src/styles.css");
-  for (const token of ["--core-obsidian-void: #090A0C", "--core-warm-alabaster: #F8F8F6", "--core-elevated-slate: #14161B", "--core-hairline-stone: #E2E1DC", "--core-emerald-signal: #059669", "--core-emerald-hover: #047857", "--core-font-sans: \"Inter\""]) {
+  for (const token of ["--core-obsidian-void: #090A0C", "--core-warm-alabaster: #F8F8F6", "--core-elevated-slate: #14161B", "--core-hairline-stone: #E2E1DC", "--core-emerald-signal: #059669", "--core-emerald-hover: #047857", "--core-font-sans: \"Archivo\""]) {
     assert.ok(css.includes(token), `Missing Core V5 token: ${token}`);
   }
   assert.ok(css.includes('font-family: var(--core-font-sans)'));
+});
+
+test("CORE uses one responsive Archivo typography system across semantic roles", () => {
+  const css = read("src/styles.css");
+  const root = read("src/routes/__root.tsx");
+  assert.match(root, /family=Archivo:wdth,wght@75\.\.125,400\.\.800&display=swap/);
+  assert.match(css, /--core-font-size-display: clamp\(2\.625rem, 4\.5vw, 4rem\)/);
+  assert.match(css, /--core-font-size-page: clamp\(2\.25rem, 3\.4vw, 3rem\)/);
+  for (const role of ["display", "page", "section", "subsection", "card", "body", "support", "nav", "label", "meta"]) {
+    assert.ok(css.includes(`.fos-type-${role}`), `Missing semantic type role: ${role}`);
+  }
+  assert.match(css, /--hf-type-family-(?:primary|secondary|grotesk|mono)-base: "Archivo"/);
+  assert.doesNotMatch(css, /font-family:\s*"(?:Inter|Space Grotesk|JetBrains Mono|IBM Plex Mono)"/);
 });
 
 test("only the approved canonical Core SVG geometry is used for brand marks", () => {
