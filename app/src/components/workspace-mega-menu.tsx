@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from "react";
+
 type NavigationItem = { label: string; target: string; description: string; icon: string };
 type NavigationGroup = { title: string; items: NavigationItem[] };
 
@@ -79,30 +81,103 @@ export function WorkspacePrimaryNav({ section, onNavigate, allowedSections }: {
   onNavigate: (target: string) => void;
   allowedSections?: readonly string[];
 }) {
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
   const visibleGroups = groups
     .map((group) => ({ ...group, items: allowedSections ? group.items.filter((item) => allowedSections.includes(item.target)) : group.items }))
     .filter((group) => group.items.length > 0);
   const activeGroup = groupForSection(section);
+  const selectedMenuGroup = visibleGroups.find((group) => group.title === openGroup);
+
+  useEffect(() => {
+    if (!openGroup) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !shellRef.current?.contains(event.target)) setOpenGroup(null);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenGroup(null);
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [openGroup]);
+
+  const navigateTo = (target: string) => {
+    setOpenGroup(null);
+    onNavigate(target);
+  };
 
   return (
-    <nav aria-label="Primary workspace areas" className="workspace-primary-nav hidden min-w-0 items-center gap-1 overflow-x-auto lg:flex">
-      {visibleGroups.map((group) => {
-        const selected = group.title === activeGroup;
-        const firstDestination = group.items.find((item) => item.target === section) ?? group.items[0];
-        return (
-          <button
-            key={group.title}
-            type="button"
-            onClick={() => onNavigate(firstDestination.target)}
-            aria-current={selected ? "page" : undefined}
-            className={`relative whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-semibold transition ${selected ? "bg-[var(--core-color-accent-subtle)] text-[var(--core-color-accent)]" : "text-[var(--core-color-text-secondary)] hover:bg-[var(--core-color-surface-muted)] hover:text-[var(--core-color-text-primary)]"}`}
-          >
-            {group.title}
-            {selected && <span aria-hidden="true" className="absolute inset-x-3 -bottom-[7px] h-0.5 rounded-full bg-[var(--core-color-accent)]" />}
-          </button>
-        );
-      })}
-    </nav>
+    <div ref={shellRef} className="workspace-primary-nav-shell relative hidden min-w-0 lg:block">
+      <nav aria-label="Primary workspace areas" className="workspace-primary-nav flex min-w-0 items-center gap-1 overflow-x-auto">
+        {visibleGroups.map((group) => {
+          const selected = group.title === activeGroup;
+          const expanded = openGroup === group.title;
+          return (
+            <button
+              key={group.title}
+              type="button"
+              onClick={() => setOpenGroup((current) => current === group.title ? null : group.title)}
+              aria-current={selected ? "page" : undefined}
+              aria-haspopup="true"
+              aria-expanded={expanded}
+              aria-controls="workspace-mega-menu-panel"
+              className={`relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-semibold transition ${selected || expanded ? "bg-[var(--core-color-accent-subtle)] text-[var(--core-color-accent)]" : "text-[var(--core-color-text-secondary)] hover:bg-[var(--core-color-surface-muted)] hover:text-[var(--core-color-text-primary)]"}`}
+            >
+              {group.title}
+              <svg aria-hidden="true" viewBox="0 0 16 16" className={`h-3.5 w-3.5 transition-transform ${expanded ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m4 6 4 4 4-4" /></svg>
+              {selected && <span aria-hidden="true" className="absolute inset-x-3 -bottom-[7px] h-0.5 rounded-full bg-[var(--core-color-accent)]" />}
+            </button>
+          );
+        })}
+      </nav>
+      {selectedMenuGroup && (
+        <section
+          id="workspace-mega-menu-panel"
+          aria-label={`${selectedMenuGroup.title} navigation`}
+          className="workspace-mega-menu-panel absolute left-0 top-[calc(100%+0.65rem)] z-[60] w-[min(880px,calc(100vw-3rem))] rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface-raised)] p-5 shadow-[var(--core-menu-shadow)]"
+        >
+          <div className="mb-4 flex items-start justify-between gap-4">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[.14em] text-[var(--core-color-text-muted)]">Explore workspace</p>
+              <h2 className="mt-1 text-base font-semibold tracking-tight text-[var(--core-color-text-primary)]">{selectedMenuGroup.title}</h2>
+              <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">Choose a destination to continue working.</p>
+            </div>
+            <button type="button" onClick={() => setOpenGroup(null)} aria-label="Close navigation menu" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-lg text-[var(--core-color-text-muted)] transition hover:bg-[var(--core-color-surface-muted)] hover:text-[var(--core-color-text-primary)]">×</button>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            {selectedMenuGroup.items.map((item) => {
+              const selected = section === item.target || (item.target === "Time & Profit" && section === "Pricing");
+              return (
+                <button
+                  key={item.target}
+                  type="button"
+                  onClick={() => navigateTo(item.target)}
+                  aria-current={selected ? "page" : undefined}
+                  className={`group flex min-h-[76px] min-w-0 items-start gap-3 rounded-xl border p-3 text-left transition ${selected ? "border-[var(--core-color-accent)] bg-[var(--core-color-accent-subtle)]" : "border-transparent hover:border-[var(--core-color-border-default)] hover:bg-[var(--core-color-surface-muted)]"}`}
+                >
+                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${selected ? "bg-[var(--core-color-surface)] text-[var(--core-color-accent)]" : "bg-[var(--core-color-surface-muted)] text-[var(--core-color-text-secondary)] group-hover:text-[var(--core-color-accent)]"}`}>
+                    <NavigationIcon name={item.icon} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13px] font-semibold text-[var(--core-color-text-primary)]">{item.label}</span>
+                    <span className="mt-1 block text-xs leading-5 text-[var(--core-color-text-secondary)]">{item.description}</span>
+                  </span>
+                  <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-1 h-3.5 w-3.5 shrink-0 text-[var(--core-color-text-muted)] transition group-hover:translate-x-0.5 group-hover:text-[var(--core-color-accent)]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8h10m-4-4 4 4-4 4" /></svg>
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-4 flex items-center justify-between border-t border-[var(--core-color-border-subtle)] pt-3">
+            <span className="text-[11px] text-[var(--core-color-text-muted)]">{selectedMenuGroup.items.length} available destinations</span>
+            <span className="text-[11px] font-medium text-[var(--core-color-text-secondary)]">Access is based on your organization permissions</span>
+          </div>
+        </section>
+      )}
+    </div>
   );
 }
 
