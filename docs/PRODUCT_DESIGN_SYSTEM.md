@@ -78,17 +78,42 @@ Desktop uses a persistent sidebar and a compact page header. Mobile uses a five-
 - Financial outputs are planning estimates, not accounting-grade net profit, tax advice or proof of payment.
 
 
-## Typography scale — 10 December 2026
+## Typography system — 15 December 2026
 
-The interface uses semantic type roles defined in `app/src/styles.css`:
+Archivo is the only typeface used across the public website, account, workspace and Black Admin. Load its variable font once and use its weight and width axes to establish hierarchy; do not introduce a second display, body or monospaced family.
 
-- Display: fluid 36–48px; marketing hero only.
-- Page title: fluid 28–36px.
-- Section title: 22px.
-- Card title: 18px.
-- Body: 16px.
-- Supporting: 15px.
-- Label: 13px.
-- Metadata: 12px.
+### Semantic scale
 
-Use `.fos-type-display`, `.fos-type-page`, `.fos-type-section`, `.fos-type-card`, `.fos-type-body`, `.fos-type-support`, `.fos-type-label`, `.fos-type-meta` and `.fos-type-eyebrow` for semantic hierarchy. Tailwind utility mapping is `text-xs` 12px, `text-sm` 14px, `text-base` 16px, `text-lg` 18px, `text-xl` 20px, `text-2xl` 24px, `text-3xl` 30px, `text-4xl` 36px and `text-5xl` 48px. Avoid arbitrary one-off font sizes. Form labels are normalized to 13px; essential instructions and control labels must remain readable; metadata is the only routine 12px tier.
+| Role | Desktop | Mobile | Use |
+| --- | ---: | ---: | --- |
+| Display / marketing hero | 64px | 42px | One dominant message per page |
+| Page title | 48px | 36px | Main workspace or page heading |
+| Section title | 36px | 28px | Major content sections |
+| Subsection title | 24px | 22px | Group headings |
+| Card title | 18px | 18px | Cards, panels and compact modules |
+| Large body | 18px | 17px | Lead descriptions and introductions |
+| Body | 16px | 16px | Main reading and form content |
+| Supporting | 15px | 15px | Secondary explanations |
+| Navigation | 14px | 14px | Primary and secondary navigation |
+| Label | 12px | 12px | Form labels and compact control labels |
+| Metadata | 11px | 11px | Timestamps and low-priority metadata only |
+
+The CSS tokens use `clamp()` for fluid display, page, section and subsection sizes between the listed viewport endpoints. Values above are the intended visual targets, not permission to add one-off font sizes.
+
+### Type roles and behavior
+
+- Display: 700 weight, approximately 1.08 line-height, tight tracking and balanced wrapping.
+- Page titles: 700 weight, 1.2 line-height and restrained negative tracking.
+- Section titles: 650 weight, approximately 1.2 line-height.
+- Subsection and card titles: 650 weight, compact but readable line-height.
+- Body: regular weight, 1.5 line-height; long-form reading may use 1.6.
+- Supporting text: 15px with 1.5 line-height.
+- Navigation: 14px with medium weight.
+- Labels: 12px with semibold weight and visible contrast.
+- Metadata: 11px with tabular numerals where values align; never use metadata sizing for essential instructions.
+
+### Implementation rules
+
+Use the semantic classes `.fos-type-display`, `.fos-type-page`, `.fos-type-section`, `.fos-type-subsection`, `.fos-type-card`, `.fos-type-body`, `.fos-type-support`, `.fos-type-nav`, `.fos-type-label`, `.fos-type-meta` and `.fos-type-eyebrow`. Prefer these roles over arbitrary Tailwind text-size utilities for shared product UI.
+
+Keep financial values aligned with tabular numerals without changing their typeface. Use weight, spacing, alignment and line-height—not additional fonts or accent colors—to distinguish information. Keep headings readable at 200% zoom and preserve clear hierarchy on narrow screens. Do not shrink essential instructions or control labels to metadata size.
