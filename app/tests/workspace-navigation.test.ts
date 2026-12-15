@@ -155,7 +155,7 @@ test("primary workspace areas open an accessible permission-filtered mega menu i
   assert.match(menu, /aria-haspopup="true"/);
   assert.match(menu, /aria-expanded=\{expanded\}/);
   assert.match(menu, /workspace-mega-menu-panel/);
-  assert.match(menu, /setOpenGroup\(\(current\) => current === group\.title \? null : group\.title\)/);
+  assert.match(menu, /onClick=\{\(\) => setOpenGroup\(group\.title\)\}/);
   assert.match(menu, /event\.key === "Escape"/);
   assert.match(menu, /document\.addEventListener\("pointerdown"/);
   assert.match(menu, /allowedSections \? group\.items\.filter/);
