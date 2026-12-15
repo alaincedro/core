@@ -73,10 +73,12 @@ test("signed-in workspaces never hydrate a private local snapshot before server 
 
 test("active organization access is revalidated and stale views are cleared after permission changes", () => {
   const app = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
-  assert.match(app, /setInterval\(check, 30_000\)/);
-  assert.match(app, /addEventListener\("focus", check\)/);
-  assert.match(app, /addEventListener\("visibilitychange", check\)/);
-  assert.match(app, /response.status === 401 \|\| response.status === 403/);
-  assert.match(app, /accessSignatureRef\.current !== null && signature !== accessSignatureRef\.current/);
+  const watcher = readFileSync(new URL("../src/lib/workspace-access-watch.ts", import.meta.url), "utf8");
+  assert.match(app, /import\("\.\.\/lib\/workspace-access-watch"\)/);
+  assert.match(watcher, /setInterval\(check, 30_000\)/);
+  assert.match(watcher, /addEventListener\("focus", check\)/);
+  assert.match(watcher, /addEventListener\("visibilitychange", check\)/);
+  assert.match(watcher, /response.status === 401 \|\| response.status === 403/);
+  assert.match(watcher, /current !== null && signature !== current/);
   assert.match(app, /setConnectionRetryNonce\(\(value\) => value \+ 1\)/);
 });
