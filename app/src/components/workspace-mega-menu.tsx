@@ -63,6 +63,42 @@ function NavigationIcon({ name }: { name: string }) {
   );
 }
 
+function groupForSection(section: string) {
+  return groups.find((group) => group.items.some((item) => item.target === section || (item.target === "Time & Profit" && section === "Pricing")))?.title ?? "Overview";
+}
+
+export function WorkspacePrimaryNav({ section, onNavigate, allowedSections }: {
+  section: string;
+  onNavigate: (target: string) => void;
+  allowedSections?: readonly string[];
+}) {
+  const visibleGroups = groups
+    .map((group) => ({ ...group, items: allowedSections ? group.items.filter((item) => allowedSections.includes(item.target)) : group.items }))
+    .filter((group) => group.items.length > 0);
+  const activeGroup = groupForSection(section);
+
+  return (
+    <nav aria-label="Primary workspace areas" className="hidden min-w-0 items-center gap-1 overflow-x-auto lg:flex">
+      {visibleGroups.map((group) => {
+        const selected = group.title === activeGroup;
+        const firstDestination = group.items.find((item) => item.target === section) ?? group.items[0];
+        return (
+          <button
+            key={group.title}
+            type="button"
+            onClick={() => onNavigate(firstDestination.target)}
+            aria-current={selected ? "page" : undefined}
+            className={`relative whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-semibold transition ${selected ? "bg-[#E7F3EC] text-[#176B4A]" : "text-[#66716A] hover:bg-[#F3F6F2] hover:text-[#17211B]"}`}
+          >
+            {group.title}
+            {selected && <span aria-hidden="true" className="absolute inset-x-3 -bottom-[7px] h-0.5 rounded-full bg-[#18865A]" />}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
 export function WorkspaceMegaMenu({ section, onNavigate, allowedSections, collapsed = false }: {
   section: string;
   onNavigate: (target: string) => void;
@@ -72,38 +108,38 @@ export function WorkspaceMegaMenu({ section, onNavigate, allowedSections, collap
   const visibleGroups = groups
     .map((group) => ({ ...group, items: allowedSections ? group.items.filter((item) => allowedSections.includes(item.target)) : group.items }))
     .filter((group) => group.items.length > 0);
+  const activeGroup = groupForSection(section);
+  const selectedGroup = visibleGroups.find((group) => group.title === activeGroup) ?? visibleGroups[0];
+
+  if (!selectedGroup) return null;
 
   return (
-    <nav aria-label="Workspace navigation" className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
-      <div className={collapsed ? "space-y-3" : "space-y-5"}>
-        {visibleGroups.map((group) => (
-          <section key={group.title} aria-label={group.title}>
-            {!collapsed && <h2 className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[.14em] text-[#8A928B]">{group.title}</h2>}
-            <div className={collapsed ? "grid justify-items-center gap-1" : "space-y-0.5"}>
-              {group.items.map((item) => {
-                const selected = section === item.target || (item.target === "Time & Profit" && section === "Pricing");
-                return (
-                  <button
-                    key={item.target}
-                    type="button"
-                    onClick={() => onNavigate(item.target)}
-                    aria-current={selected ? "page" : undefined}
-                    aria-label={collapsed ? item.label : undefined}
-                    title={collapsed ? item.label : item.description}
-                    className={collapsed
-                      ? `group relative grid h-10 w-10 place-items-center rounded-xl transition ${selected ? "bg-[#E7F3EC] text-[#176B4A] shadow-[inset_0_0_0_1px_#D5E8DC]" : "text-[#66716A] hover:bg-white hover:text-[#17211B]"}`
-                      : `group flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${selected ? "bg-[#E7F3EC] text-[#176B4A] shadow-[inset_0_0_0_1px_#D5E8DC]" : "text-[#56615A] hover:bg-white hover:text-[#17211B]"}`}
-                  >
-                    <NavigationIcon name={item.icon} />
-                    {!collapsed && <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{item.label}</span>}
-                    {!collapsed && selected && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#18865A]" />}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        ))}
-      </div>
+    <nav aria-label={`${selectedGroup.title} submenu`} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+      <section aria-label={selectedGroup.title}>
+        {!collapsed && <h2 className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[.14em] text-[#8A928B]">{selectedGroup.title}</h2>}
+        <div className={collapsed ? "grid justify-items-center gap-1" : "space-y-1"}>
+          {selectedGroup.items.map((item) => {
+            const selected = section === item.target || (item.target === "Time & Profit" && section === "Pricing");
+            return (
+              <button
+                key={item.target}
+                type="button"
+                onClick={() => onNavigate(item.target)}
+                aria-current={selected ? "page" : undefined}
+                aria-label={collapsed ? item.label : undefined}
+                title={collapsed ? item.label : item.description}
+                className={collapsed
+                  ? `group relative grid h-10 w-10 place-items-center rounded-xl transition ${selected ? "bg-[#E7F3EC] text-[#176B4A] shadow-[inset_0_0_0_1px_#D5E8DC]" : "text-[#66716A] hover:bg-white hover:text-[#17211B]"}`
+                  : `group flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${selected ? "bg-[#E7F3EC] text-[#176B4A] shadow-[inset_0_0_0_1px_#D5E8DC]" : "text-[#56615A] hover:bg-white hover:text-[#17211B]"}`}
+              >
+                <NavigationIcon name={item.icon} />
+                {!collapsed && <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{item.label}</span>}
+                {!collapsed && selected && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#18865A]" />}
+              </button>
+            );
+          })}
+        </div>
+      </section>
     </nav>
   );
 }
