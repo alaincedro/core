@@ -475,9 +475,9 @@ label:has(input, select, textarea) { font-size: var(--fos-type-label); line-heig
   --core-color-info-text: #8ABEFF;
   --core-color-info-bg: #1B2D42;
 }
-[data-theme="default-dark"] body { background: #090A0C; color: #FFFFFF; }
+[data-theme="default-dark"] body { background: var(--core-color-canvas); color: var(--core-color-text-primary); }
 [data-theme="default-dark"] .fos-card,
-[data-theme="default-dark"] .fos-secondary-button { background: #090A0C; border-color: #262932; color: #FFFFFF; }
+[data-theme="default-dark"] .fos-secondary-button { background: var(--core-color-surface); border-color: var(--core-color-border-default); color: var(--core-color-text-primary); }
 
 
 /* Canonical component contracts. Feature-specific layouts may vary; shared controls do not. */
