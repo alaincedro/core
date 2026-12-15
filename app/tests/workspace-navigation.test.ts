@@ -125,8 +125,8 @@ test("workspace navigation uses top-level areas with a contextual side submenu",
   assert.match(menu, /export function WorkspaceMegaMenu/);
   assert.match(menu, /aria-label={\x60\$\{selectedGroup\.title\} submenu\x60}/);
   assert.match(menu, /const selectedGroup = visibleGroups\.find/);
-  assert.match(menu, /Finance & Commerce/);
-  assert.match(menu, /Workspace & Connections/);
+  assert.match(menu, /title: "Finance"/);\n  assert.match(menu, /title: "Commerce"/);
+  assert.match(menu, /title: "Websites"/);\n  assert.match(menu, /title: "Organization"/);\n  assert.match(menu, /title: "Tools"/);
   assert.match(route, /<LazyWorkspacePrimaryNav section={section}/);
   assert.match(route, /<LazyWorkspaceMegaMenu section={section}/);
   assert.match(route, /allowedSections={allowedWorkspaceSections \?\? undefined}/);
