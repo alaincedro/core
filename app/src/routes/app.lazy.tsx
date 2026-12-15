@@ -199,6 +199,7 @@ function Workspace() {
   const [mutedNotificationCategories, setMutedNotificationCategories] = useState<string[]>([]);
   const [notificationCenterOpen, setNotificationCenterOpen] = useState(false);
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [globalSearchQuery, setGlobalSearchQuery] = useState("");
   const [proposalShareInfo, setProposalShareInfo] = useState<Record<number, { url: string; expiresAt: number; emailSent: boolean; statusUpdated: boolean }>>({});
   const [proposalShareBusyId, setProposalShareBusyId] = useState<number | null>(null);
@@ -1340,10 +1341,30 @@ function Workspace() {
   }, [activeTimer]);
 
   useEffect(() => {
+    try {
+      setSidebarCollapsed(window.localStorage.getItem("core:workspace-sidebar-collapsed") === "true");
+    } catch {
+      // Keep the expanded navigation when browser storage is unavailable.
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("core:workspace-sidebar-collapsed", String(sidebarCollapsed));
+    } catch {
+      // Sidebar preferences are optional and must never block the workspace.
+    }
+  }, [sidebarCollapsed]);
+
+  useEffect(() => {
     function handleSearchShortcut(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setGlobalSearchOpen(true);
+      }
+      if ((event.metaKey || event.ctrlKey) && event.key === "\\") {
+        event.preventDefault();
+        setSidebarCollapsed((collapsed) => !collapsed);
       }
       if (event.key === "Escape") setGlobalSearchOpen(false);
     }
@@ -2378,16 +2399,21 @@ function Workspace() {
     <main className="min-h-dvh bg-[#F8F8F6] text-[#090A0C]">
       <a href="#workspace-content" className="sr-only z-50 rounded-lg bg-white px-4 py-3 text-sm font-semibold text-[#090A0C] focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to workspace content</a>
       <div className="flex min-h-dvh">
-        <aside className="workspace-sidebar sticky top-0 hidden h-dvh w-[252px] shrink-0 border-r border-[#E2E1DC] bg-white px-4 py-6 lg:flex lg:flex-col">
-          <a href="/app" className="mb-10 px-3 transition-opacity hover:opacity-80" aria-label="Go to workspace home">
-            <BrandLogo markSize={38} />
+        <aside className={`workspace-sidebar sticky top-0 hidden h-dvh shrink-0 border-r border-[#E2E1DC] py-5 transition-[width,padding] duration-200 motion-reduce:transition-none lg:flex lg:flex-col ${sidebarCollapsed ? "w-[76px] px-3" : "w-[264px] px-4"}`}>
+          <a href="/app" className={`mb-5 flex items-center transition-opacity hover:opacity-80 ${sidebarCollapsed ? "justify-center" : "px-3"}`} aria-label="Go to workspace home">
+            <BrandLogo markSize={sidebarCollapsed ? 34 : 38} />
           </a>
-          <div className="mb-3 px-3 text-xs font-bold uppercase tracking-[.16em] text-[#65758B]">WORKSPACE</div>
-          <Suspense fallback={<div className="h-10" />}><LazyWorkspaceMegaMenu section={section} onNavigate={setSection} allowedSections={allowedWorkspaceSections ?? undefined} /></Suspense>
-          <div className="mt-auto rounded-2xl border border-[#E2E1DC] bg-[#F8F8F6] p-4">
-            <div className="text-xs font-semibold text-[#090A0C]">Your account</div>
-            {account && <p className="mt-2 break-all text-xs leading-5 text-[#62635F]">{account.email}</p>}
-            {accountServices && <a href="/account" className="mt-3 inline-block text-xs font-semibold text-[#059669] hover:underline">Account settings ↗</a>}
+          <button type="button" onClick={() => setSidebarCollapsed((collapsed) => !collapsed)} aria-label={sidebarCollapsed ? "Expand workspace navigation" : "Collapse workspace navigation"} aria-expanded={!sidebarCollapsed} title={`${sidebarCollapsed ? "Expand" : "Collapse"} navigation · ⌘\\`} className={`mb-4 flex h-9 items-center rounded-lg text-xs font-medium text-[#69746C] transition hover:bg-white hover:text-[#17211B] ${sidebarCollapsed ? "mx-auto w-10 justify-center" : "w-full justify-between px-3"}`}>
+            {!sidebarCollapsed && <span>Workspace</span>}
+            <svg aria-hidden="true" viewBox="0 0 20 20" className={`h-4 w-4 transition-transform ${sidebarCollapsed ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12.5 4.5 7 10l5.5 5.5M16 4.5v11" /></svg>
+          </button>
+          <Suspense fallback={<div className="h-10" />}><LazyWorkspaceMegaMenu section={section} onNavigate={setSection} allowedSections={allowedWorkspaceSections ?? undefined} collapsed={sidebarCollapsed} /></Suspense>
+          <div className={`mt-auto border-t border-[#E4E8E2] pt-4 ${sidebarCollapsed ? "flex justify-center" : ""}`}>
+            {sidebarCollapsed ? <a href="/account" aria-label="Account settings" title={account?.email || "Account settings"} className="grid h-10 w-10 place-items-center rounded-xl bg-white text-xs font-semibold text-[#526057] shadow-[0_1px_2px_rgba(0,0,0,.04)]">{account ? account.email.slice(0,1).toUpperCase() : "A"}</a> : <div className="rounded-xl bg-white/80 p-3">
+              <div className="text-xs font-semibold text-[#17211B]">Your account</div>
+              {account && <p className="mt-2 break-all text-xs leading-5 text-[#69746C]">{account.email}</p>}
+              {accountServices && <a href="/account" className="mt-3 inline-block text-xs font-semibold text-[#176B4A] hover:underline">Account settings ↗</a>}
+            </div>}
           </div>
         </aside>
         <section className="min-w-0 flex-1">
