@@ -112,6 +112,7 @@ test("workspace navigation supports a compact icon rail without changing permiss
   assert.match(route, /core:workspace-sidebar-collapsed/);
   assert.match(route, /setSidebarCollapsed\(\(collapsed\) => !collapsed\)/);
   assert.match(route, /collapsed={sidebarCollapsed}/);
+  assert.match(route, /BrandLogo compact={sidebarCollapsed}/);
   assert.match(route, /event\.key === "\\\\"/);
 });
 
