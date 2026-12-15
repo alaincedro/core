@@ -119,3 +119,17 @@ test("Client directory offers a searchable spreadsheet-style view and preserves 
   assert.match(clientTable, /exportFilename="clients\.csv"/);
   assert.match(clientTable, /Open profile/);
 });
+
+test("Project tracker offers a searchable table while preserving the detailed project cards", () => {
+  const workspace = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  const projectTable = readFileSync(new URL("../src/components/project-tracker-table.tsx", import.meta.url), "utf8");
+  assert.match(workspace, /LazyProjectTrackerTable/);
+  assert.match(workspace, /preferenceKey=\{"project-tracker-" \+ account\?\.id \+ "-" \+ activeOrganizationId\}/);
+  assert.match(projectTable, /aria-label="Project tracker view"/);
+  assert.match(projectTable, /ariaLabel="Project tracker records"/);
+  assert.match(projectTable, /exportFilename="projects\.csv"/);
+  assert.match(projectTable, /Project cards/);
+  assert.match(projectTable, /canReadFinance \?/);
+  assert.match(projectTable, /tasksDone/);
+  assert.match(projectTable, /milestonesDone/);
+});
