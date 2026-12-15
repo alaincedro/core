@@ -32,6 +32,12 @@ const useCases = [
     description: "Give each group a clearer view of its work while keeping relevant records and responsibilities connected across the organization.",
     flow: "Teams → Shared processes → Visibility",
   },
+  {
+    number: "04",
+    title: "Organizations and project-based businesses",
+    description: "Connect customers, proposals, projects, organization structure, access and operational records in one working system.",
+    flow: "Relationships → Agreements → Operations",
+  },
 ];
 
 function Solutions() {
