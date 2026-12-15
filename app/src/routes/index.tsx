@@ -121,25 +121,44 @@ function MarketingHome() {
       <MarketingHeader activePath="/" />
 
       <section className="relative isolate overflow-hidden bg-[var(--core-obsidian-void)] text-[var(--core-color-text-inverse)]">
-        <div className="mx-auto max-w-7xl px-5 pb-14 pt-24 text-center sm:px-8 sm:pb-20 sm:pt-32 lg:px-10 lg:pt-36">
-          <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-[.2em] text-white/65">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--core-color-accent)]" /> The workspace for client work
-          </p>
-          <h1 className="mx-auto mt-9 max-w-5xl font-serif text-5xl font-medium leading-[1.02] tracking-[-.055em] sm:text-7xl lg:text-[6.5rem]">
-            Run your work.<br /><span className="text-[var(--core-color-accent)]">Not around it.</span>
-          </h1>
-          <p className="mx-auto mt-8 max-w-2xl text-base leading-8 text-white/70 sm:text-lg">
-            From the customer conversation to the proposal, project, tasks and business records, CORE keeps the work connected—so you can focus on moving it forward.
-          </p>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">
-              {accountActionLabel} <span aria-hidden="true">↗</span>
-            </a>
-            <a href="#workflow" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-7 py-4 text-sm font-semibold text-white transition hover:bg-white/10">
-              Explore the connected workflow <span aria-hidden="true">↓</span>
-            </a>
+        <div className="mx-auto max-w-7xl px-5 pb-14 pt-20 sm:px-8 sm:pb-20 sm:pt-28 lg:px-10 lg:pt-32">
+          <div className="grid gap-12 lg:grid-cols-[1.15fr_.85fr] lg:items-end">
+            <div>
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-[.2em] text-white/65">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--core-color-accent)]" /> The workspace for client work
+              </p>
+              <h1 className="mt-8 max-w-4xl font-sans text-5xl font-semibold leading-[1.02] tracking-[-.06em] sm:text-7xl lg:text-[6rem]">
+                Run your work.<br /><span className="text-[var(--core-color-accent)]">Not around it.</span>
+              </h1>
+              <p className="mt-8 max-w-2xl text-base leading-8 text-white/70 sm:text-lg">
+                From the first customer conversation to the proposal, project, delivery and business records, CORE keeps the context connected—so your next step is clear.
+              </p>
+              <div className="mt-9 flex flex-wrap items-center gap-3">
+                <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">
+                  {accountActionLabel} <span aria-hidden="true">↗</span>
+                </a>
+                <a href="#workflow" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-7 py-4 text-sm font-semibold text-white transition hover:bg-white/10">
+                  Explore the workflow <span aria-hidden="true">↓</span>
+                </a>
+              </div>
+              <p className="mt-6 text-xs text-white/45">Start focused. Expand when your work does.</p>
+            </div>
+            <div className="border-t border-white/15 pt-6 lg:border-l lg:border-t-0 lg:pl-9 lg:pt-0">
+              <p className="text-[10px] font-bold uppercase tracking-[.2em] text-white/45">One connected flow</p>
+              <div className="mt-6 space-y-5">
+                {[
+                  ["01", "Capture", "Enquiries and client context"],
+                  ["02", "Agree", "Quotes, proposals and scope"],
+                  ["03", "Deliver", "Projects, tasks and milestones"],
+                  ["04", "Understand", "Time, costs and payment records"],
+                ].map(([number, title, detail]) => <div key={number} className="flex items-start gap-4">
+                  <span className="pt-0.5 text-[10px] font-semibold tracking-[.12em] text-[var(--core-color-accent)]">{number}</span>
+                  <div><p className="text-sm font-semibold text-white">{title}</p><p className="mt-1 text-xs leading-5 text-white/55">{detail}</p></div>
+                </div>)}
+              </div>
+              <p className="mt-7 max-w-xs text-xs leading-6 text-white/40">Each part keeps its history and context connected, without forcing every team into the same process.</p>
+            </div>
           </div>
-          <p className="mt-6 text-xs text-white/45">Start focused. Expand when your work does.</p>
 
           <div className="mx-auto mt-16 max-w-6xl text-left sm:mt-20">
             <div className="overflow-hidden rounded-[1.35rem] border border-white/15 bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)] shadow-[0_36px_110px_rgba(0,0,0,.38)] sm:rounded-[1.8rem]">
