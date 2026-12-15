@@ -63,9 +63,9 @@ test("workspace navigation exposes a dedicated setup and guides destination", ()
   assert.match(route, /<LazyPagesWorkspace/);
   assert.match(route, /section === "Data Management"/);
   assert.match(menu, /Data management/);
-  assert.match(menu, /title: "Customers"/);
+  assert.match(menu, /title: "Sales & Customers"/);
   assert.match(menu, /Management overview/);
-  assert.match(menu, /title: "Projects"/);
+  assert.match(menu, /title: "Work & Delivery"/);
   assert.match(guideCenter, /Guided Setup/);
   assert.match(guideCenter, /How-to guides/);
   assert.match(guideCenter, /Manage your CORE plan/);
@@ -127,9 +127,9 @@ test("workspace navigation uses top-level areas with a contextual side submenu",
   assert.match(menu, /const selectedGroup = visibleGroups\.find/);
   assert.match(menu, /title: "Finance"/);
   assert.match(menu, /title: "Commerce"/);
-  assert.match(menu, /title: "Websites"/);
+  assert.match(menu, /title: "Web & Marketing"/);
   assert.match(menu, /title: "Organization"/);
-  assert.match(menu, /title: "Tools"/);
+  assert.match(menu, /title: "Workspace"/);
   assert.match(route, /<LazyWorkspacePrimaryNav section={section}/);
   assert.match(route, /<LazyWorkspaceMegaMenu section={section}/);
   assert.match(route, /allowedSections={allowedWorkspaceSections \?\? undefined}/);
@@ -177,4 +177,16 @@ test("workspace mega menu opens on hover, switches between areas, and closes whe
   assert.match(menu, /onMouseLeave=\{\(\) => setOpenGroup\(null\)\}/);
   assert.match(menu, /onFocus=\{\(\) => setOpenGroup\(group\.title\)\}/);
   assert.match(menu, /top-full/);
+});
+
+test("workspace navigation is organized around the main business areas and their outcomes", () => {
+  const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
+  for (const area of ["Home", "Sales & Customers", "Work & Delivery", "Finance", "Commerce", "Web & Marketing", "Organization", "Workspace"]) {
+    assert.ok(menu.includes(`title: "${area}"`), `Missing business area: ${area}`);
+  }
+  for (const destination of ["Today", "Leads", "Clients", "Proposals", "Projects", "Tasks", "Scope Control", "Time & Profit", "Expenses", "Pricing", "Commerce", "Pages", "Website Connect", "Organization Map", "Data Management", "Guided Setup", "Guides", "More"]) {
+    assert.ok(menu.includes(`target: "${destination}"`), `Missing workspace destination: ${destination}`);
+  }
+  assert.match(menu, /selectedMenuGroup\.summary/);
+  assert.match(menu, /Organize navigation around the outcomes a business manages/);
 });
