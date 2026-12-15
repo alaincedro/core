@@ -39,3 +39,11 @@ test("storefront remains an order-request flow and does not claim public checkou
   assert.match(shared, /No payment is taken on this page/);
   assert.match(shared, /Submit order request/);
 });
+
+
+test("public storefront search joins the owning organization before filtering by organization name", () => {
+  const searchApi = readFileSync(new URL("../src/routes/api/storefront.search.ts", import.meta.url), "utf8");
+  assert.match(searchApi, /FROM pages p JOIN organizations o ON o\.id=p\.organization_id/);
+  assert.match(searchApi, /lower\(o\.name\) LIKE lower\(\?\)/);
+  assert.match(searchApi, /lower\(p\.slug\) LIKE lower\(\?\)/);
+});
