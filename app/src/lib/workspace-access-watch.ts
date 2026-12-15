@@ -3,6 +3,7 @@ type WorkspaceAccessWatchOptions = {
   session: number;
   isCurrent: () => boolean;
   getSignature: () => string | null;
+  isValidProjection: (data: unknown) => boolean;
   onRevoked: () => void;
   onChanged: () => void;
 };
@@ -18,7 +19,7 @@ export function watchWorkspaceAccess(options: WorkspaceAccessWatchOptions) {
       if (response.status === 401 || response.status === 403) { options.onRevoked(); return; }
       if (!response.ok) return;
       const latest = await response.json();
-      if (!options.isCurrent() || !latest?.data || typeof latest.data !== "object") return;
+      if (!options.isCurrent() || !options.isValidProjection(latest?.data)) return;
       const signature = JSON.stringify([latest.access?.complete, latest.access?.availableSections, latest.access?.capabilities]);
       const current = options.getSignature();
       if (current !== null && signature !== current) options.onChanged();
