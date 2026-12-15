@@ -254,6 +254,7 @@ function Workspace() {
   const cloudSaveInFlightRef = useRef(false);
   const cloudSavePendingRef = useRef(false);
   const workspaceSessionRef = useRef(0);
+  const accessSignatureRef = useRef<string | null>(null);
   const [cloudStatus, setCloudStatus] = useState("Checking account and cloud storage…");
   const [rateInputs, setRateInputs] = useState({
     monthlyPay: "4200",
@@ -349,6 +350,7 @@ function Workspace() {
     setRateInputs({ monthlyPay: "", expenses: "", hours: "", projectHours: "", contingency: "", targetMargin: "" });
     setProposal((current) => ({ ...current, client: "", clientEmail: "", project: "", deliverables: "", timeline: "", amount: "", terms: "", leadId: "", clientId: "", lineItems: [] }));
     workspaceAccessRef.current = null;
+    accessSignatureRef.current = null;
     setAllowedWorkspaceSections([]);
     setAllowedWorkspaceCapabilities([]);
     setCloudConflict(false);
@@ -373,6 +375,7 @@ function Workspace() {
       if (!response.ok || !validWorkspaceReadProjection(latest.data)) throw new Error("The updated workspace could not be refreshed.");
       if (session !== workspaceSessionRef.current || organizationId !== activeOrganizationId) return;
       workspaceAccessRef.current = latest.access?.complete === true;
+      accessSignatureRef.current = JSON.stringify([latest.access?.complete, latest.access?.availableSections, latest.access?.capabilities]);
       setAllowedWorkspaceSections(Array.isArray(latest.access?.availableSections) ? latest.access.availableSections : []);
       setAllowedWorkspaceCapabilities(Array.isArray(latest.access?.capabilities) ? latest.access.capabilities : []);
       workspaceBaselineRef.current = latest.data as Record<string, unknown>;
@@ -741,6 +744,41 @@ function Workspace() {
   ]);
 
   useEffect(() => {
+    if (!ready || !accessChecked || !account || !activeOrganizationId || !cloudReady) return;
+    let active = true, checking = false;
+    const session = workspaceSessionRef.current;
+    const check = async () => {
+      if (checking || document.hidden) return;
+      checking = true;
+      try {
+        const response = await fetch("/api/workspace?organizationId=" + encodeURIComponent(activeOrganizationId), { cache: "no-store" });
+        if (!active || session !== workspaceSessionRef.current) return;
+        if (response.status === 401 || response.status === 403) {
+          clearWorkspaceView(); setCloudReady(false); setCloudStatus("Access revoked."); return;
+        }
+        if (!response.ok) return;
+        const latest = await response.json();
+        if (!active || session !== workspaceSessionRef.current || !validWorkspaceReadProjection(latest.data)) return;
+        const signature = JSON.stringify([latest.access?.complete, latest.access?.availableSections, latest.access?.capabilities]);
+        if (accessSignatureRef.current !== null && signature !== accessSignatureRef.current) {
+          clearWorkspaceView(); setCloudReady(false); setCloudStatus("Access changed. Reloading…");
+          setConnectionRetryNonce((value) => value + 1);
+        }
+      } catch {
+        // Keep the current view during transient network failures.
+      } finally { checking = false; }
+    };
+    const interval = window.setInterval(check, 30_000);
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      active = false; window.clearInterval(interval);
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [ready, accessChecked, account?.id, activeOrganizationId, cloudReady]);
+
+  useEffect(() => {
     const handleOffline = () => {
       setNetworkOnline(false);
       setSyncFailed(true);
@@ -796,6 +834,7 @@ function Workspace() {
         const cloud = await cloudResponse.json();
         if (active) {
           workspaceAccessRef.current = cloud.access?.complete === true;
+          accessSignatureRef.current = JSON.stringify([cloud.access?.complete, cloud.access?.availableSections, cloud.access?.capabilities]);
           setAllowedWorkspaceSections(Array.isArray(cloud.access?.availableSections) ? cloud.access.availableSections : []);
           setAllowedWorkspaceCapabilities(Array.isArray(cloud.access?.capabilities) ? cloud.access.capabilities : []);
         }
