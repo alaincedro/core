@@ -184,9 +184,32 @@ test("workspace navigation is organized around the main business areas and their
   for (const area of ["Home", "Sales & Customers", "Work & Delivery", "Finance", "Commerce", "Web & Marketing", "Organization", "Workspace"]) {
     assert.ok(menu.includes(`title: "${area}"`), `Missing business area: ${area}`);
   }
-  for (const destination of ["Today", "Leads", "Clients", "Proposals", "Projects", "Tasks", "Scope Control", "Time & Profit", "Expenses", "Pricing", "Commerce", "Pages", "Website Connect", "Organization Map", "Data Management", "Guided Setup", "Guides", "More"]) {
+  for (const destination of ["Today", "Leads", "Clients", "Proposals", "Projects", "Tasks", "Scope Control", "Time & Profit", "Expenses", "Pricing", "Commerce", "Pages", "Website Connect", "Organization Map", "Data Management", "Guided Setup", "More"]) {
     assert.ok(menu.includes(`target: "${destination}"`), `Missing workspace destination: ${destination}`);
   }
   assert.match(menu, /selectedMenuGroup\.summary/);
   assert.match(menu, /Organize navigation around the outcomes a business manages/);
+});
+
+test("Learn CORE is a prominent permanent sidebar destination, including in collapsed navigation", () => {
+  const route = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
+  assert.match(route, /onClick=\{\(\) => setSection\("Guides"\)\}/);
+  assert.match(route, /Learn CORE/);
+  assert.match(route, /Tutorials & walkthroughs/);
+  assert.match(route, /sidebarCollapsed \? "Learn CORE · Tutorials and walkthroughs"/);
+  assert.match(route, /aria-current=\{section === "Guides" \? "page" : undefined\}/);
+  assert.doesNotMatch(menu, /target: "Guides"/);
+  assert.match(menu, /target: "Guided Setup"/);
+});
+
+
+test("Learn CORE guides support resumable, locally saved walkthrough progress", () => {
+  const guideCenter = readFileSync(new URL("../src/components/workspace-guide-center.tsx", import.meta.url), "utf8");
+  assert.match(guideCenter, /core-learning-progress-v1/);
+  assert.match(guideCenter, /Resume walkthrough/);
+  assert.match(guideCenter, /Work through each step/);
+  assert.match(guideCenter, /aria-expanded=\{isExpanded\}/);
+  assert.match(guideCenter, /Mark step .* complete/);
+  assert.match(guideCenter, /Walkthrough completed/);
 });

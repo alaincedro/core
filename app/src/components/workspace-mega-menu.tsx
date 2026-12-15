@@ -39,7 +39,6 @@ const groups: NavigationGroup[] = [
   ]},
   { title: "Workspace", summary: "Configure CORE, discover available capabilities and get help when you need it.", items: [
     { label: "Guided Setup", target: "Guided Setup", description: "Personal onboarding and recommendations", icon: "setup" },
-    { label: "Setup & Guides", target: "Guides", description: "Tutorials and practical how-to help", icon: "guides" },
     { label: "More tools", target: "More", description: "Additional workspace utilities", icon: "more" },
   ]},
 ];

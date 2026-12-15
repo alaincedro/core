@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { GuidedSetupPanel } from "@/components/guided-setup-panel";
 
 type Guide = { title: string; description: string; category: string; target?: string; href?: string; steps: string[] };
@@ -33,6 +33,30 @@ const categories = [...new Set(guides.map((guide) => guide.category))];
 
 export function WorkspaceGuideCenter({ organizationId, canSetup, onNavigate }: { organizationId: string; canSetup: boolean; onNavigate: (target: string) => void }) {
   const [query, setQuery] = useState("");
+  const [expandedGuide, setExpandedGuide] = useState<string | null>(null);
+  const [completedSteps, setCompletedSteps] = useState<Record<string, number[]>>(() => {
+    try {
+      const saved = localStorage.getItem("core-learning-progress-v1");
+      return saved ? JSON.parse(saved) as Record<string, number[]> : {};
+    } catch {
+      return {};
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem("core-learning-progress-v1", JSON.stringify(completedSteps));
+    } catch {
+      // Learning progress remains usable for this session if browser storage is unavailable.
+    }
+  }, [completedSteps]);
+  const toggleStep = (title: string, index: number) => {
+    setCompletedSteps((current) => {
+      const done = new Set(current[title] ?? []);
+      if (done.has(index)) done.delete(index);
+      else done.add(index);
+      return { ...current, [title]: [...done].sort((a, b) => a - b) };
+    });
+  };
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
     return guides.filter((guide) => !term || [guide.title, guide.description, guide.category, ...guide.steps].join(" ").toLowerCase().includes(term));
@@ -60,7 +84,18 @@ export function WorkspaceGuideCenter({ organizationId, canSetup, onNavigate }: {
         {categories.map((category) => {
           const items = filtered.filter((guide) => guide.category === category);
           if (!items.length) return null;
-          return <section key={category} className="space-y-3"><h4 className="text-sm font-semibold text-[#47534A]">{category}</h4><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{items.map((guide) => <article key={guide.title} className="flex flex-col rounded-2xl border border-[var(--core-color-border-default)] bg-white p-5"><div className="text-sm font-semibold">{guide.title}</div><p className="mt-2 text-xs leading-5 text-[var(--core-color-text-secondary)]">{guide.description}</p><ol className="mt-3 list-decimal space-y-1 pl-4 text-[11px] leading-5 text-[#566159]">{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol>{guide.href ? <a href={guide.href} className="mt-4 self-start text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Open account ↗</a> : <button type="button" onClick={() => guide.target && onNavigate(guide.target)} className="mt-4 self-start text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Open feature ↗</button>}</article>)}</div></section>;
+          return <section key={category} className="space-y-3"><h4 className="text-sm font-semibold text-[#47534A]">{category}</h4><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{items.map((guide) => {
+            const done = completedSteps[guide.title] ?? [];
+            const isExpanded = expandedGuide === guide.title;
+            const progress = Math.round((done.length / guide.steps.length) * 100);
+            return <article key={guide.title} className={`flex flex-col rounded-2xl border bg-white p-5 transition ${isExpanded ? "border-[var(--core-color-accent)] shadow-sm" : "border-[var(--core-color-border-default)]"}`}>
+              <div className="flex items-start justify-between gap-3"><div className="text-sm font-semibold">{guide.title}</div><span className="shrink-0 rounded-full bg-[var(--core-color-surface-muted)] px-2 py-1 text-[10px] font-semibold text-[var(--core-color-text-secondary)]">{done.length}/{guide.steps.length}</span></div>
+              <p className="mt-2 text-xs leading-5 text-[var(--core-color-text-secondary)]">{guide.description}</p>
+              <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[var(--core-color-surface-muted)]"><div className="h-full rounded-full bg-[var(--core-color-accent)] transition-all" style={{ width: `${progress}%` }} /></div>
+              <button type="button" aria-expanded={isExpanded} onClick={() => setExpandedGuide(isExpanded ? null : guide.title)} className="mt-4 self-start text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">{isExpanded ? "Close walkthrough ↑" : done.length ? "Resume walkthrough →" : "Start walkthrough →"}</button>
+              {isExpanded && <div className="mt-4 border-t border-[var(--core-color-border-default)] pt-4"><p className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-[var(--core-color-text-muted)]">Work through each step</p><ol className="space-y-3">{guide.steps.map((step, index) => <li key={step} className="flex items-start gap-2.5"><input type="checkbox" checked={done.includes(index)} onChange={() => toggleStep(guide.title, index)} aria-label={`Mark step ${index + 1} complete: ${step}`} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--core-color-accent)]" /><span className={`text-xs leading-5 ${done.includes(index) ? "text-[var(--core-color-text-muted)] line-through" : "text-[var(--core-color-text-primary)]"}`}>{step}</span></li>)}</ol><div className="mt-4 flex flex-wrap items-center justify-between gap-3"><span className="text-[11px] text-[var(--core-color-text-secondary)]">{progress === 100 ? "Walkthrough completed" : `${guide.steps.length - done.length} steps remaining`}</span>{guide.href ? <a href={guide.href} className="text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Open account ↗</a> : <button type="button" onClick={() => guide.target && onNavigate(guide.target)} className="text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Open feature ↗</button>}</div></div>}
+            </article>;
+          })}</div></section>;
         })}
         {filtered.length === 0 && <p className="rounded-xl border border-dashed border-[#D8E3D9] bg-white p-6 text-center text-sm text-[var(--core-color-text-secondary)]">No guides match that search. Try a feature name such as projects, proposals, website forms or billing.</p>}
       </section>
