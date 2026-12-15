@@ -7,27 +7,33 @@ const groups: NavigationGroup[] = [
     { label: "Management overview", target: "Overview", description: "Pipeline, delivery and financial visibility", icon: "overview" },
     { label: "Activity", target: "History", description: "Recent workspace activity", icon: "activity" },
   ]},
-  { title: "Customers & Sales", items: [
+  { title: "Customers", items: [
     { label: "Leads", target: "Leads", description: "Track prospects and follow-ups", icon: "lead" },
     { label: "Clients", target: "Clients", description: "Manage customer relationships", icon: "clients" },
     { label: "Proposals & quotations", target: "Proposals", description: "Create and share client documents", icon: "document" },
   ]},
-  { title: "Projects & Delivery", items: [
+  { title: "Projects", items: [
     { label: "Projects", target: "Projects", description: "Budgets, milestones and delivery", icon: "project" },
     { label: "Tasks", target: "Tasks", description: "Assignments, priorities and due dates", icon: "tasks" },
     { label: "Scope control", target: "Scope Control", description: "Manage changes and approvals", icon: "scope" },
   ]},
-  { title: "Finance & Commerce", items: [
+  { title: "Finance", items: [
     { label: "Time & profitability", target: "Time & Profit", description: "Track effort, costs and contribution", icon: "time" },
     { label: "Expenses", target: "Expenses", description: "Record business and project costs", icon: "expense" },
     { label: "Pricing", target: "Pricing", description: "Set rates and estimate work", icon: "pricing" },
-    { label: "Commerce", target: "Commerce", description: "Products, orders and storefront", icon: "commerce" },
   ]},
-  { title: "Workspace & Connections", items: [
-    { label: "Pages", target: "Pages", description: "Manage public pages and storefronts", icon: "website" },
-    { label: "Website Connect", target: "Website Connect", description: "Bring website enquiries into CORE", icon: "website" },
-    { label: "Organization Map", target: "Organization Map", description: "Structure, tools, systems and access", icon: "organization" },
-    { label: "Data management", target: "Data Management", description: "Edit and manage workspace records", icon: "data" },
+  { title: "Commerce", items: [
+    { label: "Commerce overview", target: "Commerce", description: "Products, orders, payments and fulfilment", icon: "commerce" },
+  ]},
+  { title: "Websites", items: [
+    { label: "Pages & storefront", target: "Pages", description: "Manage public pages and online storefronts", icon: "website" },
+    { label: "Website Connect", target: "Website Connect", description: "Connect websites and bring enquiries into CORE", icon: "website" },
+  ]},
+  { title: "Organization", items: [
+    { label: "Organization Map", target: "Organization Map", description: "Structure, teams, tools and access", icon: "organization" },
+    { label: "Data management", target: "Data Management", description: "View and manage organization records", icon: "data" },
+  ]},
+  { title: "Tools", items: [
     { label: "Guided Setup", target: "Guided Setup", description: "Personal onboarding and recommendations", icon: "setup" },
     { label: "Setup & Guides", target: "Guides", description: "Tutorials and how-to help", icon: "guides" },
     { label: "More tools", target: "More", description: "Additional workspace utilities", icon: "more" },
