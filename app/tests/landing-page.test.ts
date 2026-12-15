@@ -112,7 +112,7 @@ test("desktop mega menus expose the shared product and solutions destinations", 
   assert.match(header, /productLinks/);
   assert.match(header, /solutionLinks/);
   assert.ok(navigation.includes('href: "/product/enquiries"'));
-  assert.ok(navigation.includes('href: "/solutions/creative-professionals"'));
+  assert.ok(navigation.includes('label: "Individuals"'));
   assert.match(header, /onKeyDown=/);
   assert.match(header, /onMouseEnter=/);
 });
@@ -134,7 +134,7 @@ test("all public marketing pages use the same shared navigation component", () =
   }
 });
 
-test("every product and solution mega-menu destination has its own route page", () => {
+test("public positioning speaks to individuals, teams and organizations rather than one industry", () => {\n  const publicSources = [landing, navigation, resources, readFileSync(new URL("../src/routes/product.tsx", import.meta.url), "utf8"), readFileSync(new URL("../src/routes/solutions.tsx", import.meta.url), "utf8"), readFileSync(new URL("../src/routes/solutions.creative-professionals.tsx", import.meta.url), "utf8"), readFileSync(new URL("../src/routes/solutions.creative-studios.tsx", import.meta.url), "utf8"), readFileSync(new URL("../src/routes/solutions.service-teams.tsx", import.meta.url), "utf8")];\n  const visibleCopy = publicSources.join("\\n");\n  assert.match(visibleCopy, /Individuals/);\n  assert.match(visibleCopy, /Growing teams/);\n  assert.match(visibleCopy, /Organizations/);\n  assert.doesNotMatch(visibleCopy, /photographers|videographers|creative professionals|creative studios|design and creative services/i);\n});\n\ntest("every product and solution mega-menu destination has its own route page", () => {
   const routeFiles = [
     "product.enquiries.tsx",
     "product.workflow.tsx",
