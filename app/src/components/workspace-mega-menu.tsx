@@ -1,77 +1,108 @@
-import { useEffect, useState } from "react";
-
-type NavigationItem = { label: string; target: string; description?: string };
-type NavigationGroup = { title: string; description: string; items: NavigationItem[] };
+type NavigationItem = { label: string; target: string; description: string; icon: string };
+type NavigationGroup = { title: string; items: NavigationItem[] };
 
 const groups: NavigationGroup[] = [
-  { title: "Overview", description: "Your daily command centre", items: [
-    { label: "My Day", target: "Today", description: "Priorities, reminders and next actions" },
-    { label: "Management overview", target: "Overview", description: "Pipeline, delivery and financial visibility" },
-    { label: "Activity", target: "History", description: "Recent workspace activity" },
+  { title: "Overview", items: [
+    { label: "My Day", target: "Today", description: "Priorities, reminders and next actions", icon: "home" },
+    { label: "Management overview", target: "Overview", description: "Pipeline, delivery and financial visibility", icon: "overview" },
+    { label: "Activity", target: "History", description: "Recent workspace activity", icon: "activity" },
   ]},
-  { title: "Customers & Sales", description: "From first contact to signed work", items: [
-    { label: "Leads", target: "Leads", description: "Track prospects and follow-ups" },
-    { label: "Clients", target: "Clients", description: "Manage customer relationships" },
-    { label: "Proposals & quotations", target: "Proposals", description: "Create and share client documents" },
+  { title: "Customers & sales", items: [
+    { label: "Leads", target: "Leads", description: "Track prospects and follow-ups", icon: "lead" },
+    { label: "Clients", target: "Clients", description: "Manage customer relationships", icon: "clients" },
+    { label: "Proposals & quotations", target: "Proposals", description: "Create and share client documents", icon: "document" },
   ]},
-  { title: "Projects & Delivery", description: "Plan, assign and deliver work", items: [
-    { label: "Projects", target: "Projects", description: "Budgets, milestones and delivery" },
-    { label: "Tasks", target: "Tasks", description: "Assignments, priorities and due dates" },
-    { label: "Time & profitability", target: "Time & Profit", description: "Track effort, costs and contribution" },
-    { label: "Scope control", target: "Scope Control", description: "Manage changes and approvals" },
+  { title: "Projects & delivery", items: [
+    { label: "Projects", target: "Projects", description: "Budgets, milestones and delivery", icon: "project" },
+    { label: "Tasks", target: "Tasks", description: "Assignments, priorities and due dates", icon: "tasks" },
+    { label: "Time & profitability", target: "Time & Profit", description: "Track effort, costs and contribution", icon: "time" },
+    { label: "Scope control", target: "Scope Control", description: "Manage changes and approvals", icon: "scope" },
   ]},
-  { title: "Finance & Commerce", description: "Understand money moving through the business", items: [
-    { label: "Expenses", target: "Expenses", description: "Record business and project costs" },
-    { label: "Pricing", target: "Pricing", description: "Set rates and estimate work" },
-    { label: "Commerce", target: "Commerce", description: "Products, orders and storefront" },
+  { title: "Finance & commerce", items: [
+    { label: "Expenses", target: "Expenses", description: "Record business and project costs", icon: "expense" },
+    { label: "Pricing", target: "Pricing", description: "Set rates and estimate work", icon: "pricing" },
+    { label: "Commerce", target: "Commerce", description: "Products, orders and storefront", icon: "commerce" },
   ]},
-  { title: "Connections & Workspace", description: "Configure and extend your workspace", items: [
-    { label: "Website Connect", target: "Website Connect", description: "Bring website enquiries into CORE" },
-    { label: "Guided Setup", target: "Guided Setup", description: "Personal onboarding and saved setup recommendations" },
-    { label: "Setup & Guides", target: "Guides", description: "Tutorials and how-to help" },
-    { label: "Data management", target: "Data Management", description: "Edit, select and remove workspace records" },
-    { label: "Organization Map", target: "Organization Map", description: "Structure, tools, systems and access" },
-    { label: "More tools", target: "More", description: "Additional workspace utilities" },
+  { title: "Workspace & connections", items: [
+    { label: "Website Connect", target: "Website Connect", description: "Bring website enquiries into CORE", icon: "website" },
+    { label: "Guided Setup", target: "Guided Setup", description: "Personal onboarding and recommendations", icon: "setup" },
+    { label: "Setup & Guides", target: "Guides", description: "Tutorials and how-to help", icon: "guides" },
+    { label: "Data management", target: "Data Management", description: "Edit and manage workspace records", icon: "data" },
+    { label: "Organization Map", target: "Organization Map", description: "Structure, tools, systems and access", icon: "organization" },
+    { label: "More tools", target: "More", description: "Additional workspace utilities", icon: "more" },
   ]},
 ];
 
-export function WorkspaceMegaMenu({ section, onNavigate, allowedSections }: { section: string; onNavigate: (target: string) => void; allowedSections?: readonly string[] }) {
+const iconPaths: Record<string, string> = {
+  home: "M3.5 10 12 3l8.5 7M5.5 9v11h13V9M9.5 20v-6h5v6",
+  overview: "M4 19V10m5 9V5m5 14v-7m5 7V3",
+  activity: "M12 7v5l3 2m5-2a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z",
+  lead: "M15 19H4v-1a5 5 0 0 1 10 0v1Zm-6-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8-1v6m-3-3h6",
+  clients: "M16 20v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1m5-8a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-7a4 4 0 0 1 0 8m1 3a4 4 0 0 1 3 4",
+  document: "M6 3.5h8l4 4V20H6V3.5Zm8 0V8h4M9 12h6m-6 4h6",
+  project: "M3.5 7.5h7l2 2h8V19h-17v-11.5Z",
+  tasks: "m4 7 2 2 3-3m3 1h8M4 16l2 2 3-3m3 1h8",
+  time: "M12 3v3m0 12v3m9-9h-3M6 12H3m15.36-6.36-2.12 2.12M7.76 16.24l-2.12 2.12m12.72 0-2.12-2.12M7.76 7.76 5.64 5.64M12 8v4l2.5 1.5",
+  scope: "M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-5 2v4",
+  expense: "M5 3.5h14V21l-7-4-7 4v-17.5Zm3 5h8m-8 4h5",
+  pricing: "M4 4h16v16H4zM8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01",
+  commerce: "M4 8h16l-1.5 12h-13L4 8Zm4 0a4 4 0 0 1 8 0",
+  website: "M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Zm9 9a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
+  setup: "M12 3v3m0 12v3m9-9h-3M6 12H3m15.36-6.36-2.12 2.12M7.76 16.24l-2.12 2.12m12.72 0-2.12-2.12M7.76 7.76 5.64 5.64M12 8l-2 4h4l-2 4",
+  guides: "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5v-12Zm0 12A2.5 2.5 0 0 1 6.5 15H20",
+  data: "M3 4h18v16H3zM3 9h18M9 9v11m6-11v11",
+  organization: "M12 3v5m-6 5v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2M6 13a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM12 1a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z",
+  more: "M5 12h.01M12 12h.01M19 12h.01",
+};
+
+function NavigationIcon({ name, active }: { name: string; active: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d={iconPaths[name] ?? iconPaths.more} />
+    </svg>
+  );
+}
+
+export function WorkspaceMegaMenu({ section, onNavigate, allowedSections, collapsed = false }: {
+  section: string;
+  onNavigate: (target: string) => void;
+  allowedSections?: readonly string[];
+  collapsed?: boolean;
+}) {
   const visibleGroups = groups
     .map((group) => ({ ...group, items: allowedSections ? group.items.filter((item) => allowedSections.includes(item.target)) : group.items }))
     .filter((group) => group.items.length > 0);
-  const activeGroup = visibleGroups.find((group) => group.items.some((item) => item.target === section))?.title ?? visibleGroups[0]?.title ?? "Overview";
-  const [openGroup, setOpenGroup] = useState(activeGroup);
-  useEffect(() => setOpenGroup(activeGroup), [activeGroup]);
+
   return (
-    <nav aria-label="Workspace navigation" className="min-h-0 flex-1 overflow-y-auto pr-1">
-      <div className="space-y-2">
-        {visibleGroups.map((group, index) => {
-          const expanded = openGroup === group.title;
-          const active = group.items.some((item) => item.target === section);
-          return (
-            <section key={group.title} className={`overflow-hidden rounded-xl border ${active ? "border-[#CFE5D9] bg-[#F7FBF8]" : "border-transparent"}`}>
-              <button type="button" aria-expanded={expanded} onClick={() => setOpenGroup(expanded ? "" : group.title)}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-[#F8F8F6]">
-                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-xs font-bold ${active ? "bg-[#E6F4EF] text-[#047857]" : "bg-[#F2F3F0] text-[#65716A]"}`}>{String(index + 1).padStart(2, "0")}</span>
-                <span className="min-w-0 flex-1">
-                  <span className={`block text-sm font-semibold ${active ? "text-[#047857]" : "text-[#202720]"}`}>{group.title}</span>
-                  <span className="mt-0.5 block text-[10px] leading-4 text-[#7A817B]">{group.description}</span>
-                </span>
-                <svg aria-hidden="true" className={`h-4 w-4 shrink-0 text-[#7A817B] transition-transform ${expanded ? "rotate-180" : ""}`} viewBox="0 0 20 20" fill="none"><path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              </button>
-              {expanded && <div className="grid gap-1 pb-2 pl-[3.25rem] pr-2">
-                {group.items.map((item) => {
-                  const selected = section === item.target || (item.target === "Time & Profit" && section === "Pricing");
-                  return <button key={item.target} type="button" onClick={() => onNavigate(item.target)} aria-current={selected ? "page" : undefined}
-                    className={`rounded-lg px-3 py-2 text-left transition ${selected ? "bg-white text-[#047857] shadow-sm ring-1 ring-[#DCEBE1]" : "text-[#4F5A52] hover:bg-white hover:text-[#111714]"}`}>
-                    <span className="block text-xs font-semibold">{item.label}</span>
-                    <span className="mt-0.5 block text-[10px] leading-4 text-[#818981]">{item.description}</span>
-                  </button>;
-                })}
-              </div>}
-            </section>
-          );
-        })}
+    <nav aria-label="Workspace navigation" className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+      <div className={collapsed ? "space-y-3" : "space-y-5"}>
+        {visibleGroups.map((group) => (
+          <section key={group.title} aria-label={group.title}>
+            {!collapsed && <h2 className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[.14em] text-[#8A928B]">{group.title}</h2>}
+            <div className={collapsed ? "grid justify-items-center gap-1" : "space-y-0.5"}>
+              {group.items.map((item) => {
+                const selected = section === item.target || (item.target === "Time & Profit" && section === "Pricing");
+                return (
+                  <button
+                    key={item.target}
+                    type="button"
+                    onClick={() => onNavigate(item.target)}
+                    aria-current={selected ? "page" : undefined}
+                    aria-label={collapsed ? item.label : undefined}
+                    title={collapsed ? item.label : item.description}
+                    className={collapsed
+                      ? `group relative grid h-10 w-10 place-items-center rounded-xl transition ${selected ? "bg-[#E7F3EC] text-[#176B4A] shadow-[inset_0_0_0_1px_#D5E8DC]" : "text-[#66716A] hover:bg-white hover:text-[#17211B]"}`
+                      : `group flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${selected ? "bg-[#E7F3EC] text-[#176B4A] shadow-[inset_0_0_0_1px_#D5E8DC]" : "text-[#56615A] hover:bg-white hover:text-[#17211B]"}`}
+                  >
+                    <NavigationIcon name={item.icon} active={selected} />
+                    {!collapsed && <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{item.label}</span>}
+                    {!collapsed && selected && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#18865A]" />}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        ))}
       </div>
     </nav>
   );
