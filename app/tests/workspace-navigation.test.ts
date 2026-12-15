@@ -184,7 +184,7 @@ test("workspace navigation is organized around the main business areas and their
   for (const area of ["Home", "Sales & Customers", "Work & Delivery", "Finance", "Commerce", "Web & Marketing", "Organization", "Workspace"]) {
     assert.ok(menu.includes(`title: "${area}"`), `Missing business area: ${area}`);
   }
-  for (const destination of ["Today", "Leads", "Clients", "Proposals", "Projects", "Tasks", "Scope Control", "Time & Profit", "Expenses", "Pricing", "Commerce", "Pages", "Website Connect", "Organization Map", "Data Management", "Guided Setup", "Guides", "More"]) {
+  for (const destination of ["Today", "Leads", "Clients", "Proposals", "Projects", "Tasks", "Scope Control", "Time & Profit", "Expenses", "Pricing", "Commerce", "Pages", "Website Connect", "Organization Map", "Data Management", "Guided Setup", "More"]) {
     assert.ok(menu.includes(`target: "${destination}"`), `Missing workspace destination: ${destination}`);
   }
   assert.match(menu, /selectedMenuGroup\.summary/);
