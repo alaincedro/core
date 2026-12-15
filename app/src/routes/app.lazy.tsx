@@ -2438,7 +2438,7 @@ function Workspace() {
         </div>
       )}
       <header className="sticky top-0 z-20 flex flex-col gap-3 border-b border-[#E2E1DC] bg-white/95 px-5 py-3 backdrop-blur-xl sm:px-8 lg:px-10">
-            <Suspense fallback={<div className="h-9" />}><LazyWorkspacePrimaryNav section={section} onNavigate={setSection} allowedSections={allowedWorkspaceSections ?? undefined} /></Suspense>
+            <Suspense fallback={null}><LazyWorkspacePrimaryNav section={section} onNavigate={setSection} allowedSections={allowedWorkspaceSections ?? undefined} /></Suspense>
             <div className="flex min-w-0 items-center justify-between gap-4">
             <div className="min-w-0">
               <a href="/app" className="mb-1 inline-flex lg:hidden" aria-label="Go to workspace home"><BrandLogo markSize={27} /></a>
