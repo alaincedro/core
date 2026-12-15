@@ -24,20 +24,21 @@ function contrast(foreground: string, background: string) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-test("Core landing page explains its value in concrete customer language", () => {
-  assert.match(landing, /Run your work/);
-  assert.match(landing, /Not around it/);
-  assert.match(landing, /first customer conversation to the proposal, project, delivery and business records/);
-  assert.match(landing, /CORE keeps the context connected/);
-  assert.match(landing, /Capture/);
-  assert.match(landing, /Agree/);
-  assert.match(landing, /Deliver/);
+test("CORE home page explains its broader product value in concrete language", () => {
+  assert.match(landing, /Bring the moving parts of work/);
+  assert.match(landing, /CORE connects people, customers, projects and everyday operations/);
+  assert.match(landing, /For individuals, growing teams and organizations/);
+  assert.match(landing, /Customers and relationships/);
+  assert.match(landing, /Projects and delivery/);
+  assert.match(landing, /People and organization/);
+  assert.match(landing, /Business visibility/);
+  assert.match(landing, /Everyone should know where they fit/);
   assert.match(landing, /Create your workspace/);
-  assert.ok(landing.includes("var(--core-color-accent)"));
+  assert.ok(landing.includes("bg-[#071C17]"));
+  assert.ok(landing.includes("text-[#6BE0B2]"));
   assert.ok(landing.includes("var(--core-color-text-primary)"));
-  assert.ok(landing.split("text-[var(--core-color-accent)]").length - 1 >= 1);
   assert.ok(landing.includes("text-[var(--core-color-accent-hover)]"));
-  assert.match(landing, /Everything runs from the Core/);
+  assert.match(landing, /Bring people, projects, responsibilities and business operations into one connected workspace/);
 });
 
 test("Core landing page provides responsive product discovery and clear capability boundaries", () => {
@@ -45,7 +46,7 @@ test("Core landing page provides responsive product discovery and clear capabili
   assert.match(header, /aria-label="Mobile main navigation"/);
   assert.ok(navigation.includes('href: "/resources"'));
   assert.match(landing, /Does Core process card payments\?/);
-  assert.match(landing, /They do not certify a tax invoice/);
+  assert.match(landing, /It does not certify tax invoices/);
 });
 
 test("landing page accent text meets WCAG AA contrast on light and dark surfaces", () => {
