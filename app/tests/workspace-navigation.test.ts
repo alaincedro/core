@@ -190,3 +190,15 @@ test("workspace navigation is organized around the main business areas and their
   assert.match(menu, /selectedMenuGroup\.summary/);
   assert.match(menu, /Organize navigation around the outcomes a business manages/);
 });
+
+test("Learn CORE is a prominent permanent sidebar destination, including in collapsed navigation", () => {
+  const route = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
+  const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
+  assert.match(route, /onClick=\{\(\) => setSection\("Guides"\)\}/);
+  assert.match(route, /Learn CORE/);
+  assert.match(route, /Tutorials & walkthroughs/);
+  assert.match(route, /sidebarCollapsed \? "Learn CORE · Tutorials and walkthroughs"/);
+  assert.match(route, /aria-current=\{section === "Guides" \? "page" : undefined\}/);
+  assert.doesNotMatch(menu, /target: "Guides"/);
+  assert.match(menu, /target: "Guided Setup"/);
+});
