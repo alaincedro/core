@@ -31,9 +31,9 @@ export const Route = createFileRoute("/")({
       links: [{ rel: "canonical", href: "https://core.crt.rw/" }],
       meta: [
         { title: "Core — Everything runs from the Core." },
-        { name: "description", content: "The unified revenue and operations workspace for client relationships, proposals, projects, delivery and daily business visibility." },
+        { name: "description", content: "A connected workspace for individuals, teams and organizations to manage customers, projects, responsibilities and everyday operations." },
         { property: "og:title", content: "Core — Everything runs from the Core." },
-        { property: "og:description", content: "Everything runs from the Core. Connect the work, revenue and operations that keep your business moving." },
+        { property: "og:description", content: "Bring people, projects, responsibilities and business operations into one connected workspace." },
         { property: "og:type", content: "website" },
       ],
     };
@@ -42,54 +42,34 @@ export const Route = createFileRoute("/")({
 });
 
 const platformAreas = [
-  { number: "01", name: "Enquiries and follow-ups", eyebrow: "CAPTURE", description: "Keep prospective clients, enquiries, opportunity details and the next follow-up together.", outcome: "Know who to contact and what should happen next." },
-  { number: "02", name: "Clients and relationships", eyebrow: "CONNECT", description: "Keep client details and the history of work, conversations and decisions in one place.", outcome: "Carry context from one engagement to the next." },
-  { number: "03", name: "Quotes and proposals", eyebrow: "AGREE", description: "Prepare itemized quotations and proposals with clear deliverables, scope and pricing.", outcome: "Make the agreement clear before work begins." },
-  { number: "04", name: "Projects and delivery", eyebrow: "DELIVER", description: "Organize milestones, tasks, timelines, priorities and approved scope changes.", outcome: "Keep delivery aligned with what was agreed." },
-  { number: "05", name: "Time, costs and money", eyebrow: "UNDERSTAND", description: "Track time, project costs, expenses and manually recorded payments.", outcome: "See the business context behind each project." },
-  { number: "06", name: "My Day", eyebrow: "MOVE FORWARD", description: "Bring overdue work, upcoming deadlines, follow-ups and outstanding balances into one daily view.", outcome: "Start with the next useful action, not another dashboard." },
+  { number: "01", name: "Customers and relationships", eyebrow: "CONNECT", description: "Keep leads, clients, conversations, proposals and decisions connected.", outcome: "Carry context from the first conversation forward." },
+  { number: "02", name: "Projects and delivery", eyebrow: "DELIVER", description: "Turn agreed work into projects, assigned tasks, milestones and visible progress.", outcome: "Make ownership and next steps clear." },
+  { number: "03", name: "People and organization", eyebrow: "COORDINATE", description: "Give teams a shared view of structure, responsibilities, tools and access.", outcome: "Help everyone understand where they fit." },
+  { number: "04", name: "Business visibility", eyebrow: "UNDERSTAND", description: "Keep time, costs, expenses and recorded payments close to the work they relate to.", outcome: "See the context behind the work." },
+  { number: "05", name: "Daily priorities", eyebrow: "FOCUS", description: "Bring follow-ups, deadlines and work needing attention into one daily view.", outcome: "Know what deserves attention next." },
+  { number: "06", name: "Connected records", eyebrow: "KEEP CONTEXT", description: "Keep activity, decisions and records connected across the workspace.", outcome: "Reduce the gaps between tools and teams." },
 ];
 
 const workflow = [
-  { number: "01", title: "Capture the enquiry", description: "Record the prospect, understand the opportunity and set a clear next follow-up.", label: "CAPTURE" },
-  { number: "02", title: "Agree on the work", description: "Prepare a quote or proposal with clear deliverables, scope, price and expectations.", label: "AGREE" },
-  { number: "03", title: "Deliver with control", description: "Coordinate tasks, milestones, time, costs and approved changes against the agreement.", label: "DELIVER" },
-  { number: "04", title: "Keep the money visible", description: "Review project value, expenses, recorded payments and balances that need follow-up.", label: "COLLECT" },
+  { number: "01", title: "Bring the work in", description: "Capture an enquiry, create a project or organize work already underway.", label: "START" },
+  { number: "02", title: "Make ownership clear", description: "Connect people, responsibilities, timelines and the agreed scope.", label: "ORGANIZE" },
+  { number: "03", title: "Move it forward", description: "Use tasks, milestones and My Day to see progress and decide what needs attention.", label: "DELIVER" },
+  { number: "04", title: "Keep the context", description: "Retain the records, decisions, costs and activity that help everyone stay informed.", label: "UNDERSTAND" },
 ];
 
 const audiences = [
-  { title: "Photographers and videographers", description: "Manage enquiries, quotes, shoot plans, delivery milestones, revisions and project finances." },
-  { title: "Designers and creative freelancers", description: "Keep briefs, proposals, scope changes, tasks, time and client follow-ups connected." },
-  { title: "Independent creative studios", description: "Bring client work, delivery responsibilities and business records into one shared operating view." },
-  { title: "Project-based service teams", description: "Use the same connected workflow for client relationships, agreements and delivery." },
+  { title: "Individuals", description: "Bring your own projects, clients, tasks and daily priorities into one organized workspace." },
+  { title: "Growing teams", description: "Coordinate shared work, responsibilities, project delivery and team activity." },
+  { title: "Organizations", description: "Connect people, departments, tools and access around the way the organization operates." },
+  { title: "Project-based businesses", description: "Keep customer commitments, proposals, delivery and business records connected." },
 ];
 
 const faqs = [
-  {
-    question: "Who is Core designed for first?",
-    answer:
-      "Core is designed first for independent creative service professionals who manage direct client work, with a flexible foundation that can support broader service teams over time.",
-  },
-  {
-    question: "What can I manage in Core?",
-    answer:
-      "Core brings customer records, proposals and quotations, projects, tasks, team workspaces and business financial records into one connected environment.",
-  },
-  {
-    question: "Can I start on my own?",
-    answer:
-      "Yes. Start with a private workspace. Shared organization workspaces are available for teams that need to work together.",
-  },
-  {
-    question: "Does Core process card payments?",
-    answer:
-      "Not currently. Core lets you record payments and expenses for business visibility; it is not a card-payment processor.",
-  },
-  {
-    question: "Does a quotation from Core certify a tax invoice?",
-    answer:
-      "No. Quotation calculations use the tax rate entered by the user. They do not certify a tax invoice or replace your applicable accounting and tax requirements.",
-  },
+  { question: "Who can use CORE?", answer: "CORE is designed for individuals, teams and organizations that need a clearer way to manage work. Start with a personal workspace and add an organization when you need shared work and responsibilities." },
+  { question: "What can I manage in CORE?", answer: "Depending on your workspace and access, CORE supports customer and lead records, proposals and quotations, projects, tasks, milestones, organization structure, team access, time, expenses and recorded payment information." },
+  { question: "Can I use CORE on my own or with a team?", answer: "Both. Start with the workspace that fits how you work today. Organization workspaces help teams coordinate shared work, tools and access." },
+  { question: "Does CORE process card payments?", answer: "Not currently. CORE can store payment records for business visibility, but it is not a card-payment processor." },
+  { question: "Does CORE replace accounting or tax software?", answer: "No. CORE helps organize operational and financial records. It does not certify tax invoices or replace accounting, tax or legal advice." },
 ];
 
 function AreaGlyph({ number }: { number: string }) {
