@@ -36,7 +36,7 @@ export function LeadPipelineTable({ leads, preferenceKey, currency, formatMoney 
       { key: "nextAction", label: "Next action", getValue: (row) => row.nextAction },
       { key: "lastContacted", label: "Last contacted", getValue: (row) => row.lastContacted },
       { key: "owner", label: "Owner", getValue: (row) => row.owner },
-      { key: "stage", label: "Stage", getValue: (row) => row.stage, render: (row) => <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${row.stage === "Won" ? "border-[#B7DCC6] bg-[#F0F8F3] text-[#176B4A]" : row.stage === "Lost" ? "border-[#E2E1DC] bg-[#F5F5F3] text-[#62635F]" : row.stage === "Proposal" ? "border-[#D8D3F0] bg-[#F5F3FC] text-[#5B4A91]" : row.stage === "Qualified" ? "border-[#E9D8B5] bg-[#FBF7EF] text-[#8A641D]" : "border-[#D8E3F2] bg-[#F3F7FC] text-[#3F5F88]"}`}>{row.stage}</span> },
+      { key: "stage", label: "Stage", getValue: (row) => row.stage, render: (row) => <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${row.stage === "Won" ? "border-[#B7DCC6] bg-[var(--core-color-accent-subtle)] text-[var(--core-color-accent-hover)]" : row.stage === "Lost" ? "border-[var(--core-color-border-default)] bg-[#F5F5F3] text-[var(--core-color-text-secondary)]" : row.stage === "Proposal" ? "border-[#D8D3F0] bg-[#F5F3FC] text-[#5B4A91]" : row.stage === "Qualified" ? "border-[#E9D8B5] bg-[#FBF7EF] text-[#8A641D]" : "border-[#D8E3F2] bg-[#F3F7FC] text-[#3F5F88]"}`}>{row.stage}</span> },
     ]}
   />;
 }
