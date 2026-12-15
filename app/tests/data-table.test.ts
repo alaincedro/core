@@ -110,11 +110,11 @@ test("DataTable paginates large result sets and resets to the first page after s
 test("Client directory offers a searchable spreadsheet-style view and preserves the detailed profile workflow", () => {
   const workspace = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
   const clientTable = readFileSync(new URL("../src/components/client-directory-table.tsx", import.meta.url), "utf8");
-  assert.match(workspace, /const \[clientView, setClientView\] = useState<"table" \| "cards">\("table"\)/);
-  assert.match(workspace, /aria-label="Client directory view"/);
   assert.match(workspace, /LazyClientDirectoryTable/);
   assert.match(workspace, /preferenceKey=\{"client-directory-" \+ account\?\.id \+ "-" \+ activeOrganizationId\}/);
-  assert.match(workspace, /setSelectedClientId\(id\); setClientView\("cards"\)/);
+  assert.match(workspace, /onOpenProfile=\{\(id\) => setSelectedClientId\(id\)\}/);
+  assert.match(clientTable, /useState<"table" \| "cards">\("table"\)/);
+  assert.match(clientTable, /aria-label="Client directory view"/);
   assert.match(clientTable, /ariaLabel="Client directory records"/);
   assert.match(clientTable, /exportFilename="clients\.csv"/);
   assert.match(clientTable, /Open profile/);
