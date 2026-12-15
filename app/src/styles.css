@@ -232,9 +232,14 @@ html { scroll-behavior: auto; font-family: var(--core-font-sans); }
   box-shadow: none;
 }
 .workspace-sidebar nav button { letter-spacing: -.015em; }
+.workspace-primary-nav-shell { min-height:2.5rem; }
 .workspace-primary-nav { scrollbar-width: none; }
 .workspace-primary-nav::-webkit-scrollbar { display: none; }
 .workspace-primary-nav button:focus-visible { outline-offset: 2px; }
+.workspace-mega-menu-panel { animation: workspace-menu-enter 140ms ease-out; transform-origin: top left; }
+.workspace-mega-menu-panel button:focus-visible { outline:2px solid var(--core-color-focus-ring); outline-offset:2px; }
+@keyframes workspace-menu-enter { from { opacity:0; transform:translateY(-4px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media(prefers-reduced-motion:reduce) { .workspace-mega-menu-panel { animation:none; } }
 .workspace-sidebar nav button:focus-visible {
   outline-offset: 2px;
 }
@@ -551,7 +556,7 @@ select option { background:var(--core-color-surface); color:var(--core-color-tex
 :where([cmdk-input]) { min-height:3rem; border:0!important; border-radius:0!important; background:transparent!important; color:var(--core-color-text-primary)!important; box-shadow:none!important; }
 :where([cmdk-empty]) { padding:1.5rem 1rem; color:var(--core-color-text-muted); font-size:.875rem; text-align:center; }
 .core-workspace-header { gap:.5rem!important; border-color:var(--core-color-border-default)!important; background:color-mix(in srgb,var(--core-color-surface) 92%,transparent)!important; padding:.75rem clamp(1rem,2.4vw,2.25rem) .85rem!important; box-shadow:0 1px 0 rgba(24,35,28,.025); backdrop-filter:blur(20px) saturate(145%); }
-.core-workspace-header>nav { min-height:2.5rem; gap:.25rem; border-bottom:1px solid var(--core-color-border-subtle); padding:0 0 .55rem; }
+.core-workspace-header>div.workspace-primary-nav-shell { min-height:2.5rem; border-bottom:1px solid var(--core-color-border-subtle); padding:0 0 .55rem; }
 .core-workspace-header__context { min-height:3.25rem; align-items:center; gap:1rem; }
 .core-workspace-header__context h1 { margin:0; color:var(--core-color-text-primary); font-size:clamp(1.25rem,1.65vw,1.5rem); font-weight:650; line-height:1.2; letter-spacing:-.035em; }
 .core-workspace-header__context p { max-width:44rem; }

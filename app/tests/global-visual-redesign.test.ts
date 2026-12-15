@@ -28,7 +28,7 @@ test("CORE workspace header has a dedicated two-level responsive design", () => 
   const css = read("src/styles.css");
   assert.match(route, /<header className="core-workspace-header/);
   assert.match(route, /className="core-workspace-header__context/);
-  assert.match(css, /\.core-workspace-header>nav/);
+  assert.match(css, /\.core-workspace-header>div\.workspace-primary-nav-shell/);
   assert.match(css, /\.core-workspace-header__context/);
   assert.match(css, /@media\(max-width:639px\)/);
 });

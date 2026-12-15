@@ -147,3 +147,25 @@ test("workspace navigation menu filters inaccessible destinations", () => {
   assert.ok(route.includes("allowedWorkspaceSections.includes(candidate)"));
   assert.ok(route.includes("allowedSections={allowedWorkspaceSections ?? undefined}"));
 });
+
+
+test("primary workspace areas open an accessible permission-filtered mega menu instead of navigating immediately", () => {
+  const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
+  assert.match(menu, /const \[openGroup, setOpenGroup\] = useState<string \| null>\(null\)/);
+  assert.match(menu, /aria-haspopup="true"/);
+  assert.match(menu, /aria-expanded=\{expanded\}/);
+  assert.match(menu, /workspace-mega-menu-panel/);
+  assert.match(menu, /setOpenGroup\(\(current\) => current === group\.title \? null : group\.title\)/);
+  assert.match(menu, /event\.key === "Escape"/);
+  assert.match(menu, /document\.addEventListener\("pointerdown"/);
+  assert.match(menu, /allowedSections \? group\.items\.filter/);
+  assert.match(menu, /navigateTo\(item\.target\)/);
+  assert.match(menu, /Access is based on your organization permissions/);
+});
+
+test("mega menu styling respects reduced-motion preferences and keyboard focus", () => {
+  const styles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+  assert.match(styles, /\.workspace-mega-menu-panel/);
+  assert.match(styles, /prefers-reduced-motion:reduce\).*workspace-mega-menu-panel/);
+  assert.match(styles, /workspace-mega-menu-panel button:focus-visible/);
+});
