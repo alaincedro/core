@@ -937,7 +937,7 @@ function Workspace() {
         canSync = true;
         if (active) {
           setSyncFailed(false);
-          setCloudStatus("Cloud workspace connected · Changes sync automatically.");
+          setCloudStatus("Changes are saved automatically to your cloud workspace.");
         }
       } catch (error) {
         if (active) {
@@ -1023,7 +1023,7 @@ function Workspace() {
         workspaceBaselineRef.current = { ...baseline, ...changes };
         cloudVersionRef.current = Number.isSafeInteger(saved.version) ? saved.version : cloudVersionRef.current;
         setSyncFailed(false);
-        setCloudStatus("Cloud workspace connected · All changes saved.");
+        setCloudStatus("Auto-save complete · All changes saved.");
       } catch (error) {
         if (saveSession === workspaceSessionRef.current) {
           setSyncFailed(true);
@@ -2610,7 +2610,7 @@ function Workspace() {
             )}
             <section role="status" aria-live="polite" className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${!networkOnline || syncFailed || localRecoveryFailed ? "border-[var(--core-color-warning-border)] bg-[#FFF9ED] text-[#765B2D]" : cloudReady ? "border-[var(--core-color-success-border)] bg-[var(--core-color-success-bg)] text-[var(--core-color-success-text)]" : "border-[var(--core-color-border-default)] bg-white text-[var(--core-color-text-secondary)]"}`}>
               <div className="min-w-0">
-                <p className="font-semibold">{!networkOnline ? "Offline" : syncFailed || localRecoveryFailed ? "Sync needs attention" : cloudReady ? "Cloud sync active" : "Connecting to cloud"}</p>
+                <p className="font-semibold">{!networkOnline ? "Offline" : syncFailed || localRecoveryFailed ? "Sync needs attention" : cloudReady ? "Auto-save active" : "Enabling auto-save"}</p>
                 <p className="mt-1 leading-5">{cloudStatus}</p>
                 {localRecoveryFailed && <p className="mt-1 font-semibold">Local recovery copy unavailable. Cloud sync status does not change this warning.</p>}
               </div>
