@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MarketingFooter } from "@/components/marketing-footer";
 import { MarketingHeader } from "@/components/marketing-header";
 
-export const Route = createFileRoute("/solutions")({
+export const Route = createFileRoute("/solutions/")({
   head: () => ({
     meta: [
       { title: "Who Core is for — Core" },
@@ -57,7 +57,7 @@ function Solutions() {
         <div className="mx-auto max-w-7xl">
           <div className="max-w-2xl">
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Workflows, not industry templates</p>
-            <h2 className="mt-4 text-3xl font-semibold tracking-[-.05em] sm:text-5xl">The same business questions, connected.</h2>
+            <h2 className="mt-4 text-3xl font-semibold tracking-[-.035em] sm:text-5xl">The same business questions, connected.</h2>
             <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)]">Who needs a reply? What did we agree to? What is due next? How much time and cost has gone into the work? What has actually been paid? Core brings those questions closer to the records that answer them.</p>
           </div>
           <div className="mt-12 divide-y divide-[var(--core-color-border-default)] border-y border-[var(--core-color-border-default)]">
@@ -79,7 +79,7 @@ function Solutions() {
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[.85fr_1.15fr]">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent)]">A better daily rhythm</p>
-            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.05em] sm:text-5xl">Less searching. More moving forward.</h2>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.035em] sm:text-5xl">Less searching. More moving forward.</h2>
           </div>
           <div className="max-w-2xl">
             <p className="text-base leading-8 text-white/70">Start the day with a clear view of the follow-ups, tasks, decisions and balances that deserve attention. Then move directly to the record and workflow behind each one.</p>
@@ -91,7 +91,7 @@ function Solutions() {
       <section className="px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
-            <h2 className="text-3xl font-semibold tracking-[-.05em] sm:text-4xl">Make the next step easier to see.</h2>
+            <h2 className="text-3xl font-semibold tracking-[-.035em] sm:text-4xl">Make the next step easier to see.</h2>
             <p className="mt-4 text-sm leading-7 text-[var(--core-color-text-secondary)]">Explore the available plans or create a workspace to see the capabilities currently released.</p>
           </div>
           <div className="flex flex-wrap gap-3">

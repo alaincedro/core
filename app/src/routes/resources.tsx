@@ -87,7 +87,7 @@ function Resources() {
             <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-24">
               <div className="max-w-md">
                 <p className="text-xs font-bold tracking-[.18em] text-[var(--core-color-accent-hover)]">FIELD NOTE {guide.number} / {guide.category}</p>
-                <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-4xl">{guide.title}</h2>
+                <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.035em] sm:text-4xl">{guide.title}</h2>
                 <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)]">{guide.intro}</p>
               </div>
               <div>
@@ -116,7 +116,7 @@ function Resources() {
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-[.2em] text-[var(--core-color-accent)]">Put the system into practice</p>
-            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Make the next step clear.</h2>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.035em] sm:text-5xl">Make the next step clear.</h2>
             <p className="mt-5 max-w-xl text-sm leading-7 text-white/70">Bring enquiries, agreements, delivery and project money into one connected workspace.</p>
           </div>
           <a href={accountHref} className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-white px-7 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:bg-[var(--core-color-surface-muted)]">{registrationEnabled ? "Create your workspace" : "Sign in to CORE"} <span className="ml-2">↗</span></a>

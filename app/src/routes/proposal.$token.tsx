@@ -23,12 +23,6 @@ type PublicProposal = {
   validUntil?: string;
 };
 
-type PublicProposalResponse = {
-  proposal: PublicProposal;
-  status: "pending" | "accepted" | "declined";
-  expiresAt: number;
-};
-
 export const Route = createFileRoute("/proposal/$token")({
   component: PublicProposalPage,
 });

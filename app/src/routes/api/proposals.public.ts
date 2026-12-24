@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { consumeRateLimit, db, json, readJson, sameOrigin, sha256 } from "@/lib/accounts.server";
+import { consumeRateLimit, db, json, readJson, sameOrigin } from "@/lib/accounts.server";
 import { validWorkspaceData } from "@/lib/workspace-validation";
 import { lookupPublicProposal } from "@/lib/shared-proposals.server";
 

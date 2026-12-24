@@ -37,7 +37,7 @@ function About() {
 
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.8fr_1.2fr]">
-          <div><p className="text-[11px] font-semibold uppercase tracking-[.18em] text-[var(--core-color-text-muted)]">Why we are building CORE</p><h2 className="mt-5 text-4xl font-semibold leading-[1.1] tracking-[-.05em] sm:text-5xl">The work is connected. The tools should be, too.</h2></div>
+          <div><p className="text-[11px] font-semibold uppercase tracking-[.18em] text-[var(--core-color-text-muted)]">Why we are building CORE</p><h2 className="mt-5 text-4xl font-semibold leading-[1.1] tracking-[-.035em] sm:text-5xl">The work is connected. The tools should be, too.</h2></div>
           <div className="space-y-7 text-base leading-8 text-[var(--core-color-text-secondary)]">
             <p>A client enquiry leads to a conversation. A conversation becomes a proposal. A proposal becomes a project. A project involves people, decisions, deadlines, costs and payments.</p>
             <p>Yet these details often live in separate tools, files and messages. Important context gets lost between steps, and running the business becomes another job of its own.</p>
@@ -60,7 +60,7 @@ function About() {
       </section>
 
       <section className="px-5 py-20 text-center sm:px-8 lg:py-24">
-        <div className="mx-auto max-w-3xl"><h2 className="text-4xl font-semibold leading-[1.1] tracking-[-.055em] sm:text-5xl">Everything runs from the Core.</h2><p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--core-color-text-secondary)]">A connected foundation for the work you do and the business you are building.</p><a href="/product" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold underline decoration-[var(--core-color-border-strong)] underline-offset-4 hover:text-[var(--core-color-accent-hover)]">Explore the product ↗</a></div>
+        <div className="mx-auto max-w-3xl"><h2 className="text-4xl font-semibold leading-[1.1] tracking-[-.035em] sm:text-5xl">Everything runs from the Core.</h2><p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--core-color-text-secondary)]">A connected foundation for the work you do and the business you are building.</p><a href="/product" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold underline decoration-[var(--core-color-border-strong)] underline-offset-4 hover:text-[var(--core-color-accent-hover)]">Explore the product ↗</a></div>
       </section>
       <MarketingFooter />
     </main>

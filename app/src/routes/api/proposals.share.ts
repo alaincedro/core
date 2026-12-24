@@ -1,3 +1,4 @@
+import { isValidEmail } from "@/lib/email";
 import { emailHtml } from "@/lib/email-template";
 import { createFileRoute } from "@tanstack/react-router";
 import {
@@ -169,7 +170,7 @@ export const Route = createFileRoute("/api/proposals/share")({
           let statusUpdated = false;
           let sentAt: string | null = null;
           let workspaceVersion: number | null = null;
-          if (sendEmail && clientEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) {
+          if (sendEmail && clientEmail && isValidEmail(clientEmail)) {
             const kind = proposal.documentType === "quotation" ? "quotation" : "proposal";
             const total = new Intl.NumberFormat("en-US", { style: "currency", currency: String(proposal.currency) }).format(Number(proposal.amount));
             const html = emailHtml({

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MarketingFooter } from "@/components/marketing-footer";
 import { MarketingHeader } from "@/components/marketing-header";
 
-export const Route = createFileRoute("/product")({
+export const Route = createFileRoute("/product/")({
   head: () => ({
     meta: [
       { title: "The CORE platform — Work, connected" },
@@ -42,7 +42,7 @@ function Product() {
         <div className="mx-auto max-w-7xl">
           <div className="max-w-2xl">
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">One connected loop</p>
-            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.05em] sm:text-5xl">The context moves with the work.</h2>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.035em] sm:text-5xl">The context moves with the work.</h2>
             <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)]">A responsibility should stay connected to its owner. A decision should stay connected to the work it changes. CORE is designed to make those relationships easier to follow.</p>
           </div>
           <div className="mt-12 grid gap-0 border-y border-[var(--core-color-border-default)] md:grid-cols-2">
@@ -63,7 +63,7 @@ function Product() {
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[.8fr_1.2fr]">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent)]">My Day</p>
-            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.05em] sm:text-5xl">Open Core. Know what matters today.</h2>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.035em] sm:text-5xl">Open Core. Know what matters today.</h2>
           </div>
           <div className="max-w-2xl">
             <p className="text-base leading-8 text-white/70">My Day is designed to be the daily command center: a focused view of the next useful actions drawn from the records already in your workspace.</p>
@@ -81,7 +81,7 @@ function Product() {
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Explore the experience</p>
-            <h2 className="mt-4 text-3xl font-semibold tracking-[-.05em] sm:text-4xl">A clearer view of how work fits together.</h2>
+            <h2 className="mt-4 text-3xl font-semibold tracking-[-.035em] sm:text-4xl">A clearer view of how work fits together.</h2>
             <p className="mt-4 text-sm leading-7 text-[var(--core-color-text-secondary)]">Read practical field notes, see how the plans are structured, or create a workspace and explore the capabilities available today.</p>
           </div>
           <div className="flex flex-wrap gap-3">

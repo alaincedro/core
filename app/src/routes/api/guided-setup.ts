@@ -64,10 +64,6 @@ function questionIdsFor(scope: "personal" | "platform", answers: Record<string, 
   return ids;
 }
 
-const PERSONAL_RECOMMENDATIONS = new Set([
-  "customer_workflow", "delivery_workflow", "project_economics",
-  "team_workspace", "commerce_workflow", "migration_review", "workspace_basics",
-]);
 const PLATFORM_RECOMMENDATIONS = new Set([
   "role_boundaries", "guided_rollout", "workflow_readiness",
 ]);

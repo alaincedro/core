@@ -28,7 +28,7 @@ export function MarketingDetailPage({ activePath, eyebrow, title, intro, promise
           <div className="grid gap-12 lg:grid-cols-[.7fr_1.3fr]">
             <div className="max-w-md">
               <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Designed around real work</p>
-              <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.05em] sm:text-4xl">Less switching. More forward motion.</h2>
+              <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.035em] sm:text-4xl">Less switching. More forward motion.</h2>
               <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)]">CORE keeps the context around a job connected, so people can understand what has happened, what is agreed and what needs attention next.</p>
             </div>
             <div className="border-y border-[var(--core-color-border-default)]">

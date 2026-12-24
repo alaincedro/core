@@ -107,9 +107,7 @@ export function PublicStorefront({
         error ? <div role="alert" className="rounded-2xl border border-[var(--core-color-border-default)] bg-white p-8"><h1 className="text-2xl font-semibold">Shop unavailable</h1><p className="mt-2 text-sm text-[var(--core-color-text-muted)]">{error}</p></div> :
         payload && <>
           <div className="rounded-[2rem] bg-[var(--core-color-text-primary)] px-7 py-12 text-white sm:px-12 sm:py-16">
-            <p className="text-xs font-semibold uppercase tracking-[.22em] text-white/75">THE OFFICIAL SHOP</p>
-            <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-[-.055em] sm:text-6xl">{payload.store.name}</h1>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-white/75">Thoughtfully selected products, made easy to discover and order.</p>
+            <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-[-.035em] sm:text-6xl">{payload.store.name}</h1>
             {payload.store.slug && <p className="mt-7 text-xs text-white/75">core.crt.rw/{payload.store.slug}</p>}
           </div>
           <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -140,7 +138,7 @@ export function PublicStorefront({
                 </details>
               </div>
             </article>)}
-          </div> : <div className="mt-8 rounded-2xl border border-dashed border-[var(--core-color-border-default)] bg-white p-12 text-center"><h3 className="text-lg font-semibold">No matching products</h3><p className="mt-2 text-sm text-[var(--core-color-text-muted)]">Try another search or category.</p></div>}
+          </div> : <div className="mt-8 rounded-2xl border border-dashed border-[var(--core-color-border-default)] bg-white p-12 text-center"><h3 className="text-lg font-semibold">{payload.products.length ? "No matching products" : "No products yet"}</h3><p className="mt-2 text-sm text-[var(--core-color-text-muted)]">{payload.products.length ? "Try another search or category." : "Please check back soon."}</p></div>}
         </>}
     </section>
     <footer className="mt-16 border-t border-[var(--core-color-border-default)] bg-white px-5 py-8 text-center text-xs text-[var(--core-color-text-muted)]">Securely powered by CORE · <a className="underline" href="/">Learn about CORE</a></footer>

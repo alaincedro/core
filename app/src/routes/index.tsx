@@ -95,7 +95,7 @@ function Index() {
 function MarketingHome() {
   const { registrationEnabled, accountHref, status } = usePublicSystemStatus();
   const accountActionHref = accountHref;
-  const accountActionLabel = registrationEnabled ? "Create your workspace" : "Sign in to Core";
+  const accountActionLabel = registrationEnabled ? "Create your workspace" : "Sign in to CORE";
   return (
     <main className="min-h-dvh overflow-hidden bg-[var(--core-color-surface)] text-[var(--core-color-text-primary)]">
       <MarketingHeader activePath="/" />
@@ -253,10 +253,10 @@ function MarketingHome() {
         <div className="mx-auto max-w-3xl">
           <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Start with what matters</p>
           <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.035em] sm:text-5xl">Keep good work moving.</h2>
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">{registrationEnabled ? "Create your workspace" : "Sign in to Core"} to bring in the information you need and build a clearer way to move work forward.</p>
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">{registrationEnabled ? "Create your workspace" : "Sign in to CORE"} to bring in the information you need and build a clearer way to move work forward.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">{accountActionLabel} <span aria-hidden="true">↗</span></a>
-            <a href="/account" className="inline-flex items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-7 py-4 text-sm font-semibold text-[var(--core-color-text-secondary)] transition hover:bg-[var(--core-color-canvas)]">Sign in</a>
+            {registrationEnabled && <a href="/account" className="inline-flex items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-7 py-4 text-sm font-semibold text-[var(--core-color-text-secondary)] transition hover:bg-[var(--core-color-canvas)]">Sign in</a>}
           </div>
           <p className="mx-auto mt-6 max-w-2xl text-[11px] leading-5 text-[#62635F]">
             Core records payment and expense information for visibility. It does not process payments from your customers or replace accounting, tax or legal advice.

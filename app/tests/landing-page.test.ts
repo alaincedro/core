@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const landing = readFileSync(new URL("../src/routes/index.tsx", import.meta.url), "utf8");
@@ -126,7 +126,7 @@ test("mobile navigation mirrors the shared product, solutions and primary destin
 });
 
 test("all public marketing pages use the same shared navigation component", () => {
-  const routeFiles = ["index.tsx", "product.tsx", "solutions.tsx", "resources.tsx", "pricing.tsx", "about.tsx"];
+  const routeFiles = ["index.tsx", "product.index.tsx", "solutions.index.tsx", "resources.tsx", "pricing.tsx", "about.tsx"];
   for (const file of routeFiles) {
     const source = readFileSync(new URL("../src/routes/" + file, import.meta.url), "utf8");
     assert.match(source, /import \{ MarketingHeader \} from "@\/components\/marketing-header";/);
@@ -139,8 +139,8 @@ test("public positioning speaks to individuals, teams and organizations rather t
     landing,
     navigation,
     resources,
-    readFileSync(new URL("../src/routes/product.tsx", import.meta.url), "utf8"),
-    readFileSync(new URL("../src/routes/solutions.tsx", import.meta.url), "utf8"),
+    readFileSync(new URL("../src/routes/product.index.tsx", import.meta.url), "utf8"),
+    readFileSync(new URL("../src/routes/solutions.index.tsx", import.meta.url), "utf8"),
     readFileSync(new URL("../src/routes/solutions.creative-professionals.tsx", import.meta.url), "utf8"),
     readFileSync(new URL("../src/routes/solutions.creative-studios.tsx", import.meta.url), "utf8"),
     readFileSync(new URL("../src/routes/solutions.service-teams.tsx", import.meta.url), "utf8"),
@@ -200,5 +200,14 @@ test("public account readiness is fetched from one shared source", () => {
   assert.equal(statusHook.split('fetch("/api/system/status"').length - 1, 1);
   for (const source of [landing, header, pricingRoute, resources]) {
     assert.doesNotMatch(source, /fetch\("\/api\/system\/status"/);
+  }
+});
+
+test("a page with sub-pages never hides them behind its own content", () => {
+  const files = readdirSync(new URL("../src/routes/", import.meta.url)).filter((name) => name.endsWith(".tsx") && !name.startsWith("__"));
+  for (const parent of files.map((name) => name.replace(/(\.lazy)?\.tsx$/, ""))) {
+    if (!files.some((name) => name.startsWith(`${parent}.`) && !name.startsWith(`${parent}.lazy.`) && name !== `${parent}.tsx`)) continue;
+    const source = readFileSync(new URL(`../src/routes/${parent}.tsx`, import.meta.url), "utf8");
+    assert.match(source, /<Outlet/, `${parent}.tsx has sub-pages but does not show them; name it ${parent}.index.tsx`);
   }
 });

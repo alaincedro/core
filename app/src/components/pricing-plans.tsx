@@ -94,7 +94,7 @@ export function PricingPlans({ accountHref, registrationEnabled, sectionId = "pr
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">Simple, transparent plans</p>
-            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">A plan for the way you work.</h2>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.035em] sm:text-5xl">A plan for the way you work.</h2>
             <p className="mt-4 max-w-xl text-sm leading-7 text-[var(--core-color-text-secondary)]">Start with the essentials. Choose more capability as your work and organization grow.</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -127,7 +127,7 @@ export function PricingPlans({ accountHref, registrationEnabled, sectionId = "pr
                 <p className="mt-1 text-xs font-medium text-[var(--core-color-text-secondary)]">{plan.audience}</p>
                 <p className="mt-4 min-h-[4.5rem] text-sm leading-6 text-[var(--core-color-text-secondary)]">{plan.description}</p>
                 <div className="mt-6 border-t border-[var(--core-color-border-default)] pt-5">
-                  <p className="text-3xl font-semibold tracking-[-.05em]">{plan.kind === "pro" ? configuredProPrice || (proIntervalEnabled ? "Price at checkout" : "Gateway pending") : plan.kind === "business" && amount > 0 ? "From " + formatPrice(amount, region) : formatPrice(amount, region)}</p>
+                  <p className="text-3xl font-semibold tracking-[-.035em]">{plan.kind === "pro" ? configuredProPrice || (proIntervalEnabled ? "Price at checkout" : "Gateway pending") : plan.kind === "business" && amount > 0 ? "From " + formatPrice(amount, region) : formatPrice(amount, region)}</p>
                   {plan.kind === "pro" && <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{proIntervalEnabled ? interval === "monthly" ? "per month · month-to-month" : "per year · billed upfront" : "Live price will appear when the payment gateway is connected."}</p>}
                   {plan.kind !== "pro" && amount > 0 && <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{interval === "monthly" ? "per month · month-to-month" : `per year · billed upfront · ${plan.kind === "business" ? "from " : ""}${formatMonthlyEquivalent(annualEquivalent!, region)}/mo equivalent`}</p>}
                   {plan.kind !== "pro" && amount === 0 && <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">No subscription fee</p>}

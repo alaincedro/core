@@ -49,7 +49,7 @@ export function MarketingHeader({ activePath }: MarketingHeaderProps) {
           ))}
         </nav>
         <div className="flex items-center gap-3">
-          <a href="/account" className="hidden text-[13px] font-semibold text-[var(--core-color-text-secondary)] transition hover:text-[var(--core-color-text-primary)] sm:inline-flex">Sign in</a>
+          {registrationEnabled && <a href="/account" className="hidden text-[13px] font-semibold text-[var(--core-color-text-secondary)] transition hover:text-[var(--core-color-text-primary)] sm:inline-flex">Sign in</a>}
           <a href={accountHref} className="core-cta-button inline-flex min-h-10 items-center rounded-full px-5 text-[13px] font-semibold">{registrationEnabled ? "Create workspace" : "Open CORE"} <span className="ml-2">↗</span></a>
           <button type="button" className="grid h-10 w-10 place-items-center rounded-full border border-[var(--core-color-border-default)] text-lg lg:hidden" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? "×" : "☰"}</button>
         </div>
@@ -80,7 +80,7 @@ export function MarketingHeader({ activePath }: MarketingHeaderProps) {
             {solutionLinks.map((item) => <a key={item.href} href={item.href} onClick={closeMenus} className={mobileLinkClass(item.href)} aria-current={activePath === item.href ? "page" : undefined}>{item.label}</a>)}
             <div className="my-2 border-t border-[var(--core-color-border-default)]" />
             {primaryLinks.map((item) => <a key={item.href} href={item.href} onClick={closeMenus} className={mobileLinkClass(item.href)} aria-current={activePath === item.href ? "page" : undefined}>{item.label}</a>)}
-            <a href="/account" onClick={closeMenus} className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Sign in</a>
+            {registrationEnabled && <a href="/account" onClick={closeMenus} className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--core-color-canvas)]">Sign in</a>}
           </div>
         </nav>
       )}

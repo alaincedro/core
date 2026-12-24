@@ -39,7 +39,7 @@ export const Route = createFileRoute("/api/organizations/invitations")({
             const { body, organizationId } = await readOrganizationRequest(request, 4_000);
             const email = normalizeEmail(body?.email);
             const role = body?.role === "admin" ? "admin" : body?.role === "member" ? "member" : "";
-            if (!organizationId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || !role) {
+            if (!organizationId || !isValidEmail(email) || !role) {
               return json({ error: "Enter a valid email address and invitation role." }, 400);
             }
             const membership = await getOrganizationMembership(organizationId, user.id);

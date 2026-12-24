@@ -72,7 +72,7 @@ test("DataTable persists view preferences per named view and tolerates unavailab
 });
 
 test("DataTable exports the current filtered rows and visible columns through the safe CSV serializer", () => {
-  assert.match(component, /import \{ toCsv \} from "\@\/lib\/csv-export"/);
+  assert.match(component, /import \{ toCsv \} from "@\/lib\/csv-export"/);
   assert.match(component, /visibleColumns\.map\(\(column\) => column\.label\)/);
   assert.match(component, /filteredRows\.map\(\(row\) => visibleColumns\.map/);
   assert.match(component, /download = exportFilename/);

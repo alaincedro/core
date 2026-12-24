@@ -242,6 +242,6 @@
   }
 }
 
-@keyframes core-panel-in { from { opacity: .4; transform: translateX(var(--core-panel-from, 1.5rem)); } }
+@keyframes core-panel-in { from { transform: translateX(var(--core-panel-from, 1.5rem)); } }
 @keyframes core-startup-progress { from { transform: translateX(-110%); } to { transform: translateX(240%); } }
 @keyframes core-fade-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }

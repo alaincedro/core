@@ -10,12 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as StoreRouteImport } from './routes/store'
-import { Route as SolutionsRouteImport } from './routes/solutions'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ShopsRouteImport } from './routes/shops'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ResourcesRouteImport } from './routes/resources'
-import { Route as ProductRouteImport } from './routes/product'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PaymentReturnRouteImport } from './routes/payment-return'
 import { Route as PayRouteImport } from './routes/pay'
@@ -27,6 +25,8 @@ import { Route as AcceptAccountInvitationRouteImport } from './routes/accept-acc
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as ShopRouteImport } from './routes/$shop'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SolutionsIndexRouteImport } from './routes/solutions.index'
+import { Route as ProductIndexRouteImport } from './routes/product.index'
 import { Route as WebsitePublicIdRouteImport } from './routes/website.$publicId'
 import { Route as SolutionsServiceTeamsRouteImport } from './routes/solutions.service-teams'
 import { Route as SolutionsCreativeStudiosRouteImport } from './routes/solutions.creative-studios'
@@ -98,11 +98,6 @@ const StoreRoute = StoreRouteImport.update({
   path: '/store',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SolutionsRoute = SolutionsRouteImport.update({
-  id: '/solutions',
-  path: '/solutions',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -121,11 +116,6 @@ const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
 const ResourcesRoute = ResourcesRouteImport.update({
   id: '/resources',
   path: '/resources',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProductRoute = ProductRouteImport.update({
-  id: '/product',
-  path: '/product',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -183,27 +173,37 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SolutionsIndexRoute = SolutionsIndexRouteImport.update({
+  id: '/solutions/',
+  path: '/solutions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductIndexRoute = ProductIndexRouteImport.update({
+  id: '/product/',
+  path: '/product/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WebsitePublicIdRoute = WebsitePublicIdRouteImport.update({
   id: '/website/$publicId',
   path: '/website/$publicId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SolutionsServiceTeamsRoute = SolutionsServiceTeamsRouteImport.update({
-  id: '/service-teams',
-  path: '/service-teams',
-  getParentRoute: () => SolutionsRoute,
+  id: '/solutions/service-teams',
+  path: '/solutions/service-teams',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const SolutionsCreativeStudiosRoute =
   SolutionsCreativeStudiosRouteImport.update({
-    id: '/creative-studios',
-    path: '/creative-studios',
-    getParentRoute: () => SolutionsRoute,
+    id: '/solutions/creative-studios',
+    path: '/solutions/creative-studios',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const SolutionsCreativeProfessionalsRoute =
   SolutionsCreativeProfessionalsRouteImport.update({
-    id: '/creative-professionals',
-    path: '/creative-professionals',
-    getParentRoute: () => SolutionsRoute,
+    id: '/solutions/creative-professionals',
+    path: '/solutions/creative-professionals',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const ProposalTokenRoute = ProposalTokenRouteImport.update({
   id: '/proposal/$token',
@@ -211,19 +211,19 @@ const ProposalTokenRoute = ProposalTokenRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductWorkflowRoute = ProductWorkflowRouteImport.update({
-  id: '/workflow',
-  path: '/workflow',
-  getParentRoute: () => ProductRoute,
+  id: '/product/workflow',
+  path: '/product/workflow',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ProductVisibilityRoute = ProductVisibilityRouteImport.update({
-  id: '/visibility',
-  path: '/visibility',
-  getParentRoute: () => ProductRoute,
+  id: '/product/visibility',
+  path: '/product/visibility',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ProductEnquiriesRoute = ProductEnquiriesRouteImport.update({
-  id: '/enquiries',
-  path: '/enquiries',
-  getParentRoute: () => ProductRoute,
+  id: '/product/enquiries',
+  path: '/product/enquiries',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiWorkspaceRoute = ApiWorkspaceRouteImport.update({
   id: '/api/workspace',
@@ -531,12 +531,10 @@ export interface FileRoutesByFullPath {
   '/pay': typeof PayRoute
   '/payment-return': typeof PaymentReturnRoute
   '/pricing': typeof PricingRoute
-  '/product': typeof ProductRouteWithChildren
   '/resources': typeof ResourcesRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/shops': typeof ShopsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/solutions': typeof SolutionsRouteWithChildren
   '/store': typeof StoreRoute
   '/api/customer-payment-connections': typeof ApiCustomerPaymentConnectionsRoute
   '/api/guided-setup': typeof ApiGuidedSetupRoute
@@ -553,6 +551,8 @@ export interface FileRoutesByFullPath {
   '/solutions/creative-studios': typeof SolutionsCreativeStudiosRoute
   '/solutions/service-teams': typeof SolutionsServiceTeamsRoute
   '/website/$publicId': typeof WebsitePublicIdRoute
+  '/product/': typeof ProductIndexRoute
+  '/solutions/': typeof SolutionsIndexRoute
   '/api/auth/accept-account-invitation': typeof ApiAuthAcceptAccountInvitationRoute
   '/api/auth/consume-link': typeof ApiAuthConsumeLinkRoute
   '/api/auth/delete': typeof ApiAuthDeleteRoute
@@ -616,12 +616,10 @@ export interface FileRoutesByTo {
   '/pay': typeof PayRoute
   '/payment-return': typeof PaymentReturnRoute
   '/pricing': typeof PricingRoute
-  '/product': typeof ProductRouteWithChildren
   '/resources': typeof ResourcesRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/shops': typeof ShopsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/solutions': typeof SolutionsRouteWithChildren
   '/store': typeof StoreRoute
   '/api/customer-payment-connections': typeof ApiCustomerPaymentConnectionsRoute
   '/api/guided-setup': typeof ApiGuidedSetupRoute
@@ -638,6 +636,8 @@ export interface FileRoutesByTo {
   '/solutions/creative-studios': typeof SolutionsCreativeStudiosRoute
   '/solutions/service-teams': typeof SolutionsServiceTeamsRoute
   '/website/$publicId': typeof WebsitePublicIdRoute
+  '/product': typeof ProductIndexRoute
+  '/solutions': typeof SolutionsIndexRoute
   '/api/auth/accept-account-invitation': typeof ApiAuthAcceptAccountInvitationRoute
   '/api/auth/consume-link': typeof ApiAuthConsumeLinkRoute
   '/api/auth/delete': typeof ApiAuthDeleteRoute
@@ -702,12 +702,10 @@ export interface FileRoutesById {
   '/pay': typeof PayRoute
   '/payment-return': typeof PaymentReturnRoute
   '/pricing': typeof PricingRoute
-  '/product': typeof ProductRouteWithChildren
   '/resources': typeof ResourcesRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/shops': typeof ShopsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/solutions': typeof SolutionsRouteWithChildren
   '/store': typeof StoreRoute
   '/api/customer-payment-connections': typeof ApiCustomerPaymentConnectionsRoute
   '/api/guided-setup': typeof ApiGuidedSetupRoute
@@ -724,6 +722,8 @@ export interface FileRoutesById {
   '/solutions/creative-studios': typeof SolutionsCreativeStudiosRoute
   '/solutions/service-teams': typeof SolutionsServiceTeamsRoute
   '/website/$publicId': typeof WebsitePublicIdRoute
+  '/product/': typeof ProductIndexRoute
+  '/solutions/': typeof SolutionsIndexRoute
   '/api/auth/accept-account-invitation': typeof ApiAuthAcceptAccountInvitationRoute
   '/api/auth/consume-link': typeof ApiAuthConsumeLinkRoute
   '/api/auth/delete': typeof ApiAuthDeleteRoute
@@ -789,12 +789,10 @@ export interface FileRouteTypes {
     | '/pay'
     | '/payment-return'
     | '/pricing'
-    | '/product'
     | '/resources'
     | '/robots.txt'
     | '/shops'
     | '/sitemap.xml'
-    | '/solutions'
     | '/store'
     | '/api/customer-payment-connections'
     | '/api/guided-setup'
@@ -811,6 +809,8 @@ export interface FileRouteTypes {
     | '/solutions/creative-studios'
     | '/solutions/service-teams'
     | '/website/$publicId'
+    | '/product/'
+    | '/solutions/'
     | '/api/auth/accept-account-invitation'
     | '/api/auth/consume-link'
     | '/api/auth/delete'
@@ -874,12 +874,10 @@ export interface FileRouteTypes {
     | '/pay'
     | '/payment-return'
     | '/pricing'
-    | '/product'
     | '/resources'
     | '/robots.txt'
     | '/shops'
     | '/sitemap.xml'
-    | '/solutions'
     | '/store'
     | '/api/customer-payment-connections'
     | '/api/guided-setup'
@@ -896,6 +894,8 @@ export interface FileRouteTypes {
     | '/solutions/creative-studios'
     | '/solutions/service-teams'
     | '/website/$publicId'
+    | '/product'
+    | '/solutions'
     | '/api/auth/accept-account-invitation'
     | '/api/auth/consume-link'
     | '/api/auth/delete'
@@ -959,12 +959,10 @@ export interface FileRouteTypes {
     | '/pay'
     | '/payment-return'
     | '/pricing'
-    | '/product'
     | '/resources'
     | '/robots.txt'
     | '/shops'
     | '/sitemap.xml'
-    | '/solutions'
     | '/store'
     | '/api/customer-payment-connections'
     | '/api/guided-setup'
@@ -981,6 +979,8 @@ export interface FileRouteTypes {
     | '/solutions/creative-studios'
     | '/solutions/service-teams'
     | '/website/$publicId'
+    | '/product/'
+    | '/solutions/'
     | '/api/auth/accept-account-invitation'
     | '/api/auth/consume-link'
     | '/api/auth/delete'
@@ -1045,12 +1045,10 @@ export interface RootRouteChildren {
   PayRoute: typeof PayRoute
   PaymentReturnRoute: typeof PaymentReturnRoute
   PricingRoute: typeof PricingRoute
-  ProductRoute: typeof ProductRouteWithChildren
   ResourcesRoute: typeof ResourcesRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   ShopsRoute: typeof ShopsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  SolutionsRoute: typeof SolutionsRouteWithChildren
   StoreRoute: typeof StoreRoute
   ApiCustomerPaymentConnectionsRoute: typeof ApiCustomerPaymentConnectionsRoute
   ApiGuidedSetupRoute: typeof ApiGuidedSetupRoute
@@ -1059,8 +1057,16 @@ export interface RootRouteChildren {
   ApiPagesRoute: typeof ApiPagesRouteWithChildren
   ApiStorefrontRoute: typeof ApiStorefrontRouteWithChildren
   ApiWorkspaceRoute: typeof ApiWorkspaceRouteWithChildren
+  ProductEnquiriesRoute: typeof ProductEnquiriesRoute
+  ProductVisibilityRoute: typeof ProductVisibilityRoute
+  ProductWorkflowRoute: typeof ProductWorkflowRoute
   ProposalTokenRoute: typeof ProposalTokenRoute
+  SolutionsCreativeProfessionalsRoute: typeof SolutionsCreativeProfessionalsRoute
+  SolutionsCreativeStudiosRoute: typeof SolutionsCreativeStudiosRoute
+  SolutionsServiceTeamsRoute: typeof SolutionsServiceTeamsRoute
   WebsitePublicIdRoute: typeof WebsitePublicIdRoute
+  ProductIndexRoute: typeof ProductIndexRoute
+  SolutionsIndexRoute: typeof SolutionsIndexRoute
   ApiAuthAcceptAccountInvitationRoute: typeof ApiAuthAcceptAccountInvitationRoute
   ApiAuthConsumeLinkRoute: typeof ApiAuthConsumeLinkRoute
   ApiAuthDeleteRoute: typeof ApiAuthDeleteRoute
@@ -1109,13 +1115,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoreRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/solutions': {
-      id: '/solutions'
-      path: '/solutions'
-      fullPath: '/solutions'
-      preLoaderRoute: typeof SolutionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -1142,13 +1141,6 @@ declare module '@tanstack/react-router' {
       path: '/resources'
       fullPath: '/resources'
       preLoaderRoute: typeof ResourcesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/product': {
-      id: '/product'
-      path: '/product'
-      fullPath: '/product'
-      preLoaderRoute: typeof ProductRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -1228,6 +1220,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/solutions/': {
+      id: '/solutions/'
+      path: '/solutions'
+      fullPath: '/solutions/'
+      preLoaderRoute: typeof SolutionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product/': {
+      id: '/product/'
+      path: '/product'
+      fullPath: '/product/'
+      preLoaderRoute: typeof ProductIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/website/$publicId': {
       id: '/website/$publicId'
       path: '/website/$publicId'
@@ -1237,24 +1243,24 @@ declare module '@tanstack/react-router' {
     }
     '/solutions/service-teams': {
       id: '/solutions/service-teams'
-      path: '/service-teams'
+      path: '/solutions/service-teams'
       fullPath: '/solutions/service-teams'
       preLoaderRoute: typeof SolutionsServiceTeamsRouteImport
-      parentRoute: typeof SolutionsRoute
+      parentRoute: typeof rootRouteImport
     }
     '/solutions/creative-studios': {
       id: '/solutions/creative-studios'
-      path: '/creative-studios'
+      path: '/solutions/creative-studios'
       fullPath: '/solutions/creative-studios'
       preLoaderRoute: typeof SolutionsCreativeStudiosRouteImport
-      parentRoute: typeof SolutionsRoute
+      parentRoute: typeof rootRouteImport
     }
     '/solutions/creative-professionals': {
       id: '/solutions/creative-professionals'
-      path: '/creative-professionals'
+      path: '/solutions/creative-professionals'
       fullPath: '/solutions/creative-professionals'
       preLoaderRoute: typeof SolutionsCreativeProfessionalsRouteImport
-      parentRoute: typeof SolutionsRoute
+      parentRoute: typeof rootRouteImport
     }
     '/proposal/$token': {
       id: '/proposal/$token'
@@ -1265,24 +1271,24 @@ declare module '@tanstack/react-router' {
     }
     '/product/workflow': {
       id: '/product/workflow'
-      path: '/workflow'
+      path: '/product/workflow'
       fullPath: '/product/workflow'
       preLoaderRoute: typeof ProductWorkflowRouteImport
-      parentRoute: typeof ProductRoute
+      parentRoute: typeof rootRouteImport
     }
     '/product/visibility': {
       id: '/product/visibility'
-      path: '/visibility'
+      path: '/product/visibility'
       fullPath: '/product/visibility'
       preLoaderRoute: typeof ProductVisibilityRouteImport
-      parentRoute: typeof ProductRoute
+      parentRoute: typeof rootRouteImport
     }
     '/product/enquiries': {
       id: '/product/enquiries'
-      path: '/enquiries'
+      path: '/product/enquiries'
       fullPath: '/product/enquiries'
       preLoaderRoute: typeof ProductEnquiriesRouteImport
-      parentRoute: typeof ProductRoute
+      parentRoute: typeof rootRouteImport
     }
     '/api/workspace': {
       id: '/api/workspace'
@@ -1686,37 +1692,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface ProductRouteChildren {
-  ProductEnquiriesRoute: typeof ProductEnquiriesRoute
-  ProductVisibilityRoute: typeof ProductVisibilityRoute
-  ProductWorkflowRoute: typeof ProductWorkflowRoute
-}
-
-const ProductRouteChildren: ProductRouteChildren = {
-  ProductEnquiriesRoute: ProductEnquiriesRoute,
-  ProductVisibilityRoute: ProductVisibilityRoute,
-  ProductWorkflowRoute: ProductWorkflowRoute,
-}
-
-const ProductRouteWithChildren =
-  ProductRoute._addFileChildren(ProductRouteChildren)
-
-interface SolutionsRouteChildren {
-  SolutionsCreativeProfessionalsRoute: typeof SolutionsCreativeProfessionalsRoute
-  SolutionsCreativeStudiosRoute: typeof SolutionsCreativeStudiosRoute
-  SolutionsServiceTeamsRoute: typeof SolutionsServiceTeamsRoute
-}
-
-const SolutionsRouteChildren: SolutionsRouteChildren = {
-  SolutionsCreativeProfessionalsRoute: SolutionsCreativeProfessionalsRoute,
-  SolutionsCreativeStudiosRoute: SolutionsCreativeStudiosRoute,
-  SolutionsServiceTeamsRoute: SolutionsServiceTeamsRoute,
-}
-
-const SolutionsRouteWithChildren = SolutionsRoute._addFileChildren(
-  SolutionsRouteChildren,
-)
-
 interface ApiOrganizationsInvitationsRouteChildren {
   ApiOrganizationsInvitationsAcceptRoute: typeof ApiOrganizationsInvitationsAcceptRoute
 }
@@ -1808,12 +1783,10 @@ const rootRouteChildren: RootRouteChildren = {
   PayRoute: PayRoute,
   PaymentReturnRoute: PaymentReturnRoute,
   PricingRoute: PricingRoute,
-  ProductRoute: ProductRouteWithChildren,
   ResourcesRoute: ResourcesRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   ShopsRoute: ShopsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  SolutionsRoute: SolutionsRouteWithChildren,
   StoreRoute: StoreRoute,
   ApiCustomerPaymentConnectionsRoute: ApiCustomerPaymentConnectionsRoute,
   ApiGuidedSetupRoute: ApiGuidedSetupRoute,
@@ -1822,8 +1795,16 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPagesRoute: ApiPagesRouteWithChildren,
   ApiStorefrontRoute: ApiStorefrontRouteWithChildren,
   ApiWorkspaceRoute: ApiWorkspaceRouteWithChildren,
+  ProductEnquiriesRoute: ProductEnquiriesRoute,
+  ProductVisibilityRoute: ProductVisibilityRoute,
+  ProductWorkflowRoute: ProductWorkflowRoute,
   ProposalTokenRoute: ProposalTokenRoute,
+  SolutionsCreativeProfessionalsRoute: SolutionsCreativeProfessionalsRoute,
+  SolutionsCreativeStudiosRoute: SolutionsCreativeStudiosRoute,
+  SolutionsServiceTeamsRoute: SolutionsServiceTeamsRoute,
   WebsitePublicIdRoute: WebsitePublicIdRoute,
+  ProductIndexRoute: ProductIndexRoute,
+  SolutionsIndexRoute: SolutionsIndexRoute,
   ApiAuthAcceptAccountInvitationRoute: ApiAuthAcceptAccountInvitationRoute,
   ApiAuthConsumeLinkRoute: ApiAuthConsumeLinkRoute,
   ApiAuthDeleteRoute: ApiAuthDeleteRoute,

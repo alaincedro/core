@@ -236,7 +236,6 @@ function Workspace() {
   const [authError, setAuthError] = useState("");
   const [localDataValid, setLocalDataValid] = useState(true);
   const [account, setAccount] = useState<SignedInAccount | null>(null);
-  const [accountServices, setAccountServices] = useState(false);
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [activeOrganizationId, setActiveOrganizationId] = useState("");
   const [organizationModalOpen, setOrganizationModalOpen] = useState(false);
@@ -340,8 +339,6 @@ function Workspace() {
   }
   const quotationTotals = calculateQuotationTotals(proposal.lineItems || [], proposal.discountPercent || 0, proposal.taxPercent || 0, ["RWF", "UGX", "TZS"].includes(currency) ? 0 : 2);
   const quotationSubtotal = quotationTotals.subtotal;
-  const quotationDiscountPercent = quotationTotals.discountPercent;
-  const quotationTaxPercent = quotationTotals.taxPercent;
   const quotationDiscount = quotationTotals.discountAmount;
   const quotationTax = quotationTotals.taxAmount;
   const quotationTotal = quotationTotals.total;
@@ -820,7 +817,6 @@ function Workspace() {
           fetch(`/api/workspace?organizationId=${encodeURIComponent(activeOrganizationId)}`, { cache: "no-store" }),
         ]);
         const system = systemResponse.ok ? await systemResponse.json() : {};
-        if (active) setAccountServices(Boolean(system.passwordLoginEnabled));
         if (!system.cloudWorkspaceEnabled) {
           if (active) setCloudStatus("Saving is unavailable right now.");
           return;
@@ -1171,7 +1167,6 @@ function Workspace() {
   const collected = projects.reduce((total, project) => total + (Number.isFinite(project.paid) ? project.paid : 0), 0);
   const outstanding = totalValue - collected;
   const costTotal = expenses.reduce((s, e) => s + e.amount, 0);
-  const activeProjects = projects.filter((p) => p.status !== "Completed").length;
   const activeTimer = timeEntries.find((entry) => !entry.endedAt) ?? null;
 
   const entrySeconds = (entry: TimeEntry) => {
@@ -1306,7 +1301,6 @@ function Workspace() {
     })),
   ].filter((item) => !mutedNotificationCategories.includes(item.category))
     .sort((a, b) => a.priority - b.priority || (a.date || "").localeCompare(b.date || ""));
-  const unreadNotificationCount = notificationItems.filter((item) => !notificationReadIds.includes(item.id)).length;
   const searchTerm = globalSearchQuery.trim().toLowerCase();
   const globalSearchResults: SearchResult[] = searchTerm ? [
     ...clients.map((item) => ({ id: "client-" + item.id, title: item.name, detail: [item.company, item.email, item.phone].filter(Boolean).join(" · "), target: "Clients", recordId: item.id })),
@@ -2722,7 +2716,7 @@ function Workspace() {
             {section === "Commerce" && (
               <>
                 <div className="space-y-5">
-                <p className="text-sm text-[var(--core-color-text-secondary)]">{digitalProducts.filter((item) => item.status === "Published").length} published of {digitalProducts.length} products. <a className="font-semibold text-[var(--core-color-accent)] underline" href={"/store?organizationId=" + encodeURIComponent(activeOrganizationId)} target="_blank" rel="noreferrer">View your public shop</a></p>
+                <p className="text-sm text-[var(--core-color-text-secondary)]">{digitalProducts.filter((item) => item.status === "Published").length} published of {digitalProducts.length} products.{digitalProducts.some((item) => item.status === "Published") && <> <a className="font-semibold text-[var(--core-color-accent)] underline" href={"/store?organizationId=" + encodeURIComponent(activeOrganizationId)} target="_blank" rel="noreferrer">View your public shop</a></>}</p>
                 <div className="space-y-5">
                   <RecordPanel open={composer === "Commerce"} onClose={closeProductForm} title={editingProductId === null ? "New product" : "Edit product"} description="New products start as private drafts." message={notice}>
                     <div className="space-y-4">
@@ -2766,11 +2760,10 @@ function Workspace() {
                           <div className="mt-4 flex flex-wrap gap-2">
                             <label className="cursor-pointer rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">{productFileBusyId === product.id ? "Uploading…" : product.file ? "Replace file" : "Upload file"}<input type="file" className="sr-only" disabled={productFileBusyId === product.id} accept=".pdf,.zip,.jpg,.jpeg,.png,.webp,.mp3,.mp4" onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadDigitalProductFile(product, file); event.currentTarget.value = ""; }} /></label>
                             {product.file && <button onClick={() => void downloadDigitalProductFile(product)} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Download file</button>}
-                            <button onClick={() => setDigitalProducts((items) => items.map((item) => item.id === product.id ? { ...item, status: item.status === "Ready" ? "Draft" : "Ready" } : item))} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">{product.status === "Ready" ? "Move to draft" : product.status === "Draft" ? "Mark ready" : "Mark ready"}</button>
-                             {product.status !== "Published" ? <button onClick={() => {
+                            {product.status !== "Published" && <button onClick={() => setDigitalProducts((items) => items.map((item) => item.id === product.id ? { ...item, status: item.status === "Ready" ? "Draft" : "Ready" } : item))} className="rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">{product.status === "Ready" ? "Move to draft" : "Mark ready"}</button>}
+                             {product.status === "Draft" ? null : product.status !== "Published" ? <button onClick={() => {
                                const needsFile = ["Download", "Template", "Audio & video", "Software"].includes(product.kind);
                                if (!activeOrganizationId) { setNotice("Select an organization workspace before publishing."); return; }
-                               if (product.status !== "Ready") { setNotice("Mark this product ready before publishing."); return; }
                                if (needsFile && !product.file) { setNotice("Upload the product file before publishing it."); return; }
                                setDigitalProducts((items) => items.map((item) => item.id === product.id ? { ...item, status: "Published" } : item));
                                setNotice("Product published to your public storefront.");
@@ -3133,13 +3126,14 @@ function Workspace() {
                         <input className={`${inputClass} mt-2`} maxLength={500} placeholder="e.g. Arrange a discovery call" value={newLead.nextAction} onChange={(e) => setNewLead((current) => ({ ...current, nextAction: e.target.value }))} />
                       </label>
                       <button onClick={() => {
-                        if (!newLead.name.trim()) { setNotice("Add a contact name before saving this enquiry."); return; }
+                        if (!newLead.name.trim()) { setNotice("Add a contact name first."); return; }
                         const value = Number(newLead.value || 0);
                         if (!Number.isFinite(value) || value < 0) { setNotice("Enter a valid potential value."); return; }
                         setLeads((items) => [{ id: Date.now(), name: newLead.name.trim(), email: newLead.email.trim(), company: newLead.company.trim(), source: newLead.source, value, nextFollowUp: newLead.nextFollowUp, nextAction: newLead.nextAction.trim(), createdAt: new Date().toISOString(), status: "New" }, ...items]);
                         setNewLead({ name: "", email: "", company: "", source: "Website", value: "", nextFollowUp: "", nextAction: "" });
-                        setNotice("Enquiry added to your lead pipeline.");
-                      }} className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold">Save enquiry</button>
+                        setNotice("Lead added.");
+                        setComposer(null);
+                      }} className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold">Add lead</button>
                     </div>
                   </RecordPanel>
                   <div>
@@ -3242,7 +3236,7 @@ function Workspace() {
                       onClick={addClient}
                       className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold"
                     >
-                      Save client
+                      Add client
                     </button>
                   </div>
                 </RecordPanel>
@@ -3367,9 +3361,8 @@ function Workspace() {
                       </div>
                     </details>
                     <button onClick={addProject} className="fos-primary-button w-full rounded-xl px-4 py-3.5 text-sm font-bold">
-                      {projects.length === 0 ? "Create my first project" : "Create project"}
+                      Add project
                     </button>
-                    <p className="text-center text-xs text-[var(--core-color-text-secondary)]">You can edit these details at any time.</p>
                   </div>
                 </RecordPanel>
                 <Suspense fallback={<p className="text-sm text-[var(--core-color-text-secondary)]">Loading projects…</p>}>
@@ -3634,15 +3627,15 @@ function Workspace() {
                       </p>
                     )}
                   </div>
-                  <div className="mt-5 flex justify-between border-t border-[var(--core-color-border-default)] pt-4 text-xs text-[var(--core-color-text-secondary)]">
+                  {tasks.some((t) => t.done) && <div className="mt-5 flex justify-between border-t border-[var(--core-color-border-default)] pt-4 text-xs text-[var(--core-color-text-secondary)]">
                     <span>{tasks.filter((t) => t.done).length} completed</span>
                     <button
-                      onClick={() => setTasks((v) => v.filter((t) => !t.done))}
+                      onClick={() => { if (window.confirm("Permanently remove all completed tasks?")) setTasks((v) => v.filter((t) => !t.done)); }}
                       className="hover:text-[var(--core-color-text-primary)]"
                     >
                       Clear completed
                     </button>
-                  </div>
+                  </div>}
                 </div>
               </div>
             )}
@@ -3959,7 +3952,7 @@ function Workspace() {
                       disabled={!projects.length}
                       className="fos-primary-button w-full rounded-xl px-4 py-3 text-sm font-bold disabled:opacity-40"
                     >
-                      Record proposed change
+                      Add scope change
                     </button>
                   </div>
                 </RecordPanel>
