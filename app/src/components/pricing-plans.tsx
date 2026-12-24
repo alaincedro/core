@@ -145,7 +145,7 @@ export function PricingPlans({ accountHref, registrationEnabled, sectionId = "pr
             );
           })}
         </div>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><p className="max-w-3xl text-xs leading-6 text-[var(--core-color-text-secondary)]">Pro capacity is defined and enforced by CORE. Pro checkout and live pricing activate automatically when the payment gateway's approved live configuration is connected. Enterprise and Business remain future packages.</p><a href="/pricing#comparison" className="shrink-0 text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Compare package scope ↗</a></div>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><p className="max-w-3xl text-xs leading-6 text-[var(--core-color-text-secondary)]">Pro capacity is defined and enforced by CORE. Pro checkout and live pricing activate automatically when the payment gateway's approved live configuration is connected. Enterprise and Business remain future packages.</p><a href="/pricing#comparison" className="shrink-0 text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Compare package scope</a></div>
       </div>
     </section>
   );

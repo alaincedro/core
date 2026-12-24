@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildMyDayActions, countOverdueLeadFollowUps, getMyDayQueueTarget } from "../src/lib/my-day.ts";
+import { buildMyDayActions, countOverdueLeadFollowUps } from "../src/lib/my-day.ts";
 
 const formatMoney = (amount: number) => `$${amount.toFixed(2)}`;
 const getProjectValue = (project: { value: number }) => project.value;
@@ -27,7 +27,7 @@ test("prioritizes approvals, overdue tasks, due-today work and overdue payments"
 
   assert.deepEqual(
     actions.map((action) => action.eyebrow),
-    ["CLIENT APPROVAL", "OVERDUE TASK", "DUE TODAY", "PAYMENT FOLLOW-UP", "UPCOMING DEADLINE"],
+    ["Awaiting approval", "Overdue", "Due today", "Payment overdue", "Due this week"],
   );
   assert.equal(actions[0]?.target, "Scope Control");
   assert.equal(actions[1]?.taskId, 1);
@@ -101,15 +101,15 @@ test("orders tasks by urgency and dates, and deadlines by nearest date without m
   });
 
   assert.deepEqual(
-    actions.filter((action) => action.eyebrow === "OVERDUE TASK").map((action) => action.taskId),
+    actions.filter((action) => action.eyebrow === "Overdue").map((action) => action.taskId),
     [3, 2, 1],
   );
   assert.deepEqual(
-    actions.filter((action) => action.eyebrow === "PAYMENT FOLLOW-UP").map((action) => action.key),
+    actions.filter((action) => action.eyebrow === "Payment overdue").map((action) => action.key),
     ["payment-2", "payment-3"],
   );
   assert.deepEqual(
-    actions.filter((action) => action.eyebrow === "UPCOMING DEADLINE").map((action) => action.key),
+    actions.filter((action) => action.eyebrow === "Due this week").map((action) => action.key),
     ["deadline-2", "deadline-1", "deadline-3"],
   );
   assert.deepEqual(tasks.map((task) => task.id), originalTaskOrder);
@@ -151,13 +151,6 @@ test("counts only active leads with follow-up dates before today", () => {
   ];
   assert.equal(countOverdueLeadFollowUps(leads, "2026-12-11"), 1);
   assert.equal(countOverdueLeadFollowUps([], "2026-12-11"), 0);
-});
-
-test("My Day queue shortcut opens the first visible priority instead of always opening Tasks", () => {
-  assert.equal(getMyDayQueueTarget([{ key: "lead", eyebrow: "LEAD FOLLOW-UP", title: "Follow up", detail: "", target: "Leads", label: "Open", tone: "attention" }]), "Leads");
-  assert.equal(getMyDayQueueTarget([{ key: "scope", eyebrow: "CLIENT APPROVAL", title: "Approve", detail: "", target: "Scope Control", label: "Review", tone: "attention" }]), "Scope Control");
-  assert.equal(getMyDayQueueTarget([{ key: "payment", eyebrow: "PAYMENT FOLLOW-UP", title: "Collect", detail: "", target: "Projects", label: "Review", tone: "attention" }]), "Projects");
-  assert.equal(getMyDayQueueTarget([]), null);
 });
 
 test("includes overdue and upcoming lead follow-ups in the same capped queue", () => {

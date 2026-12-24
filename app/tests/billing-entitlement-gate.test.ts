@@ -30,8 +30,8 @@ test("public pricing does not claim cloud sync is exclusive to Pro", () => {
 test("account page refreshes its displayed plan from authoritative billing status", () => {
   const account = readFileSync(new URL("../src/routes/account.tsx", import.meta.url), "utf8");
   assert.match(account, /setAccount\(\(current\) => current \? \{ \.\.\.current, plan: billing\.plan \} : current\)/);
-  assert.match(account, /Subscription status:/);
-  assert.match(account, /Current billing period ends/);
+  assert.match(account, />Subscription</);
+  assert.match(account, /Billing period ends/);
 });
 
 

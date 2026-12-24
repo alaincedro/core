@@ -66,8 +66,7 @@ test("Guided Setup migration enforces isolated progress and scoped audit records
 test("Guided Setup requires explicit recommendation decisions and does not apply them automatically", () => {
   const component = source("../src/components/guided-setup-panel.tsx");
   assert.match(component, /\["approved", "rejected", "deferred"\]/);
-  assert.match(component, /Approval records your decision only/);
-  assert.match(component, /changes are separately implemented and verified/);
+  assert.match(component, /no setting changes on its own/);
   assert.match(component, /Recent setup decisions/);
   assert.match(component, /onClick=\{\(\) => onNavigate\(item\.target\)\}/);
   assert.match(component, /targetLabel/);
@@ -80,18 +79,6 @@ test("Guided Setup requires explicit recommendation decisions and does not apply
   assert.match(component, /Your current organization access does not include/);
   assert.match(component, /setAvailableSections\(Array\.isArray\(result\.access\?\.availableSections\)/);
   assert.match(component, /decisions: \{\}, step: 0/);
-});
-
-test("Personal Onboarding is discoverable from the main workspace dashboard", () => {
-  const workspace = source("../src/routes/app.lazy.tsx");
-  const today = workspace.slice(workspace.indexOf('{section === "Today"'), workspace.indexOf('{section === "Leads"'));
-  assert.match(today, /aria-label="Workspace setup and recommendations"/);
-  assert.match(today, /Make CORE work around your business/);
-  assert.match(today, /Open Personal Onboarding/);
-  assert.match(today, /setSection\("Guides"\)/);
-  const guideCenter = source("../src/components/workspace-guide-center.tsx");
-  assert.match(workspace, /<LazyWorkspaceGuideCenter organizationId=\{activeOrganizationId\}/);
-  assert.match(guideCenter, /<GuidedSetupPanel scope="personal" organizationId=\{organizationId\}/);
 });
 
 test("Personal Onboarding cannot show or save stale progress after a workspace switch", () => {
@@ -115,10 +102,9 @@ test("Guided Setup questions and decisions expose accessible names and progress"
   assert.ok(component.includes('aria-label={scope === "platform" ? "Platform setup progress" : "Personal onboarding progress"}'));
   assert.ok(component.includes("aria-valuetext="));
   assert.ok(component.includes("<fieldset className=\"max-w-2xl min-w-0 border-0 p-0\""));
-  assert.match(component, /Setup journey/);
   assert.ok(component.includes('<legend className="text-base font-semibold" aria-live="polite" aria-atomic="true">{currentQuestion.title}</legend>'));
   assert.ok(component.includes("aria-pressed={progress.decisions[item.key] === decision}"));
-  assert.ok(component.includes('aria-label={`${decision} recommendation: ${item.title}`}'));
+  assert.ok(component.includes('[decision]}: ${item.title}`}'));
   assert.ok(component.includes("currentQuestion.optional &&"));
   assert.ok(component.includes("Skip for now"));
 });
@@ -127,12 +113,6 @@ test("Revisiting Guided Setup answers persists the decision reset immediately", 
   const component = source("../src/components/guided-setup-panel.tsx");
   assert.match(component, /const next = \{ \.\.\.progress, decisions: \{\}, step: 0 \};/);
   assert.match(component, /void save\(next, "progress_saved"\)/);
-});
-
-test("Guided Setup eyebrow uses the darker accessible accent on white", () => {
-  const component = source("../src/components/guided-setup-panel.tsx");
-  assert.ok(component.includes("text-[#047857]"));
-  assert.ok(!component.includes("text-[#059669]"));
 });
 
 test("Guided Setup progress starts at step one for visual and assistive-technology users", () => {

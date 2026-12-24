@@ -18,9 +18,9 @@ export function MarketingDetailPage({ activePath, eyebrow, title, intro, promise
       <section className="bg-[var(--core-obsidian-void)] px-5 pb-20 pt-20 text-white sm:px-8 sm:pb-28 sm:pt-28 lg:px-10">
         <div className="mx-auto max-w-7xl">
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#34D399]">{eyebrow}</p>
-          <h1 className="mt-6 max-w-5xl font-serif text-4xl font-medium leading-[1.04] tracking-[-.06em] sm:text-6xl lg:text-7xl">{title}</h1>
+          <h1 className="mt-6 max-w-5xl text-4xl font-semibold leading-[1.06] tracking-[-.035em] sm:text-6xl lg:text-7xl">{title}</h1>
           <p className="mt-8 max-w-2xl text-base leading-8 text-white/70 sm:text-lg">{intro}</p>
-          <p className="mt-8 max-w-2xl border-l-2 border-[#059669] pl-5 text-sm leading-7 text-white/85">{promise}</p>
+          <p className="mt-8 max-w-2xl border-l-2 border-[var(--core-color-accent)] pl-5 text-sm leading-7 text-white/85">{promise}</p>
         </div>
       </section>
       <section className="px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
@@ -51,7 +51,7 @@ export function MarketingDetailPage({ activePath, eyebrow, title, intro, promise
       <section className="border-y border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-5 py-14 sm:px-8 lg:px-10">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 lg:flex-row lg:items-center">
           <div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Continue exploring</p><h2 className="mt-3 text-2xl font-semibold tracking-[-.04em]">See how the rest of CORE fits together.</h2></div>
-          <div className="flex flex-wrap gap-3">{related.map((item) => <a key={item.href} href={item.href} className="inline-flex min-h-11 items-center rounded-full border border-[var(--core-color-border-default)] px-5 text-sm font-semibold transition hover:border-[var(--core-color-accent)]">{item.label} ↗</a>)}</div>
+          <div className="flex flex-wrap gap-3">{related.map((item) => <a key={item.href} href={item.href} className="inline-flex min-h-11 items-center rounded-full border border-[var(--core-color-border-default)] px-5 text-sm font-semibold transition hover:border-[var(--core-color-accent)]">{item.label}</a>)}</div>
         </div>
       </section>
       <MarketingFooter />

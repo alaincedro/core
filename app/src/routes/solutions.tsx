@@ -48,7 +48,7 @@ function Solutions() {
       <section className="bg-[var(--core-color-surface)] px-5 pb-16 pt-16 sm:px-8 lg:px-10 lg:pb-24 lg:pt-24">
         <div className="mx-auto max-w-7xl">
           <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Who Core is for</p>
-          <h1 className="mt-5 max-w-4xl font-serif text-4xl font-medium leading-[1.04] tracking-[-.06em] sm:text-6xl">Built for the way people and organizations work.</h1>
+          <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-[1.06] tracking-[-.035em] sm:text-6xl">Built for the way people and organizations work.</h1>
           <p className="mt-7 max-w-2xl text-base leading-8 text-[var(--core-color-text-secondary)] sm:text-lg">From an individual managing several priorities to an organization coordinating teams and departments, CORE helps bring the moving parts of work into one connected place.</p>
         </div>
       </section>
@@ -78,12 +78,12 @@ function Solutions() {
       <section className="bg-[var(--core-obsidian-void)] px-5 py-16 text-white sm:px-8 lg:px-10 lg:py-24">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[.85fr_1.15fr]">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#059669]">A better daily rhythm</p>
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent)]">A better daily rhythm</p>
             <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.05em] sm:text-5xl">Less searching. More moving forward.</h2>
           </div>
           <div className="max-w-2xl">
             <p className="text-base leading-8 text-white/70">Start the day with a clear view of the follow-ups, tasks, decisions and balances that deserve attention. Then move directly to the record and workflow behind each one.</p>
-            <a href="/product" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[#059669]">See how the product works <span>↗</span></a>
+            <a href="/product" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[var(--core-color-accent)]">See how the product works <span>↗</span></a>
           </div>
         </div>
       </section>

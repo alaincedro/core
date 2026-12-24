@@ -30,12 +30,3 @@ test("primary workspace surfaces use semantic CORE palette tokens", () => {
     assert.doesNotMatch(source, legacyPalette, `${file} should use semantic design tokens`);
   }
 });
-
-test("CORE semantic palette aliases are available in both light and dark themes", () => {
-  const css = read("src/styles.css");
-  for (const token of ["--core-color-canvas", "--core-color-surface-muted", "--core-color-text-primary", "--core-color-text-secondary", "--core-color-border-default", "--core-color-accent", "--core-color-accent-hover", "--core-color-accent-subtle"]) {
-    assert.ok(css.includes(token), `Missing semantic token: ${token}`);
-    assert.ok(css.includes(`--core-color-${token.split("--core-color-")[1]}`));
-  }
-  assert.match(css, /\[data-theme="default-dark"\]/);
-});

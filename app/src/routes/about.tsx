@@ -23,7 +23,7 @@ function About() {
       <section className="px-5 pb-20 pt-20 sm:px-8 sm:pb-28 sm:pt-28">
         <div className="mx-auto max-w-7xl">
           <p className="text-[11px] font-semibold uppercase tracking-[.2em] text-[var(--core-color-text-muted)]">About CORE</p>
-          <h1 className="mt-8 max-w-5xl font-serif text-5xl font-medium leading-[1.04] tracking-[-.065em] sm:text-6xl lg:text-[5.5rem]">Good work deserves a better way to run.</h1>
+          <h1 className="mt-8 max-w-5xl text-5xl font-semibold leading-[1.06] tracking-[-.035em] sm:text-6xl lg:text-[5.5rem]">Good work deserves a better way to run.</h1>
           <p className="mt-9 max-w-2xl text-lg leading-8 text-[var(--core-color-text-secondary)]">Businesses are built through relationships, promises kept and work delivered. But the systems behind that work are often scattered. CORE exists to bring them together.</p>
         </div>
       </section>
@@ -31,7 +31,7 @@ function About() {
       <section className="bg-[var(--core-obsidian-void)] px-5 py-20 text-white sm:px-8 sm:py-28">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[.55fr_1.45fr]">
           <p className="text-[11px] font-semibold uppercase tracking-[.2em] text-white/55">Our mission</p>
-          <div><h2 className="max-w-5xl font-serif text-4xl font-medium leading-[1.12] tracking-[-.05em] sm:text-5xl lg:text-6xl">To connect the people, plans, and work that move businesses forward.</h2><p className="mt-8 max-w-2xl text-base leading-8 text-white/65">We believe people do their best work when the details support the work, not distract from it. CORE brings client relationships, agreements, delivery and business records into one connected workspace, making it easier to see what is happening and act on what comes next.</p></div>
+          <div><h2 className="max-w-5xl text-4xl font-semibold leading-[1.06] tracking-[-.035em] sm:text-5xl lg:text-6xl">To connect the people, plans, and work that move businesses forward.</h2><p className="mt-8 max-w-2xl text-base leading-8 text-white/65">We believe people do their best work when the details support the work, not distract from it. CORE brings client relationships, agreements, delivery and business records into one connected workspace, making it easier to see what is happening and act on what comes next.</p></div>
         </div>
       </section>
 

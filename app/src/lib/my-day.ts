@@ -1,3 +1,5 @@
+import { formatDate } from "./format-date.ts";
+
 export type MyDayTask = {
   id: number;
   title: string;
@@ -53,10 +55,10 @@ export type MyDayAction = {
   title: string;
   detail: string;
   target: string;
-  label: string;
   tone: "attention" | "today" | "normal";
   taskId?: number;
   leadId?: number;
+  projectId?: number;
 };
 
 type BuildMyDayActionsInput = {
@@ -135,61 +137,56 @@ export function buildMyDayActions({
   return [
     ...proposedChanges.map((change) => ({
       key: `scope-${change.id}`,
-      eyebrow: "CLIENT APPROVAL",
-      title: `Resolve “${change.title}”`,
+      eyebrow: "Awaiting approval",
+      title: change.title,
       detail:
-        "A proposed scope change is waiting. Confirm the fee, time and approval evidence before doing the extra work.",
+        "Confirm the fee, time and client approval before starting the extra work",
       target: "Scope Control",
-      label: "Review change",
       tone: "attention" as const,
     })),
     ...overdueLeads.map((lead) => ({
       key: `lead-overdue-${lead.id}`,
-      eyebrow: "LEAD FOLLOW-UP OVERDUE",
+      eyebrow: "Follow-up overdue",
       title: lead.name + (lead.company ? ` · ${lead.company}` : ""),
-      detail: `Follow up by ${lead.nextFollowUp}. ${lead.nextAction ? "Next action: " + lead.nextAction + ". " : ""}${lead.status} opportunity from ${lead.source}.`,
+      detail: `Follow up by ${formatDate(lead.nextFollowUp)}. ${lead.nextAction ? "Next action: " + lead.nextAction + ". " : ""}${lead.status} opportunity from ${lead.source}.`,
       target: "Leads",
-      label: "Open lead",
       tone: "attention" as const,
       leadId: lead.id,
     })),
     ...overdueTasks.map((task) => ({
       key: `task-${task.id}`,
-      eyebrow: "OVERDUE TASK",
+      eyebrow: "Overdue",
       title: task.title,
-      detail: `${projectName(task.projectId)} · Due ${task.due}`,
+      detail: `${projectName(task.projectId)} · Due ${formatDate(task.due)}`,
       target: "Tasks",
-      label: "Open task",
       tone: "attention" as const,
       taskId: task.id,
     })),
     ...todayTasks.map((task) => ({
       key: `today-${task.id}`,
-      eyebrow: "DUE TODAY",
+      eyebrow: "Due today",
       title: task.title,
       detail: projectName(task.projectId),
       target: "Tasks",
-      label: "Open task",
       tone: "today" as const,
       taskId: task.id,
     })),
     ...upcomingLeads.map((lead) => ({
       key: `lead-upcoming-${lead.id}`,
-      eyebrow: "LEAD FOLLOW-UP THIS WEEK",
+      eyebrow: "Follow up this week",
       title: lead.name + (lead.company ? ` · ${lead.company}` : ""),
-      detail: `Follow up by ${lead.nextFollowUp}. ${lead.status} opportunity from ${lead.source}.`,
+      detail: `Follow up by ${formatDate(lead.nextFollowUp)}. ${lead.status} opportunity from ${lead.source}.`,
       target: "Leads",
-      label: "Open lead",
       tone: "today" as const,
       leadId: lead.id,
     })),
     ...paymentOverdue.map((project) => ({
       key: `payment-${project.id}`,
-      eyebrow: "PAYMENT FOLLOW-UP",
+      projectId: project.id,
+      eyebrow: "Payment overdue",
       title: `${formatMoney(getProjectValue(project) - project.paid)} outstanding`,
-      detail: `${project.client} · ${project.name} · Payment due ${project.paymentDue}`,
+      detail: `${project.client} · ${project.name} · Payment due ${formatDate(project.paymentDue)}`,
       target: "Projects",
-      label: "Review balance",
       tone: "attention" as const,
     })),
     ...financeOnlyProjects
@@ -197,11 +194,10 @@ export function buildMyDayActions({
       .sort((a, b) => (a.paymentDue || "").localeCompare(b.paymentDue || "") || a.id - b.id)
       .map((project) => ({
         key: `finance-payment-${project.id}`,
-        eyebrow: "PAYMENT FOLLOW-UP",
+        eyebrow: "Payment overdue",
         title: `${formatMoney(project.value - project.paid)} outstanding`,
-        detail: `Restricted project #${project.id} · Payment due ${project.paymentDue}`,
+        detail: `Restricted project #${project.id} · Payment due ${formatDate(project.paymentDue)}`,
         target: "Expenses",
-        label: "Review balance",
         tone: "attention" as const,
       })),
     ...financeOnlyProjects
@@ -209,31 +205,30 @@ export function buildMyDayActions({
       .sort((a, b) => (b.value - b.paid) - (a.value - a.paid) || a.id - b.id)
       .map((project) => ({
         key: `finance-balance-${project.id}`,
-        eyebrow: "OPEN BALANCE",
+        eyebrow: "Not yet paid",
         title: `${formatMoney(project.value - project.paid)} to collect`,
-        detail: `Restricted project #${project.id}${project.paymentDue ? ` · Due ${project.paymentDue}` : " · No payment due date recorded"}`,
+        detail: `Restricted project #${project.id}${project.paymentDue ? ` · Due ${formatDate(project.paymentDue)}` : " · No payment due date recorded"}`,
         target: "Expenses",
-        label: "Review balance",
         tone: "normal" as const,
       })),
     ...upcomingProjects.map((project) => ({
       key: `deadline-${project.id}`,
-      eyebrow: "UPCOMING DEADLINE",
+      projectId: project.id,
+      eyebrow: "Due this week",
       title: project.name,
-      detail: `${project.client} · Due ${project.due}`,
+      detail: `${project.client} · Due ${formatDate(project.due)}`,
       target: "Projects",
-      label: "Review project",
       tone: "today" as const,
     })),
     ...unpaidProjects
       .filter((project) => !paymentOverdue.some((item) => item.id === project.id))
       .map((project) => ({
         key: `balance-${project.id}`,
-        eyebrow: "OPEN BALANCE",
+        projectId: project.id,
+        eyebrow: "Not yet paid",
         title: `${formatMoney(getProjectValue(project) - project.paid)} to collect`,
-        detail: `${project.client} · ${project.name}${project.paymentDue ? ` · Due ${project.paymentDue}` : " · No payment due date recorded"}`,
+        detail: `${project.client} · ${project.name}${project.paymentDue ? ` · Due ${formatDate(project.paymentDue)}` : " · No payment due date recorded"}`,
         target: "Projects",
-        label: "Review balance",
         tone: "normal" as const,
       })),
     ...openTasks
@@ -242,18 +237,12 @@ export function buildMyDayActions({
       .sort(compareTasks)
       .map((task) => ({
         key: `later-${task.id}`,
-        eyebrow: "NEXT TASK",
+        eyebrow: "Next",
         title: task.title,
-        detail: `${projectName(task.projectId)}${task.due ? ` · Due ${task.due}` : " · No due date"}`,
+        detail: `${projectName(task.projectId)}${task.due ? ` · Due ${formatDate(task.due)}` : " · No due date"}`,
         target: "Tasks",
-        label: "Open task",
         tone: "normal" as const,
         taskId: task.id,
       })),
   ].slice(0, 8);
-}
-
-/** Route the My Day queue shortcut to the highest-priority visible work. */
-export function getMyDayQueueTarget(actions: MyDayAction[]): string | null {
-  return actions[0]?.target ?? null;
 }

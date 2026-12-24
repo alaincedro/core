@@ -12,6 +12,8 @@ type DataTableProps<T> = {
   ariaLabel: string;
   preferenceKey?: string;
   exportFilename?: string;
+  /** Opens a record. The first column becomes its button and the whole row is clickable. */
+  onOpen?: (row: T) => void;
 };
 
 export function DataTable<T>({
@@ -23,6 +25,7 @@ export function DataTable<T>({
   ariaLabel,
   preferenceKey,
   exportFilename = "records.csv",
+  onOpen,
 }: DataTableProps<T>) {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
@@ -110,12 +113,15 @@ export function DataTable<T>({
           />
         </label>
         <details className="relative">
-          <summary className="cursor-pointer list-none rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold text-[#475569] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-            Columns
-          </summary>
-          <div className="absolute right-0 z-20 mt-2 max-h-64 w-52 overflow-y-auto rounded-xl border border-[#E2E1DC] bg-white p-3 shadow-xl">
+          <summary className="fos-secondary-button min-h-10 list-none">View</summary>
+          <div className="absolute right-0 z-20 mt-1 max-h-80 w-56 overflow-y-auto rounded-xl border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] p-3 shadow-[var(--core-menu-shadow)]">
+            <label className="flex items-center gap-2 border-b border-[var(--core-color-border-default)] pb-2.5 text-sm">
+              <input type="checkbox" checked={density === "compact"} onChange={(event) => setDensity(event.target.checked ? "compact" : "comfortable")} />
+              Compact rows
+            </label>
+            <p className="pb-1 pt-2.5 text-xs text-[var(--core-color-text-muted)]">Columns</p>
             {columns.map((column) => (
-              <label key={column.key} className="flex items-center gap-2 py-1.5 text-xs text-[#475569]">
+              <label key={column.key} className="flex items-center gap-2 py-1.5 text-sm">
                 <input
                   type="checkbox"
                   checked={!hidden.includes(column.key)}
@@ -151,32 +157,22 @@ export function DataTable<T>({
             link.click();
             window.setTimeout(() => URL.revokeObjectURL(url), 1000);
           }}
-          className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold text-[#475569] hover:bg-[#F8F8F6] disabled:cursor-not-allowed disabled:opacity-40"
+          className="fos-secondary-button min-h-10"
         >
-          Export CSV
+          Export
         </button>
-        <button
-          type="button"
-          onClick={() => setDensity((current) => current === "compact" ? "comfortable" : "compact")}
-          className="rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold text-[#475569] hover:bg-[#F8F8F6]"
-          aria-label={density === "compact" ? "Use comfortable row spacing" : "Use compact row spacing"}
-        >
-          {density === "compact" ? "Comfortable rows" : "Compact rows"}
-        </button>
-        <span className="ml-auto text-xs text-[#62635F]" aria-live="polite">
-          {filteredRows.length} of {rows.length} records
-        </span>
+        <span className={query ? "text-xs text-[var(--core-color-text-secondary)]" : "sr-only"} aria-live="polite">{filteredRows.length} of {rows.length}</span>
       </div>
-      <div className="max-w-full overflow-x-auto rounded-xl border border-[#E2E1DC]">
-        <table className="w-full min-w-[42rem] border-collapse text-left text-xs" aria-label={ariaLabel}>
-          <thead className="sticky top-0 bg-[#F8F8F6] text-[#62635F]">
+      <div className="fos-card max-w-full overflow-x-auto">
+        <table className="w-full min-w-[42rem] border-collapse text-left text-sm" aria-label={ariaLabel}>
+          <thead className="sticky top-0 bg-[var(--core-color-surface)] text-xs text-[var(--core-color-text-secondary)]">
             <tr>
               {visibleColumns.map((column) => (
                 <th
                   key={column.key}
                   scope="col"
                   aria-sort={sort.key === column.key ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}
-                  className="whitespace-nowrap border-b border-[#E2E1DC] px-3 py-3 font-semibold"
+                  className="whitespace-nowrap border-b border-[var(--core-color-border-default)] px-3 py-3 font-semibold"
                 >
                   <button
                     type="button"
@@ -185,7 +181,7 @@ export function DataTable<T>({
                       key: column.key,
                       direction: current.key === column.key && current.direction === "asc" ? "desc" : "asc",
                     })); }}
-                    className="inline-flex items-center gap-1 text-left hover:text-[#047857] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default disabled:hover:text-inherit"
+                    className="inline-flex items-center gap-1 text-left hover:text-[var(--core-color-accent-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default disabled:hover:text-inherit"
                     aria-label={column.sortable === false ? column.label : `Sort by ${column.label}`}
                   >
                     {column.label}
@@ -197,17 +193,23 @@ export function DataTable<T>({
           </thead>
           <tbody>
             {pageRows.map((row) => (
-              <tr key={getRowKey(row)} className="border-b border-[#EEEDE9] last:border-0 hover:bg-[#FAFAF8]">
-                {visibleColumns.map((column) => (
-                  <td key={column.key} className={`align-middle px-3 ${density === "compact" ? "py-2" : "py-3"} text-[#30332F]`}>
-                    {column.render ? column.render(row) : String(column.getValue(row) ?? "—")}
+              <tr
+                key={getRowKey(row)}
+                onClick={onOpen ? (event) => { if (!(event.target as HTMLElement).closest("button, a, input, select")) onOpen(row); } : undefined}
+                className={`border-b border-[var(--core-color-border-subtle)] last:border-0 hover:bg-[var(--core-color-canvas)] ${onOpen ? "cursor-pointer" : ""}`}
+              >
+                {visibleColumns.map((column, index) => (
+                  <td key={column.key} className={`align-middle px-3 ${density === "compact" ? "py-2" : "py-3"} text-[var(--core-color-text-primary)]`}>
+                    {onOpen && index === 0
+                      ? <button type="button" onClick={() => onOpen(row)} className="text-left font-semibold hover:underline">{column.render ? column.render(row) : String(column.getValue(row) ?? "—")}</button>
+                      : column.render ? column.render(row) : String(column.getValue(row) || "—")}
                   </td>
                 ))}
               </tr>
             ))}
             {!filteredRows.length && (
               <tr>
-                <td colSpan={Math.max(1, visibleColumns.length)} className="px-4 py-10 text-center text-[#62635F]">
+                <td colSpan={Math.max(1, visibleColumns.length)} className="px-4 py-10 text-center text-[var(--core-color-text-secondary)]">
                   {emptyMessage}
                 </td>
               </tr>
@@ -215,8 +217,8 @@ export function DataTable<T>({
           </tbody>
         </table>
       </div>
-      {filteredRows.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[#62635F]">
+      {filteredRows.length > 25 && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--core-color-text-secondary)]">
           <p aria-live="polite">
             Showing {currentPage * pageSize + 1}–{Math.min((currentPage + 1) * pageSize, filteredRows.length)} of {filteredRows.length} matching records
           </p>
@@ -226,15 +228,15 @@ export function DataTable<T>({
               <select
                 value={pageSize}
                 onChange={(event) => { setPageSize(Number(event.target.value)); setPage(0); }}
-                className="rounded-lg border border-[#E2E1DC] bg-white px-2 py-2 text-xs text-[#30332F]"
+                className="rounded-lg border border-[var(--core-color-border-default)] bg-white px-2 py-2 text-xs text-[var(--core-color-text-primary)]"
                 aria-label="Rows per page"
               >
                 {[25, 50, 100].map((size) => <option key={size} value={size}>{size}</option>)}
               </select>
             </label>
-            <button type="button" disabled={currentPage === 0} onClick={() => setPage((value) => Math.max(0, value - 1))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 font-semibold disabled:opacity-40">Previous</button>
+            <button type="button" disabled={currentPage === 0} onClick={() => setPage((value) => Math.max(0, value - 1))} className="fos-secondary-button min-h-9">Previous</button>
             <span>Page {currentPage + 1} of {pageCount}</span>
-            <button type="button" disabled={currentPage + 1 >= pageCount} onClick={() => setPage((value) => Math.min(pageCount - 1, value + 1))} className="rounded-lg border border-[#E2E1DC] px-3 py-2 font-semibold disabled:opacity-40">Next</button>
+            <button type="button" disabled={currentPage + 1 >= pageCount} onClick={() => setPage((value) => Math.min(pageCount - 1, value + 1))} className="fos-secondary-button min-h-9">Next</button>
           </div>
         </div>
       )}

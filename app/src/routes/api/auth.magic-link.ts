@@ -1,3 +1,4 @@
+import { emailHtml } from "@/lib/email-template";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   db,
@@ -47,7 +48,7 @@ export const Route = createFileRoute("/api/auth/magic-link")({
             const sent = await sendAccountEmail(
               email,
               "Verify your Core admin email",
-              `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#172033;line-height:1.6"><h1>Verify your admin email</h1><p>Confirm ownership of this email address to activate secure access to the Core platform console.</p><p><a href="${link}" style="display:inline-block;background:#172033;color:#fff;padding:14px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Verify email and open Black</a></p><p>This one-time link expires in 24 hours. If you did not request it, ignore this email.</p></div>`,
+              emailHtml({ title: "Verify your admin email", paragraphs: ["Confirm that you own this address to open the private CORE administration console."], action: { label: "Verify email", url: link }, footnote: "This link works once and expires in 24 hours. If you did not ask for it, ignore this email." }),
             );
             if (!sent) {
               await db().prepare("DELETE FROM email_tokens WHERE user_id=? AND purpose='verify'").bind(user.id).run();
@@ -66,7 +67,7 @@ export const Route = createFileRoute("/api/auth/magic-link")({
           const sent = await sendAccountEmail(
             email,
             "Your Core Black admin sign-in link",
-            `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#171a16;line-height:1.6"><h1>Sign in to Core Black</h1><p>Use this one-time link to securely open the private platform administration console.</p><p><a href="${link}" style="display:inline-block;background:#172033;color:#fff;padding:14px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Open Black admin</a></p><p>This link expires in 15 minutes. It can only be used once. If you did not request it, ignore this email.</p></div>`,
+            emailHtml({ title: "Sign in to Black", paragraphs: ["Open the private CORE administration console."], action: { label: "Open Black", url: link }, footnote: "This link works once and expires in 15 minutes. If you did not ask for it, ignore this email." }),
           );
           if (!sent) {
             await db().prepare("DELETE FROM magic_links WHERE user_id=?").bind(user.id).run();

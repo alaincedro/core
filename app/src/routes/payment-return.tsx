@@ -62,26 +62,26 @@ function CustomerPaymentReturnPage() {
   }, []);
 
   return (
-    <main className="min-h-dvh bg-[#F8F8F6] px-5 py-16 text-[#090A0C]">
+    <main className="min-h-dvh bg-[var(--core-color-canvas)] px-5 py-16 text-[var(--core-color-text-primary)]">
       <div className="mx-auto flex min-h-[65vh] max-w-xl flex-col items-center justify-center text-center">
         <a href="/" aria-label="Core home"><BrandLogo markSize={40} /></a>
         <h1 className="mt-9 text-3xl font-semibold tracking-tight">Payment status</h1>
-        <p className="mt-4 max-w-md text-sm leading-7 text-[#62635F]" aria-live="polite">{message}</p>
+        <p className="mt-4 max-w-md text-sm leading-7 text-[var(--core-color-text-secondary)]" aria-live="polite">{message}</p>
         {payment && (
-          <div className="mt-7 w-full rounded-2xl border border-[#E2E1DC] bg-white p-5 text-left">
+          <div className="mt-7 w-full rounded-2xl border border-[var(--core-color-border-default)] bg-white p-5 text-left">
             <div className="flex items-center justify-between gap-4 text-sm">
-              <span className="text-[#62635F]">Amount</span>
+              <span className="text-[var(--core-color-text-secondary)]">Amount</span>
               <strong>{new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(payment.amount)} {payment.currency}</strong>
             </div>
             <div className="mt-3 flex items-center justify-between gap-4 text-sm">
-              <span className="text-[#62635F]">Status</span>
+              <span className="text-[var(--core-color-text-secondary)]">Status</span>
               <strong className="capitalize">{payment.status}</strong>
             </div>
-            <p className="mt-3 break-all text-xs text-[#777872]">Reference: {payment.reference}</p>
+            <p className="mt-3 break-all text-xs text-[var(--core-color-text-muted)]">Reference: {payment.reference}</p>
           </div>
         )}
         <a href="/" className="fos-secondary-button mt-8 rounded-xl px-5 py-3 text-sm">Return to Core</a>
-        <p className="mt-8 max-w-sm text-xs leading-5 text-[#777872]">
+        <p className="mt-8 max-w-sm text-xs leading-5 text-[var(--core-color-text-muted)]">
           This page reads payment status from CORE's records. A provider redirect alone never confirms payment.
         </p>
       </div>

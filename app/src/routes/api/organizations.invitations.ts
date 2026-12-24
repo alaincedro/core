@@ -1,3 +1,4 @@
+import { emailHtml } from "@/lib/email-template";
 import { createFileRoute } from "@tanstack/react-router";
 import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 import { withSameOriginUser, db, getOrganizationMembership, requireOrganizationAccess, isValidEmail, json, normalizeEmail, randomToken, readJson, readOrganizationRequest, sendAccountEmail, sha256 } from "@/lib/accounts.server";
@@ -10,10 +11,6 @@ type InvitationRow = {
   created_at: string;
 };
 
-const htmlEscapes: Record<string, string> = {
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-};
-const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => htmlEscapes[character] || character);
 
 export const Route = createFileRoute("/api/organizations/invitations")({
   server: {
@@ -84,8 +81,8 @@ export const Route = createFileRoute("/api/organizations/invitations")({
             inviteUrl.searchParams.set("token", token);
             const emailSent = await sendAccountEmail(
               email,
-              `Invitation to join ${organization.name} on Core`,
-              `<p>You have been invited to join <strong>${escapeHtml(organization.name)}</strong> on Core as an ${role === "admin" ? "administrator" : "member"}.</p><p><a href="${escapeHtml(inviteUrl.toString())}">Accept invitation</a></p><p>This invitation expires in seven days and can only be accepted by the invited email address after signing in.</p>`,
+              `Invitation to join ${organization.name} on CORE`,
+              emailHtml({ title: `Join ${organization.name} on CORE`, paragraphs: [`You have been invited to join ${organization.name} as ${role === "admin" ? "an administrator" : "a member"}.`], action: { label: "Accept invitation", url: inviteUrl.toString() }, footnote: "This invitation expires in seven days and only works for the email address it was sent to." }),
             );
             return json({
               invitation: { id, email, role, expiresAt },

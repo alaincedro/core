@@ -91,38 +91,38 @@ export function FinanceOnlyProjectLedger({
   const outstanding = Math.max(0, totalValue - collected);
 
   return (
-    <section className="rounded-2xl border border-[#E2E1DC] bg-white p-5 sm:p-6">
+    <section className="rounded-2xl border border-[var(--core-color-border-default)] bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><h2 className="text-lg font-semibold">{title}</h2><p className="mt-1 text-xs text-[#62635F]">{description}</p></div>
-        <span className="text-xs text-[#62635F]">{projects.length} financial records</span>
+        <div><h2 className="text-lg font-semibold">{title}</h2><p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{description}</p></div>
+        <span className="text-xs text-[var(--core-color-text-secondary)]">{projects.length} financial records</span>
       </div>
-      {!canWriteFinance && <p className="mt-3 rounded-lg bg-[#F8F8F6] p-3 text-xs text-[#62635F]">You have read-only Finance access. Ask an organization owner or admin to review your Finance editing permissions.</p>}
+      {!canWriteFinance && <p className="mt-3 rounded-lg bg-[var(--core-color-canvas)] p-3 text-xs text-[var(--core-color-text-secondary)]">Your Finance access is read-only. Ask an owner or admin if you need to edit.</p>}
       {showSummary && <div className="mt-4 grid gap-3 sm:grid-cols-3">
         {[
           ["Project value", totalValue],
           ["Collected", collected],
           ["Outstanding", outstanding],
-        ].map(([label, value]) => <div key={String(label)} className="rounded-xl bg-[#F8F8F6] p-3">
-          <p className="text-[11px] text-[#62635F]">{label}</p><p className="mt-2 text-lg font-semibold">{formatMoney(Number(value), currency)}</p>
+        ].map(([label, value]) => <div key={String(label)} className="rounded-xl bg-[var(--core-color-canvas)] p-3">
+          <p className="text-xs text-[var(--core-color-text-secondary)]">{label}</p><p className="mt-2 text-lg font-semibold">{formatMoney(Number(value), currency)}</p>
         </div>)}
       </div>}
       {projects.length ? <div className="mt-4 space-y-3">
-        {projects.map((project) => <article key={project.id} className="rounded-xl border border-[#E7E8E3] p-4">
+        {projects.map((project) => <article key={project.id} className="rounded-xl border border-[var(--core-color-border-default)] p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div><h3 className="text-sm font-semibold">Restricted project #{project.id}</h3><p className="mt-1 text-[11px] text-[#62635F]">{project.paymentDue ? "Payment due " + project.paymentDue : "No payment due date recorded"}</p></div>
+            <div><h3 className="text-sm font-semibold">Restricted project #{project.id}</h3><p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{project.paymentDue ? "Payment due " + project.paymentDue : "No payment due date recorded"}</p></div>
             <span className="text-sm font-semibold">{formatMoney(project.outstanding, currency)} outstanding</span>
           </div>
           <div className="mt-3 grid gap-2 text-xs sm:grid-cols-3">
-            <div><span className="text-[#62635F]">Base project value</span><p className="mt-1 font-semibold">{formatMoney(project.baseValue, currency)}</p></div>
-            <div><span className="text-[#62635F]">Approved scope fees</span><p className="mt-1 font-semibold">{formatMoney(project.approvedScopeChangeFees, currency)}</p></div>
-            <div><span className="text-[#62635F]">Total value</span><p className="mt-1 font-semibold">{formatMoney(project.value, currency)}</p></div>
-            <div><span className="text-[#62635F]">Collected</span><p className="mt-1 font-semibold">{formatMoney(project.paid, currency)}</p></div>
-            <div><span className="text-[#62635F]">Labour cost</span><p className="mt-1 font-semibold">{formatMoney(project.labourCost, currency)}</p></div>
-            <div><span className="text-[#62635F]">Outstanding</span><p className="mt-1 font-semibold">{formatMoney(project.outstanding, currency)}</p></div>
+            <div><span className="text-[var(--core-color-text-secondary)]">Base project value</span><p className="mt-1 font-semibold">{formatMoney(project.baseValue, currency)}</p></div>
+            <div><span className="text-[var(--core-color-text-secondary)]">Approved scope fees</span><p className="mt-1 font-semibold">{formatMoney(project.approvedScopeChangeFees, currency)}</p></div>
+            <div><span className="text-[var(--core-color-text-secondary)]">Total value</span><p className="mt-1 font-semibold">{formatMoney(project.value, currency)}</p></div>
+            <div><span className="text-[var(--core-color-text-secondary)]">Collected</span><p className="mt-1 font-semibold">{formatMoney(project.paid, currency)}</p></div>
+            <div><span className="text-[var(--core-color-text-secondary)]">Labour cost</span><p className="mt-1 font-semibold">{formatMoney(project.labourCost, currency)}</p></div>
+            <div><span className="text-[var(--core-color-text-secondary)]">Outstanding</span><p className="mt-1 font-semibold">{formatMoney(project.outstanding, currency)}</p></div>
           </div>
           {canWriteFinance && (() => {
             const draft = financeDrafts[project.id] ?? { baseValue: String(project.baseValue), paymentDue: project.paymentDue };
-            return <form className="mt-4 grid gap-2 border-t border-[#E7E8E3] pt-4 sm:grid-cols-2" onSubmit={(event) => {
+            return <form className="mt-4 grid gap-2 border-t border-[var(--core-color-border-default)] pt-4 sm:grid-cols-2" onSubmit={(event) => {
               event.preventDefault();
               const baseValue = Number(draft.baseValue);
               const minimumBaseValue = Math.max(0, project.paid - project.approvedScopeChangeFees);
@@ -131,18 +131,18 @@ export function FinanceOnlyProjectLedger({
               const saved = updateFinanceProject(project.id, { baseValue, paymentDue: draft.paymentDue });
               if (saved) setFinanceDrafts((current) => ({ ...current, [project.id]: { ...draft, baseValue: String(baseValue) } }));
             }}>
-              <label className="text-xs text-[#62635F]">Base project value ({currency})
-                <input className="mt-1 w-full rounded-lg border border-[#D9DED8] px-3 py-2 text-sm" type="number" min="0" step="any" required value={draft.baseValue} onChange={(event) => setFinanceDrafts((current) => ({ ...current, [project.id]: { ...draft, baseValue: event.target.value } }))} />
+              <label className="text-xs text-[var(--core-color-text-secondary)]">Base project value ({currency})
+                <input className="mt-1 w-full rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-sm" type="number" min="0" step="any" required value={draft.baseValue} onChange={(event) => setFinanceDrafts((current) => ({ ...current, [project.id]: { ...draft, baseValue: event.target.value } }))} />
               </label>
-              <label className="text-xs text-[#62635F]">Payment due date
-                <input className="mt-1 w-full rounded-lg border border-[#D9DED8] px-3 py-2 text-sm" type="date" value={draft.paymentDue} onChange={(event) => setFinanceDrafts((current) => ({ ...current, [project.id]: { ...draft, paymentDue: event.target.value } }))} />
+              <label className="text-xs text-[var(--core-color-text-secondary)]">Payment due date
+                <input className="mt-1 w-full rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-sm" type="date" value={draft.paymentDue} onChange={(event) => setFinanceDrafts((current) => ({ ...current, [project.id]: { ...draft, paymentDue: event.target.value } }))} />
               </label>
               <button type="submit" className="fos-primary-button rounded-lg px-3 py-2 text-xs font-semibold sm:col-span-2">Save financial details</button>
             </form>;
           })()}
           {canWriteFinance && project.outstanding > 0 && (() => {
             const draft = paymentDrafts[project.id] ?? { amount: "", date: localDateValue(), method: "Bank transfer", note: "" };
-            return <form className="mt-4 grid gap-2 border-t border-[#E7E8E3] pt-4 sm:grid-cols-2" onSubmit={(event) => {
+            return <form className="mt-4 grid gap-2 border-t border-[var(--core-color-border-default)] pt-4 sm:grid-cols-2" onSubmit={(event) => {
               event.preventDefault();
               const amount = Number(draft.amount);
               if (!Number.isFinite(amount) || amount <= 0 || amount > project.outstanding || !draft.date ||
@@ -150,14 +150,14 @@ export function FinanceOnlyProjectLedger({
               const saved = recordFinancePayment(project.id, { amount, date: draft.date, method: draft.method, note: draft.note.trim() });
               if (saved) setPaymentDrafts((current) => ({ ...current, [project.id]: { ...draft, amount: "", note: "" } }));
             }}>
-              <label className="text-xs text-[#62635F]">Amount received
-                <input className="mt-1 w-full rounded-lg border border-[#D9DED8] px-3 py-2 text-sm" type="number" min="0.01" max={project.outstanding} step="any" required value={draft.amount} onChange={(event) => setPaymentDrafts((current) => ({ ...current, [project.id]: { ...draft, amount: event.target.value } }))} />
+              <label className="text-xs text-[var(--core-color-text-secondary)]">Amount received
+                <input className="mt-1 w-full rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-sm" type="number" min="0.01" max={project.outstanding} step="any" required value={draft.amount} onChange={(event) => setPaymentDrafts((current) => ({ ...current, [project.id]: { ...draft, amount: event.target.value } }))} />
               </label>
-              <label className="text-xs text-[#62635F]">Date received
-                <input className="mt-1 w-full rounded-lg border border-[#D9DED8] px-3 py-2 text-sm" type="date" required value={draft.date} onChange={(event) => setPaymentDrafts((current) => ({ ...current, [project.id]: { ...draft, date: event.target.value } }))} />
+              <label className="text-xs text-[var(--core-color-text-secondary)]">Date received
+                <input className="mt-1 w-full rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-sm" type="date" required value={draft.date} onChange={(event) => setPaymentDrafts((current) => ({ ...current, [project.id]: { ...draft, date: event.target.value } }))} />
               </label>
-              <label className="text-xs text-[#62635F]">Payment method
-                <select className="mt-1 w-full rounded-lg border border-[#D9DED8] px-3 py-2 text-sm" value={draft.method} onChange={(event) => setPaymentDrafts((current) => ({ ...current, [project.id]: { ...draft, method: event.target.value } }))}>
+              <label className="text-xs text-[var(--core-color-text-secondary)]">Payment method
+                <select className="mt-1 w-full rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-sm" value={draft.method} onChange={(event) => setPaymentDrafts((current) => ({ ...current, [project.id]: { ...draft, method: event.target.value } }))}>
                   {["Bank transfer", "Mobile Money", "Cash", "Card", "Other"].map((method) => <option key={method}>{method}</option>)}
                 </select>
               </label>
@@ -165,15 +165,15 @@ export function FinanceOnlyProjectLedger({
             </form>;
           })()}
         </article>)}
-      </div> : <p className="mt-4 rounded-xl bg-[#F8F8F6] p-4 text-sm text-[#62635F]">No project financial records are available.</p>}
-      {paymentRecords.length > 0 && <div className="mt-5 border-t border-[#E2E1DC] pt-4">
+      </div> : <p className="mt-4 rounded-xl bg-[var(--core-color-canvas)] p-4 text-sm text-[var(--core-color-text-secondary)]">No project financial records are available.</p>}
+      {paymentRecords.length > 0 && <div className="mt-5 border-t border-[var(--core-color-border-default)] pt-4">
         <h3 className="text-sm font-semibold">Recorded payments</h3>
-        <div className="mt-3 space-y-2">{paymentRecords.map((payment) => <div key={payment.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#F8F8F6] p-3">
-          <div><p className="text-xs font-semibold">Restricted project #{payment.projectId}</p><p className="mt-1 text-[11px] text-[#62635F]">{payment.date} · {payment.method}{payment.note ? " · " + payment.note : ""}</p></div>
+        <div className="mt-3 space-y-2">{paymentRecords.map((payment) => <div key={payment.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[var(--core-color-canvas)] p-3">
+          <div><p className="text-xs font-semibold">Restricted project #{payment.projectId}</p><p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{payment.date} · {payment.method}{payment.note ? " · " + payment.note : ""}</p></div>
           <span className="text-sm font-semibold">{formatMoney(payment.amount, currency)}</span>
         </div>)}</div>
       </div>}
-      {onOpenExpenses && <button type="button" onClick={onOpenExpenses} className="mt-5 rounded-lg border border-[#D9DED8] px-3 py-2 text-xs font-semibold">Open expenses and payments</button>}
+      {onOpenExpenses && <button type="button" onClick={onOpenExpenses} className="mt-5 rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Open expenses and payments</button>}
     </section>
   );
 }

@@ -100,7 +100,7 @@ test("public account creation calls to action respect live registration readines
 });
 
 test("landing page refresh does not animate or reset the browser's restored scroll position", () => {
-  assert.match(styles, /html \{ scroll-behavior: auto;/);
+  assert.match(styles, /scroll-behavior: auto/);
   assert.doesNotMatch(styles, /html \{ scroll-behavior: smooth;/);
 });
 

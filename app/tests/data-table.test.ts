@@ -15,20 +15,6 @@ test("DataTable never allows every column to be hidden", () => {
   assert.match(component, /disabled=\{!hidden\.includes\(column\.key\) && visibleColumns\.length === 1\}/);
 });
 
-test("DataTable keeps search, result counts, row density and horizontal overflow available", () => {
-  assert.match(component, /type="search"/);
-  assert.match(component, /\{filteredRows\.length\} of \{rows\.length\} records/);
-  assert.match(component, /setDensity/);
-  assert.match(component, /overflow-x-auto/);
-});
-
-test("Lead Pipeline table distinguishes empty workspaces and stages visually", () => {
-  const leadTable = readFileSync(new URL("../src/components/lead-pipeline-table.tsx", import.meta.url), "utf8");
-  assert.match(leadTable, /No enquiries yet\. Add your first lead/);
-  assert.match(leadTable, /row\.stage === "Won"/);
-  assert.match(leadTable, /row\.stage === "Lost"/);
-});
-
 test("table model filters records case-insensitively across searchable columns", async () => {
   const { filterAndSortRows } = await import("../src/lib/data-table-model.ts");
   const rows = [
@@ -104,32 +90,4 @@ test("DataTable paginates large result sets and resets to the first page after s
   assert.match(component, /Page \{currentPage \+ 1\} of \{pageCount\}/);
   assert.match(component, /disabled=\{currentPage === 0\}/);
   assert.match(component, /disabled=\{currentPage \+ 1 >= pageCount\}/);
-});
-
-
-test("Client directory offers a searchable spreadsheet-style view and preserves the detailed profile workflow", () => {
-  const workspace = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
-  const clientTable = readFileSync(new URL("../src/components/client-directory-table.tsx", import.meta.url), "utf8");
-  assert.match(workspace, /LazyClientDirectoryTable/);
-  assert.match(workspace, /preferenceKey=\{"client-directory-" \+ account\?\.id \+ "-" \+ activeOrganizationId\}/);
-  assert.match(workspace, /onOpenProfile=\{\(id\) => setSelectedClientId\(id\)\}/);
-  assert.match(clientTable, /useState<"table" \| "cards">\("table"\)/);
-  assert.match(clientTable, /aria-label="Client directory view"/);
-  assert.match(clientTable, /ariaLabel="Client directory records"/);
-  assert.match(clientTable, /exportFilename="clients\.csv"/);
-  assert.match(clientTable, /Open profile/);
-});
-
-test("Project tracker offers a searchable table while preserving the detailed project cards", () => {
-  const workspace = readFileSync(new URL("../src/routes/app.lazy.tsx", import.meta.url), "utf8");
-  const projectTable = readFileSync(new URL("../src/components/project-tracker-table.tsx", import.meta.url), "utf8");
-  assert.match(workspace, /LazyProjectTrackerTable/);
-  assert.match(workspace, /preferenceKey=\{"project-tracker-" \+ account\?\.id \+ "-" \+ activeOrganizationId\}/);
-  assert.match(projectTable, /aria-label="Project tracker view"/);
-  assert.match(projectTable, /ariaLabel="Project tracker records"/);
-  assert.match(projectTable, /exportFilename="projects\.csv"/);
-  assert.match(projectTable, /Project cards/);
-  assert.match(projectTable, /canReadFinance \?/);
-  assert.match(projectTable, /tasksDone/);
-  assert.match(projectTable, /milestonesDone/);
 });

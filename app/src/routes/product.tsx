@@ -29,7 +29,7 @@ function Product() {
         <div className="mx-auto grid max-w-7xl items-end gap-12 lg:grid-cols-[1fr_.75fr]">
           <div className="max-w-3xl">
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">The Core product</p>
-            <h1 className="mt-5 font-serif text-4xl font-medium leading-[1.04] tracking-[-.06em] sm:text-6xl">One connected place to understand and move work forward.</h1>
+            <h1 className="mt-5 text-4xl font-semibold leading-[1.06] tracking-[-.035em] sm:text-6xl">One connected place to understand and move work forward.</h1>
           </div>
           <div className="max-w-xl pb-1">
             <p className="text-base leading-8 text-[var(--core-color-text-secondary)]">CORE brings the everyday parts of work into a shared system: people, customers, projects, responsibilities, organization access and business records. Use the capabilities that fit how you work, whether independently or across a team.</p>
@@ -62,14 +62,14 @@ function Product() {
       <section className="bg-[var(--core-obsidian-void)] px-5 py-16 text-white sm:px-8 lg:px-10 lg:py-24">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[.8fr_1.2fr]">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#059669]">My Day</p>
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent)]">My Day</p>
             <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.05em] sm:text-5xl">Open Core. Know what matters today.</h2>
           </div>
           <div className="max-w-2xl">
             <p className="text-base leading-8 text-white/70">My Day is designed to be the daily command center: a focused view of the next useful actions drawn from the records already in your workspace.</p>
             <ul className="mt-8 grid gap-4 sm:grid-cols-2">
               {["Follow-ups that need attention", "Tasks and project deadlines", "Client decisions and scope changes", "Outstanding balances to review"].map((item) => (
-                <li key={item} className="flex items-start gap-3 border-t border-white/15 pt-4 text-sm leading-6 text-white/85"><span className="mt-1 text-[#059669]">↗</span>{item}</li>
+                <li key={item} className="flex items-start gap-3 border-t border-white/15 pt-4 text-sm leading-6 text-white/85"><span className="mt-1 text-[var(--core-color-accent)]">↗</span>{item}</li>
               ))}
             </ul>
             <p className="mt-7 text-xs leading-6 text-white/50">Items are based on information recorded in your workspace. Core does not invent client activity, payment status or deadlines.</p>

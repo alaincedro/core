@@ -1,3 +1,4 @@
+import { isValidEmail } from "./email.ts";
 export type CustomerPaymentCheckoutInput = {
   secretKey: string;
   txRef: string;
@@ -42,10 +43,6 @@ function validAmount(amount: number) {
 
 function validCurrency(currency: string) {
   return /^[A-Z]{3}$/.test(currency);
-}
-
-function validEmail(email: string) {
-  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 function safeEqual(left: string, right: string) {
@@ -105,7 +102,7 @@ export async function createFlutterwaveCheckout(
     input.txRef.length > 120 ||
     !validAmount(input.amount) ||
     !validCurrency(input.currency) ||
-    !validEmail(input.customer.email) ||
+    !isValidEmail(input.customer.email) ||
     input.customer.name.trim().length < 2 ||
     input.customer.name.length > 120
   ) {
