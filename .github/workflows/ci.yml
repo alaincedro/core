@@ -46,13 +46,8 @@ jobs:
       - name: Test core domain logic
         working-directory: app
         run: bun run test:core
-      - name: Test workspace packages
-        working-directory: app
-        run: bun run test:packages
       - name: Build production application
         working-directory: app
-        env:
-          HF_DESIGN_INSPECTOR: "1"
         run: bun run build
       - name: Enforce client performance budgets
         working-directory: app

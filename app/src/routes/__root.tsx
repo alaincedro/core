@@ -9,92 +9,29 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { button } from "@higgsfield/quanta/button";
-import { NotFound } from "@higgsfield/quanta/not-found";
 
 import appCss from "../styles.css?url";
-import { reportHiggsfieldError } from "../lib/higgsfield-error-reporting";
 import { BrandLogo } from "../components/brand-logo";
-// Page metadata (browser <title>/favicon + social og: tags) committed into the
-// repo by the marketplace meta API and read at BUILD time — no runtime fetch.
-// Editing it via the app settings UI rewrites this file and redeploys the app.
-import appMetaJson from "../app-meta.json";
+import appMeta from "../app-meta.json";
 import { getCurrentDomainPage } from "../lib/pages-domains.functions";
 
-declare const __HF_DESIGN_INSPECTOR__: boolean;
+const CANVAS_COLOR = "#F7F8F6";
 
-// Built-in defaults for any field that isn't set in app-meta.json.
-const DEFAULT_TITLE = "Higgsfield App";
-const DEFAULT_DESCRIPTION = "Higgsfield Generated Project";
-
-type AppMeta = {
-  og_title?: string | null;
-  og_description?: string | null;
-  og_image_url?: string | null;
-  favicon_url?: string | null;
-  og_video_url?: string | null;
-};
-
-const appMeta = appMetaJson as AppMeta;
-
-// Build the document head (title / description / og: / twitter: / favicon) from
-// app-meta.json, falling back to the defaults above for any unset field.
-// og_title/og_description double as the browser <title> and meta description;
-// og_image_url (when set) also drives the twitter card + image. Built from
-// inline tag literals (conditional spreads for the optional image/favicon) so
-// it matches the head() shape TanStack expects.
-// favicon/og images live in THIS app's own /assets, so the host is never
-// inherent. app-meta.json may carry an absolute higgsfield-app URL with a STALE
-// host — baked from the app this one was copied/remixed/renamed from — which would
-// serve the wrong app's favicon/og. Strip any higgsfield-app host (prod
-// higgsfield.app + dev higgsfield-dev.app) down to a root-relative path so it
-// always resolves against whoever serves THIS page (preview / prod / custom
-// domain). Genuinely external URLs (a CDN image the owner set) are left absolute.
-const APP_HOST_ZONES = ["higgsfield.app", "higgsfield-dev.app"];
-
-function toOwnAssetUrl(value: string | null | undefined): string | null {
-  if (!value) return null;
-  if (value.startsWith("/")) return value; // already root-relative
-  try {
-    const u = new URL(value);
-    const isAppHost = APP_HOST_ZONES.some(
-      (zone) => u.hostname === zone || u.hostname.endsWith(`.${zone}`),
-    );
-    if (isAppHost) return u.pathname + u.search;
-    return value; // external host (CDN, etc.) — keep absolute
-  } catch {
-    return value; // not a parseable URL — leave as-is
-  }
-}
-
-function buildHead(meta: AppMeta) {
-  const title = meta.og_title ?? DEFAULT_TITLE;
-  const description = meta.og_description ?? DEFAULT_DESCRIPTION;
-  const ogImage = toOwnAssetUrl(meta.og_image_url);
-  const favicon = toOwnAssetUrl(meta.favicon_url);
-  const ogVideo = toOwnAssetUrl(meta.og_video_url);
-
+function buildHead() {
   return {
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#F8F8F6" },
-      { title },
-      { name: "description", content: description },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "theme-color", content: CANVAS_COLOR },
+      { title: appMeta.og_title },
+      { name: "description", content: appMeta.og_description },
       { name: "author", content: "Core" },
-      { property: "og:title", content: title },
-      { property: "og:description", content: description },
+      { property: "og:title", content: appMeta.og_title },
+      { property: "og:description", content: appMeta.og_description },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: ogImage ? "summary_large_image" : "summary" },
-      ...(ogImage
-        ? [
-            { property: "og:image", content: ogImage },
-            { name: "twitter:image", content: ogImage },
-          ]
-        : []),
-      // Cover video (og:video) — the animated counterpart of og:image; the
-      // Higgsfield feed cards also play it on hover.
-      ...(ogVideo ? [{ property: "og:video", content: ogVideo }] : []),
+      { property: "og:image", content: appMeta.og_image_url },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: appMeta.og_image_url },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -102,58 +39,41 @@ function buildHead(meta: AppMeta) {
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" as const },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" },
-      ...(favicon ? [{ rel: "icon", href: favicon }] : []),
+      { rel: "icon", href: appMeta.favicon_url },
     ],
   };
 }
 
+function MessagePage({ title, body, children }: { title: string; body: string; children: ReactNode }) {
+  return (
+    <main className="grid min-h-dvh place-items-center px-5">
+      <div className="max-w-md text-center">
+        <BrandLogo markSize={36} />
+        <h1 className="mt-8 text-2xl">{title}</h1>
+        <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">{body}</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">{children}</div>
+      </div>
+    </main>
+  );
+}
+
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-q-background-primary px-4">
-      <NotFound
-        className="mx-auto max-w-md"
-        icon={<span className="text-q-title-md-semi-bold text-q-text-primary">404</span>}
-        title="Page not found"
-        subtitle="The page you're looking for doesn't exist or has been moved."
-      >
-        <Link to="/" className={button({ variant: "primary", size: "md" }, "mt-3")}>
-          Go home
-        </Link>
-      </NotFound>
-    </div>
+    <MessagePage title="Page not found" body="This page doesn't exist or has moved.">
+      <Link to="/" className="fos-primary-button">Go to the home page</Link>
+    </MessagePage>
   );
 }
 
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
-  console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportHiggsfieldError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
+  useEffect(() => console.error(error), [error]);
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-q-background-primary px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-q-title-lg-semi-bold text-q-text-primary">This page didn't load</h1>
-        <p className="mt-2 text-q-body-sm-regular text-q-text-secondary">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className={button({ variant: "primary", size: "md" })}
-          >
-            Try again
-          </button>
-          <a href="/" className={button({ variant: "outline", size: "md" })}>
-            Go home
-          </a>
-        </div>
-      </div>
-    </div>
+    <MessagePage title="This page didn't load" body="Something went wrong on our side. Your saved records are not affected.">
+      <button type="button" className="fos-primary-button" onClick={() => { void router.invalidate(); reset(); }}>Try again</button>
+      <a href="/" className="fos-secondary-button">Go to the home page</a>
+    </MessagePage>
   );
 }
 
@@ -163,8 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     if (customDomainPage && location.pathname !== "/") throw notFound();
     return { customDomainPage };
   },
-  // Read the committed page metadata at build time (no runtime fetch).
-  head: () => buildHead(appMeta),
+  head: buildHead,
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -173,15 +92,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-theme="default-light" style={{ colorScheme: "light", backgroundColor: "#F8F8F6" }}>
-      {/* Core uses a deliberate light-first visual system. */}
+    <html lang="en" style={{ colorScheme: "light", backgroundColor: CANVAS_COLOR }}>
       <head>
         <HeadContent />
       </head>
-      <body className="bg-q-background-primary text-q-text-primary">
+      <body>
         <div id="core-startup-screen" role="status" aria-label="Loading Core">
           <BrandLogo markSize={48} />
-          <span className="core-startup-caption">YOUR WORKSPACE, CONNECTED</span>
           <span className="core-startup-indicator" aria-hidden="true" />
         </div>
         {children}
@@ -205,30 +122,9 @@ function RootComponent() {
   useEffect(() => {
     if ("serviceWorker" in navigator && window.isSecureContext) {
       navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch((error) => {
-        reportHiggsfieldError(error instanceof Error ? error : new Error("Service worker registration failed"), {
-          boundary: "core_service_worker",
-        });
+        console.error("Service worker registration failed", error);
       });
     }
-  }, []);
-
-  useEffect(() => {
-    if (!__HF_DESIGN_INSPECTOR__) {
-      return;
-    }
-
-    void import("../module/design-inspector/runtime")
-      .then(({ installHiggsfieldDesignInspector }) => {
-        installHiggsfieldDesignInspector();
-      })
-      .catch((error) => {
-        reportHiggsfieldError(
-          error instanceof Error ? error : new Error("Failed to load design inspector"),
-          {
-            boundary: "higgsfield_design_inspector_import",
-          },
-        );
-      });
   }, []);
 
   return (
