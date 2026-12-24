@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { MenuIcon } from "@/components/workspace-sidebar";
 import { formatDate } from "@/lib/format-date";
+import { useDismiss } from "@/lib/use-dismiss";
 
 export type WorkspaceNotification = { id: string; category: string; title: string; detail: string; target: string; date: string };
 const CATEGORIES = ["Tasks", "Sales", "Projects", "Finance", "Proposals"];
@@ -14,22 +15,8 @@ export function WorkspaceNotifications({ items, readIds, mutedCategories, onRead
   onOpen: (target: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const shell = useRef<HTMLDivElement>(null);
+  const shell = useDismiss(open, () => setOpen(false));
   const unread = items.filter((item) => !readIds.includes(item.id));
-
-  useEffect(() => {
-    if (!open) return;
-    const closeOutside = (event: PointerEvent) => {
-      if (event.target instanceof Node && !shell.current?.contains(event.target)) setOpen(false);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
-    document.addEventListener("pointerdown", closeOutside);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOutside);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [open]);
 
   return (
     <div ref={shell} className="shrink-0 sm:relative">

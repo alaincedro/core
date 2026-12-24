@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { MenuIcon } from "@/components/workspace-sidebar";
+import { useDismiss } from "@/lib/use-dismiss";
 
 export type NewRecordAction = { target: string; label: string };
 
@@ -10,22 +11,8 @@ export function NewRecordButton({ section, actions, onCreate }: {
   onCreate: (target: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const shell = useRef<HTMLDivElement>(null);
+  const shell = useDismiss(open, () => setOpen(false));
   const direct = actions.find((action) => action.target === section);
-
-  useEffect(() => {
-    if (!open) return;
-    const closeOutside = (event: PointerEvent) => {
-      if (event.target instanceof Node && !shell.current?.contains(event.target)) setOpen(false);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
-    document.addEventListener("pointerdown", closeOutside);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOutside);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [open]);
 
   if (!actions.length) return null;
   const label = direct?.label ?? "New";
