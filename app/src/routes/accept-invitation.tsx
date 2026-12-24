@@ -47,17 +47,17 @@ function AcceptInvitation() {
   }, []);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F5F7FB] px-5 py-12 text-[#1B2A41]">
-      <section className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-8 shadow-sm">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#4968E8]">Core</p>
+    <main className="flex min-h-screen items-center justify-center bg-[var(--core-color-canvas)] px-5 py-12 text-[var(--core-color-text-primary)]">
+      <section className="w-full max-w-md rounded-2xl border border-[var(--core-color-border-default)] bg-white p-8 shadow-sm">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--core-color-accent)]">Core</p>
         <h1 className="mt-4 text-2xl font-semibold">Organization invitation</h1>
         {error ? (
           <>
-            <p role="alert" className="mt-3 text-sm leading-6 text-[#9F3131]">{error}</p>
-            <a href="/app" className="mt-6 inline-flex rounded-xl bg-[#4968E8] px-4 py-3 text-sm font-semibold text-white">Open Core</a>
+            <p role="alert" className="mt-3 text-sm leading-6 text-[var(--core-color-danger-text)]">{error}</p>
+            <a href="/app" className="mt-6 inline-flex rounded-xl bg-[var(--core-color-accent)] px-4 py-3 text-sm font-semibold text-white">Open Core</a>
           </>
         ) : (
-          <p aria-live="polite" className="mt-3 text-sm leading-6 text-[#62738B]">{message}</p>
+          <p aria-live="polite" className="mt-3 text-sm leading-6 text-[var(--core-color-text-secondary)]">{message}</p>
         )}
       </section>
     </main>

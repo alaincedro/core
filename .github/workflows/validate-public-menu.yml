@@ -40,7 +40,7 @@ jobs:
 
       - name: Detect duplicated source code
         working-directory: app
-        run: bunx --bun jscpd@5.3.3 src tests packages scripts --min-lines 8 --min-tokens 60 --baseline-from-ref origin/main --fail-on-new-clones 0 --reporters ai,json --output reports/jscpd --ignore "**/node_modules/**,**/dist/**,**/.output/**,**/routeTree.gen.ts,**/app.lazy.tsx"
+        run: bunx --bun jscpd@5.3.3 src tests scripts --min-lines 8 --min-tokens 60 --baseline-from-ref origin/main --fail-on-new-clones 0 --reporters ai,json --output reports/jscpd --ignore "**/node_modules/**,**/dist/**,**/.output/**,**/routeTree.gen.ts,**/app.lazy.tsx"
 
       - name: Preserve duplicate scan report
         if: always()

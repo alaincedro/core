@@ -1,3 +1,4 @@
+import { emailHtml } from "@/lib/email-template";
 import { createFileRoute } from "@tanstack/react-router";
 import { db, findUserByEmail, issueBlackMagicLink, issueEmailToken, json, readRateLimitedEmail, sameOrigin, sendAccountEmail } from "@/lib/accounts.server";
 import { bindings } from "@/lib/bindings.server";
@@ -23,14 +24,14 @@ export const Route = createFileRoute("/api/black/magic-link")({
       if (!user.email_verified) {
         const token = await issueEmailToken(user.id, "verify", 24 * 60 * 60);
         const link = `${new URL(request.url).origin}/black?verify=${encodeURIComponent(token)}`;
-        const sent = await sendAccountEmail(email, "Verify your Core Black admin email", `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#172033;line-height:1.6"><h1>Verify your admin email</h1><p>Confirm ownership of this address to activate the private Core platform console.</p><p><a href="${link}">Verify email and open Black</a></p><p>This one-time link expires in 24 hours.</p></div>`);
+        const sent = await sendAccountEmail(email, "Verify your Core Black admin email", emailHtml({ title: "Verify your admin email", paragraphs: ["Confirm that you own this address to open the private CORE administration console."], action: { label: "Verify email", url: link }, footnote: "This link works once and expires in 24 hours. If you did not ask for it, ignore this email." }));
         if (!sent) { await db().prepare("DELETE FROM email_tokens WHERE user_id=? AND purpose='verify'").bind(user.id).run(); return json({ error: "We could not send the verification email. Email delivery is unavailable." }, 503); }
         await recordPlatformAudit({ actorUserId: user.id, actorEmail: email, eventType: "owner.email_verification_link_sent", metadata: { channel: "black_email" } });
         return json({ ok: true, message: "A verification link has been sent to the platform-owner inbox." });
       }
       const token = await issueBlackMagicLink(user.id);
       const link = `${new URL(request.url).origin}/black?magic=${encodeURIComponent(token)}`;
-      const sent = await sendAccountEmail(email, "Your Core Black admin sign-in link", `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#172033;line-height:1.6"><h1>Sign in to Core Black</h1><p>Use this one-time link to open the private platform administration console.</p><p><a href="${link}">Open Black admin</a></p><p>This link expires in 15 minutes and can only be used once.</p></div>`);
+      const sent = await sendAccountEmail(email, "Your Core Black admin sign-in link", emailHtml({ title: "Sign in to Black", paragraphs: ["Open the private CORE administration console."], action: { label: "Open Black", url: link }, footnote: "This link works once and expires in 15 minutes. If you did not ask for it, ignore this email." }));
       if (!sent) { await db().prepare("DELETE FROM black_magic_links WHERE user_id=?").bind(user.id).run(); return json({ error: "We could not send the sign-in email. Email delivery is unavailable." }, 503); }
       await recordPlatformAudit({ actorUserId: user.id, actorEmail: email, eventType: "owner.sign_in_link_sent", metadata: { channel: "black_email" } });
       return json({ ok: true, message: "A secure Black sign-in link has been sent to the platform-owner inbox." });

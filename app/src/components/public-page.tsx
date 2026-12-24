@@ -36,16 +36,16 @@ export function CustomDomainPageView({ result }: { result: Exclude<CustomDomainP
   }, [result]);
 
   if (result.kind === "store") return <PublicStorefront shop={result.slug}/>;
-  if (result.kind === "pending") return <main className="grid min-h-dvh place-items-center bg-[#F7F7F4] px-5 text-center text-[#17231D]">
-    <section className="max-w-md"><p className="text-xs font-semibold uppercase tracking-[.18em] text-[#66806B]">CORE PAGES</p><h1 className="mt-4 text-3xl font-semibold tracking-tight">Your domain is being connected.</h1><p className="mt-3 text-sm leading-6 text-[#73766F]">Domain ownership and its secure connection are still being verified. Check back shortly.</p></section>
+  if (result.kind === "pending") return <main className="grid min-h-dvh place-items-center bg-[var(--core-color-canvas)] px-5 text-center text-[var(--core-color-text-primary)]">
+    <section className="max-w-md"><p className="text-xs font-semibold uppercase tracking-[.18em] text-[var(--core-color-accent-hover)]">CORE PAGES</p><h1 className="mt-4 text-3xl font-semibold tracking-tight">Your domain is being connected.</h1><p className="mt-3 text-sm leading-6 text-[var(--core-color-text-muted)]">Domain ownership and its secure connection are still being verified. Check back shortly.</p></section>
   </main>;
-  if (result.kind === "unavailable") return <main className="grid min-h-dvh place-items-center bg-[#F7F7F4] px-5 text-center text-[#17231D]">
-    <section className="max-w-md"><h1 className="text-3xl font-semibold tracking-tight">This Page is not available.</h1><p className="mt-3 text-sm leading-6 text-[#73766F]">The owner may have unpublished this Page or disconnected its domain.</p></section>
+  if (result.kind === "unavailable") return <main className="grid min-h-dvh place-items-center bg-[var(--core-color-canvas)] px-5 text-center text-[var(--core-color-text-primary)]">
+    <section className="max-w-md"><h1 className="text-3xl font-semibold tracking-tight">This Page is not available.</h1><p className="mt-3 text-sm leading-6 text-[var(--core-color-text-muted)]">The owner may have unpublished this Page or disconnected its domain.</p></section>
   </main>;
-  return <main className="min-h-dvh bg-[#F7F7F4] text-[#17231D]">
+  return <main className="min-h-dvh bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]">
     <div className="mx-auto max-w-7xl space-y-6 px-5 py-8 sm:px-8 sm:py-12">
       <PageContentRenderer content={result.page.content}/>
-      <footer className="border-t border-[#E8E8E2] py-7 text-center text-xs text-[#858C83]">Powered by CORE</footer>
+      <footer className="border-t border-[var(--core-color-border-default)] py-7 text-center text-xs text-[var(--core-color-text-muted)]">Powered by CORE</footer>
     </div>
   </main>;
 }
@@ -111,22 +111,22 @@ export function PublicPage({ slug }: { slug: string }) {
 
   if (result?.kind === "store") return <PublicStorefront shop={slug} />;
 
-  return <main className="min-h-dvh bg-[#F7F7F4] text-[#17231D]">
-    <header className="border-b border-[#E8E8E2] bg-white">
+  return <main className="min-h-dvh bg-[var(--core-color-canvas)] text-[var(--core-color-text-primary)]">
+    <header className="border-b border-[var(--core-color-border-default)] bg-white">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
         <a href="/" aria-label="CORE home"><BrandLogo markSize={30}/></a>
-        <a href="/shops" className="text-xs font-semibold text-[#526C57] hover:underline">Discover CORE</a>
+        <a href="/shops" className="text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Discover CORE</a>
       </div>
     </header>
-    {loading ? <div className="mx-auto max-w-5xl px-5 py-20 text-sm text-[#73766F]">Loading Page…</div> :
+    {loading ? <div className="mx-auto max-w-5xl px-5 py-20 text-sm text-[var(--core-color-text-muted)]">Loading Page…</div> :
       unavailable || !result || result.kind !== "page" ? <section className="mx-auto max-w-3xl px-5 py-24 text-center">
-        <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#66806B]">CORE PAGES</p>
+        <p className="text-xs font-semibold uppercase tracking-[.18em] text-[var(--core-color-accent-hover)]">CORE PAGES</p>
         <h1 className="mt-4 text-3xl font-semibold tracking-tight">This Page is not available.</h1>
-        <p className="mt-3 text-sm text-[#73766F]">The address may be incorrect, or the owner may not have published this Page.</p>
-        <a href="/" className="mt-7 inline-flex rounded-full bg-[#17231D] px-5 py-3 text-sm font-semibold text-white">Explore CORE</a>
+        <p className="mt-3 text-sm text-[var(--core-color-text-muted)]">The address may be incorrect, or the owner may not have published this Page.</p>
+        <a href="/" className="mt-7 inline-flex rounded-full bg-[var(--core-color-text-primary)] px-5 py-3 text-sm font-semibold text-white">Explore CORE</a>
       </section> : <main className="mx-auto max-w-7xl space-y-6 px-5 py-8 sm:px-8 sm:py-12">
         <PageContentRenderer content={result.page.content}/>
-        <footer className="border-t border-[#E8E8E2] py-7 text-center text-xs text-[#858C83]">Powered by CORE</footer>
+        <footer className="border-t border-[var(--core-color-border-default)] py-7 text-center text-xs text-[var(--core-color-text-muted)]">Powered by CORE</footer>
       </main>}
   </main>;
 }

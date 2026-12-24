@@ -133,7 +133,7 @@ export const ORGANIZATION_MAP_TOOL_CATALOG: readonly ToolDefinition[] = [
     group: "Connections & Workspace",
     label: "People & invitations",
     description: "See who belongs to this organization and manage invitations.",
-    route: "More",
+    route: "People",
     readCapabilities: ["members.read"],
     actions: [
       { id: "members.manage", label: "Manage regular members", capability: "members.manage" },
@@ -262,10 +262,10 @@ export const ORGANIZATION_WORKFLOW_CATALOG: readonly WorkflowDefinition[] = [
     label: "Manage people and organization access",
     description: "Review membership, invite colleagues and maintain the correct access level.",
     steps: [
-      { id: "review", label: "Review organization members", capability: "members.read", route: "More", precondition: "You are an active organization member." },
-      { id: "invite", label: "Invite a colleague", capability: "invitations.manage", route: "More", precondition: "The colleague's work email and intended role are known." },
-      { id: "manage", label: "Manage member access", capability: "members.manage", route: "More", precondition: "The member's responsibilities and required access are agreed." },
-      { id: "admin", label: "Grant administrator access", capability: "members.grant_admin", route: "More", precondition: "The organization owner has approved the administrator role." },
+      { id: "review", label: "Review organization members", capability: "members.read", route: "People", precondition: "You are an active organization member." },
+      { id: "invite", label: "Invite a colleague", capability: "invitations.manage", route: "People", precondition: "The colleague's work email and intended role are known." },
+      { id: "manage", label: "Manage member access", capability: "members.manage", route: "People", precondition: "The member's responsibilities and required access are agreed." },
+      { id: "admin", label: "Grant administrator access", capability: "members.grant_admin", route: "People", precondition: "The organization owner has approved the administrator role." },
     ],
   },
 ];

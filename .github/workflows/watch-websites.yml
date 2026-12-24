@@ -1,0 +1,24 @@
+name: Watch crt.rw websites
+
+# Opens every crt.rw address and fails on a redirect loop, an error page or a
+# missing address. GitHub emails the repository owner when a scheduled run fails.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: watch-websites
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check for redirect loops
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/check-redirects.mjs

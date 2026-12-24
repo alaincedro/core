@@ -1,7 +1,6 @@
 import { consumeRateLimit, db, getOrganizationMembership, json, readJson } from "@/lib/accounts.server";
 import { bindings } from "@/lib/bindings.server";
 import { parsePageContent, type PageContent } from "@/lib/pages-content";
-import { normalizeCustomHostname } from "@/lib/pages-domains";
 import { hasOrganizationCapability } from "@/lib/organization-capabilities";
 export { normalizeCustomHostname } from "@/lib/pages-domains";
 

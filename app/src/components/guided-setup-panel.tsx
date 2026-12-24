@@ -208,7 +208,7 @@ function buildRecommendations(scope: Scope, answers: Record<string, string>, ass
       title: "Review your organization workspace and team access",
       reason: "You selected team coordination as a priority.",
       impact: "Check your current role and organization membership. Ask an owner or admin for changes outside your permissions.",
-      target: "More", targetLabel: "Open workspace tools",
+      target: "Organization Map", targetLabel: "Open organization map",
     });
   }
   if (answers.goal === "commerce") {
@@ -226,7 +226,7 @@ function buildRecommendations(scope: Scope, answers: Record<string, string>, ass
       title: "Plan a controlled data move",
       reason: "You are moving work from another tool.",
       impact: "Map fields and ownership first, then test with a small export. Do not import duplicate or unverified records.",
-      target: "More", targetLabel: "Open workspace tools",
+      target: "Data Management", targetLabel: "Open data and backups",
     });
   }
   if (!recommendations.length) {
@@ -387,31 +387,28 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
   const currentQuestion = questions[progress.step];
 
   return (
-    <section className="rounded-2xl border border-[#E2E1DC] bg-white p-5 sm:p-6" aria-labelledby={scope + "-guided-setup-title"}>
+    <section className="rounded-2xl border border-[var(--core-color-border-default)] bg-white p-5 sm:p-6" aria-labelledby={scope + "-guided-setup-title"}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">
-            {scope === "platform" ? "BLACK ADMIN · PLATFORM SETUP" : "PERSONAL ONBOARDING"}
-          </p>
-          <h2 id={scope + "-guided-setup-title"} className="mt-2 text-xl font-semibold">
+          <h2 id={scope + "-guided-setup-title"} className="text-base">
             {scope === "platform" ? "Prepare CORE for a controlled rollout" : "Configure CORE around your work"}
           </h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-[#62635F]">
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--core-color-text-secondary)]">
             {scope === "platform"
               ? "Review platform priorities and receive recommendations. Shared settings are never changed automatically."
               : "Answer a few essential questions. CORE will recommend relevant workflows without changing your settings."}
           </p>
         </div>
-        <span className="rounded-full bg-[#F2F5F2] px-3 py-1.5 text-[11px] font-semibold text-[#475569]">
+        <span className="rounded-full bg-[var(--core-color-surface-muted)] px-3 py-1.5 text-xs font-semibold text-[var(--core-color-text-secondary)]">
           {complete ? "Review complete" : isReview ? "Recommendations" : `Step ${progress.step + 1} of ${questions.length}`}
         </span>
       </div>
 
-      {loading ? <p className="mt-6 text-sm text-[#62635F]">Loading saved progress…</p> : error && !progress.step && !Object.keys(progress.answers).length
-        ? <div className="mt-5"><p role="alert" className="text-sm text-[#9B4545]">{error}</p><button type="button" onClick={() => void loadProgress()} className="mt-3 rounded-lg border border-[#E2E1DC] px-3 py-2 text-xs font-semibold">Try again</button></div>
+      {loading ? <p className="mt-6 text-sm text-[var(--core-color-text-secondary)]">Loading saved progress…</p> : error && !progress.step && !Object.keys(progress.answers).length
+        ? <div className="mt-5"><p role="alert" className="text-sm text-[var(--core-color-danger-text)]">{error}</p><button type="button" onClick={() => void loadProgress()} className="mt-3 rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold">Try again</button></div>
         : <>
           <div
-            className="mt-6 h-1.5 overflow-hidden rounded-full bg-[#EEF1ED]"
+            className="mt-6 h-1.5 overflow-hidden rounded-full bg-[var(--core-color-surface-muted)]"
             role="progressbar"
             aria-label={scope === "platform" ? "Platform setup progress" : "Personal onboarding progress"}
             aria-valuemin={0}
@@ -419,32 +416,32 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
             aria-valuenow={complete ? questions.length + 1 : isReview ? questions.length : progress.step + 1}
             aria-valuetext={complete ? "Review complete" : isReview ? "Recommendations review" : `Step ${progress.step + 1} of ${questions.length}`}
           >
-            <div className="h-full rounded-full bg-[#059669] transition-all" style={{ width: `${complete ? 100 : Math.round(((isReview ? questions.length : progress.step + 1) / (questions.length + 1)) * 100)}%` }} />
+            <div className="h-full rounded-full bg-[var(--core-color-accent)] transition-all" style={{ width: `${complete ? 100 : Math.round(((isReview ? questions.length : progress.step + 1) / (questions.length + 1)) * 100)}%` }} />
           </div>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
-          <aside aria-label="Setup sections" className="h-fit rounded-2xl border border-[#E2E8E2] bg-[#FAFBF9] p-3">
-            <p className="px-2 pb-2 text-[10px] font-bold uppercase tracking-[.14em] text-[#7A817B]">Setup journey</p>
+          <aside aria-label="Setup sections" className="h-fit rounded-2xl border border-[var(--core-color-border-default)] bg-[var(--core-color-canvas)] p-3">
+            <p className="px-2 pb-2 text-xs text-[var(--core-color-text-muted)]">Steps</p>
             <ol className="space-y-1">
               {questions.map((question, index) => {
                 const selected = !isReview && progress.step === index;
                 const answered = Boolean(progress.answers[question.id]);
-                return <li key={question.id}><button type="button" disabled={saving || index > progress.step} onClick={() => setProgress((current) => ({ ...current, step: index }))} aria-current={selected ? "step" : undefined} aria-disabled={index > progress.step || saving} className={`flex w-full items-start gap-2 rounded-xl px-2.5 py-2.5 text-left transition disabled:cursor-not-allowed disabled:opacity-45 ${selected ? "bg-white text-[#047857] shadow-sm ring-1 ring-[#DCEBE1]" : "text-[#59645C] hover:bg-white"}`}>
-                  <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold ${answered ? "bg-[#E6F4EF] text-[#047857]" : selected ? "bg-[#111714] text-white" : "bg-[#ECEFEB] text-[#737C74]"}`}>{answered ? "✓" : index + 1}</span>
-                  <span className="min-w-0"><span className="block text-xs font-semibold">{question.title}</span><span className="mt-0.5 block text-[10px] text-[#89918A]">{answered ? "Answered" : question.optional ? "Optional" : "To complete"}</span></span>
+                return <li key={question.id}><button type="button" disabled={saving || index > progress.step} onClick={() => setProgress((current) => ({ ...current, step: index }))} aria-current={selected ? "step" : undefined} aria-disabled={index > progress.step || saving} className={`flex w-full items-start gap-2 rounded-xl px-2.5 py-2.5 text-left transition disabled:cursor-not-allowed disabled:opacity-45 ${selected ? "bg-white text-[var(--core-color-accent-hover)] shadow-sm ring-1 ring-[var(--core-color-border-default)]" : "text-[var(--core-color-text-secondary)] hover:bg-white"}`}>
+                  <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-xs font-bold ${answered ? "bg-[var(--core-color-accent-subtle)] text-[var(--core-color-accent-hover)]" : selected ? "bg-[var(--core-color-text-primary)] text-white" : "bg-[var(--core-color-surface-muted)] text-[var(--core-color-text-muted)]"}`}>{answered ? "✓" : index + 1}</span>
+                  <span className="min-w-0"><span className="block text-xs font-semibold">{question.title}</span><span className="mt-0.5 block text-xs text-[var(--core-color-text-muted)]">{answered ? "Answered" : question.optional ? "Optional" : "To complete"}</span></span>
                 </button></li>;
               })}
-              <li><button type="button" disabled={saving || progress.step < questions.length} onClick={() => setProgress((current) => ({ ...current, step: questions.length }))} aria-current={isReview ? "step" : undefined} aria-disabled={progress.step < questions.length || saving} className={`flex w-full items-start gap-2 rounded-xl px-2.5 py-2.5 text-left transition disabled:cursor-not-allowed disabled:opacity-45 ${isReview ? "bg-white text-[#047857] shadow-sm ring-1 ring-[#DCEBE1]" : "text-[#59645C] hover:bg-white"}`}><span className={`mt-0.5 grid h-5 w-5 place-items-center rounded-full text-[10px] font-bold ${isReview ? "bg-[#111714] text-white" : "bg-[#ECEFEB] text-[#737C74]"}`}>✓</span><span><span className="block text-xs font-semibold">Review & finish</span><span className="mt-0.5 block text-[10px] text-[#89918A]">Recommendations</span></span></button></li>
+              <li><button type="button" disabled={saving || progress.step < questions.length} onClick={() => setProgress((current) => ({ ...current, step: questions.length }))} aria-current={isReview ? "step" : undefined} aria-disabled={progress.step < questions.length || saving} className={`flex w-full items-start gap-2 rounded-xl px-2.5 py-2.5 text-left transition disabled:cursor-not-allowed disabled:opacity-45 ${isReview ? "bg-white text-[var(--core-color-accent-hover)] shadow-sm ring-1 ring-[var(--core-color-border-default)]" : "text-[var(--core-color-text-secondary)] hover:bg-white"}`}><span className={`mt-0.5 grid h-5 w-5 place-items-center rounded-full text-xs font-bold ${isReview ? "bg-[var(--core-color-text-primary)] text-white" : "bg-[var(--core-color-surface-muted)] text-[var(--core-color-text-muted)]"}`}>✓</span><span><span className="block text-xs font-semibold">Review & finish</span><span className="mt-0.5 block text-xs text-[var(--core-color-text-muted)]">Recommendations</span></span></button></li>
             </ol>
           </aside>
           <div className="min-w-0">
           {!isReview && currentQuestion && (
             <fieldset className="max-w-2xl min-w-0 border-0 p-0" aria-describedby={scope + "-guided-setup-question-help"}>
               <legend className="text-base font-semibold" aria-live="polite" aria-atomic="true">{currentQuestion.title}</legend>
-              <p id={scope + "-guided-setup-question-help"} className="mt-2 text-sm leading-6 text-[#62635F]">{currentQuestion.help}</p>
+              <p id={scope + "-guided-setup-question-help"} className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">{currentQuestion.help}</p>
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 {currentQuestion.options.map((option) => (
-                  <label key={option.value} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm transition ${progress.answers[currentQuestion.id] === option.value ? "border-[#059669] bg-[#F0F8F3]" : "border-[#E2E1DC] hover:bg-[#FAFAF8]"}`}>
+                  <label key={option.value} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm transition ${progress.answers[currentQuestion.id] === option.value ? "border-[var(--core-color-accent)] bg-[var(--core-color-accent-subtle)]" : "border-[var(--core-color-border-default)] hover:bg-[var(--core-color-canvas)]"}`}>
                     <input
                       type="radio"
                       name={scope + "-" + currentQuestion.id}
@@ -458,13 +455,13 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
                 ))}
               </div>
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-                <button type="button" disabled={progress.step === 0 || saving} onClick={() => setProgress((current) => ({ ...current, step: Math.max(0, current.step - 1) }))} className="rounded-lg border border-[#E2E1DC] px-4 py-2.5 text-xs font-semibold disabled:opacity-40">Back</button>
+                <button type="button" disabled={progress.step === 0 || saving} onClick={() => setProgress((current) => ({ ...current, step: Math.max(0, current.step - 1) }))} className="rounded-lg border border-[var(--core-color-border-default)] px-4 py-2.5 text-xs font-semibold disabled:opacity-40">Back</button>
                 <div className="flex flex-wrap gap-2">
                   {currentQuestion.optional && (
                     <button type="button" disabled={saving} onClick={() => {
                       const next = { ...progress, answers: { ...progress.answers, [currentQuestion.id]: "skipped" }, step: Math.min(questions.length, progress.step + 1) };
                       void save(next, "step_completed");
-                    }} className="rounded-lg border border-[#E2E1DC] px-4 py-2.5 text-xs font-semibold text-[#475569] disabled:opacity-40">Skip for now</button>
+                    }} className="rounded-lg border border-[var(--core-color-border-default)] px-4 py-2.5 text-xs font-semibold text-[var(--core-color-text-secondary)] disabled:opacity-40">Skip for now</button>
                   )}
                   <button
                     type="button"
@@ -473,7 +470,7 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
                       const next = { ...progress, step: Math.min(questions.length, progress.step + 1) };
                       void save(next, "step_completed");
                     }}
-                    className="rounded-lg bg-[#111714] px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-40"
+                    className="fos-primary-button"
                   >
                     {saving ? "Saving…" : progress.step === questions.length - 1 ? "Review recommendations" : "Continue"}
                   </button>
@@ -486,33 +483,33 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
             <div className="mt-6 space-y-3">
               <div>
                 <h3 className="text-base font-semibold">Recommended next steps</h3>
-                <p className="mt-1 text-xs text-[#62635F]">{scope === "platform" ? `Current platform: ${assessment.accounts || 0} accounts · ${assessment.verifiedAccounts || 0} verified · ${assessment.organizations || 0} organizations · ${assessment.memberships || 0} memberships.` : `Current workspace: ${assessment.clients || 0} clients · ${assessment.leads || 0} leads · ${assessment.projects || 0} projects · ${assessment.tasks || 0} tasks · ${assessment.proposals || 0} proposals · ${assessment.expenses || 0} expenses · ${assessment.products || 0} products · ${assessment.timeEntries || 0} time entries · ${assessment.scopeChanges || 0} scope changes · ${assessment.payments || 0} payments.`}</p>
-                <p className="mt-1 text-sm text-[#62635F]">Review each recommendation. Approval records your decision only; it does not apply a setting or complete an implementation task.</p>
+                <p className="mt-1 text-xs text-[var(--core-color-text-secondary)]">{scope === "platform" ? `Current platform: ${assessment.accounts || 0} accounts · ${assessment.verifiedAccounts || 0} verified · ${assessment.organizations || 0} organizations · ${assessment.memberships || 0} memberships.` : `Current workspace: ${assessment.clients || 0} clients · ${assessment.leads || 0} leads · ${assessment.projects || 0} projects · ${assessment.tasks || 0} tasks · ${assessment.proposals || 0} proposals · ${assessment.expenses || 0} expenses · ${assessment.products || 0} products · ${assessment.timeEntries || 0} time entries · ${assessment.scopeChanges || 0} scope changes · ${assessment.payments || 0} payments.`}</p>
+                <p className="mt-1 text-sm text-[var(--core-color-text-secondary)]">Review each recommendation. Your choice is saved, but no setting changes on its own.</p>
               </div>
               {recommendations.map((item) => (
-                <article key={item.key} className="rounded-xl border border-[#E2E1DC] p-4">
+                <article key={item.key} className="rounded-xl border border-[var(--core-color-border-default)] p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2"><h4 className="text-sm font-semibold">{item.title}</h4>{item.restricted && <span className="rounded-full bg-[#FFF5E8] px-2.5 py-1 text-[10px] font-semibold text-[#8A5A20]">Access restricted</span>}</div>
-                    {progress.decisions[item.key] && <span className="rounded-full bg-[#F2F5F2] px-2.5 py-1 text-[10px] font-semibold capitalize text-[#475569]">{progress.decisions[item.key]}</span>}
+                    <div className="flex flex-wrap items-center gap-2"><h4 className="text-sm font-semibold">{item.title}</h4>{item.restricted && <span className="rounded-full bg-[var(--core-color-warning-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--core-color-warning-text)]">Access restricted</span>}</div>
+                    {progress.decisions[item.key] && <span className="rounded-full bg-[var(--core-color-surface-muted)] px-2.5 py-1 text-xs font-semibold text-[var(--core-color-text-secondary)]">{{ approved: "Using", rejected: "Not for you", deferred: "Later" }[progress.decisions[item.key]]}</span>}
                   </div>
-                  <p className="mt-2 text-xs leading-5 text-[#62635F]">{item.reason}</p>
-                  <p className="mt-2 text-xs leading-5 text-[#475569]">{item.impact}</p>
-                  {onNavigate && <button type="button" onClick={() => onNavigate(item.target)} className="mt-3 rounded-lg border border-[#D8E3DB] px-3 py-2 text-xs font-semibold text-[#176B4A] transition hover:bg-[#F0F8F3]">{item.targetLabel} ↗</button>}
+                  <p className="mt-2 text-xs leading-5 text-[var(--core-color-text-secondary)]">{item.reason}</p>
+                  <p className="mt-2 text-xs leading-5 text-[var(--core-color-text-secondary)]">{item.impact}</p>
+                  {onNavigate && <button type="button" onClick={() => onNavigate(item.target)} className="mt-3 rounded-lg border border-[var(--core-color-border-default)] px-3 py-2 text-xs font-semibold text-[var(--core-color-accent)] transition hover:bg-[var(--core-color-accent-subtle)]">{item.targetLabel}</button>}
                   <div className="mt-4 flex flex-wrap gap-2">
                     {(["approved", "rejected", "deferred"] as const).map((decision) => (
                       <button
                         key={decision}
                         type="button"
-                        aria-label={`${decision} recommendation: ${item.title}`}
+                        aria-label={`${{ approved: "Use this", rejected: "Not for me", deferred: "Later" }[decision]}: ${item.title}`}
                         aria-pressed={progress.decisions[item.key] === decision}
                         disabled={saving || progress.decisions[item.key] === decision}
                         onClick={() => {
                           const next = { ...progress, decisions: { ...progress.decisions, [item.key]: decision } };
                           void save(next, decision === "approved" ? "recommendation_approved" : decision === "rejected" ? "recommendation_rejected" : "recommendation_deferred", item.key);
                         }}
-                        className={`rounded-lg border px-3 py-2 text-xs font-semibold capitalize ${progress.decisions[item.key] === decision ? "border-[#059669] bg-[#F0F8F3] text-[#047857]" : "border-[#E2E1DC] text-[#475569] hover:bg-[#F8F8F6]"}`}
+                        className={`rounded-lg border px-3 py-2 text-xs font-semibold capitalize ${progress.decisions[item.key] === decision ? "border-[var(--core-color-accent)] bg-[var(--core-color-accent-subtle)] text-[var(--core-color-accent-hover)]" : "border-[var(--core-color-border-default)] text-[var(--core-color-text-secondary)] hover:bg-[var(--core-color-canvas)]"}`}
                       >
-                        {decision}
+                        {{ approved: "Use this", rejected: "Not for me", deferred: "Later" }[decision]}
                       </button>
                     ))}
                   </div>
@@ -522,21 +519,21 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
                 <button type="button" disabled={saving} onClick={() => {
                   const next = { ...progress, decisions: {}, step: 0 };
                   void save(next, "progress_saved");
-                }} className="rounded-lg border border-[#E2E1DC] px-4 py-2.5 text-xs font-semibold">Review answers</button>
-                <span className="text-xs text-[#62635F]">{decidedCount} of {recommendations.length} decisions recorded</span>
+                }} className="rounded-lg border border-[var(--core-color-border-default)] px-4 py-2.5 text-xs font-semibold">Review answers</button>
+                <span className="text-xs text-[var(--core-color-text-secondary)]">{decidedCount} of {recommendations.length} decisions recorded</span>
               </div>
-              {complete && <p className="rounded-xl bg-[#F0F8F3] p-3 text-xs leading-5 text-[#245A3D]">Your recommendation review is complete. Approved items remain recommendations until their changes are separately implemented and verified.</p>}
+              {complete && <p className="rounded-xl bg-[var(--core-color-accent-subtle)] p-3 text-xs leading-5 text-[var(--core-color-accent-hover)]">All done. You can come back and change your answers at any time.</p>}
             </div>
           )}
           </div>
         </div>
 
-          {events.length > 0 && (
-            <div className="mt-6 border-t border-[#EEF1ED] pt-4">
-              <h3 className="text-xs font-semibold text-[#30332F]">Recent setup decisions</h3>
+          {scope === "platform" && events.length > 0 && (
+            <div className="mt-6 border-t border-[var(--core-color-surface-muted)] pt-4">
+              <h3 className="text-xs font-semibold text-[var(--core-color-text-primary)]">Recent setup decisions</h3>
               <ul className="mt-2 space-y-2">
                 {events.map((event, index) => (
-                  <li key={event.eventType + event.createdAt + index} className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#62635F]">
+                  <li key={event.eventType + event.createdAt + index} className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--core-color-text-secondary)]">
                     <span>{event.eventType.replaceAll("_", " ")}{event.recommendationKey ? " · " + event.recommendationKey.replaceAll("_", " ") : ""} · v{event.progressVersion}</span>
                     <time>{new Date(event.createdAt.replace(" ", "T") + (event.createdAt.includes("Z") ? "" : "Z")).toLocaleString()}</time>
                   </li>
@@ -544,8 +541,8 @@ export function GuidedSetupPanel({ scope, organizationId, onNavigate }: { scope:
               </ul>
             </div>
           )}
-          {notice && <p role="status" aria-live="polite" className="mt-4 text-xs text-[#047857]">{notice}</p>}
-          {error && <p role="alert" className="mt-4 text-xs text-[#9B4545]">{error}</p>}
+          {notice && <p role="status" aria-live="polite" className="mt-4 text-xs text-[var(--core-color-accent-hover)]">{notice}</p>}
+          {error && <p role="alert" className="mt-4 text-xs text-[var(--core-color-danger-text)]">{error}</p>}
         </>}
     </section>
   );

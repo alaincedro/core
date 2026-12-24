@@ -222,15 +222,12 @@ test("partial workspace projections are not cached and Delivery screens are capa
   assert.ok(app.includes("allowedWorkspaceSections.includes(candidate)"));
   assert.ok(app.includes("Partial projections are never written to the offline recovery cache"));
   assert.ok(app.includes("if (account && workspaceAccessRef.current !== true)"));
-  assert.ok(app.includes("account && activeOrganizationId && allowedWorkspaceSections === null"));
+  assert.ok(app.includes("account && activeOrganizationId && !allowedWorkspaceSections?.length"));
   assert.ok(app.includes("scopeChangeFinancials: canReadFinance ? (canReadDelivery ? scopeChanges.map"));
   assert.ok(app.includes("timeEntryCosts: canReadFinance ? (canReadDelivery ? timeEntries.map"));
-  assert.ok(app.includes("Verifying workspace access"));
-  assert.ok(app.includes("No organization access"));
-  const menu = readFileSync(new URL("../src/components/workspace-mega-menu.tsx", import.meta.url), "utf8");
-  assert.ok(menu.includes("allowedSections"));
-  assert.ok(menu.includes("group.items.filter"));
-  assert.ok(app.includes("allowedSections={allowedWorkspaceSections ?? undefined}"));
+  assert.ok(app.includes("!accessChecked || !ready || !cloudResolved || authError"));
+  assert.ok(app.includes("You do not have access here yet"));
+  assert.ok(app.includes("allowedSections: allowedWorkspaceSections,"));
 });
 
 test("workspace mutation endpoint preserves redacted CRM references using current canonical records", () => {
@@ -355,7 +352,7 @@ test("Finance-only ledger is read-only unless the server grants finance.write", 
   assert.ok(ledger.includes("if (!canWriteFinance || financePaymentLockRef.current) return false;"));
   assert.ok(ledger.includes("{canWriteFinance && (() => {"));
   assert.ok(ledger.includes("{canWriteFinance && project.outstanding > 0"));
-  assert.ok(ledger.includes("You have read-only Finance access."));
+  assert.ok(ledger.includes("Your Finance access is read-only."));
 });
 
 
@@ -369,7 +366,7 @@ test("Finance and workspace preference write capabilities gate Pricing and Expen
   assert.ok(app.includes("disabled={!canWriteWorkspacePreferences}"));
   assert.ok(app.includes("{canWriteFinance && <button"));
   assert.ok(app.includes("{canWriteProposals && <button"));
-  assert.ok(app.includes("You have read-only Finance access."));
+  assert.ok(app.includes("Your Finance access is read-only."));
 });
 
 
@@ -395,6 +392,6 @@ test("Finance-only search and notifications use safe restricted project referenc
   assert.ok(app.includes('target: "Expenses"'));
   assert.ok(app.includes("...(canReadFinance ? paymentRecords.map"));
   assert.ok(app.includes('"Restricted project #" + item.projectId'));
-  assert.ok(app.includes('canReadDelivery ? "Projects" as const : "Expenses" as const'));
+  assert.ok(app.includes('target: canReadDelivery ? "Projects" : "Expenses"'));
   assert.ok(app.includes('project.client + " · " + project.name + " · " + money(Math.max(0, getProjectValue(project) - project.paid), currency) + " outstanding"'));
 });

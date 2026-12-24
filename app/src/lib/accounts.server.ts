@@ -1,6 +1,9 @@
 import { bindings } from "./bindings.server";
 import { EFFECTIVE_PLAN_SQL } from "./plan-entitlements";
 import { isAuthorizedBlackPrincipal, readSessionCookie } from "./black-auth";
+import { isValidEmail, normalizeEmail } from "./email";
+
+export { isValidEmail, normalizeEmail };
 
 const encoder = new TextEncoder();
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
@@ -80,15 +83,6 @@ export async function readOrganizationRequest(
     body,
     organizationId: typeof body?.organizationId === "string" ? body.organizationId : "",
   };
-}
-
-export function normalizeEmail(value: unknown): string {
-  return typeof value === "string" ? value.trim().toLowerCase() : "";
-}
-
-export function isValidEmail(value: unknown): value is string {
-  return typeof value === "string" && value.length <= 254 &&
-    /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);
 }
 
 export async function readValidatedEmail(request: Request, maxBytes = 2_000): Promise<string | null> {

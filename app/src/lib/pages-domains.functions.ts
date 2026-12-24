@@ -9,9 +9,7 @@ const isPlatformHostname = (hostname: string) =>
   hostname === "localhost" ||
   hostname === "127.0.0.1" ||
   hostname.endsWith(".localhost") ||
-  hostname.endsWith(".workers.dev") ||
-  hostname.endsWith(".higgsfield.app") ||
-  hostname.endsWith(".higgsfield-dev.app");
+  hostname.endsWith(".workers.dev");
 
 export const getCurrentDomainPage = createServerFn({ method: "GET" }).handler(async (): Promise<CustomDomainPage | null> => {
   const request = getRequest();

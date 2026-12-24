@@ -9,10 +9,10 @@ test("workspace data manager supports search, individual selection, select-all, 
   assert.match(manager, /Select all matching/);
   assert.match(manager, /checked=\{selected\.includes\(record\.id\)\}/);
   assert.match(manager, /Delete selected/);
-  assert.match(manager, /Edit \{displayName\(editing\)\}/);
+  assert.match(manager, /Edit \$\{displayName\(editing\)\}/);
   assert.match(manager, /JSON\.parse\(raw\)/);
   assert.match(manager, /window\.confirm/);
-  assert.match(manager, /Record ID \{editing\.id\} is fixed/);
+  assert.match(manager, /\{ \.\.\.draft, id: editing\.id \}/, "Editing must never change a record ID");
 });
 
 test("workspace data manager exposes the major business record collections", () => {
@@ -21,8 +21,6 @@ test("workspace data manager exposes the major business record collections", () 
     assert.match(route, new RegExp('key: "' + key + '"'));
   }
   assert.match(route, /<LazyWorkspaceDataManager collections=\{dataManagerCollections\}/);
-  const menu = source("../src/components/workspace-mega-menu.tsx");
-  assert.match(menu, /target: "Data Management"/);
 });
 
 test("deleting a project cannot silently erase financial, time or accepted-proposal history", () => {

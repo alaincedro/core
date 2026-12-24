@@ -9,28 +9,70 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as StoreRouteImport } from './routes/store'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ShopsRouteImport } from './routes/shops'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ResourcesRouteImport } from './routes/resources'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as ProductRouteImport } from './routes/product'
-import { Route as SolutionsRouteImport } from './routes/solutions'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as PaymentReturnRouteImport } from './routes/payment-return'
 import { Route as PayRouteImport } from './routes/pay'
+import { Route as BlackRouteImport } from './routes/black'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as AccountRouteImport } from './routes/account'
-import { Route as BlackRouteImport } from './routes/black'
-import { Route as ApiBlackOverviewRouteImport } from './routes/api/black.overview'
-import { Route as ApiBlackAuditRouteImport } from './routes/api/black.audit'
-import { Route as ApiBlackReleasesRouteImport } from './routes/api/black.releases'
-import { Route as ApiBlackConsumeLinkRouteImport } from './routes/api/black.consume-link'
-import { Route as ApiBlackLogoutRouteImport } from './routes/api/black.logout'
-import { Route as ApiBlackMagicLinkRouteImport } from './routes/api/black.magic-link'
-import { Route as ApiBlackVerifyEmailRouteImport } from './routes/api/black.verify-email'
+import { Route as AcceptInvitationRouteImport } from './routes/accept-invitation'
+import { Route as AcceptAccountInvitationRouteImport } from './routes/accept-account-invitation'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as ShopRouteImport } from './routes/$shop'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SolutionsIndexRouteImport } from './routes/solutions.index'
+import { Route as ProductIndexRouteImport } from './routes/product.index'
+import { Route as WebsitePublicIdRouteImport } from './routes/website.$publicId'
+import { Route as SolutionsServiceTeamsRouteImport } from './routes/solutions.service-teams'
+import { Route as SolutionsCreativeStudiosRouteImport } from './routes/solutions.creative-studios'
+import { Route as SolutionsCreativeProfessionalsRouteImport } from './routes/solutions.creative-professionals'
+import { Route as ProposalTokenRouteImport } from './routes/proposal.$token'
+import { Route as ProductWorkflowRouteImport } from './routes/product.workflow'
+import { Route as ProductVisibilityRouteImport } from './routes/product.visibility'
+import { Route as ProductEnquiriesRouteImport } from './routes/product.enquiries'
 import { Route as ApiWorkspaceRouteImport } from './routes/api/workspace'
+import { Route as ApiStorefrontRouteImport } from './routes/api/storefront'
+import { Route as ApiPagesRouteImport } from './routes/api/pages'
+import { Route as ApiOrganizationsRouteImport } from './routes/api/organizations'
+import { Route as ApiOrganizationMapRouteImport } from './routes/api/organization-map'
+import { Route as ApiGuidedSetupRouteImport } from './routes/api/guided-setup'
+import { Route as ApiCustomerPaymentConnectionsRouteImport } from './routes/api/customer-payment-connections'
+import { Route as ApiWorkspaceRestoreRouteImport } from './routes/api/workspace.restore'
+import { Route as ApiWorkspaceMutationsRouteImport } from './routes/api/workspace.mutations'
 import { Route as ApiWorkspaceExportRouteImport } from './routes/api/workspace.export'
+import { Route as ApiWebsiteSubmitRouteImport } from './routes/api/website.submit'
+import { Route as ApiWebsiteFormRouteImport } from './routes/api/website.form'
+import { Route as ApiWebsiteCredentialsRouteImport } from './routes/api/website.credentials'
+import { Route as ApiWebsiteConnectRouteImport } from './routes/api/website.connect'
 import { Route as ApiSystemStatusRouteImport } from './routes/api/system.status'
+import { Route as ApiStorefrontShopRouteImport } from './routes/api/storefront.shop'
+import { Route as ApiStorefrontSearchRouteImport } from './routes/api/storefront.search'
+import { Route as ApiStorefrontOrdersRouteImport } from './routes/api/storefront.orders'
+import { Route as ApiProposalsShareRouteImport } from './routes/api/proposals.share'
+import { Route as ApiProposalsPublicRouteImport } from './routes/api/proposals.public'
+import { Route as ApiPagesPublishRouteImport } from './routes/api/pages.publish'
+import { Route as ApiPagesPublicRouteImport } from './routes/api/pages.public'
+import { Route as ApiPagesHistoryRouteImport } from './routes/api/pages.history'
+import { Route as ApiPagesDomainsRouteImport } from './routes/api/pages.domains'
+import { Route as ApiOrganizationsMembersRouteImport } from './routes/api/organizations.members'
+import { Route as ApiOrganizationsInvitationsRouteImport } from './routes/api/organizations.invitations'
+import { Route as ApiCustomerPaymentsWebhookRouteImport } from './routes/api/customer-payments.webhook'
+import { Route as ApiCustomerPaymentsStatusRouteImport } from './routes/api/customer-payments.status'
+import { Route as ApiCustomerPaymentsCheckoutRouteImport } from './routes/api/customer-payments.checkout'
+import { Route as ApiCommerceFilesRouteImport } from './routes/api/commerce.files'
+import { Route as ApiBlackVerifyEmailRouteImport } from './routes/api/black.verify-email'
+import { Route as ApiBlackReleasesRouteImport } from './routes/api/black.releases'
+import { Route as ApiBlackOverviewRouteImport } from './routes/api/black.overview'
+import { Route as ApiBlackMagicLinkRouteImport } from './routes/api/black.magic-link'
+import { Route as ApiBlackLogoutRouteImport } from './routes/api/black.logout'
+import { Route as ApiBlackDirectoryRouteImport } from './routes/api/black.directory'
+import { Route as ApiBlackConsumeLinkRouteImport } from './routes/api/black.consume-link'
+import { Route as ApiBlackAuditRouteImport } from './routes/api/black.audit'
 import { Route as ApiBillingWebhookRouteImport } from './routes/api/billing.webhook'
 import { Route as ApiBillingStatusRouteImport } from './routes/api/billing.status'
 import { Route as ApiBillingPortalRouteImport } from './routes/api/billing.portal'
@@ -47,11 +89,23 @@ import { Route as ApiAuthLoginRouteImport } from './routes/api/auth.login'
 import { Route as ApiAuthDemoLoginRouteImport } from './routes/api/auth.demo-login'
 import { Route as ApiAuthDeleteRouteImport } from './routes/api/auth.delete'
 import { Route as ApiAuthConsumeLinkRouteImport } from './routes/api/auth.consume-link'
-import { Route as ApiGuidedSetupRouteImport } from './routes/api/guided-setup'
+import { Route as ApiAuthAcceptAccountInvitationRouteImport } from './routes/api/auth.accept-account-invitation'
+import { Route as ApiWebsiteV1SubmissionsRouteImport } from './routes/api/website.v1.submissions'
+import { Route as ApiOrganizationsInvitationsAcceptRouteImport } from './routes/api/organizations.invitations.accept'
 
+const StoreRoute = StoreRouteImport.update({
+  id: '/store',
+  path: '/store',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopsRoute = ShopsRouteImport.update({
+  id: '/shops',
+  path: '/shops',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -64,24 +118,14 @@ const ResourcesRoute = ResourcesRouteImport.update({
   path: '/resources',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProductRoute = ProductRouteImport.update({
-  id: '/product',
-  path: '/product',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SolutionsRoute = SolutionsRouteImport.update({
-  id: '/solutions',
-  path: '/solutions',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaymentReturnRoute = PaymentReturnRouteImport.update({
+  id: '/payment-return',
+  path: '/payment-return',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PayRoute = PayRouteImport.update({
@@ -89,54 +133,39 @@ const PayRoute = PayRouteImport.update({
   path: '/pay',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppRoute = AppRouteImport.update({
-  id: '/app',
-  path: '/app',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AccountRoute = AccountRouteImport.update({
-  id: '/account',
-  path: '/account',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const BlackRoute = BlackRouteImport.update({
   id: '/black',
   path: '/black',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiBlackOverviewRoute = ApiBlackOverviewRouteImport.update({
-  id: '/api/black/overview',
-  path: '/api/black/overview',
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/app.lazy').then((d) => d.Route))
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiBlackAuditRoute = ApiBlackAuditRouteImport.update({
-  id: '/api/black/audit',
-  path: '/api/black/audit',
+const AcceptInvitationRoute = AcceptInvitationRouteImport.update({
+  id: '/accept-invitation',
+  path: '/accept-invitation',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiBlackReleasesRoute = ApiBlackReleasesRouteImport.update({
-  id: '/api/black/releases',
-  path: '/api/black/releases',
+const AcceptAccountInvitationRoute = AcceptAccountInvitationRouteImport.update({
+  id: '/accept-account-invitation',
+  path: '/accept-account-invitation',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiBlackConsumeLinkRoute = ApiBlackConsumeLinkRouteImport.update({
-  id: '/api/black/consume-link',
-  path: '/api/black/consume-link',
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiBlackLogoutRoute = ApiBlackLogoutRouteImport.update({
-  id: '/api/black/logout',
-  path: '/api/black/logout',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiBlackMagicLinkRoute = ApiBlackMagicLinkRouteImport.update({
-  id: '/api/black/magic-link',
-  path: '/api/black/magic-link',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiBlackVerifyEmailRoute = ApiBlackVerifyEmailRouteImport.update({
-  id: '/api/black/verify-email',
-  path: '/api/black/verify-email',
+const ShopRoute = ShopRouteImport.update({
+  id: '/$shop',
+  path: '/$shop',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -144,19 +173,251 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SolutionsIndexRoute = SolutionsIndexRouteImport.update({
+  id: '/solutions/',
+  path: '/solutions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductIndexRoute = ProductIndexRouteImport.update({
+  id: '/product/',
+  path: '/product/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WebsitePublicIdRoute = WebsitePublicIdRouteImport.update({
+  id: '/website/$publicId',
+  path: '/website/$publicId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SolutionsServiceTeamsRoute = SolutionsServiceTeamsRouteImport.update({
+  id: '/solutions/service-teams',
+  path: '/solutions/service-teams',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SolutionsCreativeStudiosRoute =
+  SolutionsCreativeStudiosRouteImport.update({
+    id: '/solutions/creative-studios',
+    path: '/solutions/creative-studios',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const SolutionsCreativeProfessionalsRoute =
+  SolutionsCreativeProfessionalsRouteImport.update({
+    id: '/solutions/creative-professionals',
+    path: '/solutions/creative-professionals',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ProposalTokenRoute = ProposalTokenRouteImport.update({
+  id: '/proposal/$token',
+  path: '/proposal/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductWorkflowRoute = ProductWorkflowRouteImport.update({
+  id: '/product/workflow',
+  path: '/product/workflow',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductVisibilityRoute = ProductVisibilityRouteImport.update({
+  id: '/product/visibility',
+  path: '/product/visibility',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductEnquiriesRoute = ProductEnquiriesRouteImport.update({
+  id: '/product/enquiries',
+  path: '/product/enquiries',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiWorkspaceRoute = ApiWorkspaceRouteImport.update({
   id: '/api/workspace',
   path: '/api/workspace',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStorefrontRoute = ApiStorefrontRouteImport.update({
+  id: '/api/storefront',
+  path: '/api/storefront',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPagesRoute = ApiPagesRouteImport.update({
+  id: '/api/pages',
+  path: '/api/pages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOrganizationsRoute = ApiOrganizationsRouteImport.update({
+  id: '/api/organizations',
+  path: '/api/organizations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOrganizationMapRoute = ApiOrganizationMapRouteImport.update({
+  id: '/api/organization-map',
+  path: '/api/organization-map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiGuidedSetupRoute = ApiGuidedSetupRouteImport.update({
+  id: '/api/guided-setup',
+  path: '/api/guided-setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCustomerPaymentConnectionsRoute =
+  ApiCustomerPaymentConnectionsRouteImport.update({
+    id: '/api/customer-payment-connections',
+    path: '/api/customer-payment-connections',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiWorkspaceRestoreRoute = ApiWorkspaceRestoreRouteImport.update({
+  id: '/restore',
+  path: '/restore',
+  getParentRoute: () => ApiWorkspaceRoute,
+} as any)
+const ApiWorkspaceMutationsRoute = ApiWorkspaceMutationsRouteImport.update({
+  id: '/mutations',
+  path: '/mutations',
+  getParentRoute: () => ApiWorkspaceRoute,
 } as any)
 const ApiWorkspaceExportRoute = ApiWorkspaceExportRouteImport.update({
   id: '/export',
   path: '/export',
   getParentRoute: () => ApiWorkspaceRoute,
 } as any)
+const ApiWebsiteSubmitRoute = ApiWebsiteSubmitRouteImport.update({
+  id: '/api/website/submit',
+  path: '/api/website/submit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebsiteFormRoute = ApiWebsiteFormRouteImport.update({
+  id: '/api/website/form',
+  path: '/api/website/form',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebsiteCredentialsRoute = ApiWebsiteCredentialsRouteImport.update({
+  id: '/api/website/credentials',
+  path: '/api/website/credentials',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebsiteConnectRoute = ApiWebsiteConnectRouteImport.update({
+  id: '/api/website/connect',
+  path: '/api/website/connect',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSystemStatusRoute = ApiSystemStatusRouteImport.update({
   id: '/api/system/status',
   path: '/api/system/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStorefrontShopRoute = ApiStorefrontShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => ApiStorefrontRoute,
+} as any)
+const ApiStorefrontSearchRoute = ApiStorefrontSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => ApiStorefrontRoute,
+} as any)
+const ApiStorefrontOrdersRoute = ApiStorefrontOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => ApiStorefrontRoute,
+} as any)
+const ApiProposalsShareRoute = ApiProposalsShareRouteImport.update({
+  id: '/api/proposals/share',
+  path: '/api/proposals/share',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiProposalsPublicRoute = ApiProposalsPublicRouteImport.update({
+  id: '/api/proposals/public',
+  path: '/api/proposals/public',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPagesPublishRoute = ApiPagesPublishRouteImport.update({
+  id: '/publish',
+  path: '/publish',
+  getParentRoute: () => ApiPagesRoute,
+} as any)
+const ApiPagesPublicRoute = ApiPagesPublicRouteImport.update({
+  id: '/public',
+  path: '/public',
+  getParentRoute: () => ApiPagesRoute,
+} as any)
+const ApiPagesHistoryRoute = ApiPagesHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => ApiPagesRoute,
+} as any)
+const ApiPagesDomainsRoute = ApiPagesDomainsRouteImport.update({
+  id: '/domains',
+  path: '/domains',
+  getParentRoute: () => ApiPagesRoute,
+} as any)
+const ApiOrganizationsMembersRoute = ApiOrganizationsMembersRouteImport.update({
+  id: '/members',
+  path: '/members',
+  getParentRoute: () => ApiOrganizationsRoute,
+} as any)
+const ApiOrganizationsInvitationsRoute =
+  ApiOrganizationsInvitationsRouteImport.update({
+    id: '/invitations',
+    path: '/invitations',
+    getParentRoute: () => ApiOrganizationsRoute,
+  } as any)
+const ApiCustomerPaymentsWebhookRoute =
+  ApiCustomerPaymentsWebhookRouteImport.update({
+    id: '/api/customer-payments/webhook',
+    path: '/api/customer-payments/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiCustomerPaymentsStatusRoute =
+  ApiCustomerPaymentsStatusRouteImport.update({
+    id: '/api/customer-payments/status',
+    path: '/api/customer-payments/status',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiCustomerPaymentsCheckoutRoute =
+  ApiCustomerPaymentsCheckoutRouteImport.update({
+    id: '/api/customer-payments/checkout',
+    path: '/api/customer-payments/checkout',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiCommerceFilesRoute = ApiCommerceFilesRouteImport.update({
+  id: '/api/commerce/files',
+  path: '/api/commerce/files',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBlackVerifyEmailRoute = ApiBlackVerifyEmailRouteImport.update({
+  id: '/api/black/verify-email',
+  path: '/api/black/verify-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBlackReleasesRoute = ApiBlackReleasesRouteImport.update({
+  id: '/api/black/releases',
+  path: '/api/black/releases',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBlackOverviewRoute = ApiBlackOverviewRouteImport.update({
+  id: '/api/black/overview',
+  path: '/api/black/overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBlackMagicLinkRoute = ApiBlackMagicLinkRouteImport.update({
+  id: '/api/black/magic-link',
+  path: '/api/black/magic-link',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBlackLogoutRoute = ApiBlackLogoutRouteImport.update({
+  id: '/api/black/logout',
+  path: '/api/black/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBlackDirectoryRoute = ApiBlackDirectoryRouteImport.update({
+  id: '/api/black/directory',
+  path: '/api/black/directory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBlackConsumeLinkRoute = ApiBlackConsumeLinkRouteImport.update({
+  id: '/api/black/consume-link',
+  path: '/api/black/consume-link',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBlackAuditRoute = ApiBlackAuditRouteImport.update({
+  id: '/api/black/audit',
+  path: '/api/black/audit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiBillingWebhookRoute = ApiBillingWebhookRouteImport.update({
@@ -240,37 +501,59 @@ const ApiAuthConsumeLinkRoute = ApiAuthConsumeLinkRouteImport.update({
   path: '/api/auth/consume-link',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiGuidedSetupRoute = ApiGuidedSetupRouteImport.update({
-  id: '/api/guided-setup',
-  path: '/api/guided-setup',
+const ApiAuthAcceptAccountInvitationRoute =
+  ApiAuthAcceptAccountInvitationRouteImport.update({
+    id: '/api/auth/accept-account-invitation',
+    path: '/api/auth/accept-account-invitation',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiWebsiteV1SubmissionsRoute = ApiWebsiteV1SubmissionsRouteImport.update({
+  id: '/api/website/v1/submissions',
+  path: '/api/website/v1/submissions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiOrganizationsInvitationsAcceptRoute =
+  ApiOrganizationsInvitationsAcceptRouteImport.update({
+    id: '/accept',
+    path: '/accept',
+    getParentRoute: () => ApiOrganizationsInvitationsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/account': typeof AccountRoute
-  '/black': typeof BlackRoute
-  '/api/black/overview': typeof ApiBlackOverviewRoute
-  '/api/black/audit': typeof ApiBlackAuditRoute
-  '/api/black/releases': typeof ApiBlackReleasesRoute
-  '/api/black/consume-link': typeof ApiBlackConsumeLinkRoute
-  '/api/black/logout': typeof ApiBlackLogoutRoute
-  '/api/black/magic-link': typeof ApiBlackMagicLinkRoute
-  '/api/black/verify-email': typeof ApiBlackVerifyEmailRoute
-  '/api/black/consume-link': typeof ApiBlackConsumeLinkRoute
-  '/api/black/logout': typeof ApiBlackLogoutRoute
-  '/api/black/magic-link': typeof ApiBlackMagicLinkRoute
-  '/api/black/verify-email': typeof ApiBlackVerifyEmailRoute
-  '/app': typeof AppRoute
-  '/pay': typeof PayRoute
-  '/resources': typeof ResourcesRoute
+  '/$shop': typeof ShopRoute
   '/about': typeof AboutRoute
-  '/product': typeof ProductRoute
-  '/solutions': typeof SolutionsRoute
+  '/accept-account-invitation': typeof AcceptAccountInvitationRoute
+  '/accept-invitation': typeof AcceptInvitationRoute
+  '/account': typeof AccountRoute
+  '/app': typeof AppRoute
+  '/black': typeof BlackRoute
+  '/pay': typeof PayRoute
+  '/payment-return': typeof PaymentReturnRoute
   '/pricing': typeof PricingRoute
+  '/resources': typeof ResourcesRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/shops': typeof ShopsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/store': typeof StoreRoute
+  '/api/customer-payment-connections': typeof ApiCustomerPaymentConnectionsRoute
+  '/api/guided-setup': typeof ApiGuidedSetupRoute
+  '/api/organization-map': typeof ApiOrganizationMapRoute
+  '/api/organizations': typeof ApiOrganizationsRouteWithChildren
+  '/api/pages': typeof ApiPagesRouteWithChildren
+  '/api/storefront': typeof ApiStorefrontRouteWithChildren
   '/api/workspace': typeof ApiWorkspaceRouteWithChildren
+  '/product/enquiries': typeof ProductEnquiriesRoute
+  '/product/visibility': typeof ProductVisibilityRoute
+  '/product/workflow': typeof ProductWorkflowRoute
+  '/proposal/$token': typeof ProposalTokenRoute
+  '/solutions/creative-professionals': typeof SolutionsCreativeProfessionalsRoute
+  '/solutions/creative-studios': typeof SolutionsCreativeStudiosRoute
+  '/solutions/service-teams': typeof SolutionsServiceTeamsRoute
+  '/website/$publicId': typeof WebsitePublicIdRoute
+  '/product/': typeof ProductIndexRoute
+  '/solutions/': typeof SolutionsIndexRoute
+  '/api/auth/accept-account-invitation': typeof ApiAuthAcceptAccountInvitationRoute
   '/api/auth/consume-link': typeof ApiAuthConsumeLinkRoute
   '/api/auth/delete': typeof ApiAuthDeleteRoute
   '/api/auth/demo-login': typeof ApiAuthDemoLoginRoute
@@ -287,23 +570,75 @@ export interface FileRoutesByFullPath {
   '/api/billing/portal': typeof ApiBillingPortalRoute
   '/api/billing/status': typeof ApiBillingStatusRoute
   '/api/billing/webhook': typeof ApiBillingWebhookRoute
+  '/api/black/audit': typeof ApiBlackAuditRoute
+  '/api/black/consume-link': typeof ApiBlackConsumeLinkRoute
+  '/api/black/directory': typeof ApiBlackDirectoryRoute
+  '/api/black/logout': typeof ApiBlackLogoutRoute
+  '/api/black/magic-link': typeof ApiBlackMagicLinkRoute
+  '/api/black/overview': typeof ApiBlackOverviewRoute
+  '/api/black/releases': typeof ApiBlackReleasesRoute
+  '/api/black/verify-email': typeof ApiBlackVerifyEmailRoute
+  '/api/commerce/files': typeof ApiCommerceFilesRoute
+  '/api/customer-payments/checkout': typeof ApiCustomerPaymentsCheckoutRoute
+  '/api/customer-payments/status': typeof ApiCustomerPaymentsStatusRoute
+  '/api/customer-payments/webhook': typeof ApiCustomerPaymentsWebhookRoute
+  '/api/organizations/invitations': typeof ApiOrganizationsInvitationsRouteWithChildren
+  '/api/organizations/members': typeof ApiOrganizationsMembersRoute
+  '/api/pages/domains': typeof ApiPagesDomainsRoute
+  '/api/pages/history': typeof ApiPagesHistoryRoute
+  '/api/pages/public': typeof ApiPagesPublicRoute
+  '/api/pages/publish': typeof ApiPagesPublishRoute
+  '/api/proposals/public': typeof ApiProposalsPublicRoute
+  '/api/proposals/share': typeof ApiProposalsShareRoute
+  '/api/storefront/orders': typeof ApiStorefrontOrdersRoute
+  '/api/storefront/search': typeof ApiStorefrontSearchRoute
+  '/api/storefront/shop': typeof ApiStorefrontShopRoute
   '/api/system/status': typeof ApiSystemStatusRoute
+  '/api/website/connect': typeof ApiWebsiteConnectRoute
+  '/api/website/credentials': typeof ApiWebsiteCredentialsRoute
+  '/api/website/form': typeof ApiWebsiteFormRoute
+  '/api/website/submit': typeof ApiWebsiteSubmitRoute
   '/api/workspace/export': typeof ApiWorkspaceExportRoute
-  '/api/guided-setup': typeof ApiGuidedSetupRoute
+  '/api/workspace/mutations': typeof ApiWorkspaceMutationsRoute
+  '/api/workspace/restore': typeof ApiWorkspaceRestoreRoute
+  '/api/organizations/invitations/accept': typeof ApiOrganizationsInvitationsAcceptRoute
+  '/api/website/v1/submissions': typeof ApiWebsiteV1SubmissionsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$shop': typeof ShopRoute
+  '/about': typeof AboutRoute
+  '/accept-account-invitation': typeof AcceptAccountInvitationRoute
+  '/accept-invitation': typeof AcceptInvitationRoute
   '/account': typeof AccountRoute
-  '/black': typeof BlackRoute
-  '/api/black/overview': typeof ApiBlackOverviewRoute
-  '/api/black/audit': typeof ApiBlackAuditRoute
-  '/api/black/releases': typeof ApiBlackReleasesRoute
   '/app': typeof AppRoute
+  '/black': typeof BlackRoute
   '/pay': typeof PayRoute
+  '/payment-return': typeof PaymentReturnRoute
+  '/pricing': typeof PricingRoute
   '/resources': typeof ResourcesRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/shops': typeof ShopsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/store': typeof StoreRoute
+  '/api/customer-payment-connections': typeof ApiCustomerPaymentConnectionsRoute
+  '/api/guided-setup': typeof ApiGuidedSetupRoute
+  '/api/organization-map': typeof ApiOrganizationMapRoute
+  '/api/organizations': typeof ApiOrganizationsRouteWithChildren
+  '/api/pages': typeof ApiPagesRouteWithChildren
+  '/api/storefront': typeof ApiStorefrontRouteWithChildren
   '/api/workspace': typeof ApiWorkspaceRouteWithChildren
+  '/product/enquiries': typeof ProductEnquiriesRoute
+  '/product/visibility': typeof ProductVisibilityRoute
+  '/product/workflow': typeof ProductWorkflowRoute
+  '/proposal/$token': typeof ProposalTokenRoute
+  '/solutions/creative-professionals': typeof SolutionsCreativeProfessionalsRoute
+  '/solutions/creative-studios': typeof SolutionsCreativeStudiosRoute
+  '/solutions/service-teams': typeof SolutionsServiceTeamsRoute
+  '/website/$publicId': typeof WebsitePublicIdRoute
+  '/product': typeof ProductIndexRoute
+  '/solutions': typeof SolutionsIndexRoute
+  '/api/auth/accept-account-invitation': typeof ApiAuthAcceptAccountInvitationRoute
   '/api/auth/consume-link': typeof ApiAuthConsumeLinkRoute
   '/api/auth/delete': typeof ApiAuthDeleteRoute
   '/api/auth/demo-login': typeof ApiAuthDemoLoginRoute
@@ -320,23 +655,76 @@ export interface FileRoutesByTo {
   '/api/billing/portal': typeof ApiBillingPortalRoute
   '/api/billing/status': typeof ApiBillingStatusRoute
   '/api/billing/webhook': typeof ApiBillingWebhookRoute
+  '/api/black/audit': typeof ApiBlackAuditRoute
+  '/api/black/consume-link': typeof ApiBlackConsumeLinkRoute
+  '/api/black/directory': typeof ApiBlackDirectoryRoute
+  '/api/black/logout': typeof ApiBlackLogoutRoute
+  '/api/black/magic-link': typeof ApiBlackMagicLinkRoute
+  '/api/black/overview': typeof ApiBlackOverviewRoute
+  '/api/black/releases': typeof ApiBlackReleasesRoute
+  '/api/black/verify-email': typeof ApiBlackVerifyEmailRoute
+  '/api/commerce/files': typeof ApiCommerceFilesRoute
+  '/api/customer-payments/checkout': typeof ApiCustomerPaymentsCheckoutRoute
+  '/api/customer-payments/status': typeof ApiCustomerPaymentsStatusRoute
+  '/api/customer-payments/webhook': typeof ApiCustomerPaymentsWebhookRoute
+  '/api/organizations/invitations': typeof ApiOrganizationsInvitationsRouteWithChildren
+  '/api/organizations/members': typeof ApiOrganizationsMembersRoute
+  '/api/pages/domains': typeof ApiPagesDomainsRoute
+  '/api/pages/history': typeof ApiPagesHistoryRoute
+  '/api/pages/public': typeof ApiPagesPublicRoute
+  '/api/pages/publish': typeof ApiPagesPublishRoute
+  '/api/proposals/public': typeof ApiProposalsPublicRoute
+  '/api/proposals/share': typeof ApiProposalsShareRoute
+  '/api/storefront/orders': typeof ApiStorefrontOrdersRoute
+  '/api/storefront/search': typeof ApiStorefrontSearchRoute
+  '/api/storefront/shop': typeof ApiStorefrontShopRoute
   '/api/system/status': typeof ApiSystemStatusRoute
+  '/api/website/connect': typeof ApiWebsiteConnectRoute
+  '/api/website/credentials': typeof ApiWebsiteCredentialsRoute
+  '/api/website/form': typeof ApiWebsiteFormRoute
+  '/api/website/submit': typeof ApiWebsiteSubmitRoute
   '/api/workspace/export': typeof ApiWorkspaceExportRoute
+  '/api/workspace/mutations': typeof ApiWorkspaceMutationsRoute
+  '/api/workspace/restore': typeof ApiWorkspaceRestoreRoute
+  '/api/organizations/invitations/accept': typeof ApiOrganizationsInvitationsAcceptRoute
+  '/api/website/v1/submissions': typeof ApiWebsiteV1SubmissionsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$shop': typeof ShopRoute
+  '/about': typeof AboutRoute
+  '/accept-account-invitation': typeof AcceptAccountInvitationRoute
+  '/accept-invitation': typeof AcceptInvitationRoute
   '/account': typeof AccountRoute
-  '/black': typeof BlackRoute
-  '/api/black/overview': typeof ApiBlackOverviewRoute
-  '/api/black/audit': typeof ApiBlackAuditRoute
-  '/api/black/releases': typeof ApiBlackReleasesRoute
   '/app': typeof AppRoute
+  '/black': typeof BlackRoute
   '/pay': typeof PayRoute
+  '/payment-return': typeof PaymentReturnRoute
+  '/pricing': typeof PricingRoute
   '/resources': typeof ResourcesRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/shops': typeof ShopsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/store': typeof StoreRoute
+  '/api/customer-payment-connections': typeof ApiCustomerPaymentConnectionsRoute
+  '/api/guided-setup': typeof ApiGuidedSetupRoute
+  '/api/organization-map': typeof ApiOrganizationMapRoute
+  '/api/organizations': typeof ApiOrganizationsRouteWithChildren
+  '/api/pages': typeof ApiPagesRouteWithChildren
+  '/api/storefront': typeof ApiStorefrontRouteWithChildren
   '/api/workspace': typeof ApiWorkspaceRouteWithChildren
+  '/product/enquiries': typeof ProductEnquiriesRoute
+  '/product/visibility': typeof ProductVisibilityRoute
+  '/product/workflow': typeof ProductWorkflowRoute
+  '/proposal/$token': typeof ProposalTokenRoute
+  '/solutions/creative-professionals': typeof SolutionsCreativeProfessionalsRoute
+  '/solutions/creative-studios': typeof SolutionsCreativeStudiosRoute
+  '/solutions/service-teams': typeof SolutionsServiceTeamsRoute
+  '/website/$publicId': typeof WebsitePublicIdRoute
+  '/product/': typeof ProductIndexRoute
+  '/solutions/': typeof SolutionsIndexRoute
+  '/api/auth/accept-account-invitation': typeof ApiAuthAcceptAccountInvitationRoute
   '/api/auth/consume-link': typeof ApiAuthConsumeLinkRoute
   '/api/auth/delete': typeof ApiAuthDeleteRoute
   '/api/auth/demo-login': typeof ApiAuthDemoLoginRoute
@@ -353,31 +741,77 @@ export interface FileRoutesById {
   '/api/billing/portal': typeof ApiBillingPortalRoute
   '/api/billing/status': typeof ApiBillingStatusRoute
   '/api/billing/webhook': typeof ApiBillingWebhookRoute
+  '/api/black/audit': typeof ApiBlackAuditRoute
+  '/api/black/consume-link': typeof ApiBlackConsumeLinkRoute
+  '/api/black/directory': typeof ApiBlackDirectoryRoute
+  '/api/black/logout': typeof ApiBlackLogoutRoute
+  '/api/black/magic-link': typeof ApiBlackMagicLinkRoute
+  '/api/black/overview': typeof ApiBlackOverviewRoute
+  '/api/black/releases': typeof ApiBlackReleasesRoute
+  '/api/black/verify-email': typeof ApiBlackVerifyEmailRoute
+  '/api/commerce/files': typeof ApiCommerceFilesRoute
+  '/api/customer-payments/checkout': typeof ApiCustomerPaymentsCheckoutRoute
+  '/api/customer-payments/status': typeof ApiCustomerPaymentsStatusRoute
+  '/api/customer-payments/webhook': typeof ApiCustomerPaymentsWebhookRoute
+  '/api/organizations/invitations': typeof ApiOrganizationsInvitationsRouteWithChildren
+  '/api/organizations/members': typeof ApiOrganizationsMembersRoute
+  '/api/pages/domains': typeof ApiPagesDomainsRoute
+  '/api/pages/history': typeof ApiPagesHistoryRoute
+  '/api/pages/public': typeof ApiPagesPublicRoute
+  '/api/pages/publish': typeof ApiPagesPublishRoute
+  '/api/proposals/public': typeof ApiProposalsPublicRoute
+  '/api/proposals/share': typeof ApiProposalsShareRoute
+  '/api/storefront/orders': typeof ApiStorefrontOrdersRoute
+  '/api/storefront/search': typeof ApiStorefrontSearchRoute
+  '/api/storefront/shop': typeof ApiStorefrontShopRoute
   '/api/system/status': typeof ApiSystemStatusRoute
+  '/api/website/connect': typeof ApiWebsiteConnectRoute
+  '/api/website/credentials': typeof ApiWebsiteCredentialsRoute
+  '/api/website/form': typeof ApiWebsiteFormRoute
+  '/api/website/submit': typeof ApiWebsiteSubmitRoute
   '/api/workspace/export': typeof ApiWorkspaceExportRoute
+  '/api/workspace/mutations': typeof ApiWorkspaceMutationsRoute
+  '/api/workspace/restore': typeof ApiWorkspaceRestoreRoute
+  '/api/organizations/invitations/accept': typeof ApiOrganizationsInvitationsAcceptRoute
+  '/api/website/v1/submissions': typeof ApiWebsiteV1SubmissionsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/account'
-    | '/black'
-    | '/api/black/overview'
-    | '/api/black/audit'
-    | '/api/black/consume-link'
-    | '/api/black/logout'
-    | '/api/black/magic-link'
-    | '/api/black/verify-email'
-    | '/app'
-    | '/pay'
-    | '/resources'
+    | '/$shop'
     | '/about'
-    | '/product'
-    | '/solutions'
+    | '/accept-account-invitation'
+    | '/accept-invitation'
+    | '/account'
+    | '/app'
+    | '/black'
+    | '/pay'
+    | '/payment-return'
     | '/pricing'
+    | '/resources'
     | '/robots.txt'
+    | '/shops'
     | '/sitemap.xml'
+    | '/store'
+    | '/api/customer-payment-connections'
+    | '/api/guided-setup'
+    | '/api/organization-map'
+    | '/api/organizations'
+    | '/api/pages'
+    | '/api/storefront'
     | '/api/workspace'
+    | '/product/enquiries'
+    | '/product/visibility'
+    | '/product/workflow'
+    | '/proposal/$token'
+    | '/solutions/creative-professionals'
+    | '/solutions/creative-studios'
+    | '/solutions/service-teams'
+    | '/website/$publicId'
+    | '/product/'
+    | '/solutions/'
+    | '/api/auth/accept-account-invitation'
     | '/api/auth/consume-link'
     | '/api/auth/delete'
     | '/api/auth/demo-login'
@@ -394,26 +828,75 @@ export interface FileRouteTypes {
     | '/api/billing/portal'
     | '/api/billing/status'
     | '/api/billing/webhook'
+    | '/api/black/audit'
+    | '/api/black/consume-link'
+    | '/api/black/directory'
+    | '/api/black/logout'
+    | '/api/black/magic-link'
+    | '/api/black/overview'
+    | '/api/black/releases'
+    | '/api/black/verify-email'
+    | '/api/commerce/files'
+    | '/api/customer-payments/checkout'
+    | '/api/customer-payments/status'
+    | '/api/customer-payments/webhook'
+    | '/api/organizations/invitations'
+    | '/api/organizations/members'
+    | '/api/pages/domains'
+    | '/api/pages/history'
+    | '/api/pages/public'
+    | '/api/pages/publish'
+    | '/api/proposals/public'
+    | '/api/proposals/share'
+    | '/api/storefront/orders'
+    | '/api/storefront/search'
+    | '/api/storefront/shop'
     | '/api/system/status'
+    | '/api/website/connect'
+    | '/api/website/credentials'
+    | '/api/website/form'
+    | '/api/website/submit'
     | '/api/workspace/export'
-    | '/api/guided-setup'
+    | '/api/workspace/mutations'
+    | '/api/workspace/restore'
+    | '/api/organizations/invitations/accept'
+    | '/api/website/v1/submissions'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$shop'
+    | '/about'
+    | '/accept-account-invitation'
+    | '/accept-invitation'
     | '/account'
-    | '/black'
-    | '/api/black/overview'
-    | '/api/black/audit'
-    | '/api/black/consume-link'
-    | '/api/black/logout'
-    | '/api/black/magic-link'
-    | '/api/black/verify-email'
     | '/app'
+    | '/black'
     | '/pay'
+    | '/payment-return'
+    | '/pricing'
     | '/resources'
     | '/robots.txt'
+    | '/shops'
     | '/sitemap.xml'
+    | '/store'
+    | '/api/customer-payment-connections'
+    | '/api/guided-setup'
+    | '/api/organization-map'
+    | '/api/organizations'
+    | '/api/pages'
+    | '/api/storefront'
     | '/api/workspace'
+    | '/product/enquiries'
+    | '/product/visibility'
+    | '/product/workflow'
+    | '/proposal/$token'
+    | '/solutions/creative-professionals'
+    | '/solutions/creative-studios'
+    | '/solutions/service-teams'
+    | '/website/$publicId'
+    | '/product'
+    | '/solutions'
+    | '/api/auth/accept-account-invitation'
     | '/api/auth/consume-link'
     | '/api/auth/delete'
     | '/api/auth/demo-login'
@@ -430,25 +913,75 @@ export interface FileRouteTypes {
     | '/api/billing/portal'
     | '/api/billing/status'
     | '/api/billing/webhook'
+    | '/api/black/audit'
+    | '/api/black/consume-link'
+    | '/api/black/directory'
+    | '/api/black/logout'
+    | '/api/black/magic-link'
+    | '/api/black/overview'
+    | '/api/black/releases'
+    | '/api/black/verify-email'
+    | '/api/commerce/files'
+    | '/api/customer-payments/checkout'
+    | '/api/customer-payments/status'
+    | '/api/customer-payments/webhook'
+    | '/api/organizations/invitations'
+    | '/api/organizations/members'
+    | '/api/pages/domains'
+    | '/api/pages/history'
+    | '/api/pages/public'
+    | '/api/pages/publish'
+    | '/api/proposals/public'
+    | '/api/proposals/share'
+    | '/api/storefront/orders'
+    | '/api/storefront/search'
+    | '/api/storefront/shop'
     | '/api/system/status'
+    | '/api/website/connect'
+    | '/api/website/credentials'
+    | '/api/website/form'
+    | '/api/website/submit'
     | '/api/workspace/export'
+    | '/api/workspace/mutations'
+    | '/api/workspace/restore'
+    | '/api/organizations/invitations/accept'
+    | '/api/website/v1/submissions'
   id:
     | '__root__'
     | '/'
+    | '/$shop'
+    | '/about'
+    | '/accept-account-invitation'
+    | '/accept-invitation'
     | '/account'
-    | '/black'
-    | '/api/black/overview'
-    | '/api/black/audit'
-    | '/api/black/consume-link'
-    | '/api/black/logout'
-    | '/api/black/magic-link'
-    | '/api/black/verify-email'
     | '/app'
+    | '/black'
     | '/pay'
+    | '/payment-return'
+    | '/pricing'
     | '/resources'
     | '/robots.txt'
+    | '/shops'
     | '/sitemap.xml'
+    | '/store'
+    | '/api/customer-payment-connections'
+    | '/api/guided-setup'
+    | '/api/organization-map'
+    | '/api/organizations'
+    | '/api/pages'
+    | '/api/storefront'
     | '/api/workspace'
+    | '/product/enquiries'
+    | '/product/visibility'
+    | '/product/workflow'
+    | '/proposal/$token'
+    | '/solutions/creative-professionals'
+    | '/solutions/creative-studios'
+    | '/solutions/service-teams'
+    | '/website/$publicId'
+    | '/product/'
+    | '/solutions/'
+    | '/api/auth/accept-account-invitation'
     | '/api/auth/consume-link'
     | '/api/auth/delete'
     | '/api/auth/demo-login'
@@ -465,29 +998,76 @@ export interface FileRouteTypes {
     | '/api/billing/portal'
     | '/api/billing/status'
     | '/api/billing/webhook'
+    | '/api/black/audit'
+    | '/api/black/consume-link'
+    | '/api/black/directory'
+    | '/api/black/logout'
+    | '/api/black/magic-link'
+    | '/api/black/overview'
+    | '/api/black/releases'
+    | '/api/black/verify-email'
+    | '/api/commerce/files'
+    | '/api/customer-payments/checkout'
+    | '/api/customer-payments/status'
+    | '/api/customer-payments/webhook'
+    | '/api/organizations/invitations'
+    | '/api/organizations/members'
+    | '/api/pages/domains'
+    | '/api/pages/history'
+    | '/api/pages/public'
+    | '/api/pages/publish'
+    | '/api/proposals/public'
+    | '/api/proposals/share'
+    | '/api/storefront/orders'
+    | '/api/storefront/search'
+    | '/api/storefront/shop'
     | '/api/system/status'
+    | '/api/website/connect'
+    | '/api/website/credentials'
+    | '/api/website/form'
+    | '/api/website/submit'
     | '/api/workspace/export'
+    | '/api/workspace/mutations'
+    | '/api/workspace/restore'
+    | '/api/organizations/invitations/accept'
+    | '/api/website/v1/submissions'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AccountRoute: typeof AccountRoute
-  BlackRoute: typeof BlackRoute
-  ApiBlackOverviewRoute: typeof ApiBlackOverviewRoute
-  ApiBlackConsumeLinkRoute: typeof ApiBlackConsumeLinkRoute
-  ApiBlackLogoutRoute: typeof ApiBlackLogoutRoute
-  ApiBlackMagicLinkRoute: typeof ApiBlackMagicLinkRoute
-  ApiBlackVerifyEmailRoute: typeof ApiBlackVerifyEmailRoute
-  AppRoute: typeof AppRoute
-  PayRoute: typeof PayRoute
-  ResourcesRoute: typeof ResourcesRoute
+  ShopRoute: typeof ShopRoute
   AboutRoute: typeof AboutRoute
-  ProductRoute: typeof ProductRoute
-  SolutionsRoute: typeof SolutionsRoute
+  AcceptAccountInvitationRoute: typeof AcceptAccountInvitationRoute
+  AcceptInvitationRoute: typeof AcceptInvitationRoute
+  AccountRoute: typeof AccountRoute
+  AppRoute: typeof AppRoute
+  BlackRoute: typeof BlackRoute
+  PayRoute: typeof PayRoute
+  PaymentReturnRoute: typeof PaymentReturnRoute
   PricingRoute: typeof PricingRoute
+  ResourcesRoute: typeof ResourcesRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
+  ShopsRoute: typeof ShopsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  StoreRoute: typeof StoreRoute
+  ApiCustomerPaymentConnectionsRoute: typeof ApiCustomerPaymentConnectionsRoute
+  ApiGuidedSetupRoute: typeof ApiGuidedSetupRoute
+  ApiOrganizationMapRoute: typeof ApiOrganizationMapRoute
+  ApiOrganizationsRoute: typeof ApiOrganizationsRouteWithChildren
+  ApiPagesRoute: typeof ApiPagesRouteWithChildren
+  ApiStorefrontRoute: typeof ApiStorefrontRouteWithChildren
   ApiWorkspaceRoute: typeof ApiWorkspaceRouteWithChildren
+  ProductEnquiriesRoute: typeof ProductEnquiriesRoute
+  ProductVisibilityRoute: typeof ProductVisibilityRoute
+  ProductWorkflowRoute: typeof ProductWorkflowRoute
+  ProposalTokenRoute: typeof ProposalTokenRoute
+  SolutionsCreativeProfessionalsRoute: typeof SolutionsCreativeProfessionalsRoute
+  SolutionsCreativeStudiosRoute: typeof SolutionsCreativeStudiosRoute
+  SolutionsServiceTeamsRoute: typeof SolutionsServiceTeamsRoute
+  WebsitePublicIdRoute: typeof WebsitePublicIdRoute
+  ProductIndexRoute: typeof ProductIndexRoute
+  SolutionsIndexRoute: typeof SolutionsIndexRoute
+  ApiAuthAcceptAccountInvitationRoute: typeof ApiAuthAcceptAccountInvitationRoute
   ApiAuthConsumeLinkRoute: typeof ApiAuthConsumeLinkRoute
   ApiAuthDeleteRoute: typeof ApiAuthDeleteRoute
   ApiAuthDemoLoginRoute: typeof ApiAuthDemoLoginRoute
@@ -504,17 +1084,49 @@ export interface RootRouteChildren {
   ApiBillingPortalRoute: typeof ApiBillingPortalRoute
   ApiBillingStatusRoute: typeof ApiBillingStatusRoute
   ApiBillingWebhookRoute: typeof ApiBillingWebhookRoute
+  ApiBlackAuditRoute: typeof ApiBlackAuditRoute
+  ApiBlackConsumeLinkRoute: typeof ApiBlackConsumeLinkRoute
+  ApiBlackDirectoryRoute: typeof ApiBlackDirectoryRoute
+  ApiBlackLogoutRoute: typeof ApiBlackLogoutRoute
+  ApiBlackMagicLinkRoute: typeof ApiBlackMagicLinkRoute
+  ApiBlackOverviewRoute: typeof ApiBlackOverviewRoute
+  ApiBlackReleasesRoute: typeof ApiBlackReleasesRoute
+  ApiBlackVerifyEmailRoute: typeof ApiBlackVerifyEmailRoute
+  ApiCommerceFilesRoute: typeof ApiCommerceFilesRoute
+  ApiCustomerPaymentsCheckoutRoute: typeof ApiCustomerPaymentsCheckoutRoute
+  ApiCustomerPaymentsStatusRoute: typeof ApiCustomerPaymentsStatusRoute
+  ApiCustomerPaymentsWebhookRoute: typeof ApiCustomerPaymentsWebhookRoute
+  ApiProposalsPublicRoute: typeof ApiProposalsPublicRoute
+  ApiProposalsShareRoute: typeof ApiProposalsShareRoute
   ApiSystemStatusRoute: typeof ApiSystemStatusRoute
-  ApiGuidedSetupRoute: typeof ApiGuidedSetupRoute
+  ApiWebsiteConnectRoute: typeof ApiWebsiteConnectRoute
+  ApiWebsiteCredentialsRoute: typeof ApiWebsiteCredentialsRoute
+  ApiWebsiteFormRoute: typeof ApiWebsiteFormRoute
+  ApiWebsiteSubmitRoute: typeof ApiWebsiteSubmitRoute
+  ApiWebsiteV1SubmissionsRoute: typeof ApiWebsiteV1SubmissionsRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/store': {
+      id: '/store'
+      path: '/store'
+      fullPath: '/store'
+      preLoaderRoute: typeof StoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shops': {
+      id: '/shops'
+      path: '/shops'
+      fullPath: '/shops'
+      preLoaderRoute: typeof ShopsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -531,32 +1143,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/product': {
-      id: '/product'
-      path: '/product'
-      fullPath: '/product'
-      preLoaderRoute: typeof ProductRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/solutions': {
-      id: '/solutions'
-      path: '/solutions'
-      fullPath: '/solutions'
-      preLoaderRoute: typeof SolutionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/pricing': {
       id: '/pricing'
       path: '/pricing'
       fullPath: '/pricing'
       preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/payment-return': {
+      id: '/payment-return'
+      path: '/payment-return'
+      fullPath: '/payment-return'
+      preLoaderRoute: typeof PaymentReturnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pay': {
@@ -566,13 +1164,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PayRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/app': {
-      id: '/app'
-      path: '/app'
-      fullPath: '/app'
-      preLoaderRoute: typeof AppRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/black': {
       id: '/black'
       path: '/black'
@@ -580,53 +1171,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlackRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/black/overview': {
-      id: '/api/black/overview'
-      path: '/api/black/overview'
-      fullPath: '/api/black/overview'
-      preLoaderRoute: typeof ApiBlackOverviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/black/audit': {
-      id: '/api/black/audit'
-      path: '/api/black/audit'
-      fullPath: '/api/black/audit'
-      preLoaderRoute: typeof ApiBlackAuditRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/black/releases': {
-      id: '/api/black/releases'
-      path: '/api/black/releases'
-      fullPath: '/api/black/releases'
-      preLoaderRoute: typeof ApiBlackReleasesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/black/consume-link': {
-      id: '/api/black/consume-link'
-      path: '/api/black/consume-link'
-      fullPath: '/api/black/consume-link'
-      preLoaderRoute: typeof ApiBlackConsumeLinkRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/black/logout': {
-      id: '/api/black/logout'
-      path: '/api/black/logout'
-      fullPath: '/api/black/logout'
-      preLoaderRoute: typeof ApiBlackLogoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/black/magic-link': {
-      id: '/api/black/magic-link'
-      path: '/api/black/magic-link'
-      fullPath: '/api/black/magic-link'
-      preLoaderRoute: typeof ApiBlackMagicLinkRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/black/verify-email': {
-      id: '/api/black/verify-email'
-      path: '/api/black/verify-email'
-      fullPath: '/api/black/verify-email'
-      preLoaderRoute: typeof ApiBlackVerifyEmailRouteImport
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account': {
@@ -636,11 +1185,109 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/accept-invitation': {
+      id: '/accept-invitation'
+      path: '/accept-invitation'
+      fullPath: '/accept-invitation'
+      preLoaderRoute: typeof AcceptInvitationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accept-account-invitation': {
+      id: '/accept-account-invitation'
+      path: '/accept-account-invitation'
+      fullPath: '/accept-account-invitation'
+      preLoaderRoute: typeof AcceptAccountInvitationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$shop': {
+      id: '/$shop'
+      path: '/$shop'
+      fullPath: '/$shop'
+      preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solutions/': {
+      id: '/solutions/'
+      path: '/solutions'
+      fullPath: '/solutions/'
+      preLoaderRoute: typeof SolutionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product/': {
+      id: '/product/'
+      path: '/product'
+      fullPath: '/product/'
+      preLoaderRoute: typeof ProductIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/website/$publicId': {
+      id: '/website/$publicId'
+      path: '/website/$publicId'
+      fullPath: '/website/$publicId'
+      preLoaderRoute: typeof WebsitePublicIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solutions/service-teams': {
+      id: '/solutions/service-teams'
+      path: '/solutions/service-teams'
+      fullPath: '/solutions/service-teams'
+      preLoaderRoute: typeof SolutionsServiceTeamsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solutions/creative-studios': {
+      id: '/solutions/creative-studios'
+      path: '/solutions/creative-studios'
+      fullPath: '/solutions/creative-studios'
+      preLoaderRoute: typeof SolutionsCreativeStudiosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solutions/creative-professionals': {
+      id: '/solutions/creative-professionals'
+      path: '/solutions/creative-professionals'
+      fullPath: '/solutions/creative-professionals'
+      preLoaderRoute: typeof SolutionsCreativeProfessionalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/proposal/$token': {
+      id: '/proposal/$token'
+      path: '/proposal/$token'
+      fullPath: '/proposal/$token'
+      preLoaderRoute: typeof ProposalTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product/workflow': {
+      id: '/product/workflow'
+      path: '/product/workflow'
+      fullPath: '/product/workflow'
+      preLoaderRoute: typeof ProductWorkflowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product/visibility': {
+      id: '/product/visibility'
+      path: '/product/visibility'
+      fullPath: '/product/visibility'
+      preLoaderRoute: typeof ProductVisibilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product/enquiries': {
+      id: '/product/enquiries'
+      path: '/product/enquiries'
+      fullPath: '/product/enquiries'
+      preLoaderRoute: typeof ProductEnquiriesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/workspace': {
@@ -650,6 +1297,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWorkspaceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/storefront': {
+      id: '/api/storefront'
+      path: '/api/storefront'
+      fullPath: '/api/storefront'
+      preLoaderRoute: typeof ApiStorefrontRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/pages': {
+      id: '/api/pages'
+      path: '/api/pages'
+      fullPath: '/api/pages'
+      preLoaderRoute: typeof ApiPagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/organizations': {
+      id: '/api/organizations'
+      path: '/api/organizations'
+      fullPath: '/api/organizations'
+      preLoaderRoute: typeof ApiOrganizationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/organization-map': {
+      id: '/api/organization-map'
+      path: '/api/organization-map'
+      fullPath: '/api/organization-map'
+      preLoaderRoute: typeof ApiOrganizationMapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/guided-setup': {
+      id: '/api/guided-setup'
+      path: '/api/guided-setup'
+      fullPath: '/api/guided-setup'
+      preLoaderRoute: typeof ApiGuidedSetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/customer-payment-connections': {
+      id: '/api/customer-payment-connections'
+      path: '/api/customer-payment-connections'
+      fullPath: '/api/customer-payment-connections'
+      preLoaderRoute: typeof ApiCustomerPaymentConnectionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/workspace/restore': {
+      id: '/api/workspace/restore'
+      path: '/restore'
+      fullPath: '/api/workspace/restore'
+      preLoaderRoute: typeof ApiWorkspaceRestoreRouteImport
+      parentRoute: typeof ApiWorkspaceRoute
+    }
+    '/api/workspace/mutations': {
+      id: '/api/workspace/mutations'
+      path: '/mutations'
+      fullPath: '/api/workspace/mutations'
+      preLoaderRoute: typeof ApiWorkspaceMutationsRouteImport
+      parentRoute: typeof ApiWorkspaceRoute
+    }
     '/api/workspace/export': {
       id: '/api/workspace/export'
       path: '/export'
@@ -657,11 +1360,200 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWorkspaceExportRouteImport
       parentRoute: typeof ApiWorkspaceRoute
     }
+    '/api/website/submit': {
+      id: '/api/website/submit'
+      path: '/api/website/submit'
+      fullPath: '/api/website/submit'
+      preLoaderRoute: typeof ApiWebsiteSubmitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/website/form': {
+      id: '/api/website/form'
+      path: '/api/website/form'
+      fullPath: '/api/website/form'
+      preLoaderRoute: typeof ApiWebsiteFormRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/website/credentials': {
+      id: '/api/website/credentials'
+      path: '/api/website/credentials'
+      fullPath: '/api/website/credentials'
+      preLoaderRoute: typeof ApiWebsiteCredentialsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/website/connect': {
+      id: '/api/website/connect'
+      path: '/api/website/connect'
+      fullPath: '/api/website/connect'
+      preLoaderRoute: typeof ApiWebsiteConnectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/system/status': {
       id: '/api/system/status'
       path: '/api/system/status'
       fullPath: '/api/system/status'
       preLoaderRoute: typeof ApiSystemStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/storefront/shop': {
+      id: '/api/storefront/shop'
+      path: '/shop'
+      fullPath: '/api/storefront/shop'
+      preLoaderRoute: typeof ApiStorefrontShopRouteImport
+      parentRoute: typeof ApiStorefrontRoute
+    }
+    '/api/storefront/search': {
+      id: '/api/storefront/search'
+      path: '/search'
+      fullPath: '/api/storefront/search'
+      preLoaderRoute: typeof ApiStorefrontSearchRouteImport
+      parentRoute: typeof ApiStorefrontRoute
+    }
+    '/api/storefront/orders': {
+      id: '/api/storefront/orders'
+      path: '/orders'
+      fullPath: '/api/storefront/orders'
+      preLoaderRoute: typeof ApiStorefrontOrdersRouteImport
+      parentRoute: typeof ApiStorefrontRoute
+    }
+    '/api/proposals/share': {
+      id: '/api/proposals/share'
+      path: '/api/proposals/share'
+      fullPath: '/api/proposals/share'
+      preLoaderRoute: typeof ApiProposalsShareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/proposals/public': {
+      id: '/api/proposals/public'
+      path: '/api/proposals/public'
+      fullPath: '/api/proposals/public'
+      preLoaderRoute: typeof ApiProposalsPublicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/pages/publish': {
+      id: '/api/pages/publish'
+      path: '/publish'
+      fullPath: '/api/pages/publish'
+      preLoaderRoute: typeof ApiPagesPublishRouteImport
+      parentRoute: typeof ApiPagesRoute
+    }
+    '/api/pages/public': {
+      id: '/api/pages/public'
+      path: '/public'
+      fullPath: '/api/pages/public'
+      preLoaderRoute: typeof ApiPagesPublicRouteImport
+      parentRoute: typeof ApiPagesRoute
+    }
+    '/api/pages/history': {
+      id: '/api/pages/history'
+      path: '/history'
+      fullPath: '/api/pages/history'
+      preLoaderRoute: typeof ApiPagesHistoryRouteImport
+      parentRoute: typeof ApiPagesRoute
+    }
+    '/api/pages/domains': {
+      id: '/api/pages/domains'
+      path: '/domains'
+      fullPath: '/api/pages/domains'
+      preLoaderRoute: typeof ApiPagesDomainsRouteImport
+      parentRoute: typeof ApiPagesRoute
+    }
+    '/api/organizations/members': {
+      id: '/api/organizations/members'
+      path: '/members'
+      fullPath: '/api/organizations/members'
+      preLoaderRoute: typeof ApiOrganizationsMembersRouteImport
+      parentRoute: typeof ApiOrganizationsRoute
+    }
+    '/api/organizations/invitations': {
+      id: '/api/organizations/invitations'
+      path: '/invitations'
+      fullPath: '/api/organizations/invitations'
+      preLoaderRoute: typeof ApiOrganizationsInvitationsRouteImport
+      parentRoute: typeof ApiOrganizationsRoute
+    }
+    '/api/customer-payments/webhook': {
+      id: '/api/customer-payments/webhook'
+      path: '/api/customer-payments/webhook'
+      fullPath: '/api/customer-payments/webhook'
+      preLoaderRoute: typeof ApiCustomerPaymentsWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/customer-payments/status': {
+      id: '/api/customer-payments/status'
+      path: '/api/customer-payments/status'
+      fullPath: '/api/customer-payments/status'
+      preLoaderRoute: typeof ApiCustomerPaymentsStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/customer-payments/checkout': {
+      id: '/api/customer-payments/checkout'
+      path: '/api/customer-payments/checkout'
+      fullPath: '/api/customer-payments/checkout'
+      preLoaderRoute: typeof ApiCustomerPaymentsCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/commerce/files': {
+      id: '/api/commerce/files'
+      path: '/api/commerce/files'
+      fullPath: '/api/commerce/files'
+      preLoaderRoute: typeof ApiCommerceFilesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/black/verify-email': {
+      id: '/api/black/verify-email'
+      path: '/api/black/verify-email'
+      fullPath: '/api/black/verify-email'
+      preLoaderRoute: typeof ApiBlackVerifyEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/black/releases': {
+      id: '/api/black/releases'
+      path: '/api/black/releases'
+      fullPath: '/api/black/releases'
+      preLoaderRoute: typeof ApiBlackReleasesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/black/overview': {
+      id: '/api/black/overview'
+      path: '/api/black/overview'
+      fullPath: '/api/black/overview'
+      preLoaderRoute: typeof ApiBlackOverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/black/magic-link': {
+      id: '/api/black/magic-link'
+      path: '/api/black/magic-link'
+      fullPath: '/api/black/magic-link'
+      preLoaderRoute: typeof ApiBlackMagicLinkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/black/logout': {
+      id: '/api/black/logout'
+      path: '/api/black/logout'
+      fullPath: '/api/black/logout'
+      preLoaderRoute: typeof ApiBlackLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/black/directory': {
+      id: '/api/black/directory'
+      path: '/api/black/directory'
+      fullPath: '/api/black/directory'
+      preLoaderRoute: typeof ApiBlackDirectoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/black/consume-link': {
+      id: '/api/black/consume-link'
+      path: '/api/black/consume-link'
+      fullPath: '/api/black/consume-link'
+      preLoaderRoute: typeof ApiBlackConsumeLinkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/black/audit': {
+      id: '/api/black/audit'
+      path: '/api/black/audit'
+      fullPath: '/api/black/audit'
+      preLoaderRoute: typeof ApiBlackAuditRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/billing/webhook': {
@@ -776,15 +1668,103 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthConsumeLinkRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/accept-account-invitation': {
+      id: '/api/auth/accept-account-invitation'
+      path: '/api/auth/accept-account-invitation'
+      fullPath: '/api/auth/accept-account-invitation'
+      preLoaderRoute: typeof ApiAuthAcceptAccountInvitationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/website/v1/submissions': {
+      id: '/api/website/v1/submissions'
+      path: '/api/website/v1/submissions'
+      fullPath: '/api/website/v1/submissions'
+      preLoaderRoute: typeof ApiWebsiteV1SubmissionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/organizations/invitations/accept': {
+      id: '/api/organizations/invitations/accept'
+      path: '/accept'
+      fullPath: '/api/organizations/invitations/accept'
+      preLoaderRoute: typeof ApiOrganizationsInvitationsAcceptRouteImport
+      parentRoute: typeof ApiOrganizationsInvitationsRoute
+    }
   }
 }
 
+interface ApiOrganizationsInvitationsRouteChildren {
+  ApiOrganizationsInvitationsAcceptRoute: typeof ApiOrganizationsInvitationsAcceptRoute
+}
+
+const ApiOrganizationsInvitationsRouteChildren: ApiOrganizationsInvitationsRouteChildren =
+  {
+    ApiOrganizationsInvitationsAcceptRoute:
+      ApiOrganizationsInvitationsAcceptRoute,
+  }
+
+const ApiOrganizationsInvitationsRouteWithChildren =
+  ApiOrganizationsInvitationsRoute._addFileChildren(
+    ApiOrganizationsInvitationsRouteChildren,
+  )
+
+interface ApiOrganizationsRouteChildren {
+  ApiOrganizationsInvitationsRoute: typeof ApiOrganizationsInvitationsRouteWithChildren
+  ApiOrganizationsMembersRoute: typeof ApiOrganizationsMembersRoute
+}
+
+const ApiOrganizationsRouteChildren: ApiOrganizationsRouteChildren = {
+  ApiOrganizationsInvitationsRoute:
+    ApiOrganizationsInvitationsRouteWithChildren,
+  ApiOrganizationsMembersRoute: ApiOrganizationsMembersRoute,
+}
+
+const ApiOrganizationsRouteWithChildren =
+  ApiOrganizationsRoute._addFileChildren(ApiOrganizationsRouteChildren)
+
+interface ApiPagesRouteChildren {
+  ApiPagesDomainsRoute: typeof ApiPagesDomainsRoute
+  ApiPagesHistoryRoute: typeof ApiPagesHistoryRoute
+  ApiPagesPublicRoute: typeof ApiPagesPublicRoute
+  ApiPagesPublishRoute: typeof ApiPagesPublishRoute
+}
+
+const ApiPagesRouteChildren: ApiPagesRouteChildren = {
+  ApiPagesDomainsRoute: ApiPagesDomainsRoute,
+  ApiPagesHistoryRoute: ApiPagesHistoryRoute,
+  ApiPagesPublicRoute: ApiPagesPublicRoute,
+  ApiPagesPublishRoute: ApiPagesPublishRoute,
+}
+
+const ApiPagesRouteWithChildren = ApiPagesRoute._addFileChildren(
+  ApiPagesRouteChildren,
+)
+
+interface ApiStorefrontRouteChildren {
+  ApiStorefrontOrdersRoute: typeof ApiStorefrontOrdersRoute
+  ApiStorefrontSearchRoute: typeof ApiStorefrontSearchRoute
+  ApiStorefrontShopRoute: typeof ApiStorefrontShopRoute
+}
+
+const ApiStorefrontRouteChildren: ApiStorefrontRouteChildren = {
+  ApiStorefrontOrdersRoute: ApiStorefrontOrdersRoute,
+  ApiStorefrontSearchRoute: ApiStorefrontSearchRoute,
+  ApiStorefrontShopRoute: ApiStorefrontShopRoute,
+}
+
+const ApiStorefrontRouteWithChildren = ApiStorefrontRoute._addFileChildren(
+  ApiStorefrontRouteChildren,
+)
+
 interface ApiWorkspaceRouteChildren {
   ApiWorkspaceExportRoute: typeof ApiWorkspaceExportRoute
+  ApiWorkspaceMutationsRoute: typeof ApiWorkspaceMutationsRoute
+  ApiWorkspaceRestoreRoute: typeof ApiWorkspaceRestoreRoute
 }
 
 const ApiWorkspaceRouteChildren: ApiWorkspaceRouteChildren = {
   ApiWorkspaceExportRoute: ApiWorkspaceExportRoute,
+  ApiWorkspaceMutationsRoute: ApiWorkspaceMutationsRoute,
+  ApiWorkspaceRestoreRoute: ApiWorkspaceRestoreRoute,
 }
 
 const ApiWorkspaceRouteWithChildren = ApiWorkspaceRoute._addFileChildren(
@@ -793,23 +1773,39 @@ const ApiWorkspaceRouteWithChildren = ApiWorkspaceRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AccountRoute: AccountRoute,
-  BlackRoute: BlackRoute,
-  ApiBlackOverviewRoute: ApiBlackOverviewRoute,
-  ApiBlackConsumeLinkRoute: ApiBlackConsumeLinkRoute,
-  ApiBlackLogoutRoute: ApiBlackLogoutRoute,
-  ApiBlackMagicLinkRoute: ApiBlackMagicLinkRoute,
-  ApiBlackVerifyEmailRoute: ApiBlackVerifyEmailRoute,
-  AppRoute: AppRoute,
-  PayRoute: PayRoute,
-  ResourcesRoute: ResourcesRoute,
+  ShopRoute: ShopRoute,
   AboutRoute: AboutRoute,
-  ProductRoute: ProductRoute,
-  SolutionsRoute: SolutionsRoute,
+  AcceptAccountInvitationRoute: AcceptAccountInvitationRoute,
+  AcceptInvitationRoute: AcceptInvitationRoute,
+  AccountRoute: AccountRoute,
+  AppRoute: AppRoute,
+  BlackRoute: BlackRoute,
+  PayRoute: PayRoute,
+  PaymentReturnRoute: PaymentReturnRoute,
   PricingRoute: PricingRoute,
+  ResourcesRoute: ResourcesRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
+  ShopsRoute: ShopsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  StoreRoute: StoreRoute,
+  ApiCustomerPaymentConnectionsRoute: ApiCustomerPaymentConnectionsRoute,
+  ApiGuidedSetupRoute: ApiGuidedSetupRoute,
+  ApiOrganizationMapRoute: ApiOrganizationMapRoute,
+  ApiOrganizationsRoute: ApiOrganizationsRouteWithChildren,
+  ApiPagesRoute: ApiPagesRouteWithChildren,
+  ApiStorefrontRoute: ApiStorefrontRouteWithChildren,
   ApiWorkspaceRoute: ApiWorkspaceRouteWithChildren,
+  ProductEnquiriesRoute: ProductEnquiriesRoute,
+  ProductVisibilityRoute: ProductVisibilityRoute,
+  ProductWorkflowRoute: ProductWorkflowRoute,
+  ProposalTokenRoute: ProposalTokenRoute,
+  SolutionsCreativeProfessionalsRoute: SolutionsCreativeProfessionalsRoute,
+  SolutionsCreativeStudiosRoute: SolutionsCreativeStudiosRoute,
+  SolutionsServiceTeamsRoute: SolutionsServiceTeamsRoute,
+  WebsitePublicIdRoute: WebsitePublicIdRoute,
+  ProductIndexRoute: ProductIndexRoute,
+  SolutionsIndexRoute: SolutionsIndexRoute,
+  ApiAuthAcceptAccountInvitationRoute: ApiAuthAcceptAccountInvitationRoute,
   ApiAuthConsumeLinkRoute: ApiAuthConsumeLinkRoute,
   ApiAuthDeleteRoute: ApiAuthDeleteRoute,
   ApiAuthDemoLoginRoute: ApiAuthDemoLoginRoute,
@@ -826,8 +1822,26 @@ const rootRouteChildren: RootRouteChildren = {
   ApiBillingPortalRoute: ApiBillingPortalRoute,
   ApiBillingStatusRoute: ApiBillingStatusRoute,
   ApiBillingWebhookRoute: ApiBillingWebhookRoute,
+  ApiBlackAuditRoute: ApiBlackAuditRoute,
+  ApiBlackConsumeLinkRoute: ApiBlackConsumeLinkRoute,
+  ApiBlackDirectoryRoute: ApiBlackDirectoryRoute,
+  ApiBlackLogoutRoute: ApiBlackLogoutRoute,
+  ApiBlackMagicLinkRoute: ApiBlackMagicLinkRoute,
+  ApiBlackOverviewRoute: ApiBlackOverviewRoute,
+  ApiBlackReleasesRoute: ApiBlackReleasesRoute,
+  ApiBlackVerifyEmailRoute: ApiBlackVerifyEmailRoute,
+  ApiCommerceFilesRoute: ApiCommerceFilesRoute,
+  ApiCustomerPaymentsCheckoutRoute: ApiCustomerPaymentsCheckoutRoute,
+  ApiCustomerPaymentsStatusRoute: ApiCustomerPaymentsStatusRoute,
+  ApiCustomerPaymentsWebhookRoute: ApiCustomerPaymentsWebhookRoute,
+  ApiProposalsPublicRoute: ApiProposalsPublicRoute,
+  ApiProposalsShareRoute: ApiProposalsShareRoute,
   ApiSystemStatusRoute: ApiSystemStatusRoute,
-  ApiGuidedSetupRoute: ApiGuidedSetupRoute,
+  ApiWebsiteConnectRoute: ApiWebsiteConnectRoute,
+  ApiWebsiteCredentialsRoute: ApiWebsiteCredentialsRoute,
+  ApiWebsiteFormRoute: ApiWebsiteFormRoute,
+  ApiWebsiteSubmitRoute: ApiWebsiteSubmitRoute,
+  ApiWebsiteV1SubmissionsRoute: ApiWebsiteV1SubmissionsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

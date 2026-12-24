@@ -1,3 +1,5 @@
+import { isValidEmail } from "@/lib/email";
+import { emailHtml } from "@/lib/email-template";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   consumeRateLimit,
@@ -29,12 +31,6 @@ type SharedProposalRow = {
   revoked_at: string | null;
   created_at: string;
 };
-
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (character) =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character] || character,
-  );
-}
 
 export const Route = createFileRoute("/api/proposals/share")({
   server: {
@@ -174,15 +170,15 @@ export const Route = createFileRoute("/api/proposals/share")({
           let statusUpdated = false;
           let sentAt: string | null = null;
           let workspaceVersion: number | null = null;
-          if (sendEmail && clientEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) {
-            const html = "<div style=\"font-family:Arial,sans-serif;max-width:620px;margin:0 auto;color:#172033;line-height:1.6\">" +
-              "<p>Hello " + escapeHtml(contactName) + ",</p>" +
-              "<p>" + escapeHtml(organization?.name || "Your service provider") + " has shared a " + (proposal.documentType === "quotation" ? "quotation" : "project proposal") + " with you.</p>" +
-              "<h1 style=\"font-size:22px\">" + escapeHtml(projectName) + "</h1>" +
-              "<p><strong>" + (proposal.documentType === "quotation" ? "Quotation total:" : "Investment:") + "</strong> " + escapeHtml(new Intl.NumberFormat("en-US", { style: "currency", currency: String(proposal.currency) }).format(Number(proposal.amount))) + "</p>" +
-              "<p><a href=\"" + shareUrl + "\" style=\"display:inline-block;padding:12px 18px;background:#263f9f;color:#fff;text-decoration:none;border-radius:8px\">Review proposal</a></p>" +
-              "<p>This private link expires in 14 days. You can review the proposal and record your decision online.</p>" +
-              "<p style=\"font-size:12px;color:#687386\">This link records a proposal response; it is not an electronic signature or payment request.</p></div>";
+          if (sendEmail && clientEmail && isValidEmail(clientEmail)) {
+            const kind = proposal.documentType === "quotation" ? "quotation" : "proposal";
+            const total = new Intl.NumberFormat("en-US", { style: "currency", currency: String(proposal.currency) }).format(Number(proposal.amount));
+            const html = emailHtml({
+              title: projectName,
+              paragraphs: [`Hello ${contactName},`, `${organization?.name || "Your service provider"} has shared a ${kind} with you.`, `Total: ${total}`],
+              action: { label: `Review ${kind}`, url: shareUrl },
+              footnote: "This private link expires in 14 days. You can accept or decline online. It is not an electronic signature or a payment request.",
+            });
             emailSent = await sendAccountEmail(clientEmail, (proposal.documentType === "quotation" ? "Quotation: " : "Project proposal: ") + projectName, html);
             if (emailSent) {
               const latest = await database.prepare(

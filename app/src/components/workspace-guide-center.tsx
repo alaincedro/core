@@ -1,11 +1,13 @@
-import { useMemo, useState } from "react";
-import { GuidedSetupPanel } from "@/components/guided-setup-panel";
+import { useEffect, useMemo, useState } from "react";
+import { MenuIcon } from "@/components/workspace-sidebar";
+import { completedSteps, readLearningProgress, saveLearningProgress, toggleLearningStep } from "@/lib/learning-progress";
+import { menuLabel } from "@/lib/workspace-menu";
 
 type Guide = { title: string; description: string; category: string; target?: string; href?: string; steps: string[] };
 const guides: Guide[] = [
-  { category: "Getting started", title: "Set up your workspace", description: "Choose your role, priorities and the workflows CORE should surface first.", target: "Guides", steps: ["Complete Personal Onboarding.", "Review each recommendation and approve, reject or defer it.", "Open the relevant workspace area and add your first records."] },
+  { category: "Getting started", title: "Set up your workspace", description: "Choose your role, priorities and the workflows CORE should surface first.", target: "Guided Setup", steps: ["Answer the setup questions.", "Review each recommendation and approve, reject or defer it.", "Open the relevant workspace area and add your first records."] },
   { category: "Getting started", title: "Use My Day", description: "Start with the follow-ups, overdue work and commitments that need attention.", target: "Today", steps: ["Open My Day at the start of your work session.", "Review overdue tasks, lead follow-ups and outstanding project balances.", "Open each item and record the next action."] },
-  { category: "Getting started", title: "Read the management overview", description: "Understand your pipeline, delivery workload and recorded financial position.", target: "Overview", steps: ["Open Management Overview.", "Review active leads, proposals, projects and outstanding amounts.", "Use the report controls to export the records you need as CSV."] },
+  { category: "Getting started", title: "Read your overview", description: "Understand your pipeline, delivery workload and recorded financial position.", target: "Overview", steps: ["Open Overview.", "Review active leads, proposals, projects and outstanding amounts.", "Use Download reports to export the records you need."] },
   { category: "Customers & sales", title: "Capture and qualify leads", description: "Keep prospects organised and move promising conversations forward.", target: "Leads", steps: ["Add a lead with contact details and source.", "Set its stage and estimated value.", "Record the next follow-up date and revisit it from My Day."] },
   { category: "Customers & sales", title: "Manage clients", description: "Maintain a reliable customer record and connect work to the right client.", target: "Clients", steps: ["Create or open a client record.", "Keep contact details and notes current.", "Link proposals, projects and orders to the client where relevant."] },
   { category: "Customers & sales", title: "Create proposals and quotations", description: "Prepare client-ready documents and track decisions.", target: "Proposals", steps: ["Choose proposal or quotation.", "Add the client, deliverables, timeline and commercial terms.", "Share the secure review link and follow the recorded response."] },
@@ -26,44 +28,72 @@ const guides: Guide[] = [
   { category: "Workspace administration", title: "Edit and bulk-manage workspace data", description: "Find records, edit individual entries and remove selected or all matching records.", target: "Data Management", steps: ["Open Data Management from the workspace mega menu.", "Choose a collection such as clients, leads, projects, tasks or products.", "Search, select individual records or select all matching records, then edit or delete with confirmation.", "Keep financial history and approved commercial decisions intact; CORE protects records that should not be removed as a side effect."] },
   { category: "Workspace administration", title: "Manage teammates and website connections", description: "Update team access, edit connected websites and revoke integration credentials.", target: "More", steps: ["Open workspace settings and review Team access.", "Owners and admins can change eligible team roles or remove selected members.", "Open Website Connect to edit domains, revoke API keys or delete selected connections.", "A changed website domain must be verified again and old API keys are revoked."] },
   { category: "Workspace administration", title: "Review workspace activity", description: "Understand recent changes and important decisions.", target: "History", steps: ["Open Activity from the navigation.", "Review the timeline for recent changes.", "Use it to understand what changed and when."] },
-  { category: "Workspace administration", title: "Export and protect workspace data", description: "Keep a portable copy of your business records.", target: "Overview", steps: ["Open Management Overview.", "Choose the CSV report that matches the records you need.", "Keep exported files in an access-controlled location and follow your own backup policy."] },
+  { category: "Workspace administration", title: "Export and protect workspace data", description: "Keep a portable copy of your business records.", target: "Overview", steps: ["Open Overview.", "Choose the CSV report that matches the records you need.", "Keep exported files in an access-controlled location and follow your own backup policy."] },
   { category: "Billing & account", title: "Manage your CORE plan", description: "Review your current plan and subscription settings.", href: "/account", steps: ["Open your account and billing page.", "Review the current plan and subscription status.", "Use the secure billing portal when a subscription is active."] },
 ];
-const categories = [...new Set(guides.map((guide) => guide.category))];
 
-export function WorkspaceGuideCenter({ organizationId, canSetup, onNavigate }: { organizationId: string; canSetup: boolean; onNavigate: (target: string) => void }) {
+export function WorkspaceGuideCenter({ allowedSections, onNavigate }: { allowedSections: readonly string[] | null; onNavigate: (target: string) => void }) {
   const [query, setQuery] = useState("");
-  const filtered = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    return guides.filter((guide) => !term || [guide.title, guide.description, guide.category, ...guide.steps].join(" ").toLowerCase().includes(term));
-  }, [query]);
+  const [progress, setProgress] = useState(readLearningProgress);
+  const available = useMemo(() => guides.filter((guide) => !guide.target || allowedSections === null || allowedSections.includes(guide.target)), [allowedSections]);
+  const isDone = (guide: Guide) => completedSteps(progress, guide.title, guide.steps.length).length === guide.steps.length;
+  const [openGuide, setOpenGuide] = useState<string | null>(() => available.find((guide) => !isDone(guide))?.title ?? null);
+
+  useEffect(() => saveLearningProgress(progress), [progress]);
+
+  const term = query.trim().toLowerCase();
+  const matches = available.filter((guide) => !term || [guide.title, guide.description, guide.category, ...guide.steps].join(" ").toLowerCase().includes(term));
+  const categories = [...new Set(matches.map((guide) => guide.category))];
+  const finished = available.filter(isDone).length;
+
   return (
-    <div className="space-y-8">
-      <header className="overflow-hidden rounded-3xl border border-[#DDE8DF] bg-[linear-gradient(125deg,#F2F8F3_0%,#FFFFFF_58%,#F5F7F2_100%)] p-6 sm:p-9">
-        <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[var(--core-color-accent-hover)]">CORE LEARNING CENTRE</p>
-        <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">Get set up. Learn the workflow. Keep moving.</h2>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--core-color-text-secondary)]">One place for your onboarding, practical walkthroughs and answers. Come back whenever you need help with a feature.</p>
-        <div className="mt-5 max-w-xl">
-          <label htmlFor="core-guide-search" className="sr-only">Search help guides</label>
-          <input id="core-guide-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search guides, tasks or features…" className="w-full rounded-xl border border-[#D8E3D9] bg-white px-4 py-3 text-sm outline-none transition focus:border-[var(--core-color-accent)] focus:ring-2 focus:ring-[var(--core-color-accent)]/15" />
-        </div>
-      </header>
-      <section aria-labelledby="guided-setup-heading" className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div><p className="text-[11px] font-bold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">START HERE</p><h3 id="guided-setup-heading" className="mt-1 text-xl font-semibold">Guided Setup</h3><p className="mt-1 text-sm text-[var(--core-color-text-secondary)]">A structured setup journey that you can revisit and update at any time.</p></div>
-          {canSetup && organizationId && <span className="rounded-full bg-[#EAF4ED] px-3 py-1.5 text-[11px] font-semibold text-[var(--core-color-accent-hover)]">Saved to this workspace</span>}
-        </div>
-        {canSetup && organizationId ? <GuidedSetupPanel scope="personal" organizationId={organizationId} onNavigate={onNavigate} /> : <p className="rounded-xl border border-[var(--core-color-border-default)] bg-white p-4 text-sm text-[var(--core-color-text-secondary)]">{canSetup ? "Choose a workspace to begin setup." : "Sign in to a verified workspace account to complete and save your Guided Setup."}</p>}
-      </section>
-      <section aria-labelledby="guides-heading" className="space-y-5">
-        <div><p className="text-[11px] font-bold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">HELP WHEN YOU NEED IT</p><h3 id="guides-heading" className="mt-1 text-xl font-semibold">How-to guides</h3><p className="mt-1 text-sm text-[var(--core-color-text-secondary)]">Task-focused instructions for the workspace's main workflows, with direct links to each feature.</p></div>
-        {categories.map((category) => {
-          const items = filtered.filter((guide) => guide.category === category);
-          if (!items.length) return null;
-          return <section key={category} className="space-y-3"><h4 className="text-sm font-semibold text-[#47534A]">{category}</h4><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{items.map((guide) => <article key={guide.title} className="flex flex-col rounded-2xl border border-[var(--core-color-border-default)] bg-white p-5"><div className="text-sm font-semibold">{guide.title}</div><p className="mt-2 text-xs leading-5 text-[var(--core-color-text-secondary)]">{guide.description}</p><ol className="mt-3 list-decimal space-y-1 pl-4 text-[11px] leading-5 text-[#566159]">{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol>{guide.href ? <a href={guide.href} className="mt-4 self-start text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Open account ↗</a> : <button type="button" onClick={() => guide.target && onNavigate(guide.target)} className="mt-4 self-start text-xs font-semibold text-[var(--core-color-accent-hover)] hover:underline">Open feature ↗</button>}</article>)}</div></section>;
-        })}
-        {filtered.length === 0 && <p className="rounded-xl border border-dashed border-[#D8E3D9] bg-white p-6 text-center text-sm text-[var(--core-color-text-secondary)]">No guides match that search. Try a feature name such as projects, proposals, website forms or billing.</p>}
-      </section>
+    <div className="max-w-3xl space-y-6">
+      <div className="flex flex-wrap items-center gap-4">
+        <input type="search" aria-label="Search guides" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="What do you want to do?" className="fos-field max-w-sm" />
+        <p className="text-sm text-[var(--core-color-text-secondary)]">{finished} of {available.length} guides completed</p>
+      </div>
+      {categories.map((category) => (
+        <section key={category} aria-label={category}>
+          <h2 className="mb-2 text-sm">{category}</h2>
+          <div className="fos-card divide-y divide-[var(--core-color-border-subtle)]">
+            {matches.filter((guide) => guide.category === category).map((guide) => {
+              const done = completedSteps(progress, guide.title, guide.steps.length);
+              const complete = done.length === guide.steps.length;
+              const open = openGuide === guide.title;
+              return (
+                <div key={guide.title}>
+                  <button type="button" aria-expanded={open} onClick={() => setOpenGuide(open ? null : guide.title)} className="flex w-full items-center gap-3 px-5 py-3.5 text-left hover:bg-[var(--core-color-canvas)]">
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium">{guide.title}</span>
+                      <span className="block text-xs leading-5 text-[var(--core-color-text-secondary)]">{guide.description}</span>
+                    </span>
+                    <span className={`shrink-0 text-xs ${complete ? "font-semibold text-[var(--core-color-accent)]" : "text-[var(--core-color-text-secondary)]"}`}>{complete ? "Done" : done.length ? `${done.length} of ${guide.steps.length}` : `${guide.steps.length} steps`}</span>
+                    <MenuIcon size={16} path={open ? "m6 15 6-6 6 6" : "m6 9 6 6 6-6"} />
+                  </button>
+                  {open && (
+                    <div className="px-5 pb-5">
+                      <ol className="space-y-2.5">
+                        {guide.steps.map((step, index) => (
+                          <li key={step}>
+                            <label className="flex items-start gap-3 text-sm leading-6">
+                              <input type="checkbox" className="mt-1.5" checked={done.includes(index)} onChange={() => setProgress((current) => toggleLearningStep(current, guide.title, index))} />
+                              <span className={done.includes(index) ? "text-[var(--core-color-text-muted)] line-through" : ""}>{step}</span>
+                            </label>
+                          </li>
+                        ))}
+                      </ol>
+                      {guide.href
+                        ? <a href={guide.href} className="fos-secondary-button mt-4">Open account</a>
+                        : guide.target && <button type="button" onClick={() => onNavigate(guide.target!)} className="fos-secondary-button mt-4">Open {menuLabel(guide.target)}</button>}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+      {!matches.length && <p className="text-sm text-[var(--core-color-text-secondary)]">No guide matches “{query.trim()}”.</p>}
     </div>
   );
 }

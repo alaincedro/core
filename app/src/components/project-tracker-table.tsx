@@ -1,100 +1,47 @@
-import { useState, type ReactNode } from "react";
-import { DataTable } from "@/components/data-table";
+import { DataTable, type DataTableColumn } from "@/components/data-table";
+import { StatusBadge } from "@/components/status-badge";
 import type { Currency } from "@/lib/currencies";
+import { formatDate } from "@/lib/format-date";
 
-type ProjectRow = {
-  id: number;
-  name: string;
-  client: string;
-  status: string;
-  due: string;
-  tasksTotal: number;
-  tasksDone: number;
-  milestonesTotal: number;
-  milestonesDone: number;
-  value: number;
-};
+type Project = { id: number; name: string; client: string; status: string; due: string; value: number; paid: number };
+type Task = { projectId: number | null; done: boolean };
 
-type ProjectInput = {
-  id: number;
-  name: string;
-  client: string;
-  status: string;
-  due: string;
-  milestones?: { id: number; title: string; due: string; done: boolean }[];
-  value: number;
-  paid: number;
-};
-
-type TaskInput = { projectId: number | null; done: boolean };
-
-export function ProjectTrackerTable({
-  projects,
-  tasks,
-  currency,
-  canReadFinance,
-  getProjectValue,
-  preferenceKey,
-  children,
-}: {
-  projects: ProjectInput[];
-  tasks: TaskInput[];
+export function ProjectTrackerTable<P extends Project>({ projects, tasks, currency, canReadFinance, getProjectValue, formatMoney, today, preferenceKey, onOpen }: {
+  projects: P[];
+  tasks: Task[];
   currency: Currency;
   canReadFinance: boolean;
-  getProjectValue: (project: ProjectInput) => number;
+  getProjectValue: (project: P) => number;
+  formatMoney: (amount: number, currency: Currency) => string;
+  today: string;
   preferenceKey: string;
-  children: ReactNode;
+  onOpen: (id: number) => void;
 }) {
-  const [view, setView] = useState<"table" | "cards">("table");
-  const rows: ProjectRow[] = projects.map((project) => {
-    const projectTasks = tasks.filter((task) => task.projectId === project.id);
-    const milestones = project.milestones || [];
-    return {
-      id: project.id,
-      name: project.name,
-      client: project.client || "Unassigned",
-      status: project.status,
-      due: project.due || "No deadline",
-      tasksTotal: projectTasks.length,
-      tasksDone: projectTasks.filter((task) => task.done).length,
-      milestonesTotal: milestones.length,
-      milestonesDone: milestones.filter((milestone) => milestone.done).length,
-      value: canReadFinance ? getProjectValue(project) : 0,
-    };
-  });
-  const money = (value: number) => new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency,
-    maximumFractionDigits: ["RWF", "UGX", "TZS"].includes(currency) ? 0 : 2,
-  }).format(Number.isFinite(value) ? value : 0);
-
-  return (
-    <>
-      <div className="mb-4 inline-flex rounded-lg border border-[var(--core-color-border-default)] bg-white p-1" role="group" aria-label="Project tracker view">
-        <button type="button" aria-pressed={view === "table"} onClick={() => setView("table")} className={"rounded-md px-3 py-2 text-xs font-semibold " + (view === "table" ? "bg-[var(--core-color-accent-subtle)] text-[var(--core-color-accent-hover)]" : "text-[var(--core-color-text-secondary)]")}>Table</button>
-        <button type="button" aria-pressed={view === "cards"} onClick={() => setView("cards")} className={"rounded-md px-3 py-2 text-xs font-semibold " + (view === "cards" ? "bg-[var(--core-color-accent-subtle)] text-[var(--core-color-accent-hover)]" : "text-[var(--core-color-text-secondary)]")}>Project cards</button>
-      </div>
-      {view === "table" ? (
-        <DataTable
-          ariaLabel="Project tracker records"
-          preferenceKey={preferenceKey}
-          exportFilename="projects.csv"
-          searchPlaceholder="Search project, client, status or delivery date…"
-          emptyMessage={projects.length ? "No projects match your search." : "No projects yet. Create a project to track delivery, milestones and progress."}
-          getRowKey={(row) => row.id}
-          rows={rows}
-          columns={[
-            { key: "name", label: "Project", getValue: (row) => row.name },
-            { key: "client", label: "Client", getValue: (row) => row.client },
-            { key: "status", label: "Status", getValue: (row) => row.status },
-            { key: "due", label: "Delivery", getValue: (row) => row.due },
-            { key: "tasks", label: "Tasks", getValue: (row) => row.tasksDone + "/" + row.tasksTotal + " complete" },
-            { key: "milestones", label: "Milestones", getValue: (row) => row.milestonesDone + "/" + row.milestonesTotal + " complete" },
-            ...(canReadFinance ? [{ key: "value", label: "Project value", getValue: (row: ProjectRow) => money(row.value) }] : []),
-            { key: "actions", label: "Details", getValue: () => "Open", sortable: false, searchable: false, render: () => <button type="button" onClick={() => setView("cards")} className="rounded-lg border border-[var(--core-color-border-subtle)] bg-[var(--core-color-accent-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--core-color-accent-hover)]">Open project cards</button> },
-          ]}
-        />
-      ) : children}
-    </>
-  );
+  const progress = (project: P) => {
+    const own = tasks.filter((task) => task.projectId === project.id);
+    return { done: own.filter((task) => task.done).length, total: own.length };
+  };
+  const balance = (project: P) => Math.max(0, getProjectValue(project) - project.paid);
+  const columns: DataTableColumn<P>[] = [
+    { key: "name", label: "Project", getValue: (project) => project.name },
+    { key: "client", label: "Client", getValue: (project) => project.client },
+    { key: "status", label: "Status", getValue: (project) => project.status, render: (project) => <StatusBadge status={project.status} /> },
+    { key: "due", label: "Due", getValue: (project) => project.due, render: (project) => <span className={project.status !== "Completed" && project.due && project.due < today ? "font-semibold text-[var(--core-color-danger-text)]" : ""}>{formatDate(project.due)}</span> },
+    { key: "tasks", label: "Tasks", getValue: (project) => { const { done, total } = progress(project); return total ? `${done} of ${total}` : ""; } },
+    ...(canReadFinance ? [
+      { key: "value", label: "Value", getValue: (project: P) => getProjectValue(project), render: (project: P) => <span className="core-numeric">{formatMoney(getProjectValue(project), currency)}</span> },
+      { key: "balance", label: "Unpaid", getValue: (project: P) => balance(project), render: (project: P) => <span className="core-numeric">{balance(project) ? formatMoney(balance(project), currency) : "Paid"}</span> },
+    ] : []),
+  ];
+  return <DataTable
+    ariaLabel="Projects"
+    preferenceKey={preferenceKey}
+    exportFilename="projects.csv"
+    searchPlaceholder="Filter projects"
+    emptyMessage={projects.length ? "No projects match." : "No projects yet. Create one to track its tasks, dates and payments."}
+    getRowKey={(project) => project.id}
+    rows={projects}
+    onOpen={(project) => onOpen(project.id)}
+    columns={columns}
+  />;
 }

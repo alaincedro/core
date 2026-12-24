@@ -25,7 +25,7 @@ function Pricing() {
       <section className="bg-[var(--core-color-surface)] px-5 pb-12 pt-16 sm:px-8 lg:px-10 lg:pb-16 lg:pt-20">
         <div className="mx-auto max-w-7xl">
           <p className="text-xs font-semibold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">Plans and pricing</p>
-          <h1 className="mt-4 max-w-4xl text-4xl font-semibold leading-[1.04] tracking-[-.055em] sm:text-6xl">The right tools for every stage of work.</h1>
+          <h1 className="mt-4 max-w-4xl text-4xl font-semibold leading-[1.04] tracking-[-.035em] sm:text-6xl">The right tools for every stage of work.</h1>
           <p className="mt-6 max-w-2xl text-base leading-8 text-[var(--core-color-text-secondary)]">Start with the essentials. Compare the proposed packages, choose your pricing region and see which parts of Core are available today.</p>
         </div>
       </section>

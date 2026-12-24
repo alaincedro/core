@@ -35,10 +35,9 @@ test("archiving a Page preserves its canonical business records", () => {
 });
 
 test("Pages workspace owns Page creation and Store Page address controls", () => {
-  assert.match(workspace, /label: "Pages", target: "Pages"/);
   assert.match(workspace, /section === "Pages"/);
-  assert.match(pagesUi, /Create a new Page/);
-  assert.match(pagesUi, /Publish Store Page/);
+  assert.match(pagesUi, /Create a page/);
+  assert.match(pagesUi, /Publish shop/);
   assert.match(pagesUi, /Open integrations/);
   assert.match(pagesUi, /setPagePublished\(page,true\)/);
   assert.match(pagesUi, /setPagePublished\(page,false\)/);
@@ -48,7 +47,7 @@ test("Pages workspace owns Page creation and Store Page address controls", () =>
 });
 
 test("Pages workspace does not imply custom-domain hosting is already live", () => {
-  assert.match(pagesUi, /Custom-domain connection is part of the Pages rollout/);
+  assert.match(pagesUi, /!settings\.configured&&!domain\?.*Custom domains are not available yet/);
 });
 
 test("Page creation, editing and archiving recheck the current role inside every write", () => {

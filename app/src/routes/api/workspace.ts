@@ -46,7 +46,9 @@ export const Route = createFileRoute("/api/workspace")({
           if (!data || typeof data !== "object" || Array.isArray(data)) {
             return json({ error: "Workspace data is invalid." }, 500);
           }
-          if (organizationId) {
+          // A new organization has no saved workspace yet. That is not corrupt data:
+          // answer with an empty workspace so the client can create the first one.
+          if (organizationId && row.data_json) {
             const role = "member_role" in row ? row.member_role : null;
             const projection = projectOrganizationWorkspace(
               data as Record<string, unknown>,

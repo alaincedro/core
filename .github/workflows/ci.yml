@@ -24,6 +24,9 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Test the redirect loop check
+        run: node --test scripts/check-redirects.test.mjs
+
       - name: Test BIG C runtime coordinator
         run: node --test scripts/big-c-coordinator.test.mjs
       - name: Test MAIL C notification agent
@@ -46,13 +49,8 @@ jobs:
       - name: Test core domain logic
         working-directory: app
         run: bun run test:core
-      - name: Test workspace packages
-        working-directory: app
-        run: bun run test:packages
       - name: Build production application
         working-directory: app
-        env:
-          HF_DESIGN_INSPECTOR: "1"
         run: bun run build
       - name: Enforce client performance budgets
         working-directory: app

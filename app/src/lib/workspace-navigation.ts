@@ -11,7 +11,6 @@ export const WORKSPACE_SECTIONS = [
   "Proposals",
   "Commerce",
   "Pages",
-  "More",
   "Guides",
   "Guided Setup",
   "Data Management",
@@ -61,7 +60,6 @@ const SECTION_READ_REQUIREMENTS: Partial<Record<WorkspaceSection, readonly strin
   Commerce: ["commerce.catalog.read", "commerce.files.read", "orders.read", "shop.manage", "payments.connections.read"],
   Pages: ["pages.read"],
   "Website Connect": ["website.connections.read"],
-  More: ["members.read", "organization.read", "workspace.preferences.read"],
   "Organization Map": ["organization.read"],
   "Guided Setup": ["workspace.read"],
 };

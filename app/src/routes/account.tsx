@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BrandLogo } from "@/components/brand-logo";
+import { formatDate } from "@/lib/format-date";
 import { useEffect, useState, type FormEvent } from "react";
 
 type Account = { id: string; email: string; plan: string };
@@ -23,10 +24,10 @@ type SubscriptionInfo = { status: string; current_period_end: string | null; upd
 export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
-      { title: "Account & cloud workspace — Core" },
+      { title: "Account — CORE" },
       {
         name: "description",
-        content: "Securely access your Core account and cloud workspace.",
+        content: "Sign in to CORE or manage your account and plan.",
       },
     ],
   }),
@@ -42,7 +43,8 @@ function AccountPage() {
   const [account, setAccount] = useState<Account | null>(null);
   const [status, setStatus] = useState<SystemStatus>({});
   const [subscription, setSubscription] = useState<SubscriptionInfo | null>(null);
-  const [message, setMessage] = useState("Checking account services…");
+  const [message, setMessage] = useState("");
+  const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
   const [verificationNotice, setVerificationNotice] = useState(false);
   async function continueAfterAuth() {
@@ -85,10 +87,7 @@ function AccountPage() {
           }
         }
       } catch {
-        if (active)
-          setMessage(
-            "Account services are temporarily unavailable. Your local workspace is not affected.",
-          );
+        // The page shows that sign-in is unavailable and offers to try again.
       }
       if (verify) {
         setBusy(true);
@@ -122,9 +121,8 @@ function AccountPage() {
         } finally {
           if (active) setBusy(false);
         }
-      } else if (active && !reset) {
-        setMessage("Sign in to open your private workspace.");
       }
+      if (active) setChecking(false);
     }
     void initialize();
     return () => {
@@ -139,7 +137,7 @@ function AccountPage() {
       return;
     }
     setBusy(true);
-    setMessage(authMode === "register" ? "Creating your account…" : "Signing you in…");
+    setMessage("");
     try {
       const endpoint = authMode === "register" ? "/api/auth/register" : "/api/auth/login";
       const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim().toLowerCase(), password }) });
@@ -160,7 +158,7 @@ function AccountPage() {
   }
 
   async function requestPasswordReset(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setMessage("Requesting password recovery…");
+    event.preventDefault(); setBusy(true); setMessage("");
     try {
       const response = await fetch("/api/auth/password-reset-request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim().toLowerCase() }) });
       const payload = await response.json();
@@ -173,7 +171,7 @@ function AccountPage() {
   async function saveNewPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (password !== confirmPassword) { setMessage("Your passwords do not match."); return; }
-    setBusy(true); setMessage("Updating your password…");
+    setBusy(true); setMessage("");
     try {
       const response = await fetch("/api/auth/password-reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: resetToken, password }) });
       const payload = await response.json();
@@ -187,7 +185,7 @@ function AccountPage() {
 
   async function startCheckout(interval: "monthly" | "yearly") {
     setBusy(true);
-    setMessage("Preparing secure checkout…");
+    setMessage("");
     try {
       const response = await fetch("/api/billing/checkout", {
         method: "POST",
@@ -229,202 +227,118 @@ function AccountPage() {
     }
   }
 
-  return (
-    <main className="min-h-dvh bg-[#F8F8F6] px-5 py-10 text-[#090A0C]">
-      <div className="mx-auto max-w-2xl">
-        <a href="/" className="inline-flex items-center rounded-xl" aria-label="Core home">
-          <BrandLogo markSize={38} />
-        </a>
-        <section className="fos-card mt-12 rounded-3xl p-7 shadow-[0_20px_60px_rgba(35,55,95,.07)] sm:p-10">
-          <div className="text-xs font-bold uppercase tracking-[.16em] text-[#059669]">
-            Account access
-          </div>
-          <h1 className="mt-4 text-3xl font-semibold tracking-tight">
-            Your work, clients and business in one place.
-          </h1>
-          <p className="mt-5 text-sm leading-7 text-[#62635F]">
-            {status.passwordLoginEnabled
-              ? status.accountRegistrationEnabled
-                ? "Create your account and verify your email before signing in to your private workspace."
-                : "Sign in to your private workspace. New accounts are available by private invitation only."
-              : "Account services are temporarily unavailable. Please try again later."}
-          </p>
-          {account ? (
-            <div className="mt-8 rounded-2xl border border-[#059669]/20 bg-[#059669]/[.06] p-5">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#059669]">
-                Signed in
-              </div>
-              <p className="mt-2 text-sm">{account.email}</p>
-              <p className="mt-1 text-xs text-[#62635F]">Account type: {account.plan === "pro" ? "Pro" : account.plan === "demo" ? "Demo" : "Free"}</p>
-              {subscription && (
-                <div className="mt-4 rounded-xl border border-[#E2E1DC] bg-white/80 p-4">
-                  <p className="text-xs font-semibold text-[#090A0C]">Subscription status: <span className="font-medium capitalize text-[#62635F]">{subscription.status.replaceAll("_", " ")}</span></p>
-                  {subscription.current_period_end && Number.isFinite(Date.parse(subscription.current_period_end)) && (
-                    <p className="mt-1 text-xs text-[#62635F]">Current billing period ends {new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(subscription.current_period_end))}.</p>
-                  )}
-                  <p className="mt-2 text-xs leading-5 text-[#62635F]">Your plan changes only after Core receives and verifies confirmation from the payment provider.</p>
-                </div>
-              )}
-              <div className="mt-5 flex flex-wrap gap-3">
-                <a
-                  href="/app"
-                  className="fos-primary-button rounded-full px-5 py-3 text-sm font-bold"
-                >
-                  Open workspace →
-                </a>
-                <button
-                  onClick={signOut}
-                  disabled={busy}
-                  className="fos-secondary-button rounded-full px-5 py-3 text-sm disabled:opacity-50"
-                >
-                  Sign out
-                </button>
-              </div>
-              {subscription && (
-                <button
-                  onClick={openBillingPortal}
-                  disabled={busy}
-                  className="mt-4 fos-secondary-button rounded-full px-5 py-3 text-sm disabled:opacity-50"
-                >
-                  Manage subscription & billing
-                </button>
-              )}
-              <div className="mt-6 border-t border-[#E2E1DC] pt-5">
-                <h2 className="text-sm font-semibold">Upgrade your workspace</h2>
-                {account.plan === "pro" ? (
-                  <p className="mt-2 text-xs leading-5 text-[#059669]">
-                    Pro is active. Your paid subscription is confirmed.
-                  </p>
-                ) : status.monthlyPlanEnabled || status.yearlyPlanEnabled ? (
-                  <div className="mt-3 flex flex-wrap gap-3">
-                    {status.monthlyPlanEnabled && (
-                      <button
-                        onClick={() => startCheckout("monthly")}
-                        disabled={busy}
-                        className="fos-primary-button rounded-full px-5 py-3 text-sm font-bold disabled:opacity-50"
-                      >
-                        {`Choose monthly Pro${status.proMonthlyPrice ? ` · ${status.proMonthlyPrice}` : ""}`}
-                      </button>
-                    )}
-                    {status.yearlyPlanEnabled && (
-                      <button
-                        onClick={() => startCheckout("yearly")}
-                        disabled={busy}
-                        className="fos-secondary-button rounded-full border-[#059669]/40 px-5 py-3 text-sm font-semibold text-[#059669] disabled:opacity-50"
-                      >
-                        {`Choose annual Pro${status.proYearlyPrice ? ` · ${status.proYearlyPrice}` : ""}`}
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  <p className="mt-2 text-xs leading-5 text-[#62635F]">
-                    CORE Pro capacity and billing logic are ready. Live checkout will open when the approved Paddle payment gateway configuration is connected.
-                    Your current workspace remains available, and existing records will not be removed if you later change plans.
-                  </p>
-                )}
-              </div>
-            </div>
-          ) : status.passwordLoginEnabled ? (
-            <div className="mt-8 space-y-4">
-              {authMode === "reset" ? (
-                <form onSubmit={saveNewPassword} className="rounded-2xl border border-[#E2E1DC] bg-white p-5 sm:p-6">
-                  <h2 className="text-base font-semibold">Choose a new password</h2>
-                  <label className="mt-5 block text-xs font-semibold text-[#62635F]">New password
-                    <input required type="password" autoComplete="new-password" minLength={14} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} className="fos-field mt-2" />
-                  </label>
-                  <label className="mt-4 block text-xs font-semibold text-[#62635F]">Confirm new password
-                    <input required type="password" autoComplete="new-password" minLength={14} maxLength={128} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="fos-field mt-2" />
-                  </label>
-                  <p className="mt-3 text-xs leading-5 text-[#62635F]">Use a memorable passphrase of four unrelated words. At least 14 characters.</p>
-                  <button disabled={busy} className="mt-5 w-full fos-primary-button rounded-full px-5 py-3 text-sm font-bold disabled:opacity-45">{busy ? "Updating…" : "Save new password"}</button>
-                </form>
-              ) : authMode === "reset-request" ? (
-                <form onSubmit={requestPasswordReset} className="rounded-2xl border border-[#E2E1DC] bg-white p-5 sm:p-6">
-                  <h2 className="text-base font-semibold">Reset your password</h2>
-                  <label className="mt-5 block text-xs font-semibold text-[#62635F]">Account email
-                    <input required type="email" autoComplete="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="fos-field mt-2" />
-                  </label>
-                  <button disabled={busy || !status.passwordResetEnabled} className="mt-5 w-full fos-primary-button rounded-full px-5 py-3 text-sm font-bold disabled:opacity-45">{busy ? "Sending…" : "Send recovery email"}</button>
-                  {!status.passwordResetEnabled && <p className="mt-3 text-xs text-[#62635F]">Email recovery is not configured yet.</p>}
-                  <button type="button" onClick={() => setAuthMode("login")} className="mt-4 text-sm font-semibold text-[#059669]">Back to sign in</button>
-                </form>
-              ) : (
-                <form onSubmit={submitPasswordAuth} className="rounded-2xl border border-[#E2E1DC] bg-white p-5 sm:p-6">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <h2 className="text-base font-semibold">{authMode === "register" ? "Create your account" : "Welcome back"}</h2>
-                      <p className="mt-1 text-xs leading-5 text-[#62635F]">{authMode === "register" ? "Create your free workspace. Verify your email to activate it." : "Sign in to continue to your workspace."}</p>
-                    </div>
-                    <span className="rounded-full bg-[#F0F0EC] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#059669]">{authMode === "register" ? "New account" : "Secure login"}</span>
-                  </div>
-                  <label className="mt-5 block text-xs font-semibold text-[#62635F]">Email address
-                    <input required type="email" autoComplete="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="fos-field mt-2" />
-                  </label>
-                  <label className="mt-4 block text-xs font-semibold text-[#62635F]">Password
-                    <input required type="password" autoComplete={authMode === "register" ? "new-password" : "current-password"} minLength={authMode === "register" ? 14 : 1} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} className="fos-field mt-2" />
-                  </label>
-                  {authMode === "register" && <>
-                    <label className="mt-4 block text-xs font-semibold text-[#62635F]">Confirm password
-                      <input required type="password" autoComplete="new-password" minLength={14} maxLength={128} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="fos-field mt-2" />
-                    </label>
-                    <p className="mt-3 text-xs leading-5 text-[#62635F]">Make it strong and easy to remember: use four unrelated words, with spaces or separators. At least 14 characters. Never reuse a password from another service.</p>
-                  </>}
-                  <button disabled={busy || (authMode === "register" && !status.accountRegistrationEnabled)} className="mt-5 w-full fos-primary-button rounded-full px-5 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-45">{busy ? "Please wait…" : authMode === "register" ? "Create secure account" : "Sign in"}</button>
-                  {authMode === "register" && !status.accountRegistrationEnabled && <p className="mt-3 text-xs leading-5 text-[#62635F]">Account storage is temporarily unavailable. Please try again shortly.</p>}
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm">
-                          {authMode === "login" ? <>
-                      {status.passwordResetEnabled && <button type="button" onClick={() => setAuthMode("reset-request")} className="font-medium text-[#059669]">Forgot password?</button>}
-                      {status.accountRegistrationEnabled && <button type="button" onClick={() => setAuthMode("register")} className="font-semibold text-[#059669]">Create an account</button>}
-                    </> : <button type="button" onClick={() => setAuthMode("login")} className="font-semibold text-[#059669]">Already have an account? Sign in</button>}
-                  </div>
-                  {!status.accountRegistrationEnabled && <p className="mt-4 rounded-xl bg-[#F8F8F6] p-3 text-xs leading-5 text-[#62635F]">Account creation is temporarily unavailable. Core needs its account database and email verification service online.</p>}
-                </form>
-              )}
+  const linkButton = "text-sm font-semibold text-[var(--core-color-accent)] hover:underline";
+  const label = "block text-sm font-medium";
+  const secondary = "text-sm leading-6 text-[var(--core-color-text-secondary)]";
+  const switchMode = (mode: typeof authMode) => { setAuthMode(mode); setMessage(""); setPassword(""); setConfirmPassword(""); };
+  const upgrades = [
+    ...(status.monthlyPlanEnabled ? [{ interval: "monthly" as const, label: "Monthly", price: status.proMonthlyPrice }] : []),
+    ...(status.yearlyPlanEnabled ? [{ interval: "yearly" as const, label: "Yearly", price: status.proYearlyPrice }] : []),
+  ];
+  const newPasswordFields = (
+    <>
+      <label className={label}>{authMode === "reset" ? "New password" : "Password"}
+        <input required type="password" autoComplete="new-password" minLength={14} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} aria-describedby="password-help" className="fos-field mt-1.5" />
+      </label>
+      <p id="password-help" className="text-xs text-[var(--core-color-text-secondary)]">At least 14 characters. Four unrelated words work well.</p>
+      <label className={label}>Confirm password
+        <input required type="password" autoComplete="new-password" minLength={14} maxLength={128} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="fos-field mt-1.5" />
+      </label>
+    </>
+  );
+  const emailField = (
+    <label className={label}>Email
+      <input required type="email" autoComplete="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} className="fos-field mt-1.5" />
+    </label>
+  );
 
+  let title = "Sign in to CORE";
+  let content = <p className={`mt-3 ${secondary}`}>Checking your account…</p>;
+  if (account) {
+    title = "Your account";
+    content = (
+      <>
+        <dl className="mt-5 divide-y divide-[var(--core-color-border-subtle)] text-sm">
+          <div className="flex justify-between gap-4 py-3"><dt className="text-[var(--core-color-text-secondary)]">Email</dt><dd className="break-all text-right font-medium">{account.email}</dd></div>
+          <div className="flex justify-between gap-4 py-3"><dt className="text-[var(--core-color-text-secondary)]">Plan</dt><dd className="font-medium">{account.plan === "pro" ? "Pro" : account.plan === "demo" ? "Demo" : "Free"}</dd></div>
+          {subscription && <div className="flex justify-between gap-4 py-3"><dt className="text-[var(--core-color-text-secondary)]">Subscription</dt><dd className="font-medium capitalize">{subscription.status.replaceAll("_", " ")}</dd></div>}
+          {subscription?.current_period_end && Number.isFinite(Date.parse(subscription.current_period_end)) && <div className="flex justify-between gap-4 py-3"><dt className="text-[var(--core-color-text-secondary)]">Billing period ends</dt><dd className="font-medium">{formatDate(subscription.current_period_end)}</dd></div>}
+        </dl>
+        <a href="/app" className="fos-primary-button mt-5 w-full">Open workspace</a>
+        <div className="mt-3 flex gap-2">
+          {subscription && <button type="button" onClick={openBillingPortal} disabled={busy} className="fos-secondary-button flex-1">Manage billing</button>}
+          <button type="button" onClick={signOut} disabled={busy} className="fos-secondary-button flex-1">Sign out</button>
+        </div>
+        {account.plan !== "pro" && upgrades.length > 0 && (
+          <section className="mt-6 border-t border-[var(--core-color-border-subtle)] pt-5">
+            <h2 className="text-base">Upgrade to Pro</h2>
+            <div className="mt-3 flex gap-2">
+              {upgrades.map((plan) => <button key={plan.interval} type="button" onClick={() => startCheckout(plan.interval)} disabled={busy} className="fos-secondary-button flex-1">{plan.label}{plan.price ? ` · ${plan.price}` : ""}</button>)}
             </div>
-          ) : (
-            <div className="mt-8 rounded-2xl border border-[#E2E1DC] bg-white p-6">
-              <h2 className="text-base font-semibold">Account access is being prepared.</h2>
-              <p className="mt-2 text-sm leading-6 text-[#62635F]">You can still use the workspace on this device and export a backup of your records.</p>
-              <a href="/app" className="mt-5 inline-flex fos-primary-button rounded-full px-5 py-3 text-sm font-bold">Continue to workspace ↗</a>
-            </div>
-          )}
-          {message && (
-            <p
-              role="status"
-              aria-live="polite"
-              className="mt-5 rounded-xl bg-[#F8F8F6] p-4 text-sm leading-6 text-[#62635F]"
-            >
-              {message}
-            </p>
-          )}
-        </section>
-        {verificationNotice && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#090A0C]/65 p-5" onMouseDown={(event) => { if (event.target === event.currentTarget) setVerificationNotice(false); }}>
-            <section role="dialog" aria-modal="true" aria-labelledby="verification-title" className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl sm:p-8">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F0F0EC] text-2xl text-[#059669]" aria-hidden="true">✉</div>
-              <h2 id="verification-title" className="mt-5 text-2xl font-semibold tracking-tight text-[#090A0C]">Verify your email to activate Core</h2>
-              <p className="mt-3 text-sm leading-6 text-[#62635F]">Your account has been created. We have sent a verification link to:</p>
-              <p className="mt-2 break-all rounded-xl bg-[#F8F8F6] px-4 py-3 text-sm font-semibold text-[#090A0C]">{email.trim().toLowerCase()}</p>
-              <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-6 text-[#62635F]">
-                <li>Open the verification email and select its confirmation link.</li>
-                <li>If it is not in your inbox, check your spam or junk folder.</li>
-                <li>After verification, return here and sign in to your workspace.</li>
-              </ol>
-              <p className="mt-4 text-xs leading-5 text-[#62635F]">You must verify this email before you can sign in. If the email does not arrive, check that the address above is correct.</p>
-              <button type="button" autoFocus onClick={() => setVerificationNotice(false)} className="mt-6 w-full fos-primary-button rounded-full px-5 py-3 text-sm font-bold">Got it</button>
-            </section>
-          </div>
+          </section>
         )}
-        <p className="mt-6 text-center text-xs text-[#62635F]">
-          <a href="/app" className="underline">
-            Workspace
-          </a>{" "}
-          ·{" "}
-          <a href="/resources" className="underline">
-            Guides
-          </a>
-        </p>
+      </>
+    );
+  } else if (checking) {
+    title = "Opening CORE…";
+  } else if (!status.passwordLoginEnabled) {
+    title = "Sign-in is unavailable right now";
+    content = <><p className={`mt-3 ${secondary}`}>Please try again in a few minutes. Your saved work is not affected.</p><button type="button" onClick={() => window.location.reload()} className="fos-primary-button mt-5 w-full">Try again</button></>;
+  } else if (verificationNotice) {
+    title = "Check your email";
+    content = (
+      <>
+        <p className={`mt-3 ${secondary}`}>We sent a verification link to <strong className="break-all text-[var(--core-color-text-primary)]">{email.trim().toLowerCase()}</strong>. Open it to activate your account. If it is not in your inbox, check your spam folder.</p>
+        <button type="button" onClick={() => { setVerificationNotice(false); switchMode("login"); }} className="fos-secondary-button mt-5 w-full">Back to sign in</button>
+      </>
+    );
+  } else if (authMode === "reset") {
+    title = "Choose a new password";
+    content = <form onSubmit={saveNewPassword} className="mt-6 space-y-4">{newPasswordFields}<button disabled={busy} className="fos-primary-button w-full">{busy ? "Saving…" : "Save password"}</button></form>;
+  } else if (authMode === "reset-request") {
+    title = "Reset your password";
+    content = (
+      <form onSubmit={requestPasswordReset} className="mt-6 space-y-4">
+        {emailField}
+        <button disabled={busy} className="fos-primary-button w-full">{busy ? "Sending…" : "Email me a reset link"}</button>
+        <button type="button" onClick={() => switchMode("login")} className={linkButton}>Back to sign in</button>
+      </form>
+    );
+  } else if (authMode === "register") {
+    title = "Create your account";
+    content = (
+      <form onSubmit={submitPasswordAuth} className="mt-6 space-y-4">
+        {status.accountRegistrationEnabled
+          ? <>{emailField}{newPasswordFields}<button disabled={busy} className="fos-primary-button w-full">{busy ? "Creating…" : "Create account"}</button></>
+          : <p className={secondary}>New accounts are paused right now. Please try again later.</p>}
+        <p className={secondary}>Already have an account? <button type="button" onClick={() => switchMode("login")} className={linkButton}>Sign in</button></p>
+      </form>
+    );
+  } else {
+    content = (
+      <form onSubmit={submitPasswordAuth} className="mt-6 space-y-4">
+        {emailField}
+        <div>
+          <label className={label}>Password
+            <input required type="password" autoComplete="current-password" maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} className="fos-field mt-1.5" />
+          </label>
+          {status.passwordResetEnabled && <button type="button" onClick={() => switchMode("reset-request")} className={`mt-2 ${linkButton}`}>Forgot password?</button>}
+        </div>
+        <button disabled={busy} className="fos-primary-button w-full">{busy ? "Signing in…" : "Sign in"}</button>
+        {status.accountRegistrationEnabled && <p className={secondary}>New to CORE? <button type="button" onClick={() => switchMode("register")} className={linkButton}>Create an account</button></p>}
+      </form>
+    );
+  }
+
+  return (
+    <main className="grid min-h-dvh place-items-center bg-[var(--core-color-canvas)] px-5 py-10 text-[var(--core-color-text-primary)]">
+      <div className="w-full max-w-sm">
+        <a href="/" className="flex justify-center" aria-label="CORE home"><BrandLogo markSize={34} /></a>
+        <section className="fos-card mt-8 p-6 sm:p-8">
+          <h1 className="text-xl">{title}</h1>
+          {message && <p role="status" className="mt-4 rounded-lg bg-[var(--core-color-surface-muted)] px-3 py-2.5 text-sm leading-6">{message}</p>}
+          {content}
+        </section>
       </div>
     </main>
   );

@@ -1,3 +1,4 @@
+import { escapeHtml } from "./email-template.ts";
 import type { Currency } from "./currencies.ts";
 
 type InvoiceQuotation = {
@@ -15,9 +16,6 @@ type InvoiceQuotation = {
   terms?: string;
 };
 
-const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) =>
-  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character] || character,
-);
 
 const money = (value: number, currency: Currency) => new Intl.NumberFormat(undefined, {
   style: "currency",

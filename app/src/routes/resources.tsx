@@ -71,8 +71,8 @@ function Resources() {
       <section className="border-b border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-5 pb-16 pt-16 sm:px-8 lg:px-10 lg:pb-24 lg:pt-24">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-3xl">
-            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">The Core field notes</p>
-            <h1 className="mt-5 font-serif text-4xl font-medium leading-[1.06] tracking-[-.055em] sm:text-6xl">Better work starts with a clearer system.</h1>
+            <p className="text-xs font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">The Core field notes</p>
+            <h1 className="mt-5 text-4xl font-semibold leading-[1.06] tracking-[-.035em] sm:text-6xl">Better work starts with a clearer system.</h1>
             <p className="mt-6 max-w-2xl text-base leading-8 text-[var(--core-color-text-secondary)] sm:text-lg">Practical guidance for individuals and organizations that want to plan clearly, agree on responsibilities, manage delivery and keep business records organized.</p>
           </div>
           <div className="mt-10 flex flex-wrap gap-2">
@@ -86,8 +86,8 @@ function Resources() {
           <article id={guide.id} key={guide.id} className="scroll-mt-28 border-b border-[var(--core-color-border-default)] py-12 first:pt-4 last:border-0 sm:py-16">
             <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-24">
               <div className="max-w-md">
-                <p className="text-[10px] font-bold tracking-[.18em] text-[var(--core-color-accent-hover)]">FIELD NOTE {guide.number} / {guide.category}</p>
-                <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-4xl">{guide.title}</h2>
+                <p className="text-xs font-bold tracking-[.18em] text-[var(--core-color-accent-hover)]">FIELD NOTE {guide.number} / {guide.category}</p>
+                <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.035em] sm:text-4xl">{guide.title}</h2>
                 <p className="mt-5 text-sm leading-7 text-[var(--core-color-text-secondary)]">{guide.intro}</p>
               </div>
               <div>
@@ -103,7 +103,7 @@ function Resources() {
                   ))}
                 </ol>
                 <aside className="mt-9 border-l-2 border-[var(--core-color-accent)] bg-[var(--core-color-surface)] px-5 py-4">
-                  <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">Keep in mind</p>
+                  <p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--core-color-accent-hover)]">Keep in mind</p>
                   <p className="mt-2 text-sm leading-6 text-[var(--core-color-text-secondary)]">{guide.note}</p>
                 </aside>
               </div>
@@ -115,11 +115,11 @@ function Resources() {
       <section className="bg-[var(--core-obsidian-void)] px-5 py-16 text-white sm:px-8 lg:px-10 lg:py-24">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#059669]">Put the system into practice</p>
-            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Make the next step clear.</h2>
+            <p className="text-xs font-bold uppercase tracking-[.2em] text-[var(--core-color-accent)]">Put the system into practice</p>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.035em] sm:text-5xl">Make the next step clear.</h2>
             <p className="mt-5 max-w-xl text-sm leading-7 text-white/70">Bring enquiries, agreements, delivery and project money into one connected workspace.</p>
           </div>
-          <a href={accountHref} className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-white px-7 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:bg-[#F0F0EC]">{registrationEnabled ? "Create your workspace" : "Sign in to CORE"} <span className="ml-2">↗</span></a>
+          <a href={accountHref} className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-white px-7 text-sm font-bold text-[var(--core-color-text-primary)] transition hover:bg-[var(--core-color-surface-muted)]">{registrationEnabled ? "Create your workspace" : "Sign in to CORE"} <span className="ml-2">↗</span></a>
         </div>
       </section>
 

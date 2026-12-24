@@ -27,7 +27,7 @@ test("Lead pipeline board exposes five stages and actionable follow-up controls"
   assert.match(board,/Next follow-up/);
   assert.match(board,/Owner/);
   assert.match(board,/Mark as contacted/);
-  assert.match(workspace,/leadView === "board"/);
+  assert.match(workspace,/leadView === "table" \?/);
   assert.match(workspace,/LeadPipelineBoard/);
 });
 

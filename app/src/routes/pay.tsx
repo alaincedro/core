@@ -133,18 +133,18 @@ function PaymentLinkPage() {
   }, [hasTransaction]);
 
   return (
-    <main className="min-h-dvh bg-[#F8F8F6] px-5 py-16 text-[#090A0C]">
+    <main className="min-h-dvh bg-[var(--core-color-canvas)] px-5 py-16 text-[var(--core-color-text-primary)]">
       <div className="mx-auto flex min-h-[70vh] max-w-xl flex-col items-center justify-center text-center">
         <a href="/" aria-label="Core home"><BrandLogo markSize={40} /></a>
-        <div className="mt-10 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#E2E1DC] bg-white text-[#059669]">
+        <div className="mt-10 flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--core-color-border-default)] bg-white text-[var(--core-color-accent)]">
           <span aria-hidden="true">↗</span>
         </div>
         <h1 className="mt-7 text-3xl font-semibold tracking-tight">Secure checkout</h1>
-        <p className="mt-4 max-w-md text-sm leading-7 text-[#62635F]" aria-live="polite">
+        <p className="mt-4 max-w-md text-sm leading-7 text-[var(--core-color-text-secondary)]" aria-live="polite">
           {status}
         </p>
         {configured === false && (
-          <p className="mt-3 text-xs text-[#62635F]">
+          <p className="mt-3 text-xs text-[var(--core-color-text-secondary)]">
             Payment processing has not been enabled for this product.
           </p>
         )}
@@ -154,7 +154,7 @@ function PaymentLinkPage() {
         >
           Return to Core
         </a>
-        <p className="mt-10 max-w-sm text-xs leading-5 text-[#62635F]">
+        <p className="mt-10 max-w-sm text-xs leading-5 text-[var(--core-color-text-secondary)]">
           Payments are processed by Paddle. Subscription access is updated only after a verified
           provider notification; this page does not activate paid access by itself.
         </p>

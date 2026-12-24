@@ -95,7 +95,7 @@ function Index() {
 function MarketingHome() {
   const { registrationEnabled, accountHref, status } = usePublicSystemStatus();
   const accountActionHref = accountHref;
-  const accountActionLabel = registrationEnabled ? "Create your workspace" : "Sign in to Core";
+  const accountActionLabel = registrationEnabled ? "Create your workspace" : "Sign in to CORE";
   return (
     <main className="min-h-dvh overflow-hidden bg-[var(--core-color-surface)] text-[var(--core-color-text-primary)]">
       <MarketingHeader activePath="/" />
@@ -109,7 +109,7 @@ function MarketingHome() {
         <div className="relative mx-auto grid max-w-7xl gap-14 px-5 pb-20 pt-20 sm:px-8 sm:pb-24 sm:pt-28 lg:grid-cols-[1.02fr_.98fr] lg:items-center lg:px-10 lg:pb-28 lg:pt-32">
           <div className="max-w-2xl">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.04] px-4 py-2 text-[10px] font-semibold uppercase tracking-[.2em] text-white/70"><span className="h-1.5 w-1.5 rounded-full bg-[#53D6A4]" /> A connected workspace for work</p>
-            <h1 className="mt-8 text-5xl font-semibold leading-[1.02] tracking-[-.065em] sm:text-6xl lg:text-[5.35rem]">Bring the moving parts of work <span className="text-[#6BE0B2]">together.</span></h1>
+            <h1 className="mt-8 text-5xl font-semibold leading-[1.02] tracking-[-.04em] sm:text-6xl lg:text-[5.35rem]">Bring the moving parts of work <span className="text-[#6BE0B2]">together.</span></h1>
             <p className="mt-7 max-w-xl text-base leading-8 text-white/70 sm:text-lg">CORE connects people, customers, projects and everyday operations—so everyone can understand what is happening, who owns what and what comes next.</p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full bg-[#69DDB0] px-7 py-4 text-sm font-bold text-[#06251B] shadow-[0_10px_36px_rgba(66,210,157,.18)] transition hover:-translate-y-0.5 hover:bg-[#8AE9C4]">{accountActionLabel} <span aria-hidden="true">↗</span></a>
@@ -163,7 +163,7 @@ function MarketingHome() {
         <div className="mx-auto max-w-7xl">
           <div className="max-w-3xl">
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#14734F]">One workspace. Connected capabilities.</p>
-            <h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-[-.05em] sm:text-5xl">The work, the people and the context belong together.</h2>
+            <h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-[-.035em] sm:text-5xl">The work, the people and the context belong together.</h2>
             <p className="mt-5 max-w-2xl text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">CORE gives individuals and organizations a shared foundation for managing work without forcing every team into the same process.</p>
           </div>
           <div className="mt-12 grid gap-0 border-y border-[var(--core-color-border-default)] sm:grid-cols-2 lg:grid-cols-3">
@@ -180,7 +180,7 @@ function MarketingHome() {
       <section id="workflow" className="scroll-mt-24 bg-[#F0F5F1] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
-            <div><p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#14734F]">A simple way to move work</p><h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-[-.05em] sm:text-5xl">Start anywhere.<br/>Keep everything connected.</h2></div>
+            <div><p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#14734F]">A simple way to move work</p><h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-[-.035em] sm:text-5xl">Start anywhere.<br/>Keep everything connected.</h2></div>
             <p className="max-w-xl text-sm leading-7 text-[#65736A] sm:text-base">Some work begins with a customer. Other work starts as an internal project, a team responsibility or an operational task. CORE helps keep the important context together as it moves.</p>
           </div>
           <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -197,7 +197,7 @@ function MarketingHome() {
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.8fr_1.2fr]">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#14734F]">For the way work actually happens</p>
-            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Start with your work. Grow into your organization.</h2>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.035em] sm:text-5xl">Start with your work. Grow into your organization.</h2>
             <p className="mt-6 max-w-md text-sm leading-7 text-[var(--core-color-text-secondary)]">CORE can support a single person managing projects or a team coordinating responsibilities across an organization. Start with the tools you need and expand as the work grows.</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -212,7 +212,7 @@ function MarketingHome() {
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1fr_1fr] lg:items-center">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#6BE0B2]">Organization clarity</p>
-            <h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-[-.05em] sm:text-5xl">Everyone should know where they fit—and what they can do.</h2>
+            <h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-[-.035em] sm:text-5xl">Everyone should know where they fit—and what they can do.</h2>
             <p className="mt-6 max-w-xl text-sm leading-7 text-white/70 sm:text-base">CORE connects people, responsibilities, tools and access in one organization view. Employees can understand what their role allows and where additional authorization is needed.</p>
             <a href={accountActionHref} className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[#6BE0B2] transition hover:gap-3">{registrationEnabled ? "Explore your workspace" : "Sign in to CORE"} <span aria-hidden="true">→</span></a>
           </div>
@@ -232,7 +232,7 @@ function MarketingHome() {
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.7fr_1.3fr]">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Good to know</p>
-            <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] sm:text-5xl">A few things<br />you may be asking.</h2>
+            <h2 className="mt-4 text-3xl font-semibold tracking-[-.035em] sm:text-5xl">A few things<br />you may be asking.</h2>
             <p className="mt-5 max-w-sm text-sm leading-7 text-[var(--core-color-text-secondary)]">Clear answers about what Core is designed to do today.</p>
           </div>
           <div className="divide-y divide-[#E2E1DC] border-y border-[var(--core-color-border-default)]">
@@ -252,11 +252,11 @@ function MarketingHome() {
       <section className="border-t border-[var(--core-color-border-default)] bg-[var(--core-color-canvas)] px-5 py-16 text-center sm:px-8 lg:py-20">
         <div className="mx-auto max-w-3xl">
           <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--core-color-accent-hover)]">Start with what matters</p>
-          <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] sm:text-5xl">Keep good work moving.</h2>
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">{registrationEnabled ? "Create your workspace" : "Sign in to Core"} to bring in the information you need and build a clearer way to move work forward.</p>
+          <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.035em] sm:text-5xl">Keep good work moving.</h2>
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--core-color-text-secondary)] sm:text-base">{registrationEnabled ? "Create your workspace" : "Sign in to CORE"} to bring in the information you need and build a clearer way to move work forward.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a href={accountActionHref} className="fos-primary-button core-cta-button inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-bold">{accountActionLabel} <span aria-hidden="true">↗</span></a>
-            <a href="/account" className="inline-flex items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-7 py-4 text-sm font-semibold text-[var(--core-color-text-secondary)] transition hover:bg-[var(--core-color-canvas)]">Sign in</a>
+            {registrationEnabled && <a href="/account" className="inline-flex items-center rounded-full border border-[var(--core-color-border-default)] bg-[var(--core-color-surface)] px-7 py-4 text-sm font-semibold text-[var(--core-color-text-secondary)] transition hover:bg-[var(--core-color-canvas)]">Sign in</a>}
           </div>
           <p className="mx-auto mt-6 max-w-2xl text-[11px] leading-5 text-[#62635F]">
             Core records payment and expense information for visibility. It does not process payments from your customers or replace accounting, tax or legal advice.
