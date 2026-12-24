@@ -195,14 +195,14 @@ jobs:
           base="https://core.crt.rw"
           # A Worker can deploy while its hostname has no DNS record. Say so plainly
           # instead of ending with a bare curl exit code 6.
+          # A new address can take a minute to reach every DNS server, so keep trying.
           resolved=""
-          for attempt in 1 2 3 4 5 6; do
-            if curl -sS -o /dev/null --connect-timeout 10 "$base" 2>/dev/null; then resolved=yes; break; fi
-            if [ "$(curl -s -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=core.crt.rw&type=A' | jq -r '(.Answer // []) | length')" != "0" ]; then resolved=yes; break; fi
+          for attempt in $(seq 1 12); do
+            if curl -sS -o /dev/null --connect-timeout 10 "$base"; then resolved=yes; break; fi
             sleep 10
           done
           if [ -z "$resolved" ]; then
-            echo "::error::core.crt.rw has no DNS record, so nobody can open CORE. The Worker itself deployed. In Cloudflare open Workers & Pages > core-crt > Settings > Domains & Routes and add core.crt.rw as a custom domain again."
+            echo "::error::core.crt.rw cannot be opened. Its DNS record is probably missing. The Worker itself deployed. In Cloudflare open Workers & Pages > core-crt > Settings > Domains & Routes and add core.crt.rw as a custom domain again."
             exit 1
           fi
           status_json="$(curl --retry 5 --retry-all-errors --retry-delay 3 -fsS "$base/api/system/status")"
@@ -281,6 +281,9 @@ jobs:
             exit 1
           fi
           echo "Production routes, Website Connect API guards, CORS preflight and baseline security headers verified."
+
+      - name: Check every crt.rw address for redirect loops
+        run: node scripts/check-redirects.mjs
 
       - name: Measure production mobile performance with Lighthouse
         continue-on-error: true

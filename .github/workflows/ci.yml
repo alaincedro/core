@@ -24,6 +24,9 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Test the redirect loop check
+        run: node --test scripts/check-redirects.test.mjs
+
       - name: Test BIG C runtime coordinator
         run: node --test scripts/big-c-coordinator.test.mjs
       - name: Test MAIL C notification agent
